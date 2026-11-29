@@ -32,7 +32,9 @@ tour.json (SCENE feet: x west -> east, y up, z rear/north -> street/south):
              copied when the node has them, else visible = links, floor = 0.02, outdoor = false;
              room = id of the entry of `rooms` the sweep stands in (the smallest one containing it, else the
              nearest), 'outside' for outdoor sweeps. A room nobody can stand in (the laundry closet) owns
-             the sweep in front of it: the stop it names, unless that is another room's own stop.
+             the sweep in front of it: the stop it names, unless that is another room's own stop or a
+             stop named after another place (the hall closet behind its closed door names the hall's
+             sweep H3, which stays the hall's; a click on the closet still enters there, looking at it).
   rooms      [{id, label, bounds [x0, z0, x1, z1], at [x, z], sweep, tag}]: the measured rooms of the
              schedule (tag = its M-number, bounds = clear interior, at = centre of the bounds, sweep = the
              sweep to enter the room) followed by the open spaces the schedule does not measure (living,
@@ -402,13 +404,20 @@ def build_tour(scene, meas, cls, version):
             'outdoor': outdoor})
     # A room nobody can stand in (a closet behind its door) is seen from the sweep in front of it: that sweep
     # belongs to the room, so the chip, the reel and a click on the room all mean it. Not when the sweep is
-    # another room's own stop (the Bedroom 4 closet is seen from Bedroom 4's sweep, which stays Bedroom 4's).
+    # another room's own stop (the Bedroom 4 closet is seen from Bedroom 4's sweep, which stays Bedroom 4's),
+    # and not when the sweep is named after another place: it was not put there for this room (the hall closet
+    # of the ninth round is seen from the hall's sweep H3, "Common hall", which stays the hall's; the laundry
+    # sweep LC is called "Laundry closet" and is the closet's).
     by_id = {s['id']: s for s in sweeps}
     occupied = {s['room'] for s in sweeps}
     own = {r['sweep'] for r in rooms if r['id'] in occupied}
     for r in rooms:
         s = by_id.get(r['sweep'])
         if r['id'] not in occupied and s and not s['outdoor'] and s['id'] not in own:
+            if s['label'] != r['label']:
+                notes.append('room %s has no sweep inside: it is seen from sweep %s "%s", which stays with %s'
+                             % (r['id'], s['id'], s['label'], s['room']))
+                continue
             notes.append('room %s has no sweep inside: sweep %s in front of it (it stands in %s) belongs to it'
                          % (r['id'], s['id'], s['room']))
             s['room'] = r['id']

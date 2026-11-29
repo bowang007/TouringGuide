@@ -1,12 +1,13 @@
 """Zone `baths`: primary ensuite (A0), shared bath (A1) and Bedroom 3 bath (A3).
 
 Design:
-  * primary (baths_primary.py) - laid out on the architect's sheet and styled after the owner's image
-    (styles/primary bathroom wall style.jpg): stacked-stone vanity wall with the floating solid-oak slab,
-    oak-framed mirrors, a timber beam and enamel lamps; cream-tiled shower in the north-west corner;
-    grey-green board wainscot under cream plaster; grey stone floor; brushed nickel. Unlike the other two
-    it is fitted out AFTER the warp, in plan feet (baths_primary.build_room, called by
-    bl/revisions.primary_bath_fit_out); build_primary() below only makes its collection.
+  * primary (baths_primary.py) - laid out on the architect's Option B (sizes/optionB.pdf, ninth round; v8 bath) and
+    styled after the owner's image (styles/primary bathroom wall style.jpg): stacked stone on the east (vanity)
+    wall with the floating solid-oak slab, oak-framed mirrors, a timber beam and enamel lamps; a freestanding
+    tub under the west window; a white-tiled shower in the south-west corner; every other wall white; grey
+    stone floor; brushed nickel. Unlike the other two it is fitted out AFTER the warp, in plan feet
+    (baths_primary.build_room, called by bl/revisions.primary_bath_fit_out); build_primary() below only makes
+    its collection.
   * shared (baths_shared.py) - the owner's restyle: rustic-oak wood-look tile feature wall with a lit
     niche behind the WC, warm Spanish-cream stone-look porcelain, light-oak vanity with a travertine
     trough basin, backlit mirror, limestone-look floor; the alcove tub keeps its glass screen.
@@ -19,7 +20,7 @@ Design:
 
 The shared bath and suite3 follow the anchors in scene_classification / layout_revision (shared WC
 centreline z=24.8 on the west wall; suite3 shower at the west end, WC on the north wall, vanity on the
-east wall); the primary bath follows the architect's sheet (bl/revision_spec.py, BATH_* / PRIMARY_BATH_*).
+east wall); the primary bath follows the architect's Option B (bl/revision_spec.py, BATH_* / PRIMARY_BATH_*).
 """
 import time
 

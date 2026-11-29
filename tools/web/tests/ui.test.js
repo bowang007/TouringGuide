@@ -2,7 +2,8 @@
 // The chrome around the picture (design section 2, items 7 and 8): the dark round toolbar, the
 // highlight reel, the room-name chip, the Dimensions and Design sheets and the menu.
 // Item ids (rooms, doors, design views) are read from the page's data; only the ids the design names
-// are written here (M13 and D17 of the laundry closet, M05, M14 and D18 of the primary suite).
+// are written here (M13 and D17 of the laundry closet; M01, M03, M05, M14, D08, D18 and W13 of the primary
+// suite; M15 and D19 of the hall closet).
 
 const { suite, assert, sleep } = require('./lib/harness');
 const { test } = suite(__filename);
@@ -178,16 +179,17 @@ test('Dimensions: the laundry closet M13 inside Bedroom 4 and its doors D17 are 
   await s.shot('D17-visit');
 });
 
-// The walk-in closet (M05) and the vestibule (M14) of the owner's sixth round stand side by side, the
-// pocket door (D18) in the 5 inch wall between them: its tag must not lie under either room's name, and
-// each of the three takes its own click. The sizes are the ones on the architect's sheet.
-test('Dimensions: the walk-in closet M05, the vestibule M14 and the pocket door D18 between them are picked by their own clicks', async (s) => {
+// The walk-in closet (M05) and the entry nook (M14) of the primary suite stand side by side, the pocket
+// door (D18) in the 5 inch wall between them, and the bathroom's pocket door (D08) is in the closet's
+// south wall: no tag may lie under a room's name, and each of the four takes its own click. The sizes
+// are the ones of the architect's Option B (owner's ninth round).
+test('Dimensions: the walk-in closet M05, the entry nook M14 and the pocket doors D18 and D08 are picked by their own clicks', async (s) => {
   await s.open();
   await s.enter();
   await s.press(s.testid('btn-dimensions'));
   await s.waitFor(() => !!document.querySelector('#planmodal.open'), { what: 'the Dimensions sheet' });
-  const data = await s.page.evaluate(() => { const M = window.MEASURE.data, pick = (x) => x && { id: x.id, name: x.name, node: x.node, bounds: x.bounds_ft }; return { closet: pick(M.rooms.find((x) => x.id === 'M05')), vestibule: pick(M.rooms.find((x) => x.id === 'M14')), door: pick(M.doors.find((x) => x.id === 'D18')) }; });
-  assert.ok(data.closet && data.vestibule && data.door, 'the schedule has M05, M14 and D18');
+  const data = await s.page.evaluate(() => { const M = window.MEASURE.data, pick = (x) => x && { id: x.id, name: x.name, node: x.node, bounds: x.bounds_ft }; return { closet: pick(M.rooms.find((x) => x.id === 'M05')), nook: pick(M.rooms.find((x) => x.id === 'M14')), door: pick(M.doors.find((x) => x.id === 'D18')), bathDoor: pick(M.doors.find((x) => x.id === 'D08')) }; });
+  assert.ok(data.closet && data.nook && data.door && data.bathDoor, 'the schedule has M05, M14, D18 and D08');
   const pick = async (id) => {
     await s.press('#dimensionPlan [data-measure="' + id + '"]');           // (fails when another target or a name covers its middle)
     await s.waitFor((id) => window.MEASURE.selected === id, { what: id + ' to be selected' }, id);
@@ -197,20 +199,27 @@ test('Dimensions: the walk-in closet M05, the vestibule M14 and the pocket door 
   assert.equal(c.title, data.closet.name);
   assert.match(c.title, /walk-in closet/i);
   assert.deepEqual(c.marked, ['M05'], 'the closet alone is highlighted on the plan');
-  assert.match(c.detail, /Clear width\s*6′1″/, 'clear width 6\'-1"');
-  assert.match(c.detail, /Clear depth\s*8′0″/, 'clear depth 8\'-0"');
+  assert.match(c.detail, /Clear width\s*7′6″/, 'clear width 7\'-6"');
+  assert.match(c.detail, /Clear depth\s*5′0″/, 'clear depth 5\'-0"');
   await s.shot('M05-selected');
   const v = await pick('M14');
-  assert.equal(v.title, data.vestibule.name);
-  assert.deepEqual(v.marked, ['M14'], 'the vestibule alone is highlighted');
-  assert.match(v.detail, /Clear width\s*4′7″/, 'clear width 4\'-7"');
+  assert.equal(v.title, data.nook.name);
+  assert.match(v.title, /entry nook/i);
+  assert.deepEqual(v.marked, ['M14'], 'the entry nook alone is highlighted');
+  assert.match(v.detail, /Clear width\s*3′2″/, 'clear width 3\'-2"');
   await s.shot('M14-selected');
   const d = await pick('D18');
   assert.equal(d.title, data.door.name);
-  assert.deepEqual(d.marked, ['D18'], 'the pocket door alone is highlighted');
+  assert.deepEqual(d.marked, ['D18'], 'the closet\'s pocket door alone is highlighted');
   assert.match(d.detail, /Opening width/);
   assert.match(d.detail, /pocket/i, 'the detail says what kind of door it is');
   await s.shot('D18-selected');
+  const b = await pick('D08');
+  assert.equal(b.title, data.bathDoor.name);
+  assert.deepEqual(b.marked, ['D08'], 'the bathroom\'s pocket door alone is highlighted');
+  assert.match(b.detail, /pocket/i, 'the detail says what kind of door it is');
+  assert.match(b.detail, /only door/i, 'and that it is the bathroom\'s only door');
+  await s.shot('D08-selected');
   // "Visit in 3D" from the closet stands inside it
   await pick('M05');
   await s.press('#dimensionVisit');
@@ -221,6 +230,93 @@ test('Dimensions: the walk-in closet M05, the vestibule M14 and the pocket door 
   assert.equal(await s.page.$eval('#chip', (e) => e.textContent), data.closet.name, 'the room chip names the closet');
   await s.settle(8000);
   await s.shot('M05-visit');
+});
+
+// The rest of Option B on the Dimensions sheet: the hall closet (M15) is 1'-3" wide on the plan, so its
+// name is a callout in the hall beside its door (D19), and room and door still take their own clicks;
+// the primary bedroom is 13'-0" deep, the bathroom 9'-6" x 9'-5" with its window W13 over the tub, and
+// the skylight the bathroom had (W20) is in no list. Nobody can stand in the hall closet: "Visit in 3D"
+// from the room or from its door stands on the hall's sweep in front of it, looking at the closet (the
+// sweep's own view looks the other way, into the dining area), and the chip keeps the hall's name.
+test('Dimensions: the hall closet M15 and its door D19 are picked by their own clicks; the bedroom reads 13′0″ deep and no skylight is listed for the primary bathroom', async (s) => {
+  await s.open();
+  await s.enter();
+  await s.press(s.testid('btn-dimensions'));
+  await s.waitFor(() => !!document.querySelector('#planmodal.open'), { what: 'the Dimensions sheet' });
+  const data = await s.page.evaluate(() => { const M = window.MEASURE.data, pick = (x) => x && { id: x.id, name: x.name, node: x.node, bounds: x.bounds_ft }; return { closet: pick(M.rooms.find((x) => x.id === 'M15')), door: pick(M.doors.find((x) => x.id === 'D19')), bed: pick(M.rooms.find((x) => x.id === 'M01')), bath: pick(M.rooms.find((x) => x.id === 'M03')), window: pick(M.windows.find((x) => x.id === 'W13')), windows: M.windows.map((x) => ({ id: x.id, name: x.name, kind: x.kind })) }; });
+  assert.ok(data.closet && data.door && data.bed && data.bath && data.window, 'the schedule has M15, D19, M01, M03 and W13');
+  const pick = async (id) => {
+    await s.press('#dimensionPlan [data-measure="' + id + '"]');           // (fails when another target or a name covers its middle)
+    await s.waitFor((id) => window.MEASURE.selected === id, { what: id + ' to be selected' }, id);
+    return s.page.evaluate((id) => ({ title: document.getElementById('dimensionDetailTitle').textContent, detail: document.getElementById('dimensionDetail').textContent, marked: [...document.querySelectorAll('#dimensionPlan .selected')].map((e) => e.dataset.measure) }), id);
+  };
+  const c = await pick('M15');
+  assert.equal(c.title, data.closet.name);
+  assert.match(c.title, /hall closet/i);
+  assert.deepEqual(c.marked, ['M15'], 'the hall closet alone is highlighted on the plan');
+  assert.match(c.detail, /Clear width\s*1′2/, 'clear width 1\'-2 5/8"');
+  assert.match(c.detail, /Clear depth\s*1′10/, 'clear depth 1\'-10 5/8"');
+  await s.shot('M15-selected');
+  const d = await pick('D19');
+  assert.equal(d.title, data.door.name);
+  assert.deepEqual(d.marked, ['D19'], 'its door alone is highlighted');
+  assert.match(d.detail, /Opening width\s*1′8″/, 'opening width 1\'-8"');
+  assert.match(d.detail, /hinged/i, 'the detail says what kind of door it is');
+  assert.match(d.detail, /closed/i, 'and that it is shown closed');
+  await s.shot('D19-selected');
+  const bed = await pick('M01');
+  assert.equal(bed.title, data.bed.name);
+  assert.match(bed.detail, /Clear width\s*11′1″/, 'the bedroom\'s clear width 11\'-1"');
+  assert.match(bed.detail, /Clear depth\s*13′0″/, 'the bedroom\'s clear depth 13\'-0"');
+  const bath = await pick('M03');
+  assert.equal(bath.title, data.bath.name);
+  assert.match(bath.detail, /Clear width\s*9′6″/, 'the bathroom\'s clear width 9\'-6"');
+  assert.match(bath.detail, /Clear depth\s*9′5″/, 'the bathroom\'s clear depth 9\'-5"');
+  assert.match(bath.detail, /no skylight/i, 'the bathroom\'s note says that it has no skylight');
+  const w = await pick('W13');
+  assert.equal(w.title, data.window.name);
+  assert.deepEqual(w.marked, ['W13'], 'the bathroom\'s window alone is highlighted');
+  assert.match(w.detail, /Opening width\s*4′0″/, 'the window over the tub is 4\'-0" wide');
+  assert.match(w.detail, /Sill above floor\s*4′0″/, 'above a 4\'-0" sill');
+  await s.shot('W13-selected');
+  // the Windows tab and the item list: every window of the schedule, and no skylight of the primary bathroom
+  await s.page.$eval('#planmodal', (e) => { e.scrollTop = 0; });
+  await s.press('[data-dimension-tab="windows"]');
+  const rows = await s.page.$$eval('#dimensionListing tbody tr', (e) => e.map((r) => r.textContent));
+  assert.equal(rows.length, data.windows.length, 'the Windows tab lists every window of the schedule');
+  assert.deepEqual(rows.filter((r) => /W20|primary bath[^/]*skylight/i.test(r)), [], 'rows of the Windows tab about a skylight of the primary bathroom');
+  assert.deepEqual(data.windows.filter((x) => x.kind === 'skylight' && /primary/i.test(x.name)).map((x) => x.id), [], 'skylights of the primary suite in the schedule');
+  assert.equal(await s.page.$$eval('#dimensionItem option', (e) => e.filter((o) => o.value === 'W20').length), 0, 'the item list has no W20');
+  assert.equal(await s.page.$$eval('#dimensionPlan [data-measure="W20"]', (e) => e.length), 0, 'the plan has no target W20');
+  // "Visit in 3D" from the hall closet and from its door: the hall sweep in front of it, looking at the
+  // closet at the sweep's own pitch, under the hall's name
+  const tour = await s.tour(), room = tour.rooms.find((r) => r.tag === 'M15'), [x0, x1, z0, z1] = data.closet.bounds;
+  assert.ok(room, 'tour.json has the hall closet (M15)');
+  for (const item of [data.closet, data.door]) {
+    if (item !== data.closet) {
+      // the visitor stands on that sweep already: turn the view away first, so that the visit has to turn it
+      await s.page.evaluate((yaw) => window.TOUR.setLook(yaw * Math.PI / 180, 0), tour.sweeps.find((x) => x.id === item.node).yaw);
+      await s.frames(3);
+      await s.press(s.testid('btn-dimensions'));
+      await s.waitFor(() => !!document.querySelector('#planmodal.open'), { what: 'the Dimensions sheet' });
+    }
+    await pick(item.id);
+    await s.press('#dimensionVisit');
+    await s.waitRest(item.node, 15000);
+    assert.equal(await modal(s), null, 'the sheet closes');
+    await s.frames(3);                                   // (the second visit starts on the same sweep: let the view turn)
+    const st = await s.state(), sw = tour.sweeps.find((x) => x.id === st.sweep);
+    assert.equal(st.sweep, item.node, '"Visit in 3D" of ' + item.id + ' stands on its sweep');
+    assert.ok(!(sw.p[0] > x0 && sw.p[0] < x1 && sw.p[2] > z0 && sw.p[2] < z1), '"Visit in 3D" of ' + item.id + ' stands outside the closet (' + sw.id + ')');
+    const want = Math.atan2(room.at[0] - sw.p[0], -(room.at[1] - sw.p[2])), off = Math.abs(Math.atan2(Math.sin(st.yaw - want), Math.cos(st.yaw - want))) * 180 / Math.PI;
+    assert.ok(off < 3, '"Visit in 3D" of ' + item.id + ' arrives on ' + sw.id + ' looking at the hall closet (' + off.toFixed(1) + ' degrees off; the sweep\'s own view is at ' + sw.yaw + ' degrees)');
+    assert.ok(Math.abs(st.pitch - sw.pitch * Math.PI / 180) < 0.02, 'at the height the sweep itself looks (pitch ' + st.pitch.toFixed(3) + ')');
+    const chip = await s.page.$eval('#chip', (e) => e.textContent);
+    assert.equal(chip, tour.rooms.find((r) => r.id === sw.room).label, 'the room chip names the room the visitor stands in');
+    assert.doesNotMatch(chip, /closet/i, 'not the closet');
+    await s.settle(8000);
+    await s.shot(item.id + '-visit');
+  }
 });
 
 test('Design: the tabs follow design.json and each shows its picture and text', async (s) => {
@@ -696,21 +792,22 @@ test('floor plan: names never cover one another; a room inside another room show
   s.note(seen.join('; '));
 });
 
-// The vestibule of the primary suite (M14, owner's sixth round) is 4'-7" wide between the walk-in closet
-// and the hall, with the primary bathroom south of it: three names within a few feet. Its name may stay
-// hidden while the room is too narrow for it on screen; zoomed in it shows, on its own room, beside the
-// closet's name and never over it or the bathroom's.
-test('floor plan: the vestibule\'s name shows when zoomed in, beside the walk-in closet\'s, and covers no other name', { timeout: 240000 }, async (s) => {
+// The entry nook of the primary suite (M14; the vestibule until the owner's ninth round) is 3'-2" wide
+// between the walk-in closet and the hall, with the bedroom north of it and the hall closet and the
+// primary bathroom to the south: five names within a few feet. Its name may stay hidden while the room
+// is too narrow for it on screen; zoomed in it shows, on its own room, beside the closet's name and
+// never over it or another one.
+test('floor plan: the entry nook\'s name shows when zoomed in, beside the walk-in closet\'s, and covers no other name', { timeout: 240000 }, async (s) => {
   const seen = [];
   for (const view of VIEWS) {
     seen.push(await namesAround(s, view, (tour) => {
       const room = tour.rooms.find((r) => r.tag === 'M14'), host = tour.rooms.find((r) => r.tag === 'M05');
-      assert.ok(room && host, 'tour.json has the vestibule (M14) and the walk-in closet (M05)');
-      assert.match(room.label, /vestibule/i);
+      assert.ok(room && host, 'tour.json has the entry nook (M14) and the walk-in closet (M05)');
+      assert.match(room.label, /entry nook/i);
       return { room, host };
     }));
   }
   // (on a phone the plan is zoomed about its left edge, where the suite is, and the closet may leave the screen first)
-  for (const line of seen.filter((_, i) => VIEWS[i].width >= 1000)) assert.match(line, /together with "[^"]+" in [1-9]/, 'the closet\'s name shows beside the vestibule\'s at some zoom step (' + line + ')');
+  for (const line of seen.filter((_, i) => VIEWS[i].width >= 1000)) assert.match(line, /together with "[^"]+" in [1-9]/, 'the closet\'s name shows beside the nook\'s at some zoom step (' + line + ')');
   s.note(seen.join('; '));
 });

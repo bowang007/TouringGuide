@@ -63,6 +63,22 @@ windows":
     is white too. (The same round's refrigerator, living room and primary bath are the zones' own work, and the
     sky that stood 180 degrees off the sun is bl/lighting.py.)
 
+Ninth round (2026-11-29), the owner: "update the model of the house based on the optionB.pdf ... pay more attention
+to the primary bathroom and the walkin closet next to it" (scope: the primary suite only; sizes/optionB.pdf):
+16. v8 suite. suite_rooms (revision_spec.SUITE_*; it replaces 12's bath_door and 13's suite_rooms): the bedroom 9 in
+    deeper and open into a 3'-2" entry nook; the walk-in closet 7'-6" x 5'-0" with a pocket door from the nook and a
+    pocket door to the bath; the closet / bath wall 2'-3" further north, running to the hall wall; the bath's east
+    wall carried north to it; the suite entry a hinged door into the nook; a hall closet with its own door.
+    primary_bedroom_windows: W15 and W14 as the sheet's "2640 CASE" (2'-6" x 4'-0", sill 3'-0").
+17. v8 bath. The primary bath inside its walls as Option B draws it (revision_spec.BATH_*, PRIMARY_BATH_*; the owner:
+    "use the design in the optionB pdf"). bath_window (6): W13 is one fixed window over the tub, 4'-0" x 3'-0" at a
+    4'-0" sill (z 19.478..23.478), built like the shell's windows of that wall; the sixth round's tall window is
+    closed, the wall solid and stuccoed there; the shower niche is a recess in the west wall now.
+    primary_bath_skylight (9): W20 is removed; nothing is cut, the ceiling and the roof plane stay whole.
+    primary_bath_fit_out: the bath's floor slab follows the room 2'-3" north; the room (9'-6" x 9'-5") is fitted
+    out by bl/zones/baths_primary.build_room: freestanding tub in the north-west corner, shower in the south-west
+    corner, vanity, stone and beam on the east wall, toilet in the south-east corner.
+
 Repairs to the conversion run first: ceiling_seam and floor_seam close seams the slab warp opened; floor_overlap
 and ceiling_overlap end two slabs on one line where they overlapped in one plane (coplanar faces of two objects
 shade each other: a dark stripe on the floor across Bedroom 4 and the foyer, a dark rectangle on the foyer's
@@ -694,168 +710,93 @@ def _copy(ob, name):
     return c
 
 
-def bath_door(ctx):
-    """Sixth round (2026-11-20): the primary bath's door D08 at the architect's position (sheet SKA002;
-    revision_spec.BATH_DOOR_*). The shell builds the concept opening at x 5.914..8.516 with a leaf hinged on its east
-    jamb; the sheet has the opening hard against the bath's east wall, x 6.89..9.45.
+def bath_window(ctx):
+    """v8 bath. Ninth round (2026-11-29), the owner: "use the design in the optionB pdf". The primary bath's west
+    wall as Option B draws it (sheet SKA005 / SKA006; revision_spec.BATH_WIN_Z, BATH_WIN_Y):
 
-    * walls: the wall west of the opening (shell piece 1885) is carried east to the new west jamb, the header (1903)
-      is put over the new opening and the wall east of it (1845, which runs on as the shared bath's north wall) starts
-      at the new east jamb; all three are interior on every face, so every face gets the interior paint (the shell
-      gives the jamb ends exterior stucco);
-    * the shower niche (revision_spec.BATH_NICHE): a real recess in that wall's bath face. The wall is split around
-      it like the laundry closet's outlet box: west of it, east of it, below, above, and a 0.11 ft back toward the
-      walk-in closet (copies of the wall: same paint, same `scene_index`);
-    * the door like the house's other interior doors: painted jamb liners and head trim (proud of the vestibule face
-      like the house's casing, and of the bath's wainscot on the bath face), an oak saddle between the vestibule's oak
-      and the bath's stone floor, a flush slab leaf hinged on the EAST jamb and standing open at 90 degrees along the
-      bath's east wall (revision_spec.bath_door_leaf), three black butt hinges, a lever handle on each face;
-    * baseboards: the two runs on the vestibule face are cut / carried to the new liners, the bath-face run east of
-      the door is cut at the liner (the bath's own finish covers the bath face);
-    * the old leaf, its handle and the primary-suite zone's paint skins in the old jambs ('ps D08 ...') go: the
-      liners do their job at the new place."""
-    from . import laundry
+    * W13 is ONE window over the freestanding tub and centred on it, 4'-0" wide x 3'-0" high, sill 4'-0", head 7'-0",
+      one fixed lite of clear glass. It is built like the shell's own windows of this wall (the bedroom's W14 / W15):
+      painted jamb, head and sill liners through the wall, a white stone sill that projects into the room, a slim
+      sash and the pane; bl/revisions.white_windows makes the sash white and lays out the grid bars.
+    * The sixth round's tall window (z 22.89..25.89, 2'-0" sill to the ceiling) is CLOSED: none of its pieces is
+      built, and the wall is solid there, painted inside and stuccoed outside like the wall beside it.
+    * The wall pieces: the walk-in closet's west wall (shell 1833), which ran to z 21.015, ends on the new north
+      jamb; the "north solid" (3165) becomes the wall under the sill; a copy of it is the header over the head; the
+      "south solid" (3166) starts on the new south jamb. The concept window (sill 5'-0", head 7'-0") goes as before.
+    * The shower niche (revision_spec.BATH_SHOWER_NICHE): a real recess in the bath face of this wall, inside the
+      shower in the south-west corner. The south solid is split around it like the sixth round's niche in the old
+      north wall: north of it (the piece that keeps the name), south of it, below, above, and a 0.2 ft back toward
+      the side yard (copies: same paint inside, same stucco outside, same `scene_index`).
+
+    The room's finish (the shower's tile and the niche's lining, the tile base) is built by the baths zone after the
+    warp, from the same numbers (bl/zones/baths_primary.py)."""
     from . import revision_spec as S
-    d0, d1 = S.BATH_DOOR_X
-    o0, o1 = S.BATH_DOOR_OLD_X
-    zn, zs = S.PRIMARY_BATH_NORTH_WALL_Z
-    head, ln = S.BATH_DOOR_HEAD, S.BATH_DOOR_LINER
-    pn, pb = S.BATH_DOOR_LINER_PROUD
-    c = COLL_OPEN
-    out = {}
+    z0, z1 = S.BATH_WIN_Z
+    s, h = S.BATH_WIN_Y
+    gone = remove(find(r'Primary bathroom west wall — (below|above) privacy window|Primary bathroom privacy-window|'
+                       r'Primary bathroom operable awning|Primary bathroom obscured privacy glazing'))
+    gone += remove(find(r'Painted skirting — Primary bathroom west wall — below'))
 
     def shell_one(pat):
         obs = [o for o in find(pat, COLL_SHELL) if o.type == 'MESH' and len(o.data.vertices) == 8]
         if len(obs) != 1:
             raise RuntimeError(f'{pat!r}: {len(obs)} shell pieces, expected 1')
         return obs[0]
-    west, hdr = shell_one(r'^\d+ Ensuite north / closet south$'), shell_one(r'^\d+ Ensuite entry$')
-    east = shell_one(r'^\d+ Shared bathroom north / walk-in south$')
-    wb, hb, eb = bbox(west), bbox(hdr), bbox(east)
-    off = max(abs(wb[1] - o0), abs(hb[0] - o0), abs(hb[1] - o1), abs(eb[0] - o1), abs(wb[4] - zn), abs(wb[5] - zs),
-              abs(eb[4] - zn), abs(eb[5] - zs))
-    if off > 0.02:
-        raise RuntimeError(f'the door wall is not where the spec expects it: {[round(float(v), 3) for v in wb + hb + eb]}')
-    move_face(west, 'x', wb[1], d0)
-    move_face(east, 'x', eb[0], d1)
-    _reshape(hdr, d0, d1, head, hb[3], hb[4], hb[5])
-    for ob in (west, hdr, east):
-        _paint_all(ob)
-    out['opening x'] = [(round(float(wb[1]), 3), round(float(eb[0]), 3)), (d0, d1)]
+    closet = shell_one(r'^\d+ Walk-in closet — west wall$')
+    north = shell_one(r'^\d+ Primary bathroom west wall — north solid$')
+    south = shell_one(r'^\d+ Primary bathroom west wall — south solid$')
+    cb, nb, sb = bbox(closet), bbox(north), bbox(south)
+    if abs(cb[5] - nb[4]) > 0.02 or not (cb[4] < z0 < cb[5]) or not (nb[5] - 0.02 < z1 < sb[5]) \
+            or max(abs(cb[0] - nb[0]), abs(cb[1] - nb[1]), abs(sb[0] - nb[0]), abs(sb[1] - nb[1])) > 0.01:
+        raise RuntimeError(f'the west wall is not where the spec expects it: {[round(float(v), 3) for v in cb + nb + sb]}')
+    was = {'closet wall z1': round(float(cb[5]), 3), 'north solid z': (round(float(nb[4]), 3), round(float(nb[5]), 3)),
+           'south solid z0': round(float(sb[4]), 3)}
+    x0, x1 = nb[0], nb[1]
+    move_face(closet, 'z', cb[5], z0)                    # the closet's west wall ends on the window's north jamb
+    move_face(south, 'z', sb[4], z1)                     # the south solid starts on its south jamb
+    _reshape(north, x0, x1, 0.0, s, z0, z1)              # the wall under the sill
+    _like(north, 'Primary bathroom west wall — above the tub window', x0, x1, h, nb[3], z0, z1)
 
-    # ---- the shower niche: a recess in the bath face of the wall west of the door
-    nx0, nx1, ny0, ny1, dep = S.BATH_NICHE
-    wb = bbox(west)
-    if wb[0] < nx0 - 0.3 and wb[1] > nx1 + 0.3 and wb[5] - wb[4] > dep + 0.05:
-        nm = 'Ensuite north / closet south'
-        _like(west, f'{nm} (east of the shower niche)', nx1, wb[1], wb[2], wb[3], wb[4], wb[5])
-        _like(west, f'{nm} (below the shower niche)', nx0, nx1, wb[2], ny0, wb[4], wb[5])
-        _like(west, f'{nm} (above the shower niche)', nx0, nx1, ny1, wb[3], wb[4], wb[5])
-        _like(west, f'{nm} (behind the shower niche)', nx0, nx1, ny0, ny1, wb[4], wb[5] - dep)
-        move_face(west, 'x', wb[1], nx0)
-        out['niche'] = [nx0, nx1, ny0, ny1, round(wb[5] - dep, 3)]
+    # ---- the shower niche: a recess in the bath face of the south solid
+    nz0, nz1, ny0, ny1, dep = S.BATH_SHOWER_NICHE
+    sb = bbox(south)
+    out = {'removed': gone, 'opening z': (z0, z1), 'sill, head': (s, h), 'was': was}
+    if sb[4] < nz0 - 0.3 and sb[5] > nz1 + 0.3 and sb[1] - sb[0] > dep + 0.15:
+        nm = 'Primary bathroom west wall — south solid'
+        _like(south, f'{nm} (south of the shower niche)', sb[0], sb[1], sb[2], sb[3], nz1, sb[5])
+        _like(south, f'{nm} (below the shower niche)', sb[0], sb[1], sb[2], ny0, nz0, nz1)
+        _like(south, f'{nm} (above the shower niche)', sb[0], sb[1], ny1, sb[3], nz0, nz1)
+        _like(south, f'{nm} (behind the shower niche)', sb[0], sb[1] - dep, ny0, ny1, nz0, nz1)
+        move_face(south, 'z', sb[5], nz0)
+        out['niche'] = [nz0, nz1, ny0, ny1, round(float(sb[1] - dep), 3)]
     else:
         out['niche'] = 'FAILED: the wall does not take the niche'
 
-    # ---- the old door and the paint skins in its jambs
-    out['removed'] = remove(find(r'^\d+ Primary bathroom privacy door', COLL_OPEN)) + remove(find(r'^ps D08 '))
-
-    # ---- baseboards on the wall's two faces (shell pieces named "skirting")
-    def runs(face_z):
-        return [o for o in find(r'^\d+ Painted skirting — (Ensuite north / closet south|Shared bathroom north / walk-in sou)',
-                                COLL_SHELL) if o.type == 'MESH' and abs((bbox(o)[4] + bbox(o)[5]) / 2 - face_z) < 0.08]
-    sk = {}
-    for side, face_z in (('vestibule', zn), ('bath', zs)):
-        for ob in runs(face_z):
-            b = bbox(ob)
-            if b[1] < (d0 + d1) / 2:                     # the run west of the door: up to the west liner
-                if side == 'vestibule' and abs(b[1] - (d0 - ln)) > 0.005:
-                    move_face(ob, 'x', b[1], d0 - ln)
-            elif b[0] < d1 + ln - 0.005:                 # the run east of it: from the east liner
-                move_face(ob, 'x', b[0], d1 + ln)
-            sk[side + ' ' + re.sub(r'^\d+ ', '', ob.name)[-24:]] = [round(float(v), 3) for v in bbox(ob)[:2]]
-    out['baseboards'] = sk
-
-    # ---- liners, head trim, saddle
-    box(ctx, 'Primary bath door jamb W', d0 - ln, d0 + ln, 0.0, head - 0.08, zn - pn, zs + pb, 'paint_trim', c)
-    box(ctx, 'Primary bath door jamb E', d1 - ln, d1 + ln, 0.0, head - 0.08, zn - pn, zs + pb, 'paint_trim', c)
-    box(ctx, 'Primary bath door head trim', d0 - ln, d1 + ln, head - 0.08, head + 0.06, zn - pn, zs + pb, 'paint_trim', c)
-    sd = box(ctx, 'Primary bath door saddle', d0 + ln, d1 - ln, -0.005, S.BATH_DOOR_SADDLE_Y, zn - pn, zs + pb,
-             'white_oak_veneer', c)
-    ctx.add_bevel(sd, 0.012, 2)
-
-    # ---- the leaf, open against the east wall, and its hardware
-    leaf = S.bath_door_leaf()
-    ctx.box_c(leaf['name'], leaf['center'], leaf['size'], leaf['rot'], 'door_slab', c, bevel=0.006, segments=2)
-    kit = laundry.Kit(ctx, c, None)
-    (ox, oz), (ax, az), (tx, tz) = leaf['corner'], leaf['along'], leaf['through']
-    px, pz = leaf['pivot']
-    w, _, th = leaf['size']
-
-    def pt(u, y, v):                                     # u along the leaf from its hinge edge, v through it from its bath face
-        return (ox + ax * u + tx * v, y, oz + az * u + tz * v)
-    r, hh = 0.021, 0.146                                 # 1/2 in barrels, 3 1/2 in high, on the pin axis
-    for i, yh in enumerate(S.BATH_DOOR_HINGE_Y):
-        kit.cyl(f'Primary bath door hinge {i}', (px, yh - hh, pz), (px, yh + hh, pz), r, 'black_metal', 20)
-        for k, ya in enumerate((yh - hh - 0.02, yh + hh)):
-            kit.cyl(f'Primary bath door hinge {i} tip {k}', (px, ya, pz), (px, ya + 0.02, pz), r * 0.7, 'black_metal', 16)
-    inset, yl = S.BATH_DOOR_LEVER
-    ul = w - inset
-    for tag, v0, sg in (('bath', 0.0, -1.0), ('room', th, 1.0)):       # one lever on each face, pointing to the hinge
-        kit.cyl(f'Primary bath door lever {tag} rose', pt(ul, yl, v0), pt(ul, yl, v0 + sg * 0.02), 0.085, 'black_metal', 32)
-        kit.cyl(f'Primary bath door lever {tag} neck', pt(ul, yl, v0), pt(ul, yl, v0 + sg * 0.17), 0.03, 'black_metal', 20)
-        kit.cyl(f'Primary bath door lever {tag} bar', pt(ul + 0.02, yl, v0 + sg * 0.15), pt(ul - 0.38, yl, v0 + sg * 0.15),
-                0.024, 'black_metal', 20)
-    out['leaf'] = [round(float(v), 3) for v in leaf['aabb']]
-    return out
-
-
-def bath_window(ctx):
-    """Primary bath west window W13: clear glass from a 2'-0" sill (TALL_SILL, third round) to the 8 ft ceiling with a
-    transom at 6 ft. Sixth round: at the architect's position (revision_spec.BATH_WIN_Z, 3'-0" wide) and with a mullion
-    on the shower's south glass line (BATH_WIN_MULLION_Z): the north lite is inside the shower, the south lite in the
-    room. The concept window (sill 5'-0", head 7'-0") goes; the solid walls north and south of it end on the new
-    jambs, and the wall below the sill is a copy of the neighbouring wall (paint inside, stucco outside), so nothing
-    of the old opening is left inside or outside.
-
-    The room's finish around the opening (shower tile and tiled reveal, the shower lite's stone sill, wainscot and
-    plaster, the dry lite's oak stool and roman shade, the post that carries the shower glass on the mullion) is
-    built by the baths zone after the warp, from the same numbers (bl/zones/baths_primary.py)."""
-    from .revision_spec import BATH_WIN_MULLION_Z, BATH_WIN_TRANSOM_Y
-    z0, z1 = BATH_WIN_Z
-    zm, yt = BATH_WIN_MULLION_Z, BATH_WIN_TRANSOM_Y
-    s = TALL_SILL
-    gone = remove(find(r'Primary bathroom west wall — (below|above) privacy window|Primary bathroom privacy-window|'
-                       r'Primary bathroom operable awning|Primary bathroom obscured privacy glazing'))
-    gone += remove(find(r'Painted skirting — Primary bathroom west wall — below'))
-    north = [o for o in find(r'^\d+ Primary bathroom west wall — north solid$', COLL_SHELL) if o.type == 'MESH']
-    south = [o for o in find(r'^\d+ Primary bathroom west wall — south solid$', COLL_SHELL) if o.type == 'MESH']
-    if len(north) != 1 or len(south) != 1:
-        raise RuntimeError(f'west wall solids not found ({len(north)}, {len(south)})')
-    nb, sb = bbox(north[0]), bbox(south[0])
-    was = (round(float(nb[5]), 3), round(float(sb[4]), 3))
-    move_face(north[0], 'z', nb[5], z0)                  # the concept jambs (22.20 / 24.89 on the plan) -> the new jambs
-    move_face(south[0], 'z', sb[4], z1)
-    nb = bbox(north[0])
-    # the wall below the sill: a copy of the north solid stretched across the opening, up to the sill
-    _like(north[0], 'Primary bathroom west wall — below tall window', nb[0], nb[1], nb[2], s, z0, z1)
-    xc, fd, fw, mw = 0.0, 0.22, 0.12, 0.10
+    # ---- the window, in the manner of the shell's windows of this wall (W14 / W15)
     c = COLL_OPEN
-    box(ctx, 'Primary bath tall window head', xc - fd / 2, xc + fd / 2, 8.0 - fw, 8.0, z0, z1, 'black_aluminum', c)
-    box(ctx, 'Primary bath tall window sill', xc - fd / 2, xc + fd / 2, s, s + 0.08, z0, z1, 'black_aluminum', c)
-    box(ctx, 'Primary bath tall window jamb N', xc - fd / 2, xc + fd / 2, s, 8.0, z0, z0 + fw, 'black_aluminum', c)
-    box(ctx, 'Primary bath tall window jamb S', xc - fd / 2, xc + fd / 2, s, 8.0, z1 - fw, z1, 'black_aluminum', c)
-    box(ctx, 'Primary bath tall window mullion', xc - fd / 2, xc + fd / 2, s + 0.08, 8.0 - fw, zm - mw / 2, zm + mw / 2,
-        'black_aluminum', c)
-    # clear glass: the side yard outside is fenced (6'-2") and screened by an evergreen (exterior_plants)
-    lites = {}
-    for tag, a, b in (('north', z0 + fw, zm - mw / 2), ('south', zm + mw / 2, z1 - fw)):
-        box(ctx, f'Primary bath tall window {tag} transom', xc - fd / 2, xc + fd / 2, yt, yt + 0.1, a, b, 'black_aluminum', c)
-        for part, y0, y1 in (('lower', s + 0.08, yt), ('upper', yt + 0.1, 8.0 - fw)):
-            g = box(ctx, f'Primary bath tall window {tag} {part} glass', xc - 0.015, xc + 0.015, y0, y1, a, b, 'glass_clear', c)
-            g.visible_shadow = True
-        lites[tag] = (round(a, 3), round(b, 3))
-    return {'removed': gone, 'opening z': (z0, z1), 'was': was, 'mullion z': zm, 'sill': s, 'lites': lites}
+    jw, rw = 0.09, 0.11                                  # jamb liners, head / sill liners
+    box(ctx, 'Primary bath window head liner', x0, x1, h - rw, h, z0, z1, 'paint_trim', c)
+    box(ctx, 'Primary bath window sill liner', x0, x1, s, s + rw, z0, z1, 'paint_trim', c)
+    box(ctx, 'Primary bath window jamb liner N', x0, x1, s + rw, h - rw, z0, z0 + jw, 'paint_trim', c)
+    box(ctx, 'Primary bath window jamb liner S', x0, x1, s + rw, h - rw, z1 - jw, z1, 'paint_trim', c)
+    st = box(ctx, 'Primary bath window stone sill', x0 - 0.03, x1 + 0.19, s - 0.064, s + 0.011, z0 - 0.09, z1 + 0.09,
+             'quartz_white', c)
+    ctx.add_bevel(st, 0.008, 2)
+    sx0, sx1 = -0.04, 0.07                               # the sash, as the shell's in section; unlike the shell's, its
+    # stiles run the full height and stand 0.002 inside the jamb liners, the rails lie between the stiles, and the pane
+    # ends inside all four (the shell's windows leave a 0.003 ft slit beside each stile and a hole at each corner)
+    ya, yb = s + rw - 0.005, h - rw + 0.005              # its outer edge, tucked 0.005 into the head and sill liners
+    za, zb = z0 + jw - 0.002, z1 - jw + 0.002
+    sw = 0.064                                           # stiles
+    box(ctx, 'Primary bath window sash N', sx0, sx1, ya, yb, za, za + sw, 'black_aluminum', c)
+    box(ctx, 'Primary bath window sash S', sx0, sx1, ya, yb, zb - sw, zb, 'black_aluminum', c)
+    box(ctx, 'Primary bath window sash bottom', sx0, sx1, ya, ya + 0.075, za + sw, zb - sw, 'black_aluminum', c)
+    box(ctx, 'Primary bath window sash top', sx0, sx1, yb - 0.075, yb, za + sw, zb - sw, 'black_aluminum', c)
+    g = box(ctx, 'W13 glass', -0.042, -0.007, ya + 0.07, yb - 0.07, za + sw - 0.005, zb - sw + 0.005, 'glass_clear', c)
+    g.visible_shadow = True
+    bpy.context.view_layer.update()
+    out['glass'] = [round(float(v), 3) for v in bbox(g)]
+    return out
 
 
 def kitchen_skylight(ctx):
@@ -874,20 +815,39 @@ def foyer_skylights(ctx):
 
 
 def primary_bath_skylight(ctx):
-    """Skylight W20 over the primary bath's shower (revision_spec.PRIMARY_BATH_SKY). Sixth round: it moved with the
-    shower into the room's north-west corner; the opening is cut into the shell as built, so nothing is left where it
-    was."""
-    return skylight(ctx, 'Primary bath skylight', *PRIMARY_BATH_SKY, r'ceiling')
+    """v8 bath. Ninth round (2026-11-29): Option B draws no skylight in the primary bath and the owner said "use the
+    design in the optionB pdf", so W20 (second round: "over the shower"; sixth round: moved with the shower) is
+    REMOVED. A skylight is cut into the shell as built, so not cutting leaves the ceiling slab and the west roof
+    plane whole: no well, no curb, no frame, no glass, nothing to patch. This checks that."""
+    left = find(r'^Primary bath skylight')
+    if PRIMARY_BATH_SKY is not None or left:
+        raise RuntimeError(f'the primary bath skylight is still there: {PRIMARY_BATH_SKY}, {[o.name for o in left][:3]}')
+    from . import revision_spec as S
+    x0, x1, z0, z1 = S.PRIMARY_BATH_SKY_OLD
+    xc, zc = (x0 + x1) / 2, (z0 + z1) / 2
+    return {'removed': 'W20 (Option B draws none)', 'ceiling over its place': round(float(ceiling_y(xc, zc)), 3),
+            'roof over its place': round(float(roof_y(xc, zc) or 0.0), 3)}
 
 
 def primary_bath_fit_out(ctx):
-    """Sixth round (2026-11-20): the primary bath is laid out on the architect's sheet (revision_spec.BATH_*) and
-    fitted out here, after the warp and in plan feet, by the baths zone (bl/zones/baths_primary.build_room): wall and
-    ceiling finishes, the shower, the vanity wall, the toilet, fixtures, lights. It runs after bath_door, bath_window
-    and primary_bath_skylight, which prepare the walls, the window and the shaft. The shell's shower floor slab (the
-    concept's shower in the south-west corner) goes. Without the baths zone (`--zones` without it) only the slab is
-    removed."""
+    """Sixth round (2026-11-20): the primary bath is fitted out here, after the warp and in plan feet, by the baths
+    zone (bl/zones/baths_primary.build_room): wall finishes, the tub, the shower, the vanity wall, the toilet,
+    fixtures, lights. It runs after the suite's walls and doors, bath_window and primary_bath_skylight, which
+    prepare the walls and the window. The shell's shower floor slab (the concept's shower in the south-west corner)
+    goes. Without the baths zone (`--zones` without it) only the slabs are prepared.
+
+    v8 bath (ninth round, Option B): the room is 2'-3" deeper (revision_spec.PRIMARY_BATH_CLEAR, z from 18.945), so
+    the bath's floor slab is carried north to the centre line of the new closet / bath wall, on top of the oak
+    substrate that was the closet's and the vestibule's floor there; the floor finish changes under the pocket
+    door's leaf."""
+    from . import revision_spec as S
     out = {'old shower floor removed': remove(find(r'^\d+ Primary shower stone floor', COLL_SHELL))}
+    zn = S.PRIMARY_BATH_CLEAR[2] - 0.18                  # the centre line of the 0.36 ft north wall
+    for ob in find(r'^\d+ Primary ensuite porcelain floor$', COLL_SHELL):
+        b = bbox(ob)
+        if b[4] > zn + 0.01:
+            move_face(ob, 'z', b[4], zn)
+        out['floor slab z'] = (round(float(bbox(ob)[4]), 3), round(float(bbox(ob)[5]), 3))
     if bpy.data.collections.get('zone_baths_primary') is None:
         out['fit-out'] = 'baths zone not built: skipped'
         return out
@@ -1098,17 +1058,135 @@ def laundry_closet(ctx):
 
 
 def suite_rooms(ctx):
-    """Sixth round (2026-11-20), the owner: "The walk in closet in the primary bedroom is not correct, you should refer to
-    the floor plan of sizes.pdf last page for that, there should be a door since it's a small room for walk in closet".
-    The 8 ft zone between the primary bedroom and the primary bath, one open dressing area until now, is divided as
-    on sheet SKA002 (revision_spec.SUITE_*): the WALK-IN CLOSET, an enclosed room behind a new 5 in wall with a
-    sliding pocket door centred on it; the VESTIBULE, open to the bedroom (x 6.725..11.308), with the attic access
-    hatch in its ceiling; and the SUITE ENTRY (D09), a 2'-8" opening with a sliding panel on the hall side that parks
-    south of it. The geometry is in bl/zones/primary_suite_rooms.py (walls as copies of the existing wall, so they
-    bake as walls and carry the interior paint; jambs, leaves and hardware; baseboards on every new face). Runs after
-    bath_door, which carries the bath wall's vestibule-side baseboard across the place of the closet's new wall."""
+    """v8 suite. Ninth round (2026-11-29), the owner: "update the model of the house based on the optionB.pdf, you
+    should pay more attention to the primary bathroom and the walkin closet next to it" (scope: the primary suite
+    only). The suite south of the bed as the architect's Option B divides it (sizes/optionB.pdf, sheet SKA005;
+    revision_spec.SUITE_*): the bedroom is 13'-0" deep and open at full height into a 3'-2" ENTRY NOOK; the WALK-IN
+    CLOSET (7'-6" x 5'-0") is the passage to the bath, with a pocket door from the nook and a pocket door to the
+    bath in its south-east corner; the closet / bath wall stands 2'-3" north of the old bath wall and runs to the
+    hall wall; the bath's east wall runs on north to it; the SUITE ENTRY (D09) is a hinged door that opens into the
+    nook; a small HALL CLOSET with its own hinged door lies between the bath and the hall. The sixth round's
+    vestibule, the sliding panel on the hall face and the hinged bath door from the vestibule (bath_door, which
+    this replaces) are not built any more. The geometry is in bl/zones/primary_suite_rooms.py (walls as copies of
+    the existing walls, so they bake as walls and carry the interior paint; jambs, leaves and hardware; baseboards
+    on every face; the attic hatch). It runs before the bath's own revisions (bath_window,
+    primary_bath_fit_out), which build on these walls."""
     from .zones import primary_suite_rooms
     return primary_suite_rooms.build(ctx)
+
+
+def primary_bedroom_windows(ctx):
+    """v8 suite. Ninth round (2026-11-29), the owner: "use the design in the optionB pdf". The primary bedroom's
+    two west windows as Option B draws them (sheet SKA005 / SKA006, "2640 CASE"; revision_spec.SUITE_WIN_*): each
+    2'-6" wide x 4'-0" high with one sash, sill 3'-0", head 7'-0"; W15 north of the bed at z 0.694..3.194, W14 south
+    of it at z 10.257..12.757. (The shell builds W15 at z 1.107..3.937 and W14 at z 9.197..12.071, sills 2'-6".)
+
+    * walls: the eight shell pieces of the west wall between the rear wall and the closet are put on the new jambs
+      and sills (each keeps its paint inside and its cladding outside, so the old openings are closed inside and
+      outside); the two that meet south of W14 now meet on the centre line of the bedroom's new south wall; the
+      shell's baseboard pieces follow their walls;
+    * the shell's two windows go, and both are built new and alike, in the manner of the shell's W14 (which the
+      bath's W13 follows too): painted jamb, head and sill liners through the wall, a white stone sill that projects
+      into the room and a little outside, a slim sash and one pane, plus a casement's folding operator on the sill
+      liner and a lock on the free stile. The sash carries the frame material, so bl/revisions.white_windows makes it
+      white and lays out the grid bars.
+    The roller shades are the zone's (bl/zones/primary_suite.build_shades), fitted to the same numbers."""
+    from . import revision_spec as RS
+    s, h = RS.SUITE_WIN_Y
+    so, ho = RS.SUITE_WIN_OLD_Y
+    (n0, n1), (s0, s1) = RS.SUITE_WIN_Z['W15'], RS.SUITE_WIN_Z['W14']
+    (p0, p1), (q0, q1) = RS.SUITE_WIN_OLD_Z['W15'], RS.SUITE_WIN_OLD_Z['W14']
+    mid = (RS.SUITE_NORTH_WALL_Z[0] + RS.SUITE_NORTH_WALL_Z[1]) / 2
+
+    def piece(pat, pick=lambda b: True, what=COLL_SHELL):
+        obs = [o for o in find(pat, what) if o.type == 'MESH' and len(o.data.vertices) == 8 and pick(bbox(o))]
+        if len(obs) != 1:
+            raise RuntimeError(f'{pat!r}: {len(obs)} shell pieces, expected 1')
+        return obs[0]
+
+    def fit(ob, was, now):
+        """Put a wall piece on (y0, y1, z0, z1) = now; None keeps a side. It must stand at `was` (None: not checked)."""
+        b = bbox(ob)
+        if any(w is not None and abs(b[2 + i] - w) > 0.02 for i, w in enumerate(was)):
+            raise RuntimeError(f'{ob.name!r} is not where the spec expects it: {[round(float(v), 3) for v in b]}')
+        _reshape(ob, b[0], b[1], *[b[2 + i] if v is None else v for i, v in enumerate(now)])
+        return ob
+    w = r'^\d+ Primary — west wall$'
+    walls = [fit(piece(w, lambda b: b[3] - b[2] > 7.5), (None, None, None, p0), (None, None, None, n0)),
+             fit(piece(w, lambda b: b[3] < so + 0.1), (0.0, so, p0, p1), (None, s, n0, n1)),
+             fit(piece(w, lambda b: b[2] > ho - 0.1), (ho, None, p0, p1), (h, None, n0, n1)),
+             fit(piece(r'^\d+ Primary west wall — north of added window$'), (None, None, p1, q0), (None, None, n1, s0)),
+             fit(piece(r'^\d+ Primary west wall — added window sill wall$'), (0.0, so, q0, q1), (None, s, s0, s1)),
+             fit(piece(r'^\d+ Primary west wall — added window header$'), (ho, None, q0, q1), (h, None, s0, s1))]
+    south = piece(r'^\d+ Primary west wall — south of added window$')
+    closet = piece(r'^\d+ Walk-in closet — west wall$')
+    joint = bbox(south)[5]
+    if abs(bbox(closet)[4] - joint) > 0.02 or not (s1 < mid):
+        raise RuntimeError(f'the west wall south of W14 is not where the spec expects it: joint z {joint:.3f}')
+    fit(south, (None, None, q1, joint), (None, None, s1, mid))
+    if move_face(closet, 'z', bbox(closet)[4], mid) != 4:
+        raise RuntimeError("the closet's west wall: its north end did not move")
+    x0, x1 = bbox(walls[0])[:2]
+    # the shell's baseboard pieces follow their wall pieces.
+    # v8 integrate: each piece now runs exactly to the joint of its wall piece, so the five pieces are one unbroken
+    # baseboard. (The shell stops every piece 0.016 ft short of each end of its wall piece, which leaves a 3/8 in slot
+    # in the baseboard's upper band at every joint. With the sixth round's windows three of the four slots lay behind
+    # the bed and the nightstands and one showed, at z 12.07; with Option B's jambs two showed, at z 0.69 beside the
+    # rear wall and at z 12.76 beside the new south wall.)
+    sk = r'^\d+ Painted skirting — Primary '
+    runs = 0
+    for pat, pick, a, b in ((sk + r'— west wall$', lambda bb: bb[4] < p0 - 0.5, None, n0),
+                            (sk + r'— west wall$', lambda bb: bb[4] > p0, n0, n1),
+                            (sk + r'west wall — north of added w', None, n1, s0),
+                            (sk + r'west wall — added window sil', None, s0, s1),
+                            (sk + r'west wall — south of added w', None, s1, RS.SUITE_NORTH_WALL_Z[0] - 0.043)):
+        ob = piece(pat, pick or (lambda bb: True))
+        fit(ob, (None,) * 4, (None, None, a, b))
+        runs += 1
+    c = COLL_OPEN
+    gone = remove(find(w, c)) + remove(find(r'^\d+ Primary existing west window — deep painted sill', c)) \
+        + remove(find(r'^\d+ Primary added west window — ', c))
+    jw, rw = RS.SUITE_WIN_LINERS
+    sx0, sx1 = RS.SUITE_WIN_SASH_X
+    st, rl = RS.SUITE_WIN_SASH
+    gx0, gx1 = RS.SUITE_WIN_GLASS_X
+    white = ctx.mat(RS.WINDOW_WHITE)
+    out = {'sill, head': (s, h), 'wall pieces': len(walls) + 2, 'baseboard pieces': runs, 'old window parts removed': gone,
+           'wall joint south of W14 z': [round(float(joint), 3), round(mid, 3)]}
+    for tag, (z0, z1) in sorted(RS.SUITE_WIN_Z.items()):
+        nm = f'Primary bedroom window {tag}'
+        box(ctx, f'{nm} head liner', x0, x1, h - rw, h, z0, z1, 'paint_trim', c)
+        box(ctx, f'{nm} sill liner', x0, x1, s, s + rw, z0, z1, 'paint_trim', c)
+        box(ctx, f'{nm} jamb liner N', x0, x1, s + rw, h - rw, z0, z0 + jw, 'paint_trim', c)
+        box(ctx, f'{nm} jamb liner S', x0, x1, s + rw, h - rw, z1 - jw, z1, 'paint_trim', c)
+        sill = box(ctx, f'{nm} stone sill', x0 - 0.03, x1 + 0.19, s - 0.064, s + 0.011, z0 - 0.09, z1 + 0.09, 'quartz_white', c)
+        ctx.add_bevel(sill, 0.008, 2)
+        ya, yb = s + rw - 0.005, h - rw + 0.005          # the sash's outer edge, tucked 0.005 into the liners
+        za, zb = z0 + jw + 0.003, z1 - jw - 0.003
+        box(ctx, f'{nm} sash stile N', sx0, sx1, ya + 0.02, yb - 0.02, za, za + st, 'black_aluminum', c)
+        box(ctx, f'{nm} sash stile S', sx0, sx1, ya + 0.02, yb - 0.02, zb - st, zb, 'black_aluminum', c)
+        box(ctx, f'{nm} sash rail bottom', sx0, sx1, ya, ya + rl, za + 0.009, zb - 0.009, 'black_aluminum', c)
+        box(ctx, f'{nm} sash rail top', sx0, sx1, yb - rl, yb, za + 0.009, zb - 0.009, 'black_aluminum', c)
+        g = box(ctx, f'{tag} glass', gx0, gx1, ya + rl - 0.005, yb - rl + 0.005, za + st - 0.002, zb - st + 0.002, 'glass_clear', c)
+        g.visible_shadow = True
+        # a casement's hardware, in the frames' white: the folding operator on the sill liner, the lock on the free stile
+        zm = (z0 + z1) / 2
+        for part, b in (('operator base', (sx1, sx1 + 0.045, s + rw, s + rw + 0.05, zm - 0.13, zm + 0.13)),
+                        ('operator crank', (sx1 + 0.045, sx1 + 0.062, s + rw + 0.014, s + rw + 0.036, zm - 0.03, zm + 0.19)),
+                        ('operator knob', (sx1 + 0.062, sx1 + 0.092, s + rw + 0.008, s + rw + 0.042, zm + 0.15, zm + 0.19))):
+            hw = box(ctx, f'{nm} casement {part}', *b, None, c)
+            hw.data.materials.append(white)
+            ctx.add_bevel(hw, 0.006, 2)
+        zl = (zb - st / 2) if RS.SUITE_WIN_HINGE[tag] == 'north' else (za + st / 2)
+        ym = (s + h) / 2 - 0.45
+        for part, b in (('lock plate', (sx1, sx1 + 0.012, ym - 0.11, ym + 0.11, zl - 0.021, zl + 0.021)),
+                        ('lock lever', (sx1 + 0.012, sx1 + 0.04, ym - 0.02, ym + 0.13, zl - 0.013, zl + 0.013))):
+            hw = box(ctx, f'{nm} casement {part}', *b, None, c)
+            hw.data.materials.append(white)
+            ctx.add_bevel(hw, 0.005, 2)
+        bpy.context.view_layer.update()
+        out[tag] = {'opening z': (z0, z1), 'glass': [round(float(v), 3) for v in bbox(g)], 'hinge stile': RS.SUITE_WIN_HINGE[tag]}
+    return out
 
 
 def suite_fit_out(ctx):
@@ -1651,9 +1729,10 @@ def apply(ctx):
     res = {}
     for f in (ceiling_seam, ceiling_overlap, floor_seam, floor_overlap, foyer_corner, bedroom4_flat, bay_to_floor, primary_slider,
               bedroom2_tall_window, bedroom3_bath_window,
-              bath_door, bath_window, kitchen_skylight, foyer_skylights, primary_bath_skylight, entry_vault_closure,
+              suite_rooms, primary_bedroom_windows,    # v8 suite: the suite's walls, doors and bedroom windows first
+              bath_window, kitchen_skylight, foyer_skylights, primary_bath_skylight, entry_vault_closure,
               laundry_closet,
-              suite_rooms, suite_fit_out,
+              suite_fit_out,
               primary_bath_fit_out,
               floor_gaps, skirting_trim,
               white_windows):

@@ -222,10 +222,10 @@ const levelSpots = (s, room) => s.page.evaluate((b) => {
   return { box: box.map(Math.round), spots: out.sort((p, q) => p.off - q.off) };
 }, room.bounds);
 
-// A room nobody can stand in (the laundry closet behind its doors, a reach-in closet) is seen from the
-// sweep in front of it, and its rectangle may lie inside another room's: the laundry closet is cut out
-// of Bedroom 4. A click on it is a click on the smallest room there, not on the room around it, and the
-// visitor arrives looking at what they clicked.
+// A room nobody can stand in (the laundry closet behind its doors, a reach-in closet, the hall closet of
+// the owner's ninth round) is seen from the sweep in front of it, and its rectangle may lie inside
+// another room's: the laundry closet is cut out of Bedroom 4. A click on it is a click on the smallest
+// room there, not on the room around it, and the visitor arrives looking at what they clicked.
 test('a click on a room nobody can stand in enters on the sweep in front of it, looking at the room', { timeout: 240000 }, async (s) => {
   await s.open();
   const tour = await s.tour(), all = byId(tour.sweeps);
@@ -243,7 +243,8 @@ test('a click on a room nobody can stand in enters on the sweep in front of it, 
   const done = [];
   for (const m of ['floorplan', 'dollhouse']) {
     for (const room of rooms) {
-      const sw = all.get(room.sweep), named = room.tag === 'M13';        // the laundry closet: it has to work there
+      // the laundry closet: it has to work there, in both views; the hall closet (M15, 1'-3" wide): on the floor plan
+      const sw = all.get(room.sweep), named = room.tag === 'M13' || (room.tag === 'M15' && m === 'floorplan');
       await s.press(s.testid('btn-' + m));
       await mode(s, m);
       await s.waitFor((m) => { const x = window.TOUR.getState()[m]; return !!x && !x.flight; }, { what: 'the ' + m + ' view to stand still' }, m);
@@ -284,11 +285,12 @@ test('a click on a room nobody can stand in enters on the sweep in front of it, 
 
 // A measured room (one with a tag) is bounded by its own walls, so a click on its floor enters one of
 // its own sweeps. That holds right beside the dot of a sweep that stands in the room next door: the
-// floor of the primary bathroom just inside its door is a foot from the vestibule's sweep, which used
-// to catch the click. The walk-in closet (M05) and the vestibule (M14) of the owner's sixth round stand
-// side by side where one open dressing area was: a click in each enters that room, and one in the
-// primary bathroom the bathroom.
-test('a click in a walled room enters that room: the walk-in closet, the vestibule, the primary bathroom', { timeout: 300000 }, async (s) => {
+// floor of Bedroom 3 in front of its compact closet is a foot from the closet's sweep, which used to
+// catch the click (as the vestibule's sweep did beside the primary bathroom's old door). The walk-in
+// closet (M05) and the entry nook (M14) of the primary suite stand side by side, the bathroom south of
+// the closet (the architect's Option B, owner's ninth round): a click in each of the three enters that
+// room.
+test('a click in a walled room enters that room: the walk-in closet, the entry nook, the primary bathroom', { timeout: 300000 }, async (s) => {
   await s.open();
   const tour = await s.tour();
   const size = (r) => (r.bounds[2] - r.bounds[0]) * (r.bounds[3] - r.bounds[1]);
@@ -296,9 +298,9 @@ test('a click in a walled room enters that room: the walk-in closet, the vestibu
   const roomAt = (x, z) => tour.rooms.filter((r) => holds(r, x, z)).sort((a, b) => size(a) - size(b))[0] || null;
   const stands = (x) => (x.outdoor ? null : roomAt(x.p[0], x.p[2]));
   const mine = (room) => tour.sweeps.filter((x) => x.room === room.id || stands(x) === room);          // the sweeps of a room
-  const closet = tour.rooms.find((r) => r.tag === 'M05'), vestibule = tour.rooms.find((r) => r.tag === 'M14'), bath = tour.rooms.find((r) => /^primary bathroom$/i.test(r.label));
-  assert.ok(closet && vestibule && bath, 'tour.json has the walk-in closet (M05), the vestibule (M14) and the primary bathroom');
-  for (const r of [closet, vestibule, bath]) assert.ok(tour.sweeps.some((x) => stands(x) === r), 'a sweep stands in the ' + r.label);
+  const closet = tour.rooms.find((r) => r.tag === 'M05'), nook = tour.rooms.find((r) => r.tag === 'M14'), bath = tour.rooms.find((r) => /^primary bathroom$/i.test(r.label));
+  assert.ok(closet && nook && bath, 'tour.json has the walk-in closet (M05), the entry nook (M14) and the primary bathroom');
+  for (const r of [closet, nook, bath]) assert.ok(tour.sweeps.some((x) => stands(x) === r), 'a sweep stands in the ' + r.label);
   const walled = tour.rooms.filter((r) => r.tag && mine(r).length);
   // Plan points to try in a room. "beside": 0.15 ft inside the room at the place nearest to the dot of a
   // sweep that stands in another room, when that is beside the dot (0.8 to 1.5 ft from its middle), not
@@ -313,6 +315,16 @@ test('a click in a walled room enters that room: the walk-in closet, the vestibu
     }
     for (const fx of [0.25, 0.75]) for (const fz of [0.25, 0.75]) {
       const x = b[0] + (b[2] - b[0]) * fx, z = b[1] + (b[3] - b[1]) * fz;
+      if (roomAt(x, z) === room && !tour.sweeps.some((o) => !mine(room).includes(o) && Math.hypot(o.p[0] - x, o.p[2] - z) < 1.6)) out.push({ x, z });
+    }
+    return out;
+  };
+  // A finer grid of the room, for one whose quarter points all lie under its furniture or its name (the
+  // walk-in closet of the ninth round is 5 ft deep with hanging on two walls and its name across the middle).
+  const grid = (room) => {
+    const b = room.bounds, out = [];
+    for (let i = 1; i < 10; i++) for (let j = 1; j < 10; j++) {
+      const x = b[0] + (b[2] - b[0]) * i / 10, z = b[1] + (b[3] - b[1]) * j / 10;
       if (roomAt(x, z) === room && !tour.sweeps.some((o) => !mine(room).includes(o) && Math.hypot(o.p[0] - x, o.p[2] - z) < 1.6)) out.push({ x, z });
     }
     return out;
@@ -343,32 +355,40 @@ test('a click in a walled room enters that room: the walk-in closet, the vestibu
   await still('floorplan');
   const wrong = [], beside = [];
   let tried = 0;
+  const bare = [];
   for (const room of walled) {
     const own = mine(room).map((x) => x.id);
-    for (const pt of points(room)) {
+    let here = 0;
+    const tryAt = async (pt) => {
       const at = await onPlan(pt);
-      if (!at) continue;
+      if (!at) return;
       const hover = await hoverAt('floorplan', at.x, at.y);
       tried++;
+      here++;
       if (pt.beside) beside.push(room.label + ' ' + pt.d.toFixed(2) + ' ft from the dot of ' + pt.beside + ' -> ' + hover);
       if (!own.includes(hover)) wrong.push(room.label + ' at (' + pt.x.toFixed(2) + ', ' + pt.z.toFixed(2) + ')' + (pt.beside ? ', ' + pt.d.toFixed(2) + ' ft from the dot of ' + pt.beside + ', which stands in ' + stands(tour.sweeps.find((x) => x.id === pt.beside)).label : '') + ': the cursor marks ' + hover + ', the room\'s sweeps are ' + own.join(', '));
-    }
+    };
+    for (const pt of points(room)) await tryAt(pt);
+    // when none of them shows the room's floor: up to four points of the finer grid
+    if (!here) for (const pt of grid(room)) { if (here >= 4) break; await tryAt(pt); }
+    if (!here) bare.push(room.label);
   }
   assert.ok(tried >= walled.length, 'floor points of the walled rooms were tried (' + tried + ' in ' + walled.length + ' rooms)');
+  if (bare.length) s.note('floor plan: no floor point on screen in ' + bare.join(', '));
   assert.deepEqual(wrong, [], 'floor plan: points of a walled room whose click would enter another room');
   s.note('floor plan: ' + tried + ' floor points in ' + walled.length + ' walled rooms; beside the dot of a sweep next door: ' + (beside.join('; ') || 'none in this data'));
 
   // 2. real clicks in the three rooms of the suite, on the floor plan and in the dollhouse
   const done = [];
   for (const m of ['floorplan', 'dollhouse']) {
-    for (const room of [closet, vestibule, bath]) {
+    for (const room of [closet, nook, bath]) {
       const own = mine(room).map((x) => x.id);
       await s.press(s.testid('btn-' + m));
       await still(m);
       let at = null;
       if (m === 'floorplan') {
         // the hardest point first: beside the dot of a sweep next door
-        for (const pt of points(room)) { const q = await onPlan(pt); if (q) { at = Object.assign({ point: [pt.x, 0, pt.z].map((c) => Math.round(c * 100) / 100), beside: pt.beside }, q); break; } }
+        for (const pt of [...points(room), ...grid(room)]) { const q = await onPlan(pt); if (q) { at = Object.assign({ point: [pt.x, 0, pt.z].map((c) => Math.round(c * 100) / 100), beside: pt.beside }, q); break; } }
       } else {
         // a level surface inside the room that the page's own ray cast reports; the dollhouse hides a small
         // room behind its own walls from some sides: turn it a quarter at a time

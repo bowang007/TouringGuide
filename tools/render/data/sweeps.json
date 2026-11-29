@@ -1,6 +1,6 @@
 {
  "eye": 5.0853,
- "generated_from": "house_v6.blend",
+ "generated_from": "house.blend",
  "units": {
   "length": "ft",
   "angle": "deg",
@@ -59,7 +59,8 @@
   ],
   "id_letters": {
    "primary": "P",
-   "primary_dressing": "S",
+   "primary_dressing": "C",
+   "entry_nook": "S",
    "ensuite": "A",
    "shared_bath": "A",
    "bed2": "X",
@@ -87,7 +88,7 @@
    "bed4": 2,
    "deck": 1,
    "dining": 2,
-   "ensuite": 1,
+   "ensuite": 2,
    "entry": 9,
    "garage": 4,
    "kitchen": 5,
@@ -97,7 +98,7 @@
    "shared": 1,
    "suite3_bath": 1,
    "suite3_wic": 1,
-   "suite_vestibule": 2,
+   "suite_vestibule": 1,
    "wic": 1
   },
   "per_region": {
@@ -107,14 +108,15 @@
    "common_hall": 5,
    "deck": 1,
    "dining": 2,
-   "ensuite": 1,
+   "ensuite": 2,
+   "entry_nook": 1,
    "front_hall": 4,
    "garage": 4,
    "kitchen": 5,
    "living": 9,
    "porch": 1,
    "primary": 5,
-   "primary_dressing": 3,
+   "primary_dressing": 1,
    "shared_bath": 1,
    "suite3_bath": 1,
    "suite3_wic": 1
@@ -130,7 +132,7 @@
    "seed-moved": 4
   },
   "links": 67,
-  "walkable_pairs": 105,
+  "walkable_pairs": 104,
   "components": 1,
   "diameter_hops": 16,
   "degree_min_median_max": [
@@ -155,24 +157,22 @@
   ],
   "visible_per_sweep_min_median_max": [
    1,
-   14,
+   15,
    27
   ],
   "clearance_ft_min_median": [
    1.21,
-   1.88
+   1.83
   ],
-  "reachable_sqft": 819.0
+  "reachable_sqft": 819.1
  },
  "notes": [
-  "keep L5: clearance 0.00 ft < 0.9 ft at (37.75, 6.75) and no clear cell within 1.5 ft that it sees, >= 3.0 ft from the other sweeps and joined to them: DROPPED",
+  "keep A0: the scene file has moved this seed 1.00 ft, from (5.50, 26.00) to (5.50, 25.00) (clearance at the old place now 2.19 ft): it follows the scene",
   "laundry closet: sweep LC at (19.45, 30.14), 4.00 ft in front of the door wall, clearance 2.39 ft",
-  "bridge: sweep L6 at (30.25, 1.25) joins 2 parts of the walk graph (L1), clearance 1.23 ft, 3.88 ft from the nearest sweep it sees",
-  "links of the kept layout between sweeps that did not move which are no longer walkable straight lines: L0-L1",
-  "kept layout sweeps.json (house_v5.blend): 48 sweeps unchanged; moved -; new L6 L7 L8 L9; removed L5"
+  "kept layout sweeps.json (house_v8.blend): 51 sweeps unchanged; moved A0 1.00 ft; new -; removed -"
  ],
  "keep": {
-  "from": "sweeps.json (house_v5.blend)",
+  "from": "sweeps.json (house_v8.blend)",
   "unchanged": [
    "E0",
    "H1",
@@ -188,7 +188,6 @@
    "P0",
    "S0",
    "C0",
-   "A0",
    "T2",
    "B2",
    "A1",
@@ -208,6 +207,10 @@
    "K4",
    "L3",
    "L4",
+   "L6",
+   "L7",
+   "L8",
+   "L9",
    "LC",
    "P2",
    "P3",
@@ -223,17 +226,12 @@
    "OD",
    "OP"
   ],
-  "moved": {},
+  "moved": {
+   "A0": 1.0
+  },
   "reaimed": [],
-  "new": [
-   "L6",
-   "L7",
-   "L8",
-   "L9"
-  ],
-  "removed": [
-   "L5"
-  ],
+  "new": [],
+  "removed": [],
   "renamed": {}
  },
  "sweeps": [
@@ -476,6 +474,7 @@
     "L2",
     "L0",
     "L1",
+    "S0",
     "T2",
     "H0",
     "H4",
@@ -698,12 +697,11 @@
    ],
    "visible": [
     "S0",
-    "A0",
+    "A1",
     "P2",
     "P3",
     "P4",
-    "P5",
-    "S1"
+    "P5"
    ],
    "outdoor": false,
    "origin": "seed-moved",
@@ -711,12 +709,12 @@
   },
   {
    "id": "S0",
-   "label": "Primary vestibule",
+   "label": "Entry nook",
    "room": "suite_vestibule",
    "p": [
-    8.2283,
+    9.75,
     5.0853,
-    16.8202
+    16.25
    ],
    "floor": 0.0,
    "yaw": -14.647375,
@@ -724,65 +722,71 @@
    "links": [
     "P0",
     "C0",
-    "T2",
-    "S1"
+    "T2"
    ],
    "visible": [
     "H3",
+    "K0",
     "D0",
     "P0",
     "C0",
-    "A0",
     "T2",
     "D1",
     "H0",
+    "H4",
+    "K1",
     "K2",
+    "K3",
+    "K4",
+    "L3",
     "L8",
     "P2",
     "P3",
-    "P5",
-    "S1"
+    "P5"
    ],
    "outdoor": false,
    "origin": "seed",
-   "clearance": 2.08
+   "clearance": 1.68
   },
   {
    "id": "C0",
    "label": "Walk-in closet",
    "room": "wic",
    "p": [
-    4.5,
+    6.5,
     5.0853,
-    16.75
+    17.25
    ],
    "floor": 0.0,
    "yaw": -15.642246,
    "pitch": -12.704875,
    "links": [
-    "S0"
+    "S0",
+    "S1"
    ],
    "visible": [
     "H3",
     "D0",
     "S0",
+    "A0",
     "T2",
     "D1",
     "K2",
-    "L8"
+    "L3",
+    "S1"
    ],
    "outdoor": false,
    "origin": "seed-moved",
-   "clearance": 2.38
+   "clearance": 1.68
   },
   {
    "id": "A0",
    "label": "Primary bathroom",
    "room": "ensuite",
    "p": [
-    7.4899,
+    5.5,
     5.0853,
-    24.2607
+    25.0
    ],
    "floor": 0.028,
    "yaw": -93.576334,
@@ -791,15 +795,12 @@
     "S1"
    ],
    "visible": [
-    "P0",
-    "S0",
-    "P2",
-    "P5",
+    "C0",
     "S1"
    ],
    "outdoor": false,
    "origin": "seed",
-   "clearance": 1.95
+   "clearance": 2.26
   },
   {
    "id": "T2",
@@ -834,8 +835,7 @@
     "K2",
     "K3",
     "K4",
-    "L8",
-    "S1"
+    "L8"
    ],
    "outdoor": false,
    "origin": "approach",
@@ -882,6 +882,7 @@
     "T2"
    ],
    "visible": [
+    "P0",
     "T2",
     "B2"
    ],
@@ -1208,6 +1209,7 @@
     "L2",
     "L0",
     "L1",
+    "S0",
     "T2",
     "GA",
     "D1",
@@ -1252,6 +1254,7 @@
     "L2",
     "L0",
     "L1",
+    "S0",
     "T2",
     "D1",
     "H4",
@@ -1338,6 +1341,7 @@
     "D0",
     "L0",
     "L1",
+    "S0",
     "T2",
     "D1",
     "H0",
@@ -1380,6 +1384,7 @@
     "L2",
     "L0",
     "L1",
+    "S0",
     "T2",
     "D1",
     "H0",
@@ -1426,6 +1431,8 @@
     "L2",
     "L0",
     "L1",
+    "S0",
+    "C0",
     "D1",
     "H0",
     "H4",
@@ -1607,7 +1614,6 @@
     "L0",
     "L1",
     "S0",
-    "C0",
     "T2",
     "D1",
     "H0",
@@ -1733,11 +1739,9 @@
    "visible": [
     "P0",
     "S0",
-    "A0",
     "P3",
     "P4",
-    "P5",
-    "S1"
+    "P5"
    ],
    "outdoor": false,
    "origin": "fill",
@@ -1792,7 +1796,7 @@
    ],
    "outdoor": false,
    "origin": "fill",
-   "clearance": 1.22
+   "clearance": 1.38
   },
   {
    "id": "P5",
@@ -1813,11 +1817,9 @@
    "visible": [
     "P0",
     "S0",
-    "A0",
     "P2",
     "P3",
-    "P4",
-    "S1"
+    "P4"
    ],
    "outdoor": false,
    "origin": "fill",
@@ -1825,31 +1827,27 @@
   },
   {
    "id": "S1",
-   "label": "Primary vestibule",
-   "room": "suite_vestibule",
+   "label": "Primary bathroom",
+   "room": "ensuite",
    "p": [
-    8.25,
+    6.25,
     5.0853,
-    20.25
+    20.5
    ],
-   "floor": 0.0,
-   "yaw": 10.0,
+   "floor": 0.058,
+   "yaw": 180.0,
    "pitch": 0.0,
    "links": [
-    "S0",
+    "C0",
     "A0"
    ],
    "visible": [
-    "P0",
-    "S0",
-    "A0",
-    "T2",
-    "P2",
-    "P5"
+    "C0",
+    "A0"
    ],
    "outdoor": false,
    "origin": "door",
-   "clearance": 1.38
+   "clearance": 1.62
   },
   {
    "id": "X0",

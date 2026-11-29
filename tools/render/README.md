@@ -17,7 +17,10 @@ This folder builds everything the site shows from the measured model of the hous
 | Tour graph, rooms, dimension schedule, design text, plan drawing | the data tools below | `assets/data/*.json`, `assets/plans/dimension-plan.svg` |
 
 The architecture and every dimension follow the architect's plan (`sizes/sizes.pdf`, sheet SKA002) plus
-the owner's changes. The design (finishes, fixtures, furniture, lighting, landscape) is ours.
+the owner's changes. Since the ninth round the primary suite (bedroom, entry nook, walk-in closet,
+bath, and a small hall closet) follows the architect's second set, Option B (`sizes/optionB.pdf`,
+sheet SKA005); every other room stays on the first sheet. The design (finishes, fixtures, furniture,
+lighting, landscape) is ours.
 
 Other documents: `DESIGN.md` (design brief, code contract for `bl/`, the decisions of each round),
 `bl/MATERIALS.md` (material library), `ASSETS.md` (third-party assets), `tools/web/README.md` (site
@@ -45,7 +48,8 @@ tools/render/               this folder: Blender build, renders, bake, data tool
   .cache/                   everything generated (git-ignored): house.blend, panos/, heroes/, web/,
                             exterior/, logs/, polyhaven/, venv/
 tools/web/                  site data helper, publishers, dev harness, tests/
-sizes/sizes.pdf             the architect's plan
+sizes/sizes.pdf             the architect's plan (sheet SKA002, Option A)
+sizes/optionB.pdf           the architect's Option B (six sheets, SKA004 to SKA009); only its primary suite is built
 styles/                     the owner's style images (reference only; never copied into the site)
 1095-mckinley-walkthrough-v2.html   an older single-file walkthrough; no tool touches it
 ```
@@ -71,6 +75,7 @@ tools/render/data/concept/{scene,measurements,scene_classification}.json     fro
   ▼
 tools/render/data/{scene,measurements,scene_classification}.json
   │  apply_revisions_web.py     the owner's changes (numbers from bl/revision_spec.py); also data/design.json
+  │                             and, since the ninth round, the suite's room regions in scene_classification.json
   │  apply_sweeps.py            installs data/sweeps.json as the tour (scene.tour.nodes / edges)
   │  extract_scene.py           consistency check; writes nothing
   ▼
@@ -89,10 +94,11 @@ python3 tools/web/build_site_data.py --version <label>      # after publishing, 
 
 * Every step is idempotent and writes only when the bytes change; the whole sequence run twice leaves
   the files as they were. All of them read and write through `tools/web/sitedata.py`.
-* `apply_relayout.py` **replaces** `scene.json` and `measurements.json` from the concept data, so the
-  next two steps must follow it every time. Between them the scene lacks the owner's changes and the
-  sweeps: do not run the sequence while a render, a bake or `place_sweeps.py` is reading
-  `tools/render/data/`.
+* `apply_relayout.py` **replaces** `scene.json`, `measurements.json` and
+  `scene_classification.json` from the concept data, so the next two steps must follow it every
+  time. Between them the scene lacks the owner's changes and the sweeps (and the classification
+  has the concept's room regions, without the entry nook): do not run the sequence while a render,
+  a bake or `place_sweeps.py` is reading `tools/render/data/`.
   To try it without touching the working files, set `SITEDATA_ROOT=<dir>` (see `tools/web/README.md`).
 * `data/scene.json` is the full scene: objects, the tour, the audit rows, the revision notes. Object
   indices are stable (`scene_index` in the built model, which `bake_web.py` relies on): tools append
@@ -131,7 +137,8 @@ fails (exit code, a Python traceback, or `FAILED` in the build log). It does not
 (Times: the fourth round's run of all 43 sweeps, 2026-11-19, 185 min from the panoramas to the
 exterior frames. The fifth and the sixth round each rendered 32 sweeps again, see "Re-render a
 subset"; the fifth took 131 min with the hero stills and the bake. The seventh round's run is a
-full one with fresh pins, see "Render everything again".) A panorama PNG is 8-bit RGB, about
+full one with fresh pins, see "Render everything again". The ninth round's render list is 25 of
+the 52 sweeps and one glimpse, see "Re-render a subset".) A panorama PNG is 8-bit RGB, about
 33 MB. While one renders, the card shows about 13.5 GB in use.
 
 * **Environment:** `SKIP` (stage names to skip), `NODES` (comma list of sweeps for the probe and
@@ -223,19 +230,22 @@ python3 tools/web/build_site_data.py --version <YYYY-MM-DDx>        # assets/dat
 1. Edit the zone module(s), `bl/zones/<zone>*.py` (rules in `DESIGN.md`). Zone code is written in
    **concept-plan** feet; `bl/warp.py` carries it onto the architect's plan.
    **Three rooms are the exception**, written in **plan feet**: the primary suite
-   (`primary_suite.py`: bedroom, vestibule, walk-in closet) and the primary bath
-   (`baths_primary.py`) are fitted out after the warp (sixth round); the living room (`living.py`,
-   seventh round) builds with the other zones, but every object hangs under the root Empty
-   `TG living root`, which the warp skips. There a number in the code is the number on the
-   architect's sheet and in the built model: edit it directly, with no inverse map. The warp's
-   name rules (fitted or loose) do not touch these pieces; the bake's name rules still do. The
-   suite's and the bath's walls, doors, windows and the skylight are revisions; move those in
-   `bl/revision_spec.py` (`SUITE_*`, `BATH_*`, `PRIMARY_BATH_*`), which the zone, the sweep
-   placement and the web data read too. See "Architect's plan and the owner's changes".
+   (`primary_suite.py`: bedroom, entry nook, walk-in closet, the hall closet's shelves) and the
+   primary bath (`baths_primary.py`) are fitted out after the warp (sixth round; on Option B's
+   plan since the ninth); the living room (`living.py`, seventh round) builds with the other
+   zones, but every object hangs under the root Empty `TG living root`, which the warp skips.
+   There a number in the code is the number in the built model: edit it directly, with no
+   inverse map. (For the suite that number is Option B's sheet number in x, and the sheet's z
+   less 0.057 or 0.113 ft south of the bedroom: `DESIGN.md`, "Ninth round".) The warp's name
+   rules (fitted or loose) do not touch these pieces; the bake's name rules still do. The
+   suite's and the bath's walls, doors and windows and the hall closet are revisions; move
+   those in `bl/revision_spec.py` (`SUITE_*`, `BATH_*`, `PRIMARY_BATH_*`), which the zones, the
+   sweep placement and the web data read too. See "Architect's plan and the owner's changes".
 2. Preview: `tools/render/dev_preview.sh kitchen_dining K0,D0,H2` builds only that zone and writes
    `.cache/dev_kitchen_dining/K0_sheet.png` (four 90° views) for each sweep named. The revisions
-   run in every build, so `dev_preview.sh primary_suite P0,S0,C0` and `dev_preview.sh baths A0`
-   show those two rooms fitted out; a fit-out whose zone was not asked for is skipped.
+   run in every build, so `dev_preview.sh primary_suite P0,S0,C0` and `dev_preview.sh baths A0,S1`
+   show those rooms fitted out; a fit-out whose zone was not asked for is skipped (the suite's
+   walls, doors and windows are built all the same).
 3. Full build (about a minute), then steps 1 and 2 of "Verify":
 
    ```bash
@@ -250,16 +260,18 @@ python3 tools/web/build_site_data.py --version <YYYY-MM-DDx>        # assets/dat
 ### Add or move sweeps
 
 `place_sweeps.py` ray-casts the built model (CPU only) and decides where the camera may rest. It keeps
-the 20 seed stops (the walk-in closet's `C0` goes to the middle of the closet's aisle, `WALKIN`),
-keeps an old approach stop only where it joins the graph, puts a sweep in every doorway that has
-none within 3 ft, fills the remaining reachable floor (≥ 1.2 ft clearance, ≥ 4 ft between
-sweeps that see each other, at most 4 in the garage), and adds `LC` in the foyer, 4 ft in
+the 20 seed stops, keeps an old approach stop only where it joins the graph, puts a sweep in every
+doorway that has none within 3 ft, fills the remaining reachable floor (≥ 1.2 ft clearance, ≥ 4 ft
+between sweeps that see each other, at most 4 in the garage), and adds `LC` in the foyer, 4 ft in
 front of the laundry closet's door wall and looking 14° down at the stacked units, and the outdoor
-sweeps `OP` (porch) and `OD` (deck) when their doors stand open. It writes `links` (straight lines a
-person can walk) and `visible` (line of sight, through clear glass). The result is deterministic and
-ids are stable; the rules are in `DESIGN.md`. On the seventh-round model: 52 sweeps (50 indoor,
-the porch, the deck), 67 links, one component, 16 hops across, links 2.9 to 10.4 ft; the old ids
-T1 T3 T4 T6 P1 L5 are gone.
+sweeps `OP` (porch) and `OD` (deck) when their doors stand open. Two stops of the primary suite have
+a rule of their own (ninth round): the walk-in closet's `C0` stands where the closet's two door
+passages cross (`WALKIN`), and `S1` is the stop just inside the primary bath's door (`BATH_DOOR`);
+both are described below. It writes `links` (straight lines a person can walk) and `visible` (line
+of sight, through clear glass). The result is deterministic and ids are stable; the rules are in
+`DESIGN.md`. On the ninth-round model, as on the seventh's: 52 sweeps (50 indoor, the porch, the
+deck), 67 links, one component, 16 hops across, links 2.9 to 10.4 ft; the old ids T1 T3 T4 T6 P1 L5
+are gone.
 
 ```bash
 $BLENDER -b tools/render/.cache/house.blend -noaudio --python tools/render/place_sweeps.py -- \
@@ -285,17 +297,46 @@ python3 tools/render/extract_scene.py && python3 tools/web/dimension_plan.py
   unchanged; `C0` and `S1` moved; `P2 P3 P4 P5` new, on the floor the bed left uncovered when it
   moved to the west wall; none removed; `S0`, `S1` ("Primary vestibule") and `C0` ("Walk-in
   closet") renamed. Seventh round: 48 unchanged, none moved; `L5` removed (it stood where the
-  sofa is now, with no free floor within 1.5 ft); `L6 L7 L8 L9` new in the living room. A
+  sofa is now, with no free floor within 1.5 ft); `L6 L7 L8 L9` new in the living room. Ninth
+  round (the primary suite on Option B, placed on `house_v8.blend`): 48 unchanged; `S0`, `C0`,
+  `S1` and `A0` moved (1.63, 2.06, 2.02 and 2.64 ft); none new and none removed, so the tour
+  keeps its 52 ids and `publish_panos.py` needs no `--prune`. `S0` and `A0` are seeds the
+  scene moved (`NODE_MOVES`, below); `C0` and `S1` follow the two rules of the next bullets.
+  Against the seventh round's graph one link changed: `S0`-`S1` went, `C0`-`S1` came. A
   second run on its own result keeps all 52.
+* **The walk-in closet's stop `C0` stands where its two door passages cross** (`WALKIN`,
+  `walkin_off`, `place_walkin`). Since the ninth round the closet is the way into the primary
+  bath: the pocket door from the entry nook (east wall) and the pocket door to the bath (south
+  wall) meet in its south-east corner. A place serves when a body walks straight from it to the
+  point 1 ft outside each door, on the axis of the door's clear passage (the opening less the
+  0.30 ft of leaf that shows and the strike liner: z 16.215..18.385 and x 5.322..7.492, read
+  from `bl/revision_spec.py`). When `C0`'s place does not serve, or has less than 1.2 ft of
+  clearance, it goes to the nearest cell to the crossing of the two axes (6.41, 17.30) that
+  has 1.5 ft of clearance and serves: (6.5, 17.25). The rule also fires in a kept layout (the
+  sixth round's (4.5, 16.75) was clear, but no straight line led from it through the bath's
+  door); a second run keeps `C0`. One stop then links the nook and the bath; without the rule
+  the bridge step adds a second closet sweep 3 ft beside the first.
+* **The stop just inside the primary bath's door is `S1`** (`BATH_DOOR`, `place_bath_door`):
+  the cell nearest the point 1.5 ft into the room on the axis of the door's clear passage that
+  has 1.5 ft of clearance and a walkable line to a sweep on each side of the door, (6.25, 20.5).
+  From the sixth round until the ninth `S1` was the stop in front of the bath's door, in the
+  vestibule; the vanity stands on that spot now and the door is in the closet's
+  wall, so the id moved with the door and took the bath's label and room. A kept `S1` that
+  still stands free stays; a layout without `S1` gets it.
 * **Opening views chosen by eye** are in `OPENING` in `apply_sweeps.py` and override the automatic
-  or kept yaw and pitch at every install: `G0`, `H2`; since the sixth round `C0` (the closet's
-  hanging wall), `S1` (through the bath door at the stone wall), `A0` (across the vanity), `P5`
-  (the bed between the two windows) and `A3` (the taller shower window); since the seventh `L7`
-  (the sofa wall), `L8` (the television on the left, the rear glass, the sofa on the right) and
-  `D0` (across the dining table at the refrigerator and the microwave). A card of the highlight
-  reel opens its sweep at this view and its thumbnail shows it, so `L8` and `D0` are also the
-  reel's "Living room" and "Open living area" pictures (`HIGHLIGHTS` in `apply_revisions_web.py`
-  names `L8` instead of `L0` since the seventh round).
+  or kept yaw and pitch at every install: `G0`, `H2`; since the sixth round `P5` (the bed
+  between the two windows) and `A3` (the taller shower window); since the seventh `L7` (the
+  sofa wall), `L8` (the television on the left, the rear glass, the sofa on the right) and
+  `D0` (across the dining table at the refrigerator and the microwave); since the ninth `S0`
+  (yaw −5°, pitch −4°: the bedroom through the nook's opening), `C0` (−70°, −6°: the L of
+  hanging with the tower across the corner), `S1` (170°, −8°: south down the bath, the stone
+  wall and the vanity, the toilet, the shower) and `A0` (−8°, −8°: back north, the window over
+  the tub, the tub, the door to the closet, the vanity on the stone wall). A card of the
+  highlight reel opens its sweep at this view and its thumbnail shows it, so `L8` and `D0` are
+  also the reel's "Living room" and "Open living area" pictures (`HIGHLIGHTS` in
+  `apply_revisions_web.py` names `L8` instead of `L0` since the seventh round), and `A0` is
+  the reel's "Primary bathroom" card and what the Dimensions and Design sheets open for the
+  bath.
 * **Without `--keep`** the whole tour is laid out afresh from the seeds: fill sweeps may land
   elsewhere, and then every panorama has to be rendered again.
 * **More or fewer sweeps** (a fresh layout): `--min-sep` (default 4.0 ft between sweeps that see each
@@ -305,8 +346,15 @@ python3 tools/render/extract_scene.py && python3 tools/web/dimension_plan.py
   `apply_relayout.py` and `apply_revisions_web.py`, then `place_sweeps.py`, then the sequence from
   `apply_sweeps.py` on. The placement keeps a seed where the scene has it (and nudges it only when it
   has less than 1.2 ft of clearance), so the old `sweeps.json` must not be installed in between.
-  Today's one entry: `K0` at (27.6, 26.9), the west end of the work aisle, because the dining chairs
-  now stand where the concept had the stop.
+  Today's three entries: `K0` at (27.6, 26.9), the west end of the work aisle, because the dining
+  chairs now stand where the concept had the stop; and since the ninth round `S0` at (9.75, 16.25),
+  the middle of the entry nook's width as far south as the open suite door leaves 1.5 ft all
+  round (the concept's place is the walk-in closet's doorway now), and `A0` at (5.5, 25.0), the far
+  end of the primary bath between the shower's glass door and the toilet (the concept's place is
+  0.49 ft from the vanity, which stands on the east wall now). `A0` is at the far end because
+  only from there one view holds the window, the tub, the door and the vanity on its stone wall:
+  tub and window are on the west wall, vanity and stone on the east wall, both from the door wall
+  down. `C0` and `S1` need no entry: their rules are above.
 * **By hand:** `data/sweeps.json` can be edited (degrees; links must be listed on both ends) and
   `apply_sweeps.py` refuses a broken graph, but the next `place_sweeps.py` run regenerates the file.
   A lasting rule belongs in `place_sweeps.py`.
@@ -327,18 +375,26 @@ A plan change has three records that must agree:
    zones are written in concept feet, so Bedroom 4 carries the closet wall's face back with the
    inverse of `relayout.X_FRONT_ROOMS` (`bedrooms._b4_desk_x`). Anything put into the `openings`
    collection stays below 7 ft or carries "ceiling" in its name: `check_holes.py` casts its
-   ceiling rays up from 7 ft (the suite entry's track ends at 6.99 ft). A new or moved window
+   ceiling rays up from 7 ft (the suite's door head trims end at 6.73 ft and its window liners at
+   7.00 ft; the attic hatch on the entry nook's ceiling is named `Vestibule ceiling attic access
+   ...`). A new or moved window
    gets its frame members in `black_aluminum`, like the shell's, and its pane in `glass_clear`
    or `glass_frosted`, both in `openings`: `white_windows`, which alone runs after
    `skirting_trim`, finds it by those materials, makes it white and gives it its grid ("Change
    a window's grid").
 3. `apply_revisions_web.py`: the web data. A new change list (`CHANGES_<n>`, or a function like
-   `changes_7()` when the text quotes the spec's numbers; it becomes
+   `changes_9()` when the text quotes the spec's numbers; it becomes
    `design_revision.owner_changes_<n>` and shows in the Design sheet by itself), rooms / doors /
    windows in the measurements, wall boxes **appended** to `scene.objects` by name (an existing wall
    that gets or loses part of an opening is reshaped in place and keeps its index; a door that
-   moves keeps its leaf object, moved in place), a `scene.audit` row, and the Design view if the
-   change gets one. A change list that a later round overrides stays, reworded to say so.
+   moves keeps its leaf object, moved in place; a piece the build no longer has stays inside the
+   wall it belonged to), a `scene.audit` row, the room regions of
+   `data/scene_classification.json` when a room is new or changes its rectangle, and the Design
+   view if the change gets one. A change list that a later round overrides stays, reworded to say
+   so; when the override gives the spec's constants new values, the older list's numbers become
+   literals in the tool (`SIXTH`), so that it still tells what that round built. Run the tool
+   twice and compare: it reads its own output, and a text that takes "it was" from the file it
+   writes is wrong on the second run.
 
 The smallest complete example is the Bedroom 3 bathroom's taller window (sixth round):
 `BED3_BATH_WIN_Y` in the spec; `revisions.bedroom3_bath_window` reshapes the wall, the frame and the
@@ -366,7 +422,8 @@ it on the built model, `bl/revisions.white_windows`, from the block `WINDOW_*` a
   `(columns, rows)` per sash, as the kitchen's `r'^W08 glass$': (2, 4)`. A transom above keeps
   those columns in one row. The pane is the window's glass object in the `openings` collection
   (`whatis.py` names it; the shell's panes carry their scene index, as
-  `3198 Primary added west window ...`).
+  `1894 Bedroom 4 west addition`; a window built by a revision or a zone is named after its
+  tag: `W08 glass`, and since the ninth round `W13 glass`, `W14 glass`, `W15 glass`).
 * **All windows:** `WINDOW_LITE` (the house's lite, 14 × 16 1/2 in), `WINDOW_LITE_MAX_RATIO`,
   `WINDOW_TRANSOM_RATIO`; the bars' section is `WINDOW_BAR_W`, `WINDOW_BAR_PROUD`,
   `WINDOW_BAR_BEVEL`.
@@ -382,8 +439,12 @@ it on the built model, `bl/revisions.white_windows`, from the block `WINDOW_*` a
   Copy the new grid into `WINDOW_GRIDS` in `apply_revisions_web.py` (the window's text in the
   Dimensions sheet states it), run the data sequence and
   `apply_revisions_web.py --check-grids <build log>`. The bars are named after the window's id
-  in `data/measurements.json` (`W08 window grid bars`), so a new window is entered in the
-  schedule before the build whose log is checked. Every sweep, still and exterior frame that
+  in `data/measurements.json` (`W08 window grid bars`), so a new or moved window is entered in
+  the schedule before the build whose log is checked. (The ninth round's `house_v8.blend` was
+  built while the schedule still had W13 at its old place: its bars are called
+  `W13 glass window grid bars` and its log's key is `W13 glass`, on which `--check-grids`
+  fails. A build of the same code after the data sequence calls them `W13 window grid bars`
+  and is otherwise identical, object by object.) Every sweep, still and exterior frame that
   sees the window is rendered again.
 
 ### Re-render a subset
@@ -409,6 +470,24 @@ it on the built model, `bl/revisions.white_windows`, from the block `WINDOW_*` a
        wall closes the hall's long axis and is seen from as far as the living room; `A3 Y1 B3` and
        the entrance `E0`, which see the taller window; `Y0 Y2 Y3`, which see into that bathroom.
        The 17 kept: `H1 H2 GA LC B4 Z0 C3 G0 G1 G2 G3 L1 L2 L4 L5 OP OD`.
+     * Ninth round, 25 of 52 and one glimpse. The list came from whole panoramas of rays
+       instead of a lattice: from each of the 52 eye points the panorama's own projection
+       (1440 × 720 rays; the stops with nothing or little again at 2880 × 1440) is cast in the
+       new build and in the published one (mesh caches written by `place_sweeps.py
+       --mesh-cache`), through clear glass to the first opaque surface. A pixel counts when
+       that surface is at another distance and belongs to an object the other build does not
+       have. Result: the nine sweeps of the suite (`P0 P2 P3 P4 P5 S0 C0 S1 A0`); sixteen that
+       see the hall face of the suite wall (the sliding panel and its track are gone, a hinged
+       door frame and the hall closet's door stand there) or into the entry nook, 0.3 % of the
+       view or more: `T2 H3 H0 A1 B2 D0 H4 D1 L8 L3 K2 K0 K3 K4 X0 K1`; and `L0`, which sees a
+       1.3° strip of that face (0.05 % of its view: a glimpse, three minutes if rendered).
+       The other 26 see no changed surface: `E0 H1 H2 B3 B4 L2 L1 G0 A3 C3 GA G1 G2 G3 L4 L6 L7
+       L9 LC Y0 Y1 Y2 Y3 Z0 OD OP`. For the weakest ones, cut the changed part out of the
+       published panorama and render the same view on the new build with the stop's pin
+       before deciding. The test knows surfaces only: it leaves out mirrors, and the light a
+       kept panorama was rendered in (the hall end at `T2` probes 0.27 stop brighter on the
+       new build; the kept neighbours of the hall were not probed). The scripts were one-off
+       and are not in the repository.
   2. *Pins.* A sweep without an entry in `.cache/panos/pins.json` is rendered with its own
      automatic values (`render_panos.py` prints `NOT pinned`), which would show as a step in the
      cross-fade; and a room that was rebuilt no longer fits its old pins. So probe the render list
@@ -426,6 +505,16 @@ it on the built model, `bl/revisions.white_windows`, from the block `WINDOW_*` a
        changes. The nine suite sweeps needed `--move-kelvin 2600` to close every link. With the
        old pins and the neighbours' average, the closet and the four new bedroom sweeps would
        have come out about a stop too bright.
+     * A sweep that moved keeps a pin under its id, but the pin belongs to the old place
+       (the ninth round: no id is new, so `render_panos.py` prints no `NOT pinned`). Probes
+       on `house_v8.blend` against the published pins: `S0` 1.44 against 1.700, `C0` 1.71
+       against 1.400, `S1` 2.01 against 1.771 (it stood in the vestibule), `A0` 2.08 against
+       1.871, `P0` 2.08 against 1.820, and `T2` in the hall 0.96 against 1.529. So probe the
+       render list and re-solve the suite's nine sweeps and `T2` as in the sixth round, with
+       the others fixed (what the round's run did: `DESIGN.md`, "Ninth round"). Along the
+       walk the probes step `S0` 1.44, `C0` 1.71, `S1` 2.01, `A0` 2.08: the bath lost its
+       skylight and got a smaller window, which is why its four cans carry a stronger lamp
+       (`DESIGN.md`, "Ninth round").
 
      Either way every link must end inside the smoothing limits (0.3 stop, 300 K, 6 tint), and a
      sweep whose pin changed is rendered.
@@ -434,8 +523,11 @@ it on the built model, `bl/revisions.white_windows`, from the block `WINDOW_*` a
      panoramas, all hero stills and the bake (add `heroes` to `SKIP` when no still shows the change).
      Drop `exterior` from `SKIP` when something outside changed: the stage renders all 32 frames,
      which share one exposure. The sixth round did (the taller and the wider west window, the
-     moved skylight). Every sweep of `NODES` is redone, because its metadata names the old build;
-     the others are not touched.
+     moved skylight), and the ninth has the same reason: three west windows at new places and
+     sizes, no skylight on the west roof plane, the evergreen screen moved to the new bath
+     window. Its hero stills `primary` and `A0` have new cameras (`data/hero_cameras.json`).
+     Every sweep of `NODES` is redone, because its metadata names the old build; the others
+     are not touched.
   4. Until the next full render `render_meta.json` names two builds, so a run without `NODES` would
      redo the kept sweeps as well: keep passing `NODES`.
 * With `NODES`, always skip `probe` and `smooth`: the probe stage starts a fresh metadata file and
@@ -470,9 +562,10 @@ SKIP="build probe smooth" tools/render/final_run.sh                           # 
 ```
 
 * **Smoothing.** In the `smooth` table (`.cache/logs/smooth.log`) `links over a limit` must end at
-  0. With the default limits five links of the primary suite stayed over (up to 536 K apart: the
-  bedroom's sweeps probe at 6300 to 9000 K, the vestibule's at 4400 to 4700 K, the closet's at
-  3900 K). `--move-kelvin 2600` closed all 65 indoor links (the largest move: −1963 K at `P3`).
+  0. In the seventh round's run, with the default limits, five links of the primary suite stayed
+  over (up to 536 K apart: the bedroom's sweeps probed at 6300 to 9000 K, those of the vestibule
+  of that time at 4400 to 4700 K, the closet's at 3900 K). `--move-kelvin 2600` closed all 65
+  indoor links (the largest move: −1963 K at `P3`).
 * **Outdoor pins, by hand.** The smoothing leaves `OD` and `OP` at their probe values, and the
   probe's white balance is no daylight balance out there (`OD` 13999 K, the upper limit of
   `WB_LIMITS`; `OP` 8107 K). After the last `smooth`, set them in `pins.json` to `OD` 6300 K,
@@ -485,7 +578,12 @@ SKIP="build probe smooth" tools/render/final_run.sh                           # 
 ## Architect's plan and the owner's changes
 
 The tour follows the architect's floor plan (`sizes/sizes.pdf`, sheet SKA002, Option A). It has the
-same rooms in the same arrangement as the earlier concept model, but different sizes.
+same rooms in the same arrangement as the earlier concept model, but different sizes. The primary
+suite alone follows the architect's later set, Option B (`sizes/optionB.pdf`, dated Nov 24 2026:
+SKA004 site plan, SKA005 floor plan, SKA006 elevations, SKA007 and SKA008 axonometrics, SKA009
+perspective), by the owner's choice in the ninth round ("primary suite only"). Where Option B
+differs from the tour outside the suite, the tour was deliberately left as it is: the list is in
+`DESIGN.md`, "Ninth round".
 
 * **`relayout.py`:** maps every concept-plan coordinate onto the plan's clear dimensions, region
   by region. Its breakpoints are the wall faces.
@@ -541,39 +639,78 @@ same rooms in the same arrangement as the earlier concept model, but different s
     stands the desk in the niche beside the closet and dresses the closet's two bedroom faces
     (`bed4_closet_faces`, called by the revision after the warp). Numbers, naming rules and the
     fourth round's closet in the kitchen, which this one replaces: `DESIGN.md`, "Fifth round".
-  * **Primary suite** (sixth round; `suite_rooms`, `suite_fit_out`; numbers `SUITE_*`). The 8 ft
-    zone between the primary bedroom and the primary bath is divided as on the architect's sheet:
-    the walk-in closet, an enclosed room (6'-1" × 8'-0") behind a new 5 in wall with a sliding
-    pocket door (D18; its leaf is shown 0.30 ft out of the pocket, which leaves a 2.17 ft
-    passage: the sweep placement needs about 2.05 ft to reach the closet); the vestibule
-    (4'-7" × 8'-0"), open to the bedroom, with the attic access hatch in its ceiling; and the
-    suite entry (D09), a 2'-8" opening with a sliding panel on the hall side. The entry stands
-    1'-8" south of its place on the sheet, because this model has Bedroom 2's entry alcove where
-    the sheet has hall. `bl/zones/primary_suite_rooms.py` builds the walls (copies of the
-    bedroom / closet wall), doors, baseboards and the hatch, after `bath_door`.
-    `bl/zones/primary_suite.fit_out` furnishes the bedroom as drawn (king bed on the west wall
-    between the two west windows; W14 stays by the owner's decision although the sheet omits
-    it), the vestibule and the closet, and reports on the `revisions:` line anything in front of
-    window glass, within 3 ft of the bedroom's east wall, in a door opening or in a wall.
-  * **Primary bath** (sixth round; `bath_door`, `bath_window`, `primary_bath_skylight`,
-    `primary_bath_fit_out`; numbers `BATH_*`, `PRIMARY_BATH_*`). Laid out as on the sheet: door
-    D08 at the east end of the north wall, a 5'-0" × 3'-0" shower in the north-west corner under
-    the moved skylight W20, the toilet in the south-west corner, a 6'-6" double vanity on the
-    south wall, and window W13, 3'-0" wide from its 2'-0" sill to the ceiling, with its mullion
-    on the shower's glass line (clear glass; an evergreen screens it in the fenced side yard).
-    `primary_bath_fit_out` calls `bl/zones/baths_primary.build_room` for the finishes: a white
-    room with one stone wall (seventh round). Stacked stone on the vanity wall after the owner's
-    image `styles/primary bathroom wall style.jpg`, dark timber beams, a plain grey stone
-    floor; matte white tile in the shower; every other wall is the shell's own white painted
-    wall, floor to ceiling, above a 5 5/8 in base of the shower's tile, under the shell's white
-    ceiling. The zone builds nothing on those walls.
+  * **Primary suite** (ninth round, on Option B's sheet SKA005; `suite_rooms`,
+    `primary_bedroom_windows`, `suite_fit_out`; numbers `SUITE_*`. The sixth round had divided
+    an 8 ft zone after sheet SKA002; nothing of that division is built any more). South of the
+    bed the suite is:
+    * the **bedroom**, 11'-1" × 13'-0" (z 0.225..13.225), open at its south-east corner into
+      the nook over the nook's whole 3'-2" and up to the ceiling (D10: no door, jamb or header);
+    * the **entry nook** (M14, the vestibule until then), 3'-2" × 5'-4 3/8" (x 8.142..11.308,
+      z 13.225..18.585), with the attic access hatch in its ceiling and a solid south wall;
+    * the **suite entry** (D09), a 2'-8" opening in the hall wall (z 15.428..18.095) with a
+      flush leaf hinged on the south jamb at the nook face, shown open 90° along the nook's
+      south wall. The sliding panel, its track and floor guide on the hall face are gone;
+    * the **walk-in closet** (M05), 7'-6" × 5'-0" (x 0.225..7.725, z 13.585..18.585), behind a
+      5 in wall (x 7.725..8.142). It is the way into the bath: a pocket door from the nook in
+      its east wall (D18, z 15.915..18.415, the leaf slides north) and a pocket door to the bath
+      in its south wall (D08, x 5.022..7.522, the leaf slides west) meet in its south-east
+      corner. Both leaves are shown 0.30 ft out of their pockets, which leaves 2.17 ft to walk
+      through;
+    * the **closet / bath wall**, one straight wall (z 18.585..18.945) from the west wall to
+      the hall wall, 2'-3" north of the old bath wall; the bath's east wall is carried north
+      to it;
+    * the **hall closet** (M15, new), 1.223 × 1.89 ft (x 10.085..11.308, z 18.945..20.835),
+      between the bath's east wall and the hall wall, north of the shared bath, behind a 1'-8"
+      hinged door in the hall wall (D19, z 18.945..20.612, hinge on the south jamb at the hall
+      face, shown closed), with four shelves;
+    * the bedroom's two **west windows** as the sheet's "2640 CASE": one casement sash each,
+      2'-6" × 4'-0", sill 3'-0", head 7'-0"; W15 at z 0.694..3.194, W14 at z 10.257..12.757.
+
+    `suite_rooms` calls `bl/zones/primary_suite_rooms.build`: walls as copies of the existing
+    walls (same paint, same `scene_index`, baked as walls), the four doors with liners, leaves
+    and hardware, baseboards on every new face, the hatch. It raises when a shell piece is not
+    where the spec expects it. `primary_bedroom_windows` puts the west wall's pieces on the new
+    jambs and sills and builds both windows alike (painted liners through the wall, a white
+    stone sill, a slim sash, one pane). `bl/zones/primary_suite.fit_out` builds the bedroom's
+    furniture, which stands where it stood (the sheet draws the bed and the nightstands at the
+    same places), the nook's mirror and light, the closet's fit-out, an L of hanging on the
+    north and west walls with the drawer and shelf tower across the corner between them, and
+    the hall closet's shelves. It reports on the `revisions:` line anything in front of window
+    glass, within 3 ft of the bedroom's east wall, in a door opening (the swing of the open
+    suite leaf included) or in a wall.
+  * **Primary bath** (ninth round, as Option B draws it; `bath_window`,
+    `primary_bath_skylight`, `primary_bath_fit_out`; numbers `BATH_*`, `PRIMARY_BATH_*`; its
+    walls and its door are the suite's revision). The room is 9'-6" × 9'-5" (x 0.225..9.725,
+    z 18.945..28.362) and is entered only from the walk-in closet, through the pocket door D08
+    in its north wall. A freestanding oval tub (2'-7" × 4'-10") with a floor-standing
+    brushed-nickel filler stands in the north-west corner under window W13, 4'-0" wide ×
+    3'-0" high above a 4'-0" sill (z 19.478..23.478), one fixed lite of clear glass without a
+    shade; an evergreen screens it in the fenced side yard. The 3'-0" × 4'-0" shower is in
+    the south-west corner behind frameless glass on its north and east sides, with the
+    exposed set on the south wall, a tiled niche recessed into the west wall and a centre
+    drain. The floating oak double vanity (6'-5"), its two mirrors, the timber beam and the
+    lamps are on the east wall; the toilet stands in the south-east corner, its tank on the
+    east wall. There is **no skylight**: Option B draws none, so W20 is removed
+    (`PRIMARY_BATH_SKY` is `None`; `primary_bath_skylight` cuts nothing and checks that
+    nothing is left), and the ceiling and the west roof plane are whole. `bath_window` also
+    closes the sixth round's tall window (z 22.89..25.89), inside and outside.
+    `primary_bath_fit_out` carries the bath's floor slab 2'-3" north and calls
+    `bl/zones/baths_primary.build_room` for the room: white, with one stone wall (seventh
+    round). Stacked stone over the whole east wall, behind the vanity, after the owner's
+    image `styles/primary bathroom wall style.jpg`; dark timber beams (one on the stone, one
+    across the ceiling, north-south); a plain grey stone floor; matte white tile in the
+    shower; every other wall is the shell's own white painted wall, floor to ceiling, above a
+    5 5/8 in base of the shower's tile, under the shell's white ceiling. The zone builds
+    nothing on those walls.
   * **White windows with grid bars** (seventh round, `white_windows`; numbers `WINDOW_*`). The
     last step of `apply()`, after `skirting_trim`, and the one place that knows about it: on
     the built model every window and glazed door (W01 to W15, W17 and the living room's garden
-    door D14; 24 panes in 19 grids) gets the satin white `window_white` on its frame pieces and
-    white bars on both faces of the glass, in lites as near 14 × 16 1/2 in as each sash allows.
-    The four skylights keep their black frames. It also centres two mullions the warp had
-    left off centre (W02, W11) and seats the roller shades on the room side of the bars. How
+    door D14; 20 panes in 19 grids since the ninth round, 24 panes before) gets the satin white
+    `window_white` on its frame pieces and white bars on both faces of the glass, in lites as
+    near 14 × 16 1/2 in as each sash allows. The three skylights (the kitchen's and the foyer's
+    two; four until the ninth round removed the primary bath's) keep their black frames. It
+    also centres two mullions the warp had left off centre (W02, W11) and seats the roller
+    shades on the room side of the bars. How
     to change a grid: "Change a window's grid"; the rule: `DESIGN.md`, "Seventh round"; each
     window's grid: `WINDOW_GRIDS` in `apply_revisions_web.py`.
 
@@ -581,7 +718,11 @@ same rooms in the same arrangement as the earlier concept model, but different s
   plan: `primary_suite.build()` and `baths_primary.build_primary()` only register the zone, and
   the revisions above build the rooms in plan feet, because they must sit on the sheet's lines
   and the warp moves loose furniture in clusters. Editing them: "Change a room's design".
-  Decisions, numbers and departures from the sheet: `DESIGN.md`, "Sixth round".
+  The order in `apply()`: `suite_rooms` and `primary_bedroom_windows` first, then
+  `bath_window` and `primary_bath_skylight`, which build on those walls, then, after the
+  laundry closet, `suite_fit_out` and `primary_bath_fit_out`, all before `floor_gaps` and
+  `skirting_trim`. Decisions, numbers, what the set left open and the departures from it:
+  `DESIGN.md`, "Ninth round" (the sixth round's layout, which it replaces: "Sixth round").
 
   Changes made in the zones themselves:
   * The dining table (`kitchen_dining_dining.build_rect`) continues the island's west end, toward
@@ -617,19 +758,43 @@ same rooms in the same arrangement as the earlier concept model, but different s
   `scene.objects` the wall the doors are cut into (object 3338) is shortened in place, and the
   closet's four wall boxes and two open leaves are appended (5361 to 5366). The tool also sets
   the highlight reel (`LC` after `B4`), adds the Design view `LC` when it is absent, prints a note
-  when a hand-edited view still carries words of a superseded layout, and moves the kitchen stop
-  K0 (`NODE_MOVES`, see "Add or move sweeps").
-  For the sixth round the tool divides the suite's 8 ft zone as the spec has it: room M05 becomes
-  the walk-in closet and keeps its tag, the vestibule is the new room M14, D18 is the closet's
-  pocket door, and D08, D09, D10, W11, W13 and W20 take their new extents; D09's entry says that
-  it stands 1'-8" south of the sheet (computed from `SUITE_ENTRY_Z` and `SUITE_ENTRY_SHEET_Z`).
-  In `scene.objects` the wall pieces around those openings are reshaped in place (`reshape()`
-  refuses a piece that is not where the spec expects it), the two old door leaves are moved in
-  place to their successors (the plan draws every box of group `door`, and objects are never
-  removed), and the closet's east wall (three pieces) and its pocket leaf are appended (5367 to
-  5370). The tool names the stops S0 and C0 after the two rooms (`NODE_NAMES`), writes
-  `owner_changes_6` and rewords the entries of earlier rounds that this one overtakes. The
-  Design view A0 is a hand edit of `data/design.json`.
+  when a hand-edited view still carries words of a superseded layout, and moves the seed stops
+  that the model no longer suits (`NODE_MOVES`: K0, S0, A0; see "Add or move sweeps").
+  The sixth round gave the suite its tags: M05 became the walk-in closet and kept its tag, M14
+  and D18 were new (the vestibule and the closet's pocket door), and the Bedroom 3 bathroom's
+  window W11 took its taller extent, which it still has. `reshape()` moves a wall piece of
+  `scene.objects` in place and refuses one that is not where the spec expects it; a door that
+  moves keeps its leaf object (the plan draws every box of group `door`, and objects are never
+  removed). The suite's numbers of that round are gone from the data: the ninth round writes
+  the same rows again.
+  The ninth round rebuilds the primary suite on Option B, and the tool writes it from the same
+  `SUITE_*` / `BATH_*` / `PRIMARY_BATH_*` constants: the bedroom (M01) is 13'-0" deep and the
+  bath (M03) 9'-6" × 9'-5" (only the face that moved is written), the walk-in closet (M05) is
+  7'-6" × 5'-0", M14 is the "Entry nook", and the hall closet is the new room M15, whose stop
+  is the hall's H3 (its door is closed; H3 looks at it). D09 is a hinged door, D18 and D08 are
+  pocket doors (D08, from the closet, is the bath's only door), D10 is the 3'-2" opening on the
+  line z 13.225 with its head at the ceiling, D19 is the hall closet's door. W15 and W14 are
+  the sheet's "2640 CASE", W13 is the window over the tub, each with its one pane as built;
+  the skylight W20 is no longer in the schedule (it would come back by itself if
+  `PRIMARY_BATH_SKY` held a rectangle again). Nothing in the schedule says any more that the
+  suite entry stands off the sheet: it stands where Option B draws it. In `scene.objects` the
+  west wall round the three windows is reshaped by index (`WEST_WALL`: three of its pieces
+  share a name), the suite's partitions and the bath's floor slab in place, the two old door
+  leaves take the place of their successors once more (3159 is the hinged suite leaf, 4123
+  the bath's pocket leaf), each window's pane follows the built glass, and the closet's east
+  wall and leaf (5367 to 5370, at the indices they had), the bath's north wall east of its
+  door, the piece that carries the bath's east wall north, the hall closet door's header,
+  return and closed leaf (5371 to 5375) are appended: 5376 objects. A piece the build no
+  longer has stays inside the wall it belonged to (the header 1901 over the old bedroom
+  opening, the sill wall 3167 of the sixth round's tall window), where nothing draws it. The
+  tool also writes the suite's room regions into `data/scene_classification.json`
+  (`primary_dressing` is the closet alone, `entry_nook` is new; `place_sweeps.py` and
+  `build_site_data.py` read them), names S0 "Entry nook" (`NODE_NAMES`), writes
+  `owner_changes_9`, one line for the withdrawn eighth round (`owner_changes_8`: the rounds
+  are numbered without a gap), and a clause on each entry of rounds one, two, three and six
+  that the ninth overtakes. The sixth round's own numbers are literals in the tool (`SIXTH`),
+  because the spec's constants hold Option B's now. The Design view A0 (title and text) is a
+  hand edit of `data/design.json`.
   The seventh round moves no wall and no opening, so the tool changes texts only: the `type` of
   every window and of the garden door D14 ("white frame, white grid bars" and the grid as lites
   wide × high per sash), the notes of the primary bath (M03) and the Bedroom 3 bath (M09), the
@@ -642,7 +807,10 @@ same rooms in the same arrangement as the earlier concept model, but different s
   `data/design.json`; there is no Design view of the living room (the hero still `living`
   goes to `assets/design/extra/`).
   `tools/web/dimension_plan.py` redraws the Dimensions sheet from the scene and the measurements;
-  the seventh round leaves the drawing byte for byte as it was.
+  the seventh round left the drawing byte for byte as it was. The ninth redraws the suite (the
+  west dimension chain reads 13'-0" / 5'-0" / 9'-5"), names both sheets in the drawing's source
+  line, and sets the label of a room that cannot hold it, the hall closet, as a callout beside
+  the room's door; the room's hit target reaches over the callout.
 
 ## How the look is controlled
 
@@ -769,7 +937,8 @@ data. Each file starts with a comment that documents its interface.
   cursor, right-drag / Shift-drag / two fingers slide, `0` frames the house again. Dots mark the
   sweeps; a click flies in, to the dot under it or else to the nearest sweep of the room clicked (the
   smallest room of `tour.json` that contains the point). A room nobody can stand in (the laundry
-  closet, Bedroom 4's reach-in closet) is entered on the sweep in front of it, looking at the room.
+  closet, Bedroom 4's reach-in closet, the hall closet of the ninth round) is entered on the
+  sweep in front of it, looking at the room.
   **Floor plan:** the same model in orthographic projection, north up, with the room names of
   `tour.json`.
 * **Flights.** Inside ↔ dollhouse / floor plan is one camera move of 1.2 s: the ceilings fade, the

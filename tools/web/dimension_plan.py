@@ -19,7 +19,9 @@ What it draws: the floor footprint, room fills, walls cut at 4 ft (dark) and flo
 below the cut such as sills and the bay base (light), door leaves, window and skylight symbols,
 room labels with clear sizes in feet-inches (a door tag that would cover a room's label moves
 across its wall, away from that room: the laundry closet is no bigger than its label; with a label
-on both sides, as between the walk-in closet and the vestibule, it slides along the wall), chains of
+on both sides, as between the walk-in closet and the entry nook, it slides along the wall; a room
+that cannot hold its label even at the smallest size, the hall closet, gets it as a callout beside
+its door, and its hit rect reaches over the callout), chains of
 clear interior dimensions on all four sides (found by scanning the walls), overall outside-face
 dimensions, and one hit rect per room, window, skylight and door:
     <rect ... class="review-hit" data-measure="M01" tabindex="0" role="button" aria-label="..."/>
@@ -61,7 +63,10 @@ TAG_FILL, TAG_LINE = '#fffef8', '#97aca1'
 # place = (dx, dz) feet from the stop, or 'span' to centre the label between the walls around the stop.
 EXTRA_LABELS = [('L0', 'LIVING ROOM', 'Open plan', (0, 0)), ('K0', 'KITCHEN + DINING', 'Open plan', (0, -3)),
                 ('G0', 'GARAGE', '17′7⅜″ × 20′11″', 'span')]   # relayout X_GARAGE / Z_RIGHT (the plan's 17'-7" x 20'-11")
-SOURCE_LINE = "Architect's plan · sizes/sizes.pdf, sheet SKA002 (Nov 13 2026) · clear interior sizes"
+# (ninth round: the primary suite follows the architect's Option B, the rest of the house the first sheet)
+SOURCE_LINE = ("Architect's plan · sizes/sizes.pdf, sheet SKA002 (Nov 13 2026); primary suite: sizes/optionB.pdf, "
+               "sheet SKA005 · clear interior sizes")
+CALLOUT_OVER = 0.75           # ft: a label this much wider or taller than its room becomes a callout beside the door
 
 
 # ---------------------------------------------------------------------------------------------
@@ -219,9 +224,29 @@ def build(scene, meas):
         svg.add('<polygon %s/>' % attrs(points=' '.join('%s,%s' % (f(X(a)), f(X(b))) for a, b in box_corners(o)),
                                         fill=WALL, stroke=WALL, stroke_width=0.5))
 
+    def tag_size(label, size=10):
+        return text_w(label, size, 600) + 10, size + 8
+
+    def callout(r, lw, lh):
+        """Centre of a label that does not fit its room: beside the room's door, on the side the door opens to,
+        just clear of the door's tag (which sits on the opening). None when the room has no door of the schedule."""
+        x0, x1, z0, z1 = r['bounds_ft']
+        for d in doors:
+            a, b, c = d['start'], d['end'], d['c']
+            tw, th = tag_size(d['id'], 10)
+            if d['axis'] == 'z' and min(b, z1) - max(a, z0) > .3 and min(abs(c - x0), abs(c - x1)) < .6:
+                side = 1 if c > (x0 + x1) / 2 else -1
+                return X(c) + side * (tw / 2 + 4 + lw / 2), X((a + b) / 2)
+            if d['axis'] == 'x' and min(b, x1) - max(a, x0) > .3 and min(abs(c - z0), abs(c - z1)) < .6:
+                side = 1 if c > (z0 + z1) / 2 else -1
+                return X((a + b) / 2), X(c) + side * (th / 2 + 4 + lh / 2)
+        return None
+
     # Room labels are laid out first (and drawn after the openings), so that a door tag can keep off them.
     def room_label(r):
-        """Centre, size, scale and lines of a room's label: name, clear size, area; scaled down to fit the room."""
+        """Centre, size, scale and lines of a room's label: name, clear size, area; scaled down to fit the room.
+        A room that cannot hold it even at the smallest size (the label would lie over the walls beside the room and
+        hide them: the hall closet, 1'-2" wide) gets it as a callout beside its door."""
         x0, x1, z0, z1 = r['bounds_ft']
         lines = [(r['name'].upper(), 15, 700, INK), ('%s × %s' % (ft(r['width_ft']), ft(r['depth_ft'])), 14, 400, INK),
                  ('%.1f sq ft · %s' % (r['area_sqft'], r.get('basis', '')), 12, 400, MUTED)]
@@ -234,7 +259,11 @@ def build(scene, meas):
             if k >= .72 or keep == 2:
                 break
         k = max(k, .55)
-        return X((x0 + x1) / 2), X((z0 + z1) / 2), w * k, h * k, k, ls
+        at = None
+        if w * k > X(x1 - x0 + CALLOUT_OVER) or h * k > X(z1 - z0 + CALLOUT_OVER):
+            at = callout(r, w * k, h * k)
+        cx, cy = at or (X((x0 + x1) / 2), X((z0 + z1) / 2))
+        return cx, cy, w * k, h * k, k, ls
 
     room_labels = [room_label(r) for r in rooms]
 
@@ -246,9 +275,6 @@ def build(scene, meas):
         if n:
             return n['p'][0], n['p'][2]
         return (ox0 + ox1) / 2, (oz0 + oz1) / 2
-
-    def tag_size(label, size=10):
-        return text_w(label, size, 600) + 10, size + 8
 
     def tag(cx, cy, label, size=10):
         w, h = tag_size(label, size)
@@ -390,9 +416,13 @@ def build(scene, meas):
     svg.text(X((ox0 + ox1) / 2), X(oz1) + 182, 'STREET · W MCKINLEY AVE · SOUTH', 15, fill=MUTED, weight=600, letter_spacing='1')
 
     # Hit rects last so they sit on top: rooms, then openings (smaller, so they win where they overlap).
-    for r in rooms:
+    for r, (lx, ly, lw, lh, _, _) in zip(rooms, room_labels):
         x0, x1, z0, z1 = r['bounds_ft']
-        svg.add('<rect %s/>' % attrs(x=float(X(x0)), y=float(X(z0)), width=float(X(x1 - x0)), height=float(X(z1 - z0)),
+        hx0, hy0, hx1, hy1 = X(x0), X(z0), X(x1), X(z1)
+        if not (hx0 <= lx <= hx1 and hy0 <= ly <= hy1):         # a callout: the room's target reaches over its label
+            hx0, hy0 = min(hx0, lx - lw / 2), min(hy0, ly - lh / 2)
+            hx1, hy1 = max(hx1, lx + lw / 2), max(hy1, ly + lh / 2)
+        svg.add('<rect %s/>' % attrs(x=float(hx0), y=float(hy0), width=float(hx1 - hx0), height=float(hy1 - hy0),
                                      fill='transparent', stroke='none', stroke_width=1, class_='review-hit',
                                      data_measure=r['id'], tabindex=0, role='button', aria_label=r['name']))
     for o, r, t in hits:

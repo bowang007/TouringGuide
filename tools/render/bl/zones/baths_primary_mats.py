@@ -106,11 +106,13 @@ TILE_GROUT = '#dddbd6'
 MOSAIC_WHITE = '#e9e8e4'
 
 
-def shower_tile(a0_ft=0.0, floor_ft=0.028):
+def shower_tile(a0_ft=0.0, floor_ft=0.028, name='shower_tile'):
     """Matte white porcelain, 24x48in, stack bond with the long side horizontal, 1/16in joints in the tile's own
     tone (seventh round: it was honed cream). Plain and quiet: a neutral white a shade under the wall paint, the
     faintest cloud in the body, no veins, no colour. a0_ft puts a vertical joint at that plan coordinate along the
-    wall; the courses start at the floor (floor_ft)."""
+    wall; the courses start at the floor (floor_ft). The coordinate along a wall is x on a wall that faces south,
+    -x on one that faces north and -z on one that faces east (materials_pbr._G.frame); `name` makes a second
+    material with its own joints (ninth round: the shower's south wall is one tile wide, without a joint)."""
     white = hexlin(TILE_WHITE)
 
     def build(g, P):
@@ -131,7 +133,7 @@ def shower_tile(a0_ft=0.0, floor_ft=0.028):
         height = g.add(g.ss(d, 0.0006, 0.0022), g.mul(n1, 0.03))
         nrm = g.normal(height=height, dist=0.0007)
         return _out(g, g.bsdf(col, rough, 0.0, nrm))
-    return _make('shower_tile', build, (white, 0.55))
+    return _make(name, build, (white, 0.55))
 
 
 def sill():
@@ -389,9 +391,10 @@ def bulb():
 
 
 # ------------------------------------------------------------------------------------- textiles
-def jute():
+def jute(along='x'):
     """Flat-woven cotton / jute mat: natural cream, pairs of thin charcoal stripes across it every 7in, a coarse
-    weave (Poly Haven hessian_230)."""
+    weave (Poly Haven hessian_230). `along` = the plan axis the mat's length runs along ('x', or 'z' since the
+    ninth round: the mat lies along the east wall)."""
     target = hexlin('#cbbd9f')
 
     def build(g, P):
@@ -403,14 +406,15 @@ def jute():
             pert = s['pert']
         else:
             col, pert = target, None
-        wv = g.f('SINE', g.mul(fr['py'], 2 * math.pi / 0.016))                    # weft rows
+        pa, pb = (fr['px'], fr['py']) if along == 'x' else (fr['py'], fr['px'])
+        wv = g.f('SINE', g.mul(pb, 2 * math.pi / 0.016))                          # weft rows
         col = g.vscale(col, g.mul(g.remap(n, 0.3, 0.7, 0.94, 1.05), g.remap(wv, -1.0, 1.0, 0.9, 1.04)))
-        t = g.fract(g.div(fr['px'], 7.0 * IN))                                    # stripes across the mat's length
+        t = g.fract(g.div(pa, 7.0 * IN))                                          # stripes across the mat's length
         st = g.mx(g.sub(1.0, g.ss(g.absf(g.sub(t, 0.42)), 0.022, 0.03)), g.sub(1.0, g.ss(g.absf(g.sub(t, 0.58)), 0.022, 0.03)))
         col = g.cmix(col, hexlin('#4a463d'), g.mul(st, 0.85))
         nrm = g.normal(pert, 1.2, height=g.mad(wv, 0.5, 0.5), dist=0.002, bump=0.7)
         return _out(g, g.bsdf(col, 0.95, 0.0, nrm, **{'Sheen Weight': 0.35, 'Sheen Roughness': 0.5}))
-    return _make('jute', build, (target, 0.95))
+    return _make('jute', build, (target, 0.95))               # one mat in the room: one material
 
 
 def fringe():

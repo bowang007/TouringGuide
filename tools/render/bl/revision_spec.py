@@ -15,7 +15,14 @@ SLIDER_HEAD = 7.0
 #    read off the 300 dpi sheet as z 22.89..25.89), with a mullion on the shower's south glass line (BATH_WIN_MULLION_Z):
 #    the north lite is inside the shower, the south lite in the room. (Rounds one to five: z 22.85..24.85, between a
 #    vanity on the north wall and a shower in the south-west corner, the layout the owner replaced.)
-BATH_WIN_Z = (22.89, 25.89)
+#    v8 bath (ninth round, 2026-11-29, the owner: "use the design in the optionB pdf"): Option B (sizes/optionB.pdf, sheet
+#    SKA005 / SKA006) draws ONE window in the primary bath's west wall, over the freestanding tub and centred on it:
+#    4'-0" wide x 3'-0" high, sill 4'-0", head 7'-0", one fixed lite. Sheet z 19.591..23.591; in the model's frame, where
+#    the bath's partitions are 0.36 ft, 0.113 less (DESIGN_V8 / DELTA 1.1). The sixth round's tall window
+#    (z 22.89..25.89, 2'-0" sill to the ceiling, mullion on the old shower's glass line, transom at 6 ft) is closed.
+BATH_WIN_Z = (19.478, 23.478)             # v8 bath (was 22.89, 25.89)
+BATH_WIN_Y = (4.0, 7.0)                   # v8 bath: sill, head of the opening
+BATH_WIN_OLD_Z = (22.89, 25.89)           # v8 bath: the sixth round's opening, for the web data (W13 as it was)
 # owner's change 2026-11-19 (third round): Bedroom 2's rear window and the primary bath window no longer run to the
 # floor; both stop at a 2'-0" sill and keep their heads at the 8 ft ceiling
 TALL_SILL = 2.0
@@ -26,7 +33,11 @@ BATH_OLD_HOLE_Y = (5.0, 7.0)
 # owner's change 2026-11-19: a skylight "over the shower", 2'-0" x 2'-6" (W20). Sixth round: it moves with the shower
 # into the north-west corner (BATH_SHOWER), on the single west roof plane of the bedroom wing, clear of the rain head
 # (x <= 1.70) and of the shower's glass. (Rounds two to five: x 2.7..4.7, z 25.55..28.05, over the old shower.)
-PRIMARY_BATH_SKY = (2.2, 4.2, 21.5, 24.0)
+# v8 bath (ninth round): Option B draws no skylight in the primary bath, and the owner said "use the design in the
+# optionB pdf": W20 is REMOVED. bl/revisions.primary_bath_skylight cuts nothing, so the shell's ceiling and the west
+# roof plane stay whole. None = no skylight; PRIMARY_BATH_SKY_OLD is where it was until the eighth release.
+PRIMARY_BATH_SKY = None                   # v8 bath (was (2.2, 4.2, 21.5, 24.0))
+PRIMARY_BATH_SKY_OLD = (2.2, 4.2, 21.5, 24.0)      # v8 bath
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Sixth round (2026-11-20), the owner: "Refer to the sizes and floor plans for the primary bedroom, bathroom and the
@@ -37,7 +48,14 @@ PRIMARY_BATH_SKY = (2.2, 4.2, 21.5, 24.0)
 # the north wall, shower in the south-west corner, door D08 0.98 ft further west).
 # bl/revisions.py (bath_door, bath_window, primary_bath_skylight, primary_bath_fit_out) and
 # bl/zones/baths_primary.py read these numbers; the web data (apply_revisions_web.py) should read them too.
-PRIMARY_BATH_CLEAR = (0.225, 9.725, 21.195, 28.362)   # x0, x1, z0, z1 between the wall faces: 9'-6" x 7'-2"
+# v8 bath (ninth round, Option B): the room grows 2'-3" north, to the new closet / bath wall (z 18.585 / 18.945, built
+# by the suite's revision): 9'-6" x 9'-5". (Sixth to eighth release: z0 21.195, 9'-6" x 7'-2".)
+PRIMARY_BATH_CLEAR = (0.225, 9.725, 18.945, 28.362)   # x0, x1, z0, z1 between the wall faces: 9'-6" x 9'-5"   (v8 bath)
+# v8 integrate: NOT BUILT ANY MORE. PRIMARY_BATH_NORTH_WALL_Z, BATH_DOOR_*, BATH_NICHE and bath_door_leaf() below
+# describe the sixth round's bath wall, its hinged door from the vestibule and the niche in that wall. Since the ninth
+# round the bath's north wall is SUITE_BATH_WALL_Z (18.585 / 18.945), its only door is the pocket door SUITE_BATH_DOOR_*,
+# and the niche is BATH_SHOWER_NICHE in the west wall; nothing under bl/ reads these names. They stay only because
+# apply_revisions_web.py still imports them: the data stage should switch it to the SUITE_* names and then delete them.
 PRIMARY_BATH_NORTH_WALL_Z = (20.835, 21.195)          # the wall the door is in: vestibule / closet face, bath face
 # door D08: the opening in the north wall, hinged on the EAST jamb, swinging into the bath, shown open at 90 degrees
 # against the east wall. (The shell builds the concept opening at x 5.914..8.516.)
@@ -62,19 +80,49 @@ BATH_DOOR_LEVER = (0.23, 3.0)             # lever handle: inset from the free ed
 BATH_DOOR_SADDLE_Y = 0.04                 # oak saddle across the opening (the bath's tile floor is 0.028 above the oak)
 # shower in the north-west corner, 5'-0" x 3'-0": x0, x1 (centre line of the east glass), z0, z1 (centre line of the
 # south glass = the window mullion)
-BATH_SHOWER = (0.225, 5.225, 21.195, 24.21)
-BATH_WIN_MULLION_Z = BATH_SHOWER[3]       # W13's mullion: the shower's south glass meets the west wall on it
-BATH_WIN_TRANSOM_Y = 6.0                  # W13's transom (third round)
+BATH_SHOWER_OLD = (0.225, 5.225, 21.195, 24.21)       # v8 bath: where it was (sixth to eighth release)
+# ---- v8 bath (ninth round, 2026-11-29): the primary bath as Option B draws it (sheet SKA005; DESIGN_V8, DELTA 1.6).
+# Build numbers: x as on the sheet, z = sheet z - 0.113. Everything below this line up to FOYER_CORNER_INFILL is read
+# by bl/revisions.py (bath_window, primary_bath_fit_out) and bl/zones/baths_primary.py.
+# shower 3'-0" x 4'-0" in the SOUTH-west corner: x0 (west wall), x1 (centre line of the east glass), z0 (centre line of
+# the north glass), z1 (south wall). Frameless glass on its north and east sides, the door in the east side.
+BATH_SHOWER = (0.225, 3.225, 24.362, 28.362)          # v8 bath (was the north-west corner, see BATH_SHOWER_OLD)
+BATH_SHOWER_DRAIN = (1.725, 26.362)                   # v8 bath: the sheet's centre drain (x, z)
+# recessed niche in the shower's WEST wall (the outer wall, 0.45 thick): z0, z1, y0, y1, depth into the wall from its
+# bath face; centred on the shower's 4 ft, its sill on a tile joint (two 24 in courses above the floor).
+# (BATH_NICHE below is the sixth round's niche in the old north wall; bl/revisions.bath_door, which read it, is gone.)   v8 integrate
+BATH_SHOWER_NICHE = (25.662, 27.062, 4.03, 5.23, 0.25)          # v8 bath
+# freestanding tub, a rounded oval 2'-7" x 4'-10" in the north-west corner, long axis north-south, 1 in off the west
+# wall and 1 3/8 in off the north wall, under the window: x0, x1, z0, z1 of its outline at the rim
+BATH_TUB = (0.302, 2.879, 19.062, 23.895)             # v8 bath (new)
+BATH_TUB_RIM_Y = 23.0 / 12.0                          # v8 bath: 23 in to the rim
+BATH_TUB_BASIN = (0.744, 2.436, 20.149, 22.808)       # v8 bath: the flat bottom's oval as drawn (drain at its centre)
+# floor-standing filler on the room (east) side of the tub, on the tub's and the window's centre line: (x, z) of its
+# column. It stands free of every wall, 5.6 ft from the door pocket in the north wall (x 2.522..5.022).
+BATH_TUB_FILLER = (3.11, 21.4785)                     # v8 bath (new)
+# the bath's only door: the pocket door from the walk-in closet in the north wall (clear opening x0, x1; the leaf
+# slides west into x 2.522..5.022). The door, its liners and the wall are the suite's revision; the room's tile base
+# stops at the opening and nothing is mounted on the wall over the pocket.
+BATH_OPTB_DOOR_X = (5.022, 7.522)                     # v8 bath
+BATH_OPTB_POCKET_X = (2.522, 5.022)                   # v8 bath
 # recessed niche in the shower's north wall (the wall between bath and walk-in closet, 0.36 thick):
 # x0, x1, y0, y1, depth into the wall from its bath face
 BATH_NICHE = (2.55, 3.95, 4.03, 5.23, 0.25)      # its sill on a tile joint (two 24 in courses above the floor)
 # toilet in the south-west corner, its back to the south wall, facing north; the sheet's dashed box (x 0.225..3.225)
 # is its clear floor space
-BATH_TOILET_X = 1.48
-BATH_TOILET_CLEAR_X = (0.225, 3.225)
-# double vanity along the south wall: 6'-6" x 1'-9" (x0, x1, z0, z1 to the wall's face), basins centred at
-BATH_VANITY = (3.225, 9.725, 26.62, 28.362)
-BATH_BASINS_X = (4.57, 8.40)
+# v8 bath (ninth round, Option B): the toilet stands in the SOUTH-east corner, its tank on the east wall, facing west;
+# centre line z (1'-6" from the south wall and from the vanity's end); the sheet's dashed box is its clear floor
+# space (x0, x1, z0, z1). (Sixth to eighth release: south-west corner, centre line x 1.48, facing north.)
+BATH_TOILET_Z = 26.860                                # v8 bath
+BATH_TOILET_CLEAR = (5.725, 9.725, 25.362, 28.362)    # v8 bath
+# v8 bath: double vanity on the EAST wall from the north wall down, 1'-9" x 6'-5" (x0, x1 to the wall's face, z0, z1),
+# basins centred at z (sheet 20.468 / 23.889). (Sixth to eighth release: south wall, x 3.225..9.725, z 26.62..28.362,
+# basins at x 4.57 / 8.40.)
+BATH_VANITY = (7.975, 9.725, 18.945, 25.362)          # v8 bath
+BATH_BASINS_Z = (20.355, 23.776)                      # v8 bath
+BATH_VANITY_OLD = (3.225, 9.725, 26.62, 28.362)       # v8 bath: where it was
+# v8 bath: the stacked stone and its timber beam follow the vanity: the EAST wall, whole length, full height.
+BATH_STONE_WALL = 'east'                              # v8 bath (was the south wall)
 # Repair, not a design change: the garage's west wall (x 21.218..21.578) starts at z 31.238 and the kitchen / garage
 # wall (z 31.058..31.418) at x 21.398, each on the other's centre line, which leaves a 0.18 x 0.18 ft notch, floor to
 # ceiling, in the outside corner where the foyer's east wall turns into the kitchen's south wall (beside the
@@ -255,144 +303,283 @@ def bath_door_leaf(open_deg=None):
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# Sixth round (2026-11-20): the primary suite's 8 ft zone between the bedroom and the bath, divided as on sheet SKA002.
-# The owner: "The walk in closet in the primary bedroom is not correct, you should refer to the floor plan of sizes.pdf
-# last page for that, there should be a door since it's a small room for walk in closet". Until the fifth round the
-# zone was ONE open dressing area with fitted wardrobes. Read off the sheet at 300 and 1200 dpi (x from the west
-# wall's inside face 0.225, z from the closet's north face 12.835):
-#   * WALK-IN CLOSET "(E) W.I.C": an enclosed room, clear 6'-1" x 8'-0", behind a new 5 in east wall.
-#   * Its door: a sliding POCKET door in that wall. The sheet draws a full jamb at z 15.39..15.58, a split jamb at
-#     z 18.07..18.27 and the leaf inside a pocket sleeve z 18.27..20.60 with its nose out to z 17.80. So the clear
-#     opening is the 2'-6" between the two jambs, centred on the closet (z 16.835), and the leaf slides SOUTH into the
-#     wall. (The wall hatch and the wall's face lines run through every door opening on this sheet, the bath's hinged
-#     door included, so they do not show where an opening is; the jambs and the pocket do. The hanging rods the sheet
-#     draws along the closet's north and south walls end 2 in off this wall at z 13.75 and z 19.9: a door at the
-#     wall's south end would open onto the south rod.)
-#   * VESTIBULE: clear 4'-7" x 8'-0", open to the bedroom over its whole width (no door; the existing header at
-#     6'-8" stays), with the "(E) 30X22 ATTIC ACCESS" hatch in its ceiling.
-#   * SUITE ENTRY (door D09) in the vestibule's east wall: about 2'-8" clear with a SLIDING panel on the hall side
-#     that parks south of the opening. The sheet draws the opening at z 13.56..16.20 (SUITE_ENTRY_SHEET_Z), beside
-#     its hall alcove. In this model that stretch of the wall backs onto Bedroom 2's entry alcove (x 11.668..17.058,
-#     z 12.835..14.75, the concept's layout, behind the framed opening D12 in the wall z 14.75..15.11): the hall only
-#     begins at z 15.11 on that side. The opening is therefore built as far north as the hall allows (SUITE_ENTRY_Z),
-#     and the panel parks on the wall between it and the shared bath's north wall. Moving it to the sheet's place
-#     needs Bedroom 2's entry re-planned first (its door on the line z 12.475..12.835, the alcove given to the hall).
-# bl/revisions.py (suite_rooms, suite_fit_out) and bl/zones/primary_suite.py read these numbers; the web data
-# (apply_revisions_web.py) should read them too. Everything is SCENE feet on the architect's plan.
-SUITE_ZONE_Z = (12.835, 20.835)                          # the 8'-0" between the bedroom's south wall and the bath's north wall
+# v8 suite. Ninth round (2026-11-29), the owner: "there is a new file optionB.pdf in sizes folder, I want you to update
+# the model of the house based on the optionB.pdf, you should pay more attention to the primary bathroom and the walkin
+# closet next to it", and, asked how far: "Primary suite only". The suite south of the bed is re-planned as the
+# architect's Option B draws it (sizes/optionB.pdf, sheet SKA005). These numbers replace the sixth round's SUITE_*
+# (the 8 ft zone divided after sheet SKA002: closet 6'-1" x 8'-0", vestibule 4'-7" x 8'-0", sliding suite entry).
+#
+# Sheet and build. The sheet draws every wall 5 in thick; this model's partitions are 0.36 ft (4.32 in), only the
+# walk-in closet's east wall is 5 in. The printed clear sizes are kept and the outer walls, the hall wall
+# (x 11.308 / 11.668), the bath's east wall (x 9.725 / 10.085) and the old front wall (z 28.362 / 28.722) stay where
+# they are, so: x as on the sheet; z as on the sheet up to 13.225; sheet z - 0.057 from the bedroom's south wall to
+# the closet / bath wall; sheet z - 0.113 in the bath. 13'-0" + 0.36 + 5'-0" + 0.36 + 9'-5" = 28.362 - 0.225.
+#   * PRIMARY BEDROOM 11'-1" x 13'-0": z 0.225..13.225 (9 in deeper).
+#   * ENTRY NOOK 3'-2" x 5'-4 5/16": open to the bedroom at full height over its whole width: no door, jamb or header.
+#   * WALK-IN CLOSET 7'-6" x 5'-0", the passage to the bath: a pocket door from the nook in its east wall (the leaf
+#     slides NORTH) and a pocket door to the bath in its south wall (the leaf slides WEST), both in its south-east
+#     corner. The bath has no other door.
+#   * SUITE ENTRY (D09), hall -> nook: a hinged leaf on the SOUTH jamb at the nook face, swinging WEST into the nook,
+#     shown open at 90 degrees along the nook's south wall. (Sixth round: a sliding panel on the hall face.)
+#   * HALL CLOSET (new) between the bath's east wall and the hall wall, north of the shared bath: a 1'-8" hinged door
+#     to the hall on the SOUTH jamb at the hall face, swinging east; shown closed.
+#   * The bath's east wall runs on north to the new closet / bath wall.
+#   * The bedroom's two west windows are the sheet's "2640 CASE" (2'-6" x 4'-0", sill 3'-0", head 7'-0").
+# bl/zones/primary_suite_rooms.py (walls, doors, baseboards, hatch: bl/revisions.suite_rooms),
+# bl/revisions.primary_bedroom_windows and bl/zones/primary_suite.py (furniture, closet fit-out) read these numbers;
+# the web data (apply_revisions_web.py) should read them too. The primary bath's inside (PRIMARY_BATH_*, BATH_*), its
+# window and the skylight are the bath's own constants above. Everything is SCENE feet on the architect's plan.
 SUITE_CEILING = 8.0
-SUITE_CLOSET_CLEAR = (0.225, 6.308, 12.835, 20.835)      # x0, x1, z0, z1 inside the walk-in closet: 6'-1" x 8'-0"
-SUITE_CLOSET_WALL_X = (6.308, 6.725)                     # the new east wall of the closet (5 in): closet face, vestibule face
-SUITE_VESTIBULE_CLEAR = (6.725, 11.308, 12.835, 20.835)  # 4'-7" x 8'-0"
-# the wall between bedroom and closet (shell piece 1836, was x 0..5.922) runs on to the new wall's vestibule face;
-# the header over the bedroom opening (shell piece 1901, was x 5.922..11.488) starts there
+SUITE_BEDROOM_CLEAR = (0.225, 11.308, 0.225, 13.225)     # x0, x1, z0, z1: 11'-1" x 13'-0"
+SUITE_CLOSET_CLEAR = (0.225, 7.725, 13.585, 18.585)      # inside the walk-in closet: 7'-6" x 5'-0"
+SUITE_ZONE_Z = SUITE_CLOSET_CLEAR[2:]                    # between the bedroom's south wall and the closet / bath wall
+SUITE_CLOSET_WALL_X = (7.725, 8.142)                     # the closet's east wall (5 in): closet face, nook face
+SUITE_NOOK_CLEAR = (8.142, 11.308, 13.225, 18.585)       # the entry nook: 3'-2" wide, open to the bedroom at z 13.225
+SUITE_VESTIBULE_CLEAR = SUITE_NOOK_CLEAR                 # (the sixth round's name of the room at the suite entry, M14)
+SUITE_HALL_CLOSET_CLEAR = (10.085, 11.308, 18.945, 20.835)   # the new closet off the hall: 1'-2 11/16" x 1'-10 11/16"
+# the bedroom's south wall = the closet's north wall: shell piece 1836, built by the shell at z 12.475..12.835 from
+# the west wall to x 5.922; it now stands 9 in further south and runs to the closet east wall's nook face. The header
+# the shell builds over the bedroom opening (1901) goes: the bedroom is open into the nook up to the ceiling.
 SUITE_NORTH_WALL = 'Retained wall over primary closet'
 SUITE_NORTH_HEADER = 'Retained overhead header at open primary bedroom connection'
-SUITE_NORTH_WALL_Z = (12.475, 12.835)
+SUITE_NORTH_WALL_Z = (SUITE_BEDROOM_CLEAR[3], SUITE_CLOSET_CLEAR[2])     # 13.225 / 13.585: bedroom face, closet face
+SUITE_NORTH_WALL_OLD_Z = (12.475, 12.835)                # where the shell builds it (the sixth round's place)
 SUITE_NORTH_WALL_OLD_X1 = 5.922
-# door D10, the open connection bedroom <-> vestibule (no leaf): x0, x1 in the wall z = 12.655, head
-SUITE_BED_OPENING_X = (SUITE_CLOSET_WALL_X[1], SUITE_VESTIBULE_CLEAR[1])    # 6.725..11.308 = 4'-7"
-SUITE_BED_OPENING_HEAD = 6.67
-# the closet's pocket door (a new door: the schedule's next free id)
+SUITE_NORTH_WALL_X1 = SUITE_CLOSET_WALL_X[1]             # 8.142: its east end
+# the open connection bedroom <-> nook (D10, no leaf, no header): x0, x1 on the line z = 13.225
+SUITE_BED_OPENING_X = (SUITE_CLOSET_WALL_X[1], SUITE_NOOK_CLEAR[1])     # 8.142..11.308 = 3'-2"
+SUITE_BED_OPENING_HEAD = SUITE_CEILING                   # no header: open to the ceiling
+# the closet / bath wall: one straight wall from the west wall to the hall wall, solid across the nook's south end
+SUITE_BATH_WALL_Z = (SUITE_CLOSET_CLEAR[3], 18.945)      # closet / nook face, bath / hall closet face (0.36)
+SUITE_BATH_WALL_X1 = SUITE_NOOK_CLEAR[1]                 # 11.308: it ends on the hall wall's nook face
+SUITE_BATH_WALL_OLD_Z = (20.835, 21.195)                 # the bath's north wall until the eighth release: the shell's
+SUITE_BATH_WALL_OLD = ('Ensuite north / closet south', 'Ensuite entry', 'Shared bathroom north / walk-in south')
+SUITE_BATH_WALL_OLD_X = (5.914, 8.516)                   # ... pieces 1885 | 1903 (header) | 1845 and their two joints
+# the bath's east wall (shell piece 1851, from z 21.015): a new piece carries it north to the closet / bath wall
+SUITE_BATH_EAST_WALL = 'Original bath / ensuite divider'
+SUITE_BATH_EAST_WALL_X = (9.725, 10.085)                 # bath face, hall closet / shared bath face
+SUITE_BATH_EAST_WALL_OLD_Z0 = 21.015
+# closet door (D18), nook -> closet: a pocket door in the closet's east wall, at the wall's south end
 SUITE_CLOSET_DOOR_W = 2.5
 SUITE_CLOSET_DOOR_HEAD = 6.67
 SUITE_CLOSET_DOOR_AXIS = 'z'                             # the opening runs along z in the wall x = SUITE_CLOSET_DOOR_C
-SUITE_CLOSET_DOOR_C = (SUITE_CLOSET_WALL_X[0] + SUITE_CLOSET_WALL_X[1]) / 2          # 6.5165
-_SCZ = (SUITE_ZONE_Z[0] + SUITE_ZONE_Z[1]) / 2           # 16.835: the closet's centre line
-SUITE_CLOSET_DOOR_Z = (_SCZ - SUITE_CLOSET_DOOR_W / 2, _SCZ + SUITE_CLOSET_DOOR_W / 2)   # 15.585..18.085: strike jamb, pocket jamb
-SUITE_CLOSET_DOOR_POCKET = 'south'                       # the leaf slides south, into the wall z 18.085..20.835
+SUITE_CLOSET_DOOR_C = (SUITE_CLOSET_WALL_X[0] + SUITE_CLOSET_WALL_X[1]) / 2          # 7.9335
+SUITE_CLOSET_DOOR_Z = (15.915, 15.915 + SUITE_CLOSET_DOOR_W)            # 15.915..18.415: pocket jamb, strike jamb
+SUITE_CLOSET_DOOR_POCKET = 'north'                       # the leaf slides north, into the wall z 13.415..15.915
 SUITE_CLOSET_DOOR_LINER = 0.03          # painted jamb liners: this far into the opening (and into the wall) on each side
 SUITE_CLOSET_DOOR_LINER_PROUD = 0.035   # liners and head trim stand this far off both wall faces (the house's casing)
-SUITE_CLOSET_LEAF_W = 2.75              # 2'-9" leaf for the 2'-6" opening (sheet: 2.78), flush slab
+SUITE_CLOSET_LEAF_W = 2.56              # 2'-6 3/4" leaf for the 2'-6" opening: closed, it laps 0.09 into the pocket
 SUITE_CLOSET_LEAF_T = 0.115             # 1 3/8"
 SUITE_CLOSET_LEAF_Y = (0.02, 6.60)
 SUITE_CLOSET_SLOT = 0.0695              # half width of the pocket slot between the split jambs (leaf + 0.012 each side)
-# Shown open, the leaf standing this far out of its pocket (the sheet draws it 0.27 ft out), which leaves 2.17 ft
-# between its edge and the strike jamb's liner. The brief asked for "about one third out (about 0.8 ft)"; that would
-# leave 1.67 ft, and place_sweeps.py floods the walkable floor with a 0.9 ft body radius on a 0.25 ft grid, so a
-# passage under about 2.05 ft cuts the closet off the tour.
+# Both pocket doors are shown open with this much of the leaf out of its pocket (the sheet draws 3 in), which leaves
+# 2.17 ft between the leaf's edge and the strike jamb's liner (place_sweeps.py needs about 2.05 ft to walk through).
 SUITE_CLOSET_LEAF_SHOWN = 0.30
 SUITE_CLOSET_PULL = (0.14, 2.95, 3.55)  # flush pull on both faces: its centre's inset from the leading edge, y0, y1
+# bath door (D08), closet -> bath: a pocket door in the closet / bath wall, at the east end of the closet's south
+# wall. The bath's only door. (Until the eighth release D08 was a hinged door from the vestibule, x 6.89..9.45 in
+# the wall z 20.835 / 21.195: BATH_DOOR_* above, which nothing in the build reads any more.)
+SUITE_BATH_DOOR_W = 2.5
+SUITE_BATH_DOOR_HEAD = 6.67
+SUITE_BATH_DOOR_AXIS = 'x'                               # the opening runs along x in the wall z = SUITE_BATH_DOOR_C
+SUITE_BATH_DOOR_C = (SUITE_BATH_WALL_Z[0] + SUITE_BATH_WALL_Z[1]) / 2                # 18.765
+SUITE_BATH_DOOR_X = (5.022, 5.022 + SUITE_BATH_DOOR_W)   # 5.022..7.522: pocket jamb, strike jamb
+SUITE_BATH_DOOR_POCKET = 'west'                          # the leaf slides west, into the wall x 2.522..5.022
+SUITE_BATH_DOOR_LINER = 0.03
+SUITE_BATH_DOOR_LINER_PROUD = (0.035, 0.085)             # liners / head trim proud of the wall: closet face (the house's
+#                                                          casing), bath face (in front of the bath's 0.065 ft tile base)
+SUITE_BATH_LEAF_W = 2.56
+SUITE_BATH_LEAF_T = 0.115
+SUITE_BATH_LEAF_Y = (0.055, 6.60)       # clear of the saddle
+SUITE_BATH_SLOT = 0.0695
+SUITE_BATH_LEAF_SHOWN = 0.30
+SUITE_BATH_SADDLE_Y = 0.04              # oak saddle across the opening (the bath's tile floor is 0.028 above the oak)
 # door D09, the suite entry: opening in the wall x 11.308..11.668 (shell pieces 3153 north, 3155 header, 3154 south)
-SUITE_ENTRY_WALL_X = (11.308, 11.668)                    # vestibule face, hall face
-SUITE_ENTRY_SHEET_Z = (13.56, 16.20)                     # where the sheet draws it (see the note above): NOT built
-SUITE_ENTRY_OLD_Z = (14.752, 18.888)                     # the concept's 4.1 ft opening with a hinged leaf
+SUITE_ENTRY_WALL_X = (11.308, 11.668)                    # nook face, hall face
+SUITE_ENTRY_SHEET_Z = (15.485, 18.152)                   # the opening on sheet SKA005; built 0.057 further north
+SUITE_ENTRY_OLD_Z = (14.752, 18.888)                     # the concept's 4.1 ft opening the shell builds
 SUITE_ENTRY_W = 2.667                                    # 2'-8"
-SUITE_ENTRY_Z = (15.21, 15.21 + SUITE_ENTRY_W)           # 15.21..17.877: north jamb 0.10 off Bedroom 2's south wall (z 15.11)
+SUITE_ENTRY_Z = (15.428, 15.428 + SUITE_ENTRY_W)         # 15.428..18.095: north jamb, south (hinge) jamb
 SUITE_ENTRY_HEAD = 6.67
 SUITE_ENTRY_AXIS = 'z'
 SUITE_ENTRY_C = (SUITE_ENTRY_WALL_X[0] + SUITE_ENTRY_WALL_X[1]) / 2                  # 11.488
 SUITE_ENTRY_LINER = 0.03
 SUITE_ENTRY_LINER_PROUD = 0.035
-SUITE_ENTRY_PANEL_SIDE = 'east'                          # the panel hangs on the hall face
-SUITE_ENTRY_PANEL_W = 2.92             # covers the opening with 0.10 (north) and 0.15 (south) when closed
-SUITE_ENTRY_PANEL_T = 0.13             # 1 1/2" flush panel
-SUITE_ENTRY_PANEL_Y = (0.04, 6.82)      # its top covers the head trim; the track sits right above it
-SUITE_ENTRY_PANEL_GAP = 0.075          # between the hall wall face and the panel (clears the baseboard and the liners)
-SUITE_ENTRY_PANEL_CLOSED_Z0 = SUITE_ENTRY_Z[0] - 0.10    # 15.11: against Bedroom 2's south wall
-SUITE_ENTRY_PANEL_OPEN_Z0 = SUITE_ENTRY_Z[1] - 0.07      # 17.807: parked south, its edge 0.07 inside the south jamb
-SUITE_ENTRY_TRACK_Y = (6.84, 6.99)     # slim black top track on the hall face (kept under 7 ft: check_holes.py casts its
-#                                        ceiling rays up from 7 ft through everything in the `openings` collection)
-SUITE_ENTRY_TRACK_Z = (15.115, 20.74)  # from Bedroom 2's wall to the shared bath wall's baseboard
-SUITE_ENTRY_PULL = (0.22, 2.75, 4.25)  # bar pull on the hall face: inset from the leading (north) edge, y0, y1
+SUITE_ENTRY_HINGE = 'south'
+SUITE_ENTRY_SWING = 'west'                               # into the nook
+SUITE_ENTRY_OPEN_DEG = 90.0             # 0 = closed, 90 = square to the wall: along the nook's south wall, 6 in off it
+SUITE_DOOR_HINGE_GAP = 0.01             # the suite's two hinged doors: joint between the leaf's hinge edge and its liner
+SUITE_DOOR_HINGE_PIN = 0.012            # the pins' axis stands this far off the leaf's face on the swing side
+SUITE_DOOR_LEAF_T = 0.115               # 1 3/8" flush slabs like the other interior doors
+SUITE_DOOR_LEAF_Y = (0.02, 6.60)
+SUITE_DOOR_HINGE_Y = (0.75, 3.30, 5.85)                  # three butt hinges per leaf (centre heights)
+SUITE_ENTRY_LEAF_W = SUITE_ENTRY_W - 2 * SUITE_ENTRY_LINER - 2 * SUITE_DOOR_HINGE_GAP       # 2.587
+SUITE_ENTRY_LEVER = (0.23, 3.0)         # lever handle on each face: inset from the free edge, height
+# door D19 (new), the hall closet: opening in the same wall, its north jamb on the closet's north wall face
+SUITE_HALL_CLOSET_DOOR_W = 1.667                         # 1'-8"
+SUITE_HALL_CLOSET_DOOR_Z = (SUITE_HALL_CLOSET_CLEAR[2], SUITE_HALL_CLOSET_CLEAR[2] + SUITE_HALL_CLOSET_DOOR_W)   # 18.945..20.612
+SUITE_HALL_CLOSET_DOOR_HEAD = 6.67
+SUITE_HALL_CLOSET_DOOR_AXIS = 'z'
+SUITE_HALL_CLOSET_DOOR_HINGE = 'south'
+SUITE_HALL_CLOSET_DOOR_SWING = 'east'                    # out into the hall
+SUITE_HALL_CLOSET_DOOR_OPEN_DEG = 0.0                    # shown closed (the sheet draws it at 45 degrees)
+SUITE_HALL_CLOSET_LEAF_W = SUITE_HALL_CLOSET_DOOR_W - 2 * SUITE_ENTRY_LINER - 2 * SUITE_DOOR_HINGE_GAP   # 1.587
+SUITE_HALL_CLOSET_PULL = (0.16, 3.0, 3.5)                # bar pull on the hall face: inset from the free edge, y0, y1
+# v8 repair: the hall closet's leaf is shown CLOSED, flush with the hall-side casing, so its top needs the joint its
+# sides have (0.01 ft): with the open doors' 6.60 it lay 0.01 ft inside the head trim (from y 6.59), faces coplanar.
+SUITE_HALL_CLOSET_LEAF_Y = (0.02, SUITE_HALL_CLOSET_DOOR_HEAD - 0.08 - SUITE_DOOR_HINGE_GAP)       # 0.02 .. 6.58
 # Repair at the hall face of the suite entry wall (not a design change): Bedroom 2's doorless entry D12 (header shell
 # piece 'Bedroom 2 entry', z 14.75..15.11) has no west jamb; its opening runs to this wall's hall face, but the
-# header stopped 0.113 ft short of it (x 11.781), a slot from the head to the ceiling. Until the fifth round the old
-# suite entry's casing stood on that corner; now the wall runs past it. The header is carried to the wall, and the
-# wall's hall-side baseboard, which the shell builds in two pieces with a 0.04 ft joint at z 14.93, is closed.
+# header stopped 0.113 ft short of it (x 11.781), a slot from the head to the ceiling. The header is carried to the
+# wall, and the wall's hall-side baseboard, which the shell builds in two pieces with a 0.04 ft joint at z 14.93, is
+# closed.
 SUITE_BED2_HEADER = 'Bedroom 2 entry'                    # shell piece 1902: its west end goes to SUITE_ENTRY_WALL_X[1]
 SUITE_BED2_HEADER_OLD_X0 = 11.781
-# attic access hatch in the vestibule's ceiling (sheet: "(E) 30X22 ATTIC ACCESS"): x0, x1, z0, z1
+# attic access hatch (sheet SKA002: "(E) 30X22 ATTIC ACCESS"; Option B is silent): x0, x1, z0, z1. It lies inside
+# the entry nook's ceiling and stays where it is.
 SUITE_ATTIC_HATCH = (8.65, 10.49, 13.33, 15.82)
+# the bedroom's two west windows, "2640 CASE" on sheet SKA005: one casement sash each, 2'-6" x 4'-0". W15 (north of
+# the bed; until the eighth release z 1.107..3.937, sill 2'-6") and W14 (south of it; z 9.197..12.071, sill 2'-6").
+SUITE_WIN_Z = {'W15': (0.694, 3.194), 'W14': (10.257, 12.757)}
+SUITE_WIN_Y = (3.0, 7.0)                                 # sill, head (scaled from SKA006's west elevation)
+SUITE_WIN_OLD_Z = {'W15': (1.107, 3.937), 'W14': (9.197, 12.071)}       # the openings the shell builds
+SUITE_WIN_OLD_Y = (2.5, 7.0)
+# Both are built in the manner of the shell's W14 (and of the bath's W13): painted liners through the wall, a white
+# stone sill that projects into the room, a slim sash and one pane; bl/revisions.white_windows makes the sash white
+# and lays out the grid bars (2 x 3 lites).
+SUITE_WIN_LINERS = (0.09, 0.11)         # painted liners: jambs, head / sill
+SUITE_WIN_SASH_X = (-0.04, 0.07)        # the sash, as the shell's: depth through the wall
+SUITE_WIN_SASH = (0.059, 0.075)         # its stiles, its rails
+SUITE_WIN_GLASS_X = (-0.042, -0.007)
+SUITE_WIN_HINGE = {'W15': 'north', 'W14': 'south'}       # the casement's hinge stile: each sash opens away from the bed
 
 
 def suite_closet_walls():
-    """The three pieces of the walk-in closet's new east wall [(name, x0, x1, y0, y1, z0, z1)]: north of the door,
-    the header over it, and the pocket wall south of it (the leaf slides into that one)."""
+    """The three pieces of the walk-in closet's east wall [(name, x0, x1, y0, y1, z0, z1)]: the pocket wall north
+    of the door (the leaf slides into it; it butts on the bedroom's south wall, whose east end is flush with this
+    wall's nook face), the header over the door, and the return south of it."""
     x0, x1 = SUITE_CLOSET_WALL_X
-    z0, z1 = SUITE_ZONE_Z
+    z0, z1 = SUITE_CLOSET_CLEAR[2:]
     d0, d1 = SUITE_CLOSET_DOOR_Z
-    return [('Primary closet east wall north of the door', x0, x1, 0.0, SUITE_CEILING, z0, d0),
+    return [('Primary closet east wall door pocket', x0, x1, 0.0, SUITE_CEILING, z0, d0),
             ('Primary closet east wall door header', x0, x1, SUITE_CLOSET_DOOR_HEAD, SUITE_CEILING, d0, d1),
-            ('Primary closet east wall door pocket', x0, x1, 0.0, SUITE_CEILING, d1, z1)]
+            ('Primary closet east wall south of the door', x0, x1, 0.0, SUITE_CEILING, d1, z1)]
+
+
+def suite_bath_walls():
+    """The closet / bath wall [(name, x0, x1, y0, y1, z0, z1)]: the pocket wall west of the bath door (shell piece
+    1885, moved), the header over the door (1903, moved), the wall east of it to the hall wall (new), and the piece
+    that carries the bath's east wall north to it (new)."""
+    z0, z1 = SUITE_BATH_WALL_Z
+    d0, d1 = SUITE_BATH_DOOR_X
+    top = SUITE_CEILING
+    ex0, ex1 = SUITE_BATH_EAST_WALL_X
+    return [(SUITE_BATH_WALL_OLD[0], 0.0, d0, 0.0, top, z0, z1),
+            (SUITE_BATH_WALL_OLD[1], d0, d1, SUITE_BATH_DOOR_HEAD, top, z0, z1),
+            ('Primary bath north wall east of the door', d1, SUITE_BATH_WALL_X1, 0.0, top, z0, z1),
+            ('Primary bath east wall north extension', ex0, ex1, 0.0, top, z1, SUITE_BATH_EAST_WALL_OLD_Z0)]
+
+
+def suite_hall_walls():
+    """The suite / hall wall x 11.308..11.668 around its two doors [(name, x0, x1, y0, y1, z0, z1)]: north of the
+    suite entry (shell piece 3153), the entry's header (3155), the pier between the two doors (3154), the hall
+    closet door's header (new) and the return south of that door (new), which ends on the shared bath's north wall's
+    centre line as 3154 did."""
+    x0, x1 = SUITE_ENTRY_WALL_X
+    e0, e1 = SUITE_ENTRY_Z
+    h0, h1 = SUITE_HALL_CLOSET_DOOR_Z
+    top = SUITE_CEILING
+    return [('Aligned primary-suite east wall — north', x0, x1, 0.0, top, 12.655, e0),
+            ('Aligned primary-suite entry header', x0, x1, SUITE_ENTRY_HEAD, top, e0, e1),
+            ('Aligned primary-suite east wall — south', x0, x1, 0.0, top, e1, h0),
+            ('Hall closet door header', x0, x1, SUITE_HALL_CLOSET_DOOR_HEAD, top, h0, h1),
+            ('Hall closet door wall south return', x0, x1, 0.0, top, h1, SUITE_BATH_EAST_WALL_OLD_Z0)]
 
 
 def suite_existing_walls():
-    """Existing shell / SCENE wall objects the round reshapes: {name: (x0, x1, y0, y1, z0, z1)} as they are afterwards."""
-    ex0, ex1 = SUITE_ENTRY_WALL_X
-    e0, e1 = SUITE_ENTRY_Z
+    """Existing shell / SCENE wall objects the round reshapes: {name: (x0, x1, y0, y1, z0, z1)} as they are afterwards.
+    (The header SUITE_NORTH_HEADER is removed; the bath's east wall SUITE_BATH_EAST_WALL keeps its box and gets the
+    new piece 'Primary bath east wall north extension'.)"""
     n0, n1 = SUITE_NORTH_WALL_Z
-    top = SUITE_CEILING
-    return {SUITE_NORTH_WALL: (0.0, SUITE_CLOSET_WALL_X[1], 0.0, top, n0, n1),
-            SUITE_NORTH_HEADER: (SUITE_CLOSET_WALL_X[1], 11.488, SUITE_BED_OPENING_HEAD, top, n0, n1),
-            'Aligned primary-suite east wall — north': (ex0, ex1, 0.0, top, 12.655, e0),
-            'Aligned primary-suite entry header': (ex0, ex1, SUITE_ENTRY_HEAD, top, e0, e1),
-            'Aligned primary-suite east wall — south': (ex0, ex1, 0.0, top, e1, 21.015)}
+    out = {SUITE_NORTH_WALL: (0.0, SUITE_NORTH_WALL_X1, 0.0, SUITE_CEILING, n0, n1),
+           'Shared bathroom north / walk-in south': (SUITE_BATH_EAST_WALL_X[1], 12.237, 0.0, SUITE_CEILING) + SUITE_BATH_WALL_OLD_Z}
+    for row in suite_bath_walls()[:2] + suite_hall_walls()[:3]:
+        out[row[0]] = row[1:]
+    return out
+
+
+def _suite_pocket_leaf(name, axis, c, t, jamb, into, shown, w, y):
+    """A pocket door leaf: it lies in the wall whose centre line is `c` (the opening runs along `axis`), `shown` ft
+    of it out of the pocket whose mouth is at `jamb`; `into` = +1 when the pocket lies on the + side of the mouth.
+    Dict with `name`, `center` (x, y, z), `size` (along x, height, along z), `rot` 0 and `aabb`."""
+    lead = jamb - into * shown
+    a0, a1 = sorted((lead, lead + into * w))
+    b0, b1 = c - t / 2, c + t / 2
+    x0, x1, z0, z1 = (a0, a1, b0, b1) if axis == 'x' else (b0, b1, a0, a1)
+    return {'name': name, 'center': ((x0 + x1) / 2, (y[0] + y[1]) / 2, (z0 + z1) / 2), 'size': (x1 - x0, y[1] - y[0], z1 - z0),
+            'rot': 0.0, 'aabb': (x0, x1, y[0], y[1], z0, z1), 'lead': lead}
 
 
 def suite_closet_leaf(shown=None):
     """The closet's pocket door leaf with `shown` ft of it out of the pocket (default SUITE_CLOSET_LEAF_SHOWN; the
-    leaf's width = closed, 0 = flush with the pocket jamb): dict with `name`, `center` (x, y, z), `size` (along x,
-    height, along z), `rot` 0 and `aabb` (x0, x1, y0, y1, z0, z1)."""
+    opening's width = closed, 0 = flush with the pocket jamb). The pocket is north of the opening."""
     s = SUITE_CLOSET_LEAF_SHOWN if shown is None else shown
-    z0 = SUITE_CLOSET_DOOR_Z[1] - s                     # leading edge
-    z1 = z0 + SUITE_CLOSET_LEAF_W
-    y0, y1 = SUITE_CLOSET_LEAF_Y
-    x0, x1 = SUITE_CLOSET_DOOR_C - SUITE_CLOSET_LEAF_T / 2, SUITE_CLOSET_DOOR_C + SUITE_CLOSET_LEAF_T / 2
-    return {'name': 'Primary closet pocket door leaf (open)', 'center': ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2),
-            'size': (x1 - x0, y1 - y0, z1 - z0), 'rot': 0.0, 'aabb': (x0, x1, y0, y1, z0, z1)}
+    return _suite_pocket_leaf('Primary closet pocket door leaf (open)', 'z', SUITE_CLOSET_DOOR_C, SUITE_CLOSET_LEAF_T,
+                              SUITE_CLOSET_DOOR_Z[0], -1.0, s, SUITE_CLOSET_LEAF_W, SUITE_CLOSET_LEAF_Y)
 
 
-def suite_entry_panel(closed=False):
-    """The suite entry's sliding panel on the hall face, parked open south of the opening (or closed): dict with
-    `name`, `center`, `size` (along x, height, along z), `rot` 0 and `aabb`."""
-    z0 = SUITE_ENTRY_PANEL_CLOSED_Z0 if closed else SUITE_ENTRY_PANEL_OPEN_Z0
-    z1 = z0 + SUITE_ENTRY_PANEL_W
-    y0, y1 = SUITE_ENTRY_PANEL_Y
-    x0 = SUITE_ENTRY_WALL_X[1] + SUITE_ENTRY_PANEL_GAP
-    x1 = x0 + SUITE_ENTRY_PANEL_T
-    return {'name': 'Primary suite entry sliding panel (open)', 'center': ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2),
-            'size': (x1 - x0, y1 - y0, z1 - z0), 'rot': 0.0, 'aabb': (x0, x1, y0, y1, z0, z1)}
+def suite_bath_leaf(shown=None):
+    """The bath's pocket door leaf, `shown` ft out of its pocket (default SUITE_BATH_LEAF_SHOWN), which is west of
+    the opening."""
+    s = SUITE_BATH_LEAF_SHOWN if shown is None else shown
+    return _suite_pocket_leaf('Primary bath pocket door leaf (open)', 'x', SUITE_BATH_DOOR_C, SUITE_BATH_LEAF_T,
+                              SUITE_BATH_DOOR_X[0], -1.0, s, SUITE_BATH_LEAF_W, SUITE_BATH_LEAF_Y)
+
+
+def _suite_hinged_leaf(name, liner_z, face_x, out, w, open_deg, y=None):
+    """A leaf in the suite / hall wall hinged on its SOUTH jamb. `liner_z` = the south liner's face toward the
+    opening, `face_x` = the liners' edge on the side the leaf swings to, `out` = -1 (swings west, into the nook) or
+    +1 (east, into the hall). Like laundry_leaf(): the leaf turns about its hinge pins, which stand on the joint
+    between its hinge edge and the liner, SUITE_DOOR_HINGE_PIN proud of its face on the swing side; closed, that
+    face is flush with the liners' edge. Returns a dict: `name`, the pin axis `pivot` (x, z), unit vectors in plan
+    `along` (hinge -> free edge) and `through` (swing-side face -> the other face), `corner` (x, z) = the leaf's
+    hinge-edge / swing-side-face corner, `rot` (radians about +Y, the SCENE object / ctx.box_c convention), the leaf
+    box as `center` (x, y, z) + `size` (width, height, thickness) and its axis-aligned bounds `aabb`."""
+    a = math.radians(open_deg)
+    px = face_x + out * SUITE_DOOR_HINGE_PIN
+    pz = liner_z - SUITE_DOOR_HINGE_GAP / 2
+    along = (out * math.sin(a), -math.cos(a))        # closed: north, toward the other jamb; open: out of the wall
+    through = (-out * math.cos(a), -math.sin(a))     # closed: into the wall; open 90: north
+    u0, v0 = SUITE_DOOR_HINGE_GAP / 2, SUITE_DOOR_HINGE_PIN
+    th = SUITE_DOOR_LEAF_T
+    y0, y1 = SUITE_DOOR_LEAF_Y if y is None else y          # v8 repair: `y` (the hall closet's closed leaf)
+
+    def at(u, v):
+        return px + along[0] * (u0 + u) + through[0] * (v0 + v), pz + along[1] * (u0 + u) + through[1] * (v0 + v)
+    cx, cz = at(w / 2, th / 2)
+    cs = [at(u, v) for u in (0.0, w) for v in (0.0, th)]
+    xs, zs = [c[0] for c in cs], [c[1] for c in cs]
+    return {'name': name, 'pivot': (px, pz), 'corner': at(0.0, 0.0), 'along': along, 'through': through,
+            'rot': math.atan2(-along[1], along[0]), 'center': (cx, (y0 + y1) / 2, cz), 'size': (w, y1 - y0, th),
+            'aabb': (min(xs), max(xs), y0, y1, min(zs), max(zs)), 'out': out}
+
+
+def suite_entry_leaf(open_deg=None):
+    """The suite entry's leaf (D09) at `open_deg` (default SUITE_ENTRY_OPEN_DEG; 0 = closed, 90 = square to the wall,
+    lying along the nook's south wall): hinged on the south jamb at the nook face, swinging west into the nook."""
+    a = SUITE_ENTRY_OPEN_DEG if open_deg is None else open_deg
+    return _suite_hinged_leaf('Primary suite entry door leaf (open)' if a else 'Primary suite entry door leaf',
+                              SUITE_ENTRY_Z[1] - SUITE_ENTRY_LINER, SUITE_ENTRY_WALL_X[0] - SUITE_ENTRY_LINER_PROUD, -1.0,
+                              SUITE_ENTRY_LEAF_W, a)
+
+
+def suite_hall_closet_leaf(open_deg=None):
+    """The hall closet's leaf (D19) at `open_deg` (default SUITE_HALL_CLOSET_DOOR_OPEN_DEG = closed): hinged on the
+    south jamb at the hall face, swinging east into the hall."""
+    a = SUITE_HALL_CLOSET_DOOR_OPEN_DEG if open_deg is None else open_deg
+    return _suite_hinged_leaf('Hall closet door leaf (open)' if a else 'Hall closet door leaf',
+                              SUITE_HALL_CLOSET_DOOR_Z[1] - SUITE_ENTRY_LINER, SUITE_ENTRY_WALL_X[1] + SUITE_ENTRY_LINER_PROUD,
+                              1.0, SUITE_HALL_CLOSET_LEAF_W, a, y=SUITE_HALL_CLOSET_LEAF_Y)      # v8 repair
 
 
 # ---------------------------------------------------------------------------------------------------------------------

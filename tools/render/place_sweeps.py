@@ -24,9 +24,15 @@ How the layout is found (all distances in SCENE feet; x west->east, z north->sou
     is none it stays (>= 0.8 ft is accepted in rooms that would otherwise have no sweep). Only a seed that
     the model no longer leaves standing room for (< 0.8 ft) goes to the nearest clear cell of its room, with
     a warning, so that an id the measurements and design views name is not lost.
-    The walk-in closet's stop C0 is the exception: its authored place is under the south rod of the closet
-    the owner's sixth round built (bl/revision_spec.py SUITE_CLOSET_*), so it goes to the most open cell
-    of the aisle between the three hanging walls, which is on the axis of the pocket door (WALKIN).
+    The walk-in closet's stop C0 is the exception. Since the owner's ninth round (the architect's Option B,
+    bl/revision_spec.py SUITE_CLOSET_* / SUITE_BATH_DOOR_*) the closet is the way into the primary bath: the
+    pocket door from the entry nook and the pocket door to the bath meet in its south-east corner. C0 stands
+    where the axes of the two clear passages cross (the nearest cell with 1.5 ft of clearance from which a
+    body walks straight out through each door), so one stop serves the closet and both doors; the rule
+    applies whenever C0's place fails that test, also to a kept layout (WALKIN).
+    The primary bath has a second stop besides its seed A0, just inside its only door: on the axis of the
+    door's clear passage, 1.5 ft into the room. It carries the id S1, the id of the stop that stood in
+    front of the bath's door until the eighth release, in a vestibule the vanity now stands in (BATH_DOOR).
  5. The laundry closet, when the model has one (a mesh named laundry / washer / dryer inside the closet's
     rectangle, bl/revision_spec.py): one sweep in the foyer on the axis of the closet's doors, 4 ft in front
     of the door wall (3.4 ft from the open leaves), facing the stacked units and looking 14 degrees down so
@@ -55,9 +61,9 @@ How the layout is found (all distances in SCENE feet; x west->east, z north->sou
     links must form one connected graph.
 
 New ids are a letter for the room region and the first free character: L living, D dining strip, K kitchen,
-G garage, F foyer, H halls, P primary bedroom, S primary dressing, A baths, C closets, X / Y / Z bedroom
-2 / 3 / 4; no new id repeats one of the 27 old ids, kept or not. A new sweep takes the label and room id of
-its region's seed (the nearest of H2 / H3 in the halls). Re-running on a scene that already holds the
+G garage, F foyer, H halls, P primary bedroom, S the primary suite's entry nook, A baths, C closets, X / Y / Z
+bedroom 2 / 3 / 4; no new id repeats one of the 27 old ids, kept or not. A new sweep takes the label and room
+id of its region's seed (the nearest of H2 / H3 in the halls). Re-running on a scene that already holds the
 sweeps gives the same layout and the same ids.
 
 Keeping an installed layout (--keep SWEEPS.json, e.g. the file this run overwrites): after a change to part of
@@ -73,6 +79,9 @@ the model the panoramas of the untouched rooms stay valid only while their sweep
  * a sweep the model no longer leaves room for goes to the best clear cell within --nudge (1.5 ft) that it
    sees, is >= 3 ft from the sweeps it sees and joins the walk graph (a seed: the rule of step 4), or is
    dropped; every such decision is a note;
+ * the two stops of step 4 that have a rule of their own follow it: C0 when a body can no longer walk
+   straight from it through both of the closet's doors, S1 when its place is gone (it is then the stop
+   inside the bath's door, under the same id);
  * the laundry sweep is always placed by step 5 (it follows the closet; its old place is released);
  * steps 6 (doorways, bridges), 7 and 8 then add sweeps only where the kept ones leave floor uncovered; a
    new sweep never takes an id of the kept file, used or dropped;
@@ -137,7 +146,7 @@ OLD_IDS = set(SEEDS) | set(APPROACH)
 # region of tools/render/data/scene_classification.json meta.rooms -> (seeds whose label / room id a new
 # sweep in that region takes: the nearest one, letter of new ids, region that also counts as covered)
 REGIONS = {
-    'primary': (['P0'], 'P', None), 'primary_dressing': (['S0'], 'S', None),
+    'primary': (['P0'], 'P', None), 'primary_dressing': (['C0'], 'C', None), 'entry_nook': (['S0'], 'S', None),
     'ensuite': (['A0'], 'A', None), 'shared_bath': (['A1'], 'A', None), 'bed2': (['B2'], 'X', None),
     'common_hall': (['H2', 'H3'], 'H', None), 'living': (['L0'], 'L', None), 'dining': (['D0'], 'D', None),
     'kitchen': (['K0'], 'K', None), 'bed4': (['B4'], 'Z', None), 'bed4_closet': (['B4'], 'Z', 'bed4'),
@@ -165,14 +174,37 @@ LAUNDRY = {'id': 'LC', 'label': 'Laundry closet', 'names': ('laundry', 'washer',
            # 3.4 ft from the open leaves and leaves 2.4 ft to the refrigerator's end panel behind the camera.
            'dist': 4.0,
            'pitch': -14.0}
-# walk-in closet of the owner's sixth round (bl/revision_spec.py): a 6'-1" x 8'-0" room of its own behind a pocket
-# door in its east wall, rods and shelves on the north, west and south walls. The concept's stop C0 stood where the
-# south rod hangs now (0.6 ft of clearance). A nudge of the usual 1.5 ft would leave it at the south-west edge of
-# the aisle with 1.7 ft of clearance, on a line through the door that passes 0.2 ft from the leaf's nose (after the
-# body's half width); the most open cell of the aisle has 2.4 ft all round and stands on the door's axis.
+# walk-in closet of the owner's ninth round (the architect's Option B; bl/revision_spec.py SUITE_CLOSET_*,
+# SUITE_BATH_DOOR_*): 7'-6" x 5'-0", hung on its north and west walls, and the only way into the primary bath. The
+# pocket door from the entry nook (east wall) and the pocket door to the bath (south wall) meet in its south-east
+# corner, so its one stop C0 stands where the axes of the two clear passages cross: a visitor walks straight to it
+# through either door and turns the corner there, and the L of hanging is in front of the camera. The clear passage
+# is the opening less the 0.30 ft of leaf that shows and the strike liner. Where the sixth round's closet had the
+# stop (the middle of an aisle between three hanging walls) no straight line leads through the bath's door.
 WALKIN = {'id': 'C0',
           'clear': RS.SUITE_CLOSET_CLEAR,           # x0, x1, z0, z1 inside the closet
-          'door_z': RS.SUITE_CLOSET_DOOR_Z}         # the pocket door's opening, strike jamb .. pocket jamb
+          # the pocket door from the entry nook: clear passage along z (leaf nose .. strike liner), and the x of the
+          # wall's nook face; its leaf slides north (RS.SUITE_CLOSET_DOOR_POCKET)
+          'pass_z': (RS.SUITE_CLOSET_DOOR_Z[0] + RS.SUITE_CLOSET_LEAF_SHOWN,
+                     RS.SUITE_CLOSET_DOOR_Z[1] - RS.SUITE_CLOSET_DOOR_LINER),
+          'nook_x': RS.SUITE_CLOSET_WALL_X[1],
+          # the pocket door to the bath: clear passage along x, and the z of the wall's bath face; its leaf slides
+          # west (RS.SUITE_BATH_DOOR_POCKET)
+          'pass_x': (RS.SUITE_BATH_DOOR_X[0] + RS.SUITE_BATH_LEAF_SHOWN,
+                     RS.SUITE_BATH_DOOR_X[1] - RS.SUITE_BATH_DOOR_LINER),
+          'bath_z': RS.SUITE_BATH_WALL_Z[1],
+          'beyond': 1.0}                            # a body must walk straight to the point this far outside each door
+# primary bath of the ninth round (Option B; bl/revision_spec.py PRIMARY_BATH_CLEAR): 9'-6" x 9'-5", entered only
+# through the pocket door from the walk-in closet. Its seed A0 stands at the far end between the shower and the
+# toilet, where the room is seen back to front (apply_revisions_web.py NODE_MOVES). The second stop stands just
+# inside the door, on the axis of the clear passage: the first step into the room, with the tub and the window on
+# one hand and the vanity on the other. It keeps the id S1: from the sixth round to the eighth release S1 was the
+# stop in front of the bath's door, in the vestibule; the vanity stands on that spot now and the door is in the
+# closet's wall, so the id moves with the door (its panorama, its exposure pin and the published files keep one name).
+BATH_DOOR = {'id': 'S1',
+             'clear': RS.PRIMARY_BATH_CLEAR,        # x0, x1, z0, z1 inside the bath
+             'pass_x': WALKIN['pass_x'], 'face_z': WALKIN['bath_z'],
+             'dist': 1.5}                           # ft into the room from the wall's bath face
 # outdoor sweeps: door id of the dimension schedule (centre used when the schedule lacks it), outward
 # direction (dx, dz), distance from the door plane, id, label, tour room id
 OUTDOOR = [
@@ -631,12 +663,12 @@ def place_seed(L, sid, x, z):
     """One of the 20 kept stops at its authored position (x, z), nudged only where clearance fails."""
     w, g, a = L.w, L.g, L.a
     c = g.clearance_at(x, z)
-    if c >= a.min_clear:
-        return L.add(x, z, 'seed', sid, clearance=c)
-    if sid == WALKIN['id']:
+    if sid == WALKIN['id'] and (c < a.min_clear or walkin_off(L, x, z)):
         k = place_walkin(L, x, z, c)
         if k is not None:
             return k
+    if c >= a.min_clear:
+        return L.add(x, z, 'seed', sid, clearance=c)
     # nudge: the best clear cell within reach that the seed position can see
     best = None
     for cx, cz, cc in g.cells(a.relaxed_clear, (x, z), a.nudge):
@@ -674,25 +706,100 @@ def place_seed(L, sid, x, z):
     return k
 
 
-def place_walkin(L, x, z, c):
-    """The walk-in closet's stop when its place (x, z) has lost its clearance c: the most open reachable cell
-    inside the closet (clearance compared in tenths of a foot), among equals the one nearest the axis of the pocket
-    door and then the closet's middle. None when the closet has no clear cell (the seed rule then decides)."""
+def near_cell(L, target, ok, reach=1.0):
+    """The reachable grid cell nearest to `target` that passes ok(x, z): among cells with --tight-clear (1.5 ft)
+    of clearance, else among cells with --min-clear; None when there is none within `reach` ft."""
     g, a = L.g, L.a
+    for need in (a.tight_clear, a.min_clear):
+        best = None
+        for cx, cz, cc in g.cells(need, target, reach):
+            d = math.hypot(cx - target[0], cz - target[1])
+            if (best is None or d < best[0]) and ok(cx, cz):
+                best = (d, cx, cz, cc)
+        if best:
+            return best[1:]
+    return None
+
+
+def walkin_ways():
+    """The points a body must reach in a straight walk from the walk-in closet's stop: WALKIN['beyond'] outside
+    each of the closet's two doors, on the axis of the door's clear passage. {name of the room beyond: (x, z)}."""
+    zc = (WALKIN['pass_z'][0] + WALKIN['pass_z'][1]) / 2
+    xc = (WALKIN['pass_x'][0] + WALKIN['pass_x'][1]) / 2
+    return {'entry nook': (WALKIN['nook_x'] + WALKIN['beyond'], zc), 'bath': (xc, WALKIN['bath_z'] + WALKIN['beyond'])}
+
+
+def walkin_off(L, x, z):
+    """'' when (x, z) serves as the walk-in closet's stop, else why not: it stands in the closet (of this plan)
+    and a body cannot walk straight from it through one of the closet's two doors."""
+    x0, x1, z0, z1 = WALKIN['clear']
+    if not (x0 <= x <= x1 and z0 <= z <= z1):
+        return ''                                 # the stop is not in the closet: an older plan, the seed rule decides
+    for name, pt in walkin_ways().items():
+        why = L.w.walk((x, z), pt)
+        if why:
+            return 'no straight way through the door to the %s (%s)' % (name, why)
+    return ''
+
+
+def place_walkin(L, x, z, c):
+    """The walk-in closet's stop when its place (x, z), clearance c, does not serve (walkin_off) or has lost its
+    clearance: the cell nearest the crossing of the axes of the closet's two clear door passages that has 1.5 ft
+    of clearance (else --min-clear) and a straight way out through both doors. None when the closet has no such
+    cell (the seed rule then decides)."""
     x0, x1, z0, z1 = WALKIN['clear']
     if not (x0 <= x <= x1 and z0 <= z <= z1):
         return None                               # the stop is not in the closet: an older plan
-    zc = (WALKIN['door_z'][0] + WALKIN['door_z'][1]) / 2
-    cells = [((round(cc, 1), -abs(cz - zc), -abs(cx - (x0 + x1) / 2)), cx, cz, cc)
-             for cx, cz, cc in g.cells(a.min_clear) if x0 < cx < x1 and z0 < cz < z1]
-    if not cells:
+    cross = ((WALKIN['pass_x'][0] + WALKIN['pass_x'][1]) / 2, (WALKIN['pass_z'][0] + WALKIN['pass_z'][1]) / 2)
+    best = near_cell(L, cross, lambda cx, cz: x0 < cx < x1 and z0 < cz < z1 and not walkin_off(L, cx, cz), 1.5)
+    if best is None:
         return None
-    _, cx, cz, cc = max(cells)
+    cx, cz, cc = best
     d = math.hypot(cx - x, cz - z)
-    L.notes.append('walk-in closet: seed %s has %.2f ft of clearance at (%.2f, %.2f) (the south rod hangs there); '
-                   'moved %.2f ft to the most open cell of the aisle, (%.2f, %.2f), clearance %.2f ft, %.2f ft '
-                   'off the axis of the pocket door' % (WALKIN['id'], c, x, z, d, cx, cz, cc, abs(cz - zc)))
+    if d < 1e-6:
+        return None                               # it stands there already
+    L.notes.append('walk-in closet: seed %s at (%.2f, %.2f), clearance %.2f ft: %s; moved %.2f ft to (%.2f, %.2f), '
+                   'clearance %.2f ft, %.2f ft from the crossing of the axes of its two door passages (%.2f, %.2f)'
+                   % (WALKIN['id'], x, z, c, walkin_off(L, x, z) or 'clearance below %.1f ft' % L.a.min_clear, d,
+                      cx, cz, cc, math.hypot(cx - cross[0], cz - cross[1]), cross[0], cross[1]))
     return L.add(cx, cz, 'seed-moved', WALKIN['id'], clearance=cc, moved=round(d, 2))
+
+
+def place_bath_door(L, kept=None):
+    """The stop just inside the primary bath's door (BATH_DOOR), unless the layout has it already: the cell nearest
+    the point BATH_DOOR['dist'] into the room on the axis of the door's clear passage, with 1.5 ft of clearance
+    (else --min-clear) and a straight walk to a sweep outside the bath (through the door) and to one inside."""
+    sid = BATH_DOOR['id']
+    if any(s['id'] == sid for s in L.sw):
+        return
+    x0, x1, z0, z1 = BATH_DOOR['clear']
+    target = ((BATH_DOOR['pass_x'][0] + BATH_DOOR['pass_x'][1]) / 2, BATH_DOOR['face_z'] + BATH_DOOR['dist'])
+
+    def inside(x, z):
+        return x0 <= x <= x1 and z0 <= z <= z1
+
+    def ok(cx, cz):
+        if not inside(cx, cz):
+            return False
+        sides = {inside(L.sw[i]['x'], L.sw[i]['z']) for i in L.linked(cx, cz)}
+        return sides == {True, False}
+    if not any(inside(s['x'], s['z']) for s in L.sw):
+        L.notes.append('primary bath: no sweep in the room (an older plan?), door stop %s skipped' % sid)
+        return
+    best = near_cell(L, target, ok)
+    if best is None:
+        L.notes.append('primary bath: no clear cell within 1 ft of (%.2f, %.2f) that is joined to a sweep on each '
+                       'side of the door, door stop %s skipped' % (target[0], target[1], sid))
+        P('WARNING:', L.notes[-1])
+        return
+    cx, cz, cc = best
+    was = next((k for k in kept or () if k['id'] == sid), None)
+    L.add(cx, cz, 'door', sid, clearance=cc, aim=(cx, cz + 5.0))
+    L.notes.append('primary bath: door stop %s at (%.2f, %.2f), %.2f ft inside the door wall, %.2f ft off the axis '
+                   'of the clear passage, clearance %.2f ft%s'
+                   % (sid, cx, cz, cz - BATH_DOOR['face_z'], abs(cx - target[0]), cc,
+                      '' if was is None else '; the kept layout had %s at (%.2f, %.2f), %.2f ft away'
+                      % (sid, was['x'], was['z'], math.hypot(cx - was['x'], cz - was['z']))))
 
 
 def place_seeds(L, old, kept=None):
@@ -746,7 +853,7 @@ def place_kept(L, kept, old):
             later.append((k, None))
             continue
         c = g.clearance_at(x, z)
-        if c < a.keep_clear:
+        if c < a.keep_clear or (sid == WALKIN['id'] and walkin_off(L, x, z)):
             later.append((k, c))
             continue
         # the number a sweep on a grid cell was given when it was placed, so an untouched room reads the same
@@ -766,11 +873,19 @@ def place_kept(L, kept, old):
             place_seed(L, sid, sx, sz)
             continue
         if sid in SEEDS:                           # never lose an id the measurements and design views name
-            L.notes.append('keep %s: clearance %.2f ft < %.1f ft at (%.2f, %.2f): the seed rule decides'
-                           % (sid, c, a.keep_clear, x, z))
+            if c >= a.keep_clear:                  # the walk-in closet's stop: clear, but not where the doors are
+                L.notes.append('keep %s: clearance %.2f ft at (%.2f, %.2f), but %s: the closet\'s rule decides'
+                               % (sid, c, x, z, walkin_off(L, x, z)))
+            else:
+                L.notes.append('keep %s: clearance %.2f ft < %.1f ft at (%.2f, %.2f): the seed rule decides'
+                               % (sid, c, a.keep_clear, x, z))
             i = place_seed(L, sid, x, z)
             if i is not None:
                 L.sw[i]['keep'] = k
+            continue
+        if sid == BATH_DOOR['id']:                 # the bath's door stop: its id goes with the door (place_bath_door)
+            L.notes.append('keep %s: clearance %.2f ft < %.1f ft at (%.2f, %.2f): it is placed again as the stop '
+                           'inside the primary bath\'s door' % (sid, c, a.keep_clear, x, z))
             continue
         best = None
         for cx, cz, cc in g.cells(a.min_clear, (x, z), a.nudge):
@@ -1532,6 +1647,7 @@ def main():
     if kept is not None:
         place_kept(L, kept, old)
     place_seeds(L, old, kept)
+    place_bath_door(L, kept)
     place_laundry(L)
     if kept is None:                   # a kept layout has made its choice among the old approach stops
         place_approach(L, old)

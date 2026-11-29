@@ -148,14 +148,20 @@ async function boot() {
   } else if (gl) fail(eng instanceof Error ? eng : new Error('engine module missing'));
 
   // Sheets (they work without the 3D view).
-  // "Visit" from a sheet: stand on that sweep, facing its own direction. When the 3D view has stopped
-  // (the browser took the WebGL context away) the fallback page is up: the buttons say so.
+  // "Visit" from a sheet: stand on that sweep, facing its own direction. The hall closet and its door
+  // are seen from the hall's sweep, whose own view looks the other way: such an item is visited looking
+  // at its room, as a click on that room in the floor plan is (viewer.lookAtItem). When the 3D view has
+  // stopped (the browser took the WebGL context away) the fallback page is up: the buttons say so.
   const stopped = () => {
     if (viewer.engineState !== 'failed') return false;
     ui.toast('The 3D view has stopped. Reload the page to continue the tour.');
     return true;
   };
-  const visit = viewer ? (node) => { if (!stopped()) viewer.goTo(viewer.sweep(node) ? node : tour.start, { instant: true, reset: true }); } : null;
+  const visit = viewer ? (node, item) => {
+    if (stopped()) return;
+    const id = viewer.sweep(node) ? node : tour.start, yaw = viewer.lookAtItem(item, viewer.sweep(id));
+    viewer.goTo(id, yaw === undefined ? { instant: true, reset: true } : { instant: true, reset: true, yaw });
+  } : null;
   const dimensions = dimensionsM.createDimensions({ data: measurements, planSvg, ui, visit });
   const designSheet = designM.createDesign({
     data: design, ui, suffix: v, dimensions, visit,

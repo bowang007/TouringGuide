@@ -53,11 +53,18 @@ SAME_FT, SAME_RAD = 1e-4, 1e-6
 #   H2  toward the dining table, the island and the living room beyond
 # Sixth round (the primary suite laid out as on the architect's sheet; a kept layout keeps the views of the rooms
 # as they were before):
-#   C0  the walk-in closet: the double-hung north wall with its rod and shelf, the drawer and shelf tower at the left
-#   S1  in the vestibule, through the bathroom door: the stone vanity wall, both mirrors, the beam and its lamps
-#   A0  from the door side of the bath across the vanity: stone wall, mirror, beam and lamp, the shelf, the toilet,
-#       the west window, the shower's glass at the right edge
 #   P5  at the foot of the bed: the bed on the west wall between the two west windows
+# Ninth round (the suite as the architect's Option B draws it; C0, S1 and A0 had sixth-round views of rooms that
+# are gone). Chosen on test panoramas of the built model:
+#   S0  in the entry nook, looking north: the bedroom through the 3'-2" opening, the bed and the rear sliding door
+#       (the authored view, 10 degrees further left, has the nook's mirror wall in a third of the picture)
+#   C0  the walk-in closet from the corner where its two doors meet: the hanging on the west wall, the drawer and
+#       shelf tower across the corner, the double-hung north wall
+#   S1  just inside the bath's door, looking south down the room: the vanity on its stone wall with a mirror and
+#       the beam at the left, the toilet, the towel, the shower's glass at the right
+#   A0  at the far end of the bath, looking back north: the window over the tub, the tub and its filler, the door
+#       to the closet, the vanity with its basins, an oak mirror and a lamp on the stone wall (the room's best
+#       view, and the one the Design sheet's still shows; every schedule entry that names A0 is in it)
 # Seventh round (the living room: fireplace sealed, sofa on the east wall, television on the west wall). The two
 # new sweeps whose automatic view looked out of the living room, at the dining table and the hall:
 #   L7  between the media console and the coffee table: the sofa on the wall where the fireplace was, its two
@@ -68,7 +75,8 @@ SAME_FT, SAME_RAD = 1e-4, 1e-6
 # looks at the television wall. L6 and L9 keep the automatic view, south across the room from the rear glazing.)
 # (LC, the laundry sweep, has no entry any more: its view is place_sweeps.py LAUNDRY['pitch'].)
 OPENING = {'G0': (105.0, -3.0), 'H2': (40.0, -2.0),
-           'C0': (-30.0, -4.0), 'S1': (-170.0, -4.0), 'A0': (-138.0, -5.0), 'P5': (-90.0, -3.0),
+           'P5': (-90.0, -3.0),
+           'S0': (-5.0, -4.0), 'C0': (-70.0, -6.0), 'S1': (170.0, -8.0), 'A0': (-8.0, -8.0),
            'A3': (-75.0, -3.0),      # A3: face the taller shower window (sixth round)
            'L7': (85.0, -4.0), 'L8': (0.0, -4.0),
            'D0': (-172.0, -3.0)}     # D0: across the dining table at the refrigerator and microwave (seventh round)

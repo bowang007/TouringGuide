@@ -3,8 +3,8 @@
 // from assets/data/measurements.json and the drawing from assets/plans/dimension-plan.svg (fetched,
 // then put into #dimensionPlan).
 //
-// opts: data (measurements.json), planSvg (text of the SVG file), ui (createUI()), visit(node) (go to a
-// sweep in 3D; absent when there is no 3D view).
+// opts: data (measurements.json), planSvg (text of the SVG file), ui (createUI()), visit(node, item) (go
+// to a sweep in 3D to see that item of the schedule; absent when there is no 3D view).
 // Returns {select(id), list(tab), format(v), csv(), open(id?), selected, units}; also window.MEASURE.
 
 export function createDimensions(opts) {
@@ -109,7 +109,7 @@ export function createDimensions(opts) {
     const o = map[selected];
     if (!opts.visit) { toast('3D view unavailable in this browser.'); return; }
     closeModals();
-    opts.visit(o && o.node);
+    opts.visit(o && o.node, o);
   });
   if (selected) select(selected);
   list('rooms');

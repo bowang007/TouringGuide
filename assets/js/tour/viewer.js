@@ -187,6 +187,24 @@ export function createViewer(opts) {
     const dx = r.at[0] - s.p[0], dz = r.at[1] - s.p[2];
     return Math.hypot(dx, dz) > 0.5 ? Math.atan2(dx, -dz) : undefined;
   }
+  // The same for an item of the schedule (measurements.json) that is visited from sweep `s`: a room
+  // nobody can stand in, or an opening in one of that room's sides, when `s` is the sweep the room
+  // names and belongs to an open space (a room without a tag). The hall closet and its door are seen
+  // from the hall's sweep, whose own view looks the other way. A sweep of a measured room keeps its own
+  // view (Bedroom 4's shows the bedroom its reach-in closet is part of), and so does every other item:
+  // undefined.
+  function lookAtItem(item, s) {
+    const from = item && s ? roomMap.get(s.room) : null;
+    if (!from || from.tag) return undefined;
+    const seenFrom = (r) => !!r.tag && !stoodIn.has(r) && r.sweep === s.id;
+    const inSide = (r) => {
+      const [x0, z0, x1, z1] = r.bounds, [a0, a1, f0, f1] = item.axis === 'z' ? [z0, z1, x0, x1] : [x0, x1, z0, z1];
+      return item.start >= a0 - 0.1 && item.end <= a1 + 0.1 && (Math.abs(item.c - f0) <= 0.6 || Math.abs(item.c - f1) <= 0.6);
+    };
+    const room = item.kind === 'room' ? rooms.find((r) => r.tag === item.id && seenFrom(r))
+      : item.axis === 'x' || item.axis === 'z' ? rooms.find((r) => seenFrom(r) && inSide(r)) : null;
+    return room ? lookInto(room, s) : undefined;
+  }
   // A sweep is one of a room's when it belongs to the room or stands in it.
   const sweepOf = (room, s) => s.room === room.id || standsIn.get(s.id) === room;
   // A measured room (one with a `tag`, its number in the schedule) is bounded by the clear faces of its
@@ -194,8 +212,8 @@ export function createViewer(opts) {
   // their neighbours. So a plan point inside a measured room lies beyond a wall, or beyond a doorway,
   // from a sweep that stands in another room and is not one of this room's: true for such a pair. The
   // dollhouse and the floor plan then do not let the dot of that sweep catch a click beside it (the
-  // floor of the primary bath just inside its door is a foot from the sweep that stands in the
-  // vestibule). A sweep in a doorway stands in no room and is walled off from neither side.
+  // floor of Bedroom 3 in front of its compact closet is a foot from the sweep that stands in the
+  // closet). A sweep in a doorway stands in no room and is walled off from neither side.
   function walledOff(x, z, s) {
     const room = roomAt(x, z), other = standsIn.get(s.id);
     return !!room && !!room.tag && !!other && other !== room && !sweepOf(room, s);
@@ -619,7 +637,7 @@ export function createViewer(opts) {
   // ---- public --------------------------------------------------------------------------------
   const viewer = {
     canvas, engine, tour, util, caps, panos, size, pointers, keys, query,
-    sweeps, sweep, roomOf, roomAt, lookInto, path, nearestSweep, walledOff,
+    sweeps, sweep, roomOf, roomAt, lookInto, lookAtItem, path, nearestSweep, walledOff,
     on, emit, report,
     register, controllers, setMode, setEngineState, start,
     setEngineMode, setBackground, render, project, ray, ndc, pick,

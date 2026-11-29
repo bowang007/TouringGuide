@@ -25,7 +25,8 @@ _LIB = {}
 
 # =============================================================================== library
 
-BATH_SCREEN_Z = 23.85      # opposite the primary bath's tall window (bl/revision_spec.BATH_WIN_Z)
+BATH_SCREEN_Z = 21.478     # v8 bath: opposite the primary bath's window over the tub (the centre of bl/revision_spec.BATH_WIN_Z;
+#                            23.85 until the eighth release, in front of the tall window that is closed now)
 
 def _lib_root(ctx):
     return coll(ctx, 'library')

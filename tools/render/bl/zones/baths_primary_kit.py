@@ -1,6 +1,7 @@
 """Fixtures of the primary bath (stop A0): brushed-nickel exposed shower set, low-iron shower glass, deck taps,
 oak-framed mirrors, enamel wall lamps, towel bar, iron shelf brackets, hewn beams, stone wall mesh, the shelf's
-still life and the plants.
+still life and the plants; since the ninth round (Option B) the freestanding tub with its floor-standing filler
+and the shower's centre drain.
 
 Same conventions as baths_kit (SCENE feet; a wall Frame has u = distance out of the wall face,
 v = along the wall, y = height). The room is built after the warp, in plan feet (baths_primary.py),
@@ -107,6 +108,29 @@ def grid_wall_z(ctx, name, z, x0, x1, y0, y1, nx, ny, mat, coll, facing=-1):
     me.update()
     nz = -me.polygons[0].normal.y               # SCENE z = -Blender y
     if (nz > 0) != (facing > 0):
+        me.flip_normals()
+    me.shade_smooth()
+    return ob
+
+
+def grid_wall_x(ctx, name, x, z0, z1, y0, y1, nz, ny, mat, coll, facing=-1):
+    """Dense flat grid in the plane x = const (normal facing `facing` along SCENE x), for true displacement: the
+    stone wall on the bath's east wall (ninth round)."""
+    verts = []
+    for j in range(ny + 1):
+        y = y0 + (y1 - y0) * j / ny
+        for i in range(nz + 1):
+            verts.append((x, y, z0 + (z1 - z0) * i / nz))
+    faces = []
+    w = nz + 1
+    for j in range(ny):
+        for i in range(nz):
+            a = j * w + i
+            faces.append((a, a + 1, a + 1 + w, a + w))
+    ob = K.mesh_ft(ctx, name, verts, faces, mat, coll)
+    me = ob.data
+    me.update()
+    if (me.polygons[0].normal.x > 0) != (facing > 0):
         me.flip_normals()
     me.shade_smooth()
     return ob
@@ -234,6 +258,113 @@ def linear_drain(ctx, coll, name, a0, a1, c, y, axis='x'):
     for k in range(n):
         p = a0 + 0.06 + (a1 - a0 - 0.12) * (k + 0.5) / n
         bx(f'{name} grate slot {k}', p - 0.012, p + 0.012, y + 0.003, y + 0.0035, c - 0.035, c + 0.035, slot)
+
+
+def point_drain(ctx, coll, name, x, z, y, size=0.42):
+    """Square brushed-nickel centre drain flush with the shower floor at (x, z): a tile-in frame, a grate plate and
+    rows of short dark slots (the sheet's 2 in drain under a 5 in grate)."""
+    br = M.nickel()
+    slot = K.matte_material('primary_drain_slot', (0.03, 0.03, 0.03), 0.8)
+    h = size / 2
+    K.box(ctx, name, x - h, x + h, y - 0.01, y + 0.003, z - h, z + h, br, coll, bevel=0.004)
+    K.box(ctx, name + ' grate', x - h + 0.03, x + h - 0.03, y + 0.003, y + 0.0045, z - h + 0.03, z + h - 0.03, br, coll)
+    n = 5
+    for i in range(n):
+        xs = x - h + 0.07 + (size - 0.14) * i / (n - 1)
+        for k, (za, zb) in enumerate(((z - h + 0.06, z - 0.02), (z + 0.02, z + h - 0.06))):
+            K.box(ctx, f'{name} grate slot {i}{k}', xs - 0.011, xs + 0.011, y + 0.0045, y + 0.005, za, zb, slot, coll)
+
+
+# ------------------------------------------------------------------------------- freestanding tub
+def freestanding_tub(ctx, coll, name, x0, x1, z0, z1, floor, rim_y, basin, mat=K.CERAMIC, seg=112):
+    """Freestanding double-ended soaking tub, a rounded oval (superellipse, exponent 2.5: the outline of sheet
+    SKA005) x0..x1 by z0..z1 at the rim, long axis along z, `rim_y` high: one closed shell. The outer wall flares
+    a little from the foot to the rim; a 2 1/2 in rolled rim; inside, steep walls that curve into a flat bottom
+    whose oval is `basin` (x0, x1, z0, z1; the long ends lie back as rests). Centre drain with a nickel cap, a
+    round overflow on the west (wall-side) inner wall at mid-length, as the sheet draws them. Returns the
+    objects and the y of the bottom."""
+    xc, zc = (x0 + x1) / 2, (z0 + z1) / 2
+    A, B = (x1 - x0) / 2, (z1 - z0) / 2                     # half width (x), half length (z) at the rim's outer edge
+    ab, bb = (basin[1] - basin[0]) / 2, (basin[3] - basin[2]) / 2
+    f = K.Frame(xc, zc, 1.0, 0.0)                           # u = x - xc, v = -(z - zc)
+    rw = 0.205                                              # rim width (the sheet's 2 7/16 in)
+    yb = floor + 0.47                                       # the bottom inside (17 in of water depth to the rim)
+    rings = []
+
+    def ring(y, d, n=2.5, dz=None):
+        dz = d * 1.05 if dz is None else dz
+        rings.append(K.R(y, -(A - d), A - d, B - dz, n, n, 0.0))
+    # outside, foot to rim: a small plinth shadow line, then a gently convex flare
+    for y, d in ((floor, 0.255), (floor + 0.012, 0.235), (floor + 0.05, 0.215), (floor + 0.14, 0.19), (0.45, 0.14),
+                 (0.80, 0.092), (1.15, 0.052), (1.45, 0.024), (rim_y - 0.20, 0.008), (rim_y - 0.075, 0.0)):
+        ring(y, d)
+    # the rolled rim
+    for y, d in ((rim_y - 0.035, 0.004), (rim_y - 0.012, 0.018), (rim_y - 0.002, 0.045), (rim_y, 0.085),
+                 (rim_y, rw - 0.085), (rim_y - 0.003, rw - 0.045), (rim_y - 0.014, rw - 0.018), (rim_y - 0.04, rw - 0.002)):
+        ring(y, d)
+    # inside: a quarter ellipse from the rim's inner edge down to the bottom oval (steep above, round below)
+    a_in, b_in, y_in = A - rw, B - rw * 1.05, rim_y - 0.075
+    steps = 14
+    over = None
+    for k in range(steps + 1):
+        th = 0.5 * math.pi * k / steps
+        h, v = 1.0 - math.cos(th), math.sin(th)
+        a, b, y = a_in + (ab - a_in) * h, b_in + (bb - b_in) * h, y_in - (y_in - yb) * v
+        rings.append(K.R(y, -a, a, b, 2.5 - 0.5 * h, 2.5 - 0.5 * h, 0.0))
+        if over is None and y <= rim_y - 0.42:
+            over = (a, y)
+    # the bottom falls a hair to the drain
+    for sc, dy in ((0.72, 0.004), (0.4, 0.008), (0.12, 0.011)):
+        rings.append(K.R(yb - dy, -ab * sc, ab * sc, bb * sc, 2.0, 2.0, 0.0))
+    shell = K.loft(ctx, f, name, rings, mat, coll, seg=seg, cap0=True, cap1=True, sharp_deg=None)
+    br = M.nickel()
+    parts = [shell]
+    parts.append(ctx.cylinder(name + ' drain', (xc, yb - 0.008, zc), 0.105, 0.012, br, coll, verts=48))
+    parts.append(ctx.cylinder(name + ' drain cap', (xc, yb + 0.002, zc), 0.075, 0.016, br, coll, verts=48))
+    a, y = over
+    parts.append(ctx.cylinder(name + ' overflow', (xc - a + 0.006, y, zc), 0.105, 0.03, br, coll, verts=48, axis='X'))
+    parts.append(ctx.cylinder(name + ' overflow cap', (xc - a + 0.024, y, zc), 0.07, 0.016, br, coll, verts=48, axis='X'))
+    return parts, yb
+
+
+def tub_filler(ctx, coll, name, x, z, floor, reach=0.74, y_top=2.92, toward=-1.0):
+    """Floor-standing tub filler in the house's brushed nickel at (x, z): a round floor flange, a slim column, a
+    swan-neck spout that reaches `reach` ft toward the tub (`toward` = -1: SCENE -x, west) and turns down over the
+    water, a lever on a side hub, and a pencil hand shower in a cradle on the other side with its hose looping
+    down from the column."""
+    br = M.nickel()
+    f = K.Frame(x, z, toward, 0.0)                          # u = toward the tub, v = along the tub
+    parts = []
+    r = 0.046
+    parts.append(K.fcyl(ctx, f, name + ' flange', 0.0, 0.0, floor + 0.016, 0.125, 0.032, 'y', br, coll, verts=48))
+    parts.append(K.fcyl(ctx, f, name + ' flange collar', 0.0, 0.0, floor + 0.06, 0.07, 0.06, 'y', br, coll, verts=40))
+    parts.append(K.fcyl(ctx, f, name + ' column', 0.0, 0.0, (floor + y_top) / 2, r, y_top - floor, 'y', br, coll, verts=40))
+    # the mixer body: a short barrel on the column with a hub and a lever on one side, the cradle on the other
+    ym = y_top - 0.42
+    parts.append(K.fcyl(ctx, f, name + ' body', 0.0, 0.0, ym, 0.066, 0.26, 'y', br, coll, verts=40))
+    parts.append(K.fcyl(ctx, f, name + ' lever hub', 0.0, 0.10, ym, 0.04, 0.09, 'v', br, coll, verts=32))
+    parts.append(K.fbox(ctx, f, name + ' lever', -0.02, 0.24, 0.125, 0.16, ym - 0.016, ym + 0.016, br, coll, bevel=0.012))
+    # swan neck: up, a quarter bend toward the tub, across, a quarter bend down to the outlet
+    rc1, rc2 = 0.2, 0.12
+    path = [(0.0, y_top - 0.02)]
+    path += arc((rc1, y_top), rc1, math.pi, math.pi / 2, 10)
+    path += arc((reach - rc2, y_top + rc1 - rc2), rc2, math.pi / 2, 0.0, 8)
+    yo = y_top + rc1 - rc2 - 0.11
+    path += [(reach, yo)]
+    parts.append(tube(ctx, name + ' spout', fpts(f, [(u, 0.0, y) for u, y in path]), 0.04, br, coll, seg=24))
+    parts.append(K.fcyl(ctx, f, name + ' aerator', reach, 0.0, yo - 0.012, 0.034, 0.024, 'y',
+                        K.matte_material('primary_aerator', (0.08, 0.08, 0.08), 0.6), coll))
+    # hand shower: a cradle on the other side, a slim handset standing in it, the hose from the body's underside
+    vh = -0.17
+    parts.append(K.fcyl(ctx, f, name + ' cradle arm', 0.0, vh / 2, ym + 0.06, 0.02, abs(vh), 'v', br, coll))
+    parts.append(K.fcyl(ctx, f, name + ' cradle', 0.0, vh, ym + 0.06, 0.045, 0.07, 'y', br, coll, verts=32))
+    parts.append(K.fcyl(ctx, f, name + ' handset', 0.0, vh, ym + 0.33, 0.03, 0.56, 'y', br, coll, verts=32))
+    parts.append(K.fcyl(ctx, f, name + ' handset head', 0.02, vh, ym + 0.63, 0.04, 0.09, 'y', br, coll, verts=32))
+    ctrl = [(0.0, -0.05, ym - 0.14), (0.0, -0.09, ym - 0.5), (0.0, -0.16, ym - 1.0), (0.0, -0.23, ym - 1.18),
+            (0.0, -0.28, ym - 1.0), (0.0, -0.22, ym - 0.45), (0.0, vh, ym + 0.03)]
+    parts.append(tube(ctx, name + ' hose', fpts(f, catmull(ctrl, 8)), 0.022, br, coll, seg=12))
+    parts.append(K.fcyl(ctx, f, name + ' hose outlet', 0.0, -0.05, ym - 0.13, 0.028, 0.05, 'y', br, coll))
+    return parts
 
 
 def glass_panel(ctx, coll, name, a, b, y0, y1, t=0.031):
@@ -364,9 +495,11 @@ def tp_holder(ctx, f, coll, name, v, y, embed=0.0):
            K.matte_material('primary_paper_core', (0.45, 0.38, 0.30), 0.9), coll)
 
 
-def fringe(ctx, coll, name, x_edge, z0, z1, y, out, n=70, length=0.2, seed=1.0):
+def fringe(ctx, coll, name, x_edge, z0, z1, y, out, n=70, length=0.2, seed=1.0, axis='x'):
     """Knotted fringe along a mat's short edge at x = x_edge, strands pointing out (`out` = +1 east / -1 west):
-    one mesh of flat strands lying on the floor, each a little askew."""
+    one mesh of flat strands lying on the floor, each a little askew. With axis='z' the edge is at z = x_edge and
+    runs from x = z0 to x = z1, the strands pointing `out` = +1 south / -1 north (ninth round: the mat lies along
+    the east wall)."""
     verts, faces = [], []
     for k in range(n):
         z = z0 + (z1 - z0) * (k + 0.5) / n
@@ -378,7 +511,18 @@ def fringe(ctx, coll, name, x_edge, z0, z1, y, out, n=70, length=0.2, seed=1.0):
         verts += [(x_edge, y, z - hw), (x_edge, y, z + hw), (x_edge + dx, y - 0.004, z + dz + hw * 1.6),
                   (x_edge + dx, y - 0.004, z + dz - hw * 1.6)]
         faces.append((b, b + 1, b + 2, b + 3))
-    return K.mesh_ft(ctx, name, verts, faces, M.fringe(), coll)
+    if axis == 'z':
+        verts = [(v[2], v[1], v[0]) for v in verts]
+    ob = K.mesh_ft(ctx, name, verts, faces, M.fringe(), coll)
+    bm = bmesh.new()                            # every strand faces up (the web bake shades a face by its normal)
+    bm.from_mesh(ob.data)
+    bm.normal_update()
+    for fc in bm.faces:
+        if fc.normal.z < 0:
+            fc.normal_flip()
+    bm.to_mesh(ob.data)
+    bm.free()
+    return ob
 
 
 # ------------------------------------------------------------------------------------ shelf
