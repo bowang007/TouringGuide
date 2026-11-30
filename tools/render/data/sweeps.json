@@ -1,6 +1,6 @@
 {
  "eye": 5.0853,
- "generated_from": "house.blend",
+ "generated_from": "house_v9.blend",
  "units": {
   "length": "ft",
   "angle": "deg",
@@ -152,7 +152,7 @@
   ],
   "nearest_visible_sweep_ft_min_median_max": [
    2.9,
-   4.03,
+   4.04,
    10.44
   ],
   "visible_per_sweep_min_median_max": [
@@ -161,18 +161,17 @@
    27
   ],
   "clearance_ft_min_median": [
-   1.21,
-   1.83
+   1.17,
+   1.87
   ],
-  "reachable_sqft": 819.1
+  "reachable_sqft": 820.0
  },
  "notes": [
-  "keep A0: the scene file has moved this seed 1.00 ft, from (5.50, 26.00) to (5.50, 25.00) (clearance at the old place now 2.19 ft): it follows the scene",
   "laundry closet: sweep LC at (19.45, 30.14), 4.00 ft in front of the door wall, clearance 2.39 ft",
-  "kept layout sweeps.json (house_v8.blend): 51 sweeps unchanged; moved A0 1.00 ft; new -; removed -"
+  "kept layout sweeps.json (house_v9i.blend): 52 sweeps unchanged; moved -; new -; removed -"
  ],
  "keep": {
-  "from": "sweeps.json (house_v8.blend)",
+  "from": "sweeps.json (house_v9i.blend)",
   "unchanged": [
    "E0",
    "H1",
@@ -188,6 +187,7 @@
    "P0",
    "S0",
    "C0",
+   "A0",
    "T2",
    "B2",
    "A1",
@@ -226,9 +226,7 @@
    "OD",
    "OP"
   ],
-  "moved": {
-   "A0": 1.0
-  },
+  "moved": {},
   "reaimed": [],
   "new": [],
   "removed": [],
@@ -697,11 +695,11 @@
    ],
    "visible": [
     "S0",
-    "A1",
     "P2",
     "P3",
     "P4",
-    "P5"
+    "P5",
+    "S1"
    ],
    "outdoor": false,
    "origin": "seed-moved",
@@ -709,12 +707,12 @@
   },
   {
    "id": "S0",
-   "label": "Entry nook",
+   "label": "Vestibule",
    "room": "suite_vestibule",
    "p": [
-    9.75,
+    9.0,
     5.0853,
-    16.25
+    15.75
    ],
    "floor": 0.0,
    "yaw": -14.647375,
@@ -722,7 +720,8 @@
    "links": [
     "P0",
     "C0",
-    "T2"
+    "T2",
+    "S1"
    ],
    "visible": [
     "H3",
@@ -730,6 +729,7 @@
     "D0",
     "P0",
     "C0",
+    "A0",
     "T2",
     "D1",
     "H0",
@@ -739,54 +739,53 @@
     "K3",
     "K4",
     "L3",
-    "L8",
     "P2",
     "P3",
-    "P5"
+    "P5",
+    "S1"
    ],
    "outdoor": false,
    "origin": "seed",
-   "clearance": 1.68
+   "clearance": 2.03
   },
   {
    "id": "C0",
    "label": "Walk-in closet",
    "room": "wic",
    "p": [
-    6.5,
+    5.25,
     5.0853,
-    17.25
+    14.75
    ],
    "floor": 0.0,
    "yaw": -15.642246,
    "pitch": -12.704875,
    "links": [
-    "S0",
-    "S1"
+    "S0"
    ],
    "visible": [
     "H3",
     "D0",
     "S0",
-    "A0",
     "T2",
     "D1",
+    "H0",
+    "K1",
     "K2",
-    "L3",
-    "S1"
+    "K3"
    ],
    "outdoor": false,
    "origin": "seed-moved",
-   "clearance": 1.68
+   "clearance": 1.17
   },
   {
    "id": "A0",
    "label": "Primary bathroom",
    "room": "ensuite",
    "p": [
-    5.5,
+    4.75,
     5.0853,
-    25.0
+    23.0
    ],
    "floor": 0.028,
    "yaw": -93.576334,
@@ -795,12 +794,12 @@
     "S1"
    ],
    "visible": [
-    "C0",
+    "S0",
     "S1"
    ],
    "outdoor": false,
    "origin": "seed",
-   "clearance": 2.26
+   "clearance": 2.35
   },
   {
    "id": "T2",
@@ -882,7 +881,6 @@
     "T2"
    ],
    "visible": [
-    "P0",
     "T2",
     "B2"
    ],
@@ -1162,6 +1160,7 @@
     "L0",
     "L1",
     "S0",
+    "C0",
     "T2",
     "GA",
     "D1",
@@ -1255,6 +1254,7 @@
     "L0",
     "L1",
     "S0",
+    "C0",
     "T2",
     "D1",
     "H4",
@@ -1342,6 +1342,7 @@
     "L0",
     "L1",
     "S0",
+    "C0",
     "T2",
     "D1",
     "H0",
@@ -1432,7 +1433,6 @@
     "L0",
     "L1",
     "S0",
-    "C0",
     "D1",
     "H0",
     "H4",
@@ -1613,7 +1613,6 @@
     "L2",
     "L0",
     "L1",
-    "S0",
     "T2",
     "D1",
     "H0",
@@ -1741,7 +1740,8 @@
     "S0",
     "P3",
     "P4",
-    "P5"
+    "P5",
+    "S1"
    ],
    "outdoor": false,
    "origin": "fill",
@@ -1819,7 +1819,8 @@
     "S0",
     "P2",
     "P3",
-    "P4"
+    "P4",
+    "S1"
    ],
    "outdoor": false,
    "origin": "fill",
@@ -1830,24 +1831,27 @@
    "label": "Primary bathroom",
    "room": "ensuite",
    "p": [
-    6.25,
+    8.25,
     5.0853,
     20.5
    ],
-   "floor": 0.058,
+   "floor": 0.028,
    "yaw": 180.0,
    "pitch": 0.0,
    "links": [
-    "C0",
+    "S0",
     "A0"
    ],
    "visible": [
-    "C0",
-    "A0"
+    "P0",
+    "S0",
+    "A0",
+    "P2",
+    "P5"
    ],
    "outdoor": false,
    "origin": "door",
-   "clearance": 1.62
+   "clearance": 1.6
   },
   {
    "id": "X0",

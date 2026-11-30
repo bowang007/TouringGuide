@@ -98,6 +98,32 @@ numbers, which those constants held until now, are literals in changes_6().
   * scene.json: the change lists `owner_changes_8` (the round the owner had taken back, as one line) and
     `owner_changes_9`, and the entries of earlier rounds that the ninth overtakes; `layout_revision` records of the
     concept's suite are marked. The Design view A0 is hand-edited in design.json.
+
+Tenth round (2026-11-30): the owner's hand-marked plan sizes/newOptionB.jpg. The primary suite is planned again and
+the house's skylights change; all numbers from bl/revision_spec.py ("v9 suite", "v9 bath", "v9 skylights").
+Nothing else changes, so nothing else is written differently. What the ninth round built in the suite is quoted
+from literals now (NINTH and the entries of changes_9()), as the sixth round's is: the spec's constants hold this
+round's numbers.
+  * measurements.json: the walk-in closet (M05) is 6'-1" x 5'-0" with one door, D18, a pocket door at the north end
+    of its east wall; room M14 is the vestibule, 4'-7" wide; the primary bath (M03) keeps its rectangle and gains
+    the linen niche where the hall closet was; the hall closet M15 and its door D19 are gone. D08 is a hinged door
+    from the vestibule in the bath's north wall, D09 swings out into the hall. W13 stands at BATH_WIN_Z. Skylights
+    (SKYLIGHTS): the kitchen's W16 and the foyer's W18 / W19 are gone; W20 is the primary bath's again, W21 the
+    dining area's and W22 the foyer's one.
+  * scene.objects: as in the ninth round, from the new numbers; of what that round appended, the hall closet's
+    header, return and leaf are no longer written; the piece that carried the bath's east wall north is the stub
+    south of the niche, and the niche's head block is appended.
+  * scene_classification.json: the regions `primary_dressing` (the closet) and `entry_nook` (the vestibule; the
+    region keeps its key, which is the room's id in the tour) take the new rectangles.
+  * tour stops: S0 is "Vestibule"; A0 stands further into the bath (NODE_MOVES); S1 and C0 are place_sweeps.py's.
+    A0's caption names the skylight again, K0's loses the kitchen's.
+  * scene.json: the change list `owner_changes_10`; `owner_changes_9` keeps its seven entries in that round's own
+    words and numbers, each with what the tenth round made of it; the entries of rounds one, two and six about the
+    kitchen skylight, the foyer's two, the bath's skylight and window and the sixth round's suite say what became
+    of them. A skylight has no box in scene.objects: the web side draws it from the schedule (the concept's
+    kitchen-skylight boxes are still there, like the concept's furniture, in groups nothing reads).
+  * design.json is hand-edited (views A0 and K0); SUPERSEDED reports words of the ninth round's suite and of the
+    removed skylights.
 """
 import argparse
 import os
@@ -116,21 +142,25 @@ DINING_TABLE = '6\'-0" x 2\'-9"'
 CHANGES = [
     'Bedroom 4 (plan: office): flat 8 ft ceiling instead of the vault',
     'Front bedroom bay (tour: Bedroom 3, plan: Bedroom #2): glazed down to the floor; window seat removed',
-    'Foyer: two skylights on the entry roof\'s east slope (hall section and vaulted entry)',
+    'Foyer: two skylights on the entry roof\'s east slope (hall section and vaulted entry); both are removed in the '
+    'tenth round, which puts one skylight on that slope, between their two places',
     'Primary bedroom: the 7 ft rear window becomes a two-panel sliding door to the garden (landing outside)',
     'Bedroom 2 (next to the primary): rear window runs to the ceiling (sill 2\'-0" since the third round)',
     'Primary bathroom: tall west window in clear glass, sill 2\'-0" since the third round (an evergreen screen in the '
     'fenced side yard outside). It stood between the vanity and the shower of the earlier layout; the sixth round '
     'moves it to the architect\'s position and widens it to 3\'-0"; the ninth round closes it: the bathroom\'s '
-    'window is now the one over the tub that the architect\'s Option B draws',
+    'window is the 4\'-0" x 3\'-0" one that the architect\'s Option B draws (over the tub in that round; the tenth '
+    'round moves it further south)',
     'Kitchen skylight: 3\'-6" x 4\'-0" on the continuous east roof plane over the sink / dishwasher '
-    '(the concept unit straddled the garage-gable ridge)',
+    '(the concept unit straddled the garage-gable ridge); removed in the tenth round: the owner\'s hand-marked plan '
+    'draws a skylight over the dining area and none over the sink',
     'Dining: table in line with the island, no island stools (warm oak under a brass lantern since the third round; '
     f'moved to the island\'s west end, {DINING_TABLE} for six, in the fifth round)',
 ]
 CHANGES_2 = [
     'Primary bathroom: a 2\'-0" x 2\'-6" skylight over the shower (in the sixth round it moves with the shower to the '
-    'room\'s north-west corner; removed in the ninth round: the architect\'s Option B draws no skylight there)',
+    'room\'s north-west corner; removed in the ninth round: the architect\'s Option B draws no skylight there; the '
+    'tenth round gives the room a skylight again, beside the west window)',
     'The foyer-side wall of Bedroom 4 (office) and Bedroom 3 lines up with the shared bath\'s east wall: both '
     'rooms and the closets between them are 1\'-2 3/4" wider; foyer and covered porch 5\'-9 1/4" wide; '
     'foyer 18\'-6" long as on the plan; the 3\'-0" front door stays centred',
@@ -161,7 +191,9 @@ GARAGE_W, GARAGE_D = 39.195 - 21.578, 52.335 - 31.418   # relayout.X_GARAGE / Z_
 # "Open primary dressing area" and "Primary dressing storage"; S0 was "Primary vestibule" from the sixth round to the
 # ninth, which makes the vestibule the entry nook of the architect's Option B). place_sweeps.py gives a new sweep the
 # label of the nearest of these stops.
-NODE_NAMES = {'H1': 'Foyer', 'H2': 'Hall', 'S0': 'Entry nook', 'C0': 'Walk-in closet'}
+# Tenth round: the nook is 4'-7" wide again and the spec calls it the vestibule (bl/revision_spec.py
+# SUITE_VESTIBULE_CLEAR); the stop takes the room's name.
+NODE_NAMES = {'H1': 'Foyer', 'H2': 'Hall', 'S0': 'Vestibule', 'C0': 'Walk-in closet'}
 
 # ---------------------------------------------------------------------------------------------------------------------
 # The laundry closet in Bedroom 4's north-east corner (bl/revision_spec.py LAUNDRY_*; Blender side:
@@ -192,9 +224,20 @@ HOST_TOL = 0.01                 # ft: how far the scene's host wall may be from 
 #       goes to the far end of the bath, between the shower's glass door and the toilet: 2.05 ft to the toilet,
 #       2.26 ft to the glass. Looking back north it has the window, the tub, the door and the vanity on its stone
 #       wall in one view, which is what the schedule entries and the Design view that name A0 are about.
-# C0 needs no entry: place_sweeps.py puts the closet's stop where its two door passages cross (WALKIN). A stop that
+# C0 needs no entry: place_sweeps.py puts the closet's stop in front of its one door (WALKIN). A stop that
 # is not a seed is place_sweeps.py's to move: S1 is the stop just inside the bath's door (BATH_DOOR).
-NODE_MOVES = {'K0': (27.6, 26.9), 'S0': (9.75, 16.25), 'A0': (5.5, 25.0)}
+# Tenth round (the owner's hand-marked plan; the nearest surface on the built model, chosen with the sweeps on test
+# panoramas):
+#   S0  the ninth round's (9.75, 16.25) has no straight way through the bath's door, which is in the vestibule's south
+#       wall now (its east jamb is in the line), nor through the closet's door, which moved to the north end of the
+#       closet wall. It goes 0.9 ft north-west: 1.85 ft to the lever of the open bath door, 2.0 ft or more to
+#       everything else, and straight lines lead east through the suite door to the hall's stop, west through
+#       the closet's pocket door, south through the bath's door and north into the bedroom.
+#   A0  the ninth round's (5.5, 25.0) stands 0.44 ft from the shower's glass, which runs along the south wall
+#       now. It goes to the middle of the bath's open floor: 2.3 ft to the vanity's top and to the shower's glass,
+#       2.5 ft to the toilet. From there the shower, the tub, the window with the skylight beside it and the
+#       toilet are all round it, and the vanity on its stone wall is behind.
+NODE_MOVES = {'K0': (27.6, 26.9), 'S0': (9.0, 15.75), 'A0': (4.75, 23.0)}
 # the highlight reel: the old page's room stops (tools/web/build_site_data.py HIGHLIGHTS) plus the laundry sweep,
 # after Bedroom 4, which the closet stands next to
 HIGHLIGHTS = ['E0', 'L8', 'D0', 'K0', 'P0', 'B2', 'B3', 'B4', LAUNDRY_NODE, 'A0', 'A1', 'A3', 'S0', 'C0', 'C3', 'G0']
@@ -203,14 +246,19 @@ HIGHLIGHTS = ['E0', 'L8', 'D0', 'K0', 'P0', 'B2', 'B3', 'B4', LAUNDRY_NODE, 'A0'
 # (the kitchen-corner laundry closet and the small dining table of the fourth round; the primary bath and the open
 # dressing area as they were until the fifth; black window frames without grids, the panelled refrigerator beside two
 # wall ovens, the primary bath's wainscot, plaster and cream tile, and the fireplace as they were until the sixth;
-# the primary suite of the sixth round, which the ninth replaces with the architect's Option B: the vestibule, the
-# bath's vanity on the south wall, its shower under the skylight, its tall window with a transom and a roman shade)
+# the primary suite of the sixth round, which the ninth replaced with the architect's Option B: the bath's vanity
+# on the south wall, its shower under the skylight, its tall window with a transom and a roman shade; the suite of
+# the ninth round, which the tenth plans again: the entry nook, the closet as the way into the bathroom with its
+# second pocket door, the tub under the window, the vanity on the east wall, the bath without a skylight; and the
+# skylights the tenth round removes: the kitchen's over the sink and the foyer's two)
 SUPERSEDED = ('kitchen\'s south-west corner', 'behind one door', 'table for four',
               'Sage tile', 'sage-green', 'encaustic', 'between the vanity and the shower', 'dressing area',
               'black frame', 'black grid', 'large clear panes', 'panelled fridge', 'wall ovens',
               'wainscot', 'cream plaster above', 'cream tile', 'cream ceiling', 'fireplace', 'hearth',
-              'vestibule', 'along the south wall', 'the south wall, behind', 'under the 2′0″ × 2′6″ skylight',
-              'below its transom', 'roman shade')
+              'entry nook', 'along the south wall', 'the south wall, behind', 'under the 2′0″ × 2′6″ skylight',
+              'below its transom', 'roman shade',
+              'way into the bathroom', 'second pocket door', 'corner under the window', 'now the east wall',
+              'draws no skylight', '3′6″ × 4′ skylight', 'over the sink and dishwasher', 'two foyer skylights')
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Sixth round (2026-11-20): the primary suite as the architect's sheet divides it, and the taller shower window of the
@@ -274,14 +322,42 @@ DRAWN_GROUPS = ('walls', 'door', 'garageDoor', 'base')
 # suite_rooms, primary_bedroom_windows, bath_window, primary_bath_skylight, primary_bath_fit_out and the zones
 # primary_suite*, baths_primary*. Nothing outside the suite moves.
 OPTION_B = 'sizes/optionB.pdf, sheet SKA005'
-SUITE_NOOK_NAMES = ('Primary vestibule', 'Entry nook')      # room M14 before / after the round
-HALL_CLOSET_ROOM, HALL_CLOSET_DOOR = 'M15', 'D19'            # new: the next free M and D tags
+SUITE_NOOK_NAMES = ('Primary vestibule', 'Entry nook', 'Vestibule')    # room M14: sixth, ninth, tenth round (the last is written)
+HALL_CLOSET_ROOM, HALL_CLOSET_DOOR = 'M15', 'D19'            # the ninth round's hall closet; gone in the tenth (below)
 NOOK_REGION = 'entry_nook'          # new room region of scene_classification.json: the entry nook (its id in the tour)
 # The hall closet's door is shown closed and nobody stands in the closet: "Visit in 3D" and a click on the room go to
 # the hall's stop that looks at the door. H3 stands 4.6 ft east of the wall the door is in and sees the whole leaf
 # (rays on the built model); T2, nearer, stands 1.3 ft off that wall and sees the leaf at a flat angle. The stop stays
 # the hall's: tools/web/build_site_data.py gives a room nobody stands in only a stop that carries the room's name.
 HALL_CLOSET_NODE = 'H3'
+# Tenth round: the hall closet is gone (its place is the primary bath's linen niche, its door opening is closed);
+# the tags M15 and D19 stay retired. What the ninth round built and the tenth replaces, as the change lists quote
+# it (ft): bl/revision_spec.py's SUITE_* / BATH_* constants are the tenth round's now.
+NINTH = {'closet': (7.5, 5.0), 'nook': 3.166}       # (the ninth round's entries themselves: changes_9())
+# The skylights of the house since the tenth round, in the order of the schedule: tag -> (name, the clear well's
+# rectangle x0, x1, z0, z1 or None when the house has no such skylight, height of the glass's centre as built, the
+# stop "Visit in 3D" goes to, where it is). W20 was the primary bath's skylight from the second round to the eighth
+# release; W16 (kitchen, over the sink) and W18 / W19 (foyer) are removed and their tags stay retired.
+# The tags: the primary bath's skylight is W20 as it always was (the ninth round's code said it would come back by
+# itself); the dining area's and the foyer's one are new things and take the next free tags.
+# The heights are measured on the built model (the middle of each pane: 8.894..9.846, 10.557..12.663, 10.476..11.801;
+# bl/skylights.py lays the pane on the roof plane, and the web side has no roof to read them from). The stop is the
+# one of the skylight's room that sees most of its glass (rays from the eye through a 7 x 7 grid over the well's
+# mouth: A0 20 of 49 and S1 5; D1 8, straight ahead in its opening view; H1 10, the foyer's own stop). `{off}`: how
+# far the bath's well is from the west wall.
+BATH_SKYLIGHT = 'W20'
+SKYLIGHTS = {
+    BATH_SKYLIGHT: ('Primary bathroom skylight', RV.PRIMARY_BATH_SKY, 9.37, 'A0',
+                    'Roof glazing on the west roof plane, {size}, in a white well through the ceiling beside the west '
+                    'window W13, {off} in off the west wall'),
+    'W21': ('Dining skylight', RV.DINING_SKY, 11.61, 'D1',
+            'Roof glazing on the east plane of the main roof, {size}, in a white well through the ceiling over the '
+            'open floor north of the kitchen island'),
+    'W22': ('Foyer skylight', RV.FOYER_SKY[0] if RV.FOYER_SKY else None, 11.14, 'H1',
+            'Roof glazing on the entry roof\'s east slope, {size}, in a white well through the ceiling halfway '
+            'along the foyer'),
+}
+SKYLIGHTS_GONE = ('W16', 'W18', 'W19')
 # What the sixth round built and the ninth replaces, as the change lists quote it (ft). bl/revision_spec.py held these
 # numbers until the ninth round; its SUITE_* / BATH_* / PRIMARY_BATH_SKY constants are Option B's now.
 SIXTH = {'closet': (6.083, 8.0), 'vestibule': (4.583, 8.0), 'closet door': (2.5, 6.67, 'south'), 'entry': 2.667,
@@ -341,12 +417,12 @@ def size_labels(meas):
     f = rooms['M11']
     return {
         'P0': wd('M01'), 'B2': wd('M02'),
-        'A0': wd('M03') + (' · skylight over the shower' if RV.PRIMARY_BATH_SKY else ''), 'A1': wd('M04'),
+        'A0': wd('M03') + (' · skylight beside the window' if RV.PRIMARY_BATH_SKY else ''), 'A1': wd('M04'),
         SUITE_CLOSET_NODE: wd(SUITE_CLOSET_ROOM), SUITE_VESTIBULE_NODE: wd(SUITE_VESTIBULE_ROOM),
         'B4': wd(BEDROOM_4, ' overall, L-shaped + separate reach-in closet'), 'B3': wd('M08'),
         'A3': wd('M09'), 'C3': wd('M10'), 'L0': f'{ft(LIVING_W)} living-room width · R',
         'E0': f"3′0″ entrance · {ft(f['width_ft'])} × {ft(f['depth_ft'])} foyer · P",
-        'K0': '3′6″ × 4′ skylight · dining table at the island\'s west end',
+        'K0': ('3′6″ × 4′ skylight · ' if RV.KITCHEN_SKY else '') + 'dining table at the island\'s west end',
         'G0': f'{ft(GARAGE_W)} × {ft(GARAGE_D)} · R',
     }
 
@@ -584,8 +660,13 @@ def suite_additions(objs):
     east wall north to it; the header over the hall closet's door and the return south of it; and that door's leaf,
     shown closed. Returns the indices."""
     rows = RV.suite_bath_walls()[2:] + RV.suite_hall_walls()[3:]
-    return [upsert(objs, wall_box(row), key='name') for row in rows] + \
-        [upsert(objs, leaf_box(RV.suite_hall_closet_leaf()), key='name')]
+    # tenth round: the bath's revision opens the piece that carries the bath's east wall north for the linen niche
+    # (bl/revisions._bath_linen_niche): what stands is the stub south of the niche, and one block from the niche's
+    # head to the ceiling over the whole niche. The hall closet's header, return and leaf are gone with its door.
+    nx0, nx1, nz0, nz1 = RV.BATH_LINEN_NICHE
+    rows = [(row[:5] + (nz1, row[6]) if row[0] == RV.SUITE_BATH_EAST_WALL_EXT else row) for row in rows]
+    rows.append(('Primary bath linen niche head', nx0, nx1, RV.BATH_LINEN_NICHE_HEAD, RV.SUITE_CEILING, nz0, nz1))
+    return [upsert(objs, wall_box(row), key='name') for row in rows]
 
 
 def suite_west_wall(objs):
@@ -710,19 +791,22 @@ def move_room(row, clear, **faces):
 
 
 def suite_rooms(rooms):
-    """The rooms of the primary suite as the ninth round has them: the bedroom (M01) is deeper and the bath (M03)
-    reaches further north, each by the one face that moved; M05 is the walk-in closet and M14 the entry nook (the
-    vestibule of the sixth round) at their new rectangles; M15, the hall closet, is new. Their notes, and the note
-    of the Bedroom 3 bathroom (sixth round). Returns the rows that changed, by id."""
+    """The rooms of the primary suite. The bedroom (M01) and the bath (M03) keep the rectangles the ninth round gave
+    them (each by the one face that round moved); M05 is the walk-in closet and M14 the vestibule (the entry nook of
+    the ninth round) at the tenth round's rectangles; M15, the ninth round's hall closet, is gone: its place is the
+    bath's linen niche, which the bath's note names. Their notes, and the note of the Bedroom 3 bathroom (sixth
+    round). Returns the rows that changed, by id."""
     by_id = {r['id']: r for r in rooms}
     old = by_id.get(SUITE_CLOSET_ROOM)
     if old is None or old['name'] not in SUITE_CLOSET_NAMES:
         raise SystemExit('measurements.json: room %s is %r, expected the primary suite\'s dressing area or walk-in '
                          'closet' % (SUITE_CLOSET_ROOM, old and old['name']))
-    for tag, names in ((SUITE_VESTIBULE_ROOM, SUITE_NOOK_NAMES), (HALL_CLOSET_ROOM, ('Hall closet',))):
+    for tag, names in ((SUITE_VESTIBULE_ROOM, SUITE_NOOK_NAMES),):
         taken = by_id.get(tag)
         if taken is not None and taken['name'] not in names:
             raise SystemExit('measurements.json: room tag %s is taken by %r' % (tag, taken['name']))
+    if by_id.get(HALL_CLOSET_ROOM) is not None:         # tenth round: the hall closet is gone (a re-run on old data)
+        rooms[:] = [r for r in rooms if r['id'] != HALL_CLOSET_ROOM]
     for need in (PRIMARY_BEDROOM, PRIMARY_BATH, BEDROOM_3_BATH):
         if need not in by_id:
             raise SystemExit('measurements.json has no room %s' % need)
@@ -734,64 +818,67 @@ def suite_rooms(rooms):
     bx0, bx1 = RV.SUITE_BED_OPENING_X
     tx0, tx1, tz0, tz1 = RV.BATH_TUB
     sx0, sx1, sz0, sz1 = RV.BATH_SHOWER
-    _, _, vz0, vz1 = RV.BATH_VANITY
+    vx0, vx1, _, _ = RV.BATH_VANITY
     (ws, wh), (wz0, wz1) = RV.BED3_BATH_WIN_Y, RV.BED3_BATH_WIN_Z
     pocket = f'{ft(RV.SUITE_CLOSET_DOOR_W)} × {ft(RV.SUITE_CLOSET_DOOR_HEAD)}'
     bath_door = f'{ft(RV.SUITE_BATH_DOOR_W)} × {ft(RV.SUITE_BATH_DOOR_HEAD)}'
-    hall_door = f'{ft(RV.SUITE_HALL_CLOSET_DOOR_W)} × {ft(RV.SUITE_HALL_CLOSET_DOOR_HEAD)}'
+    nx0, nx1, nz0, nz1 = RV.BATH_LINEN_NICHE
+    sky = RV.PRIMARY_BATH_SKY
     closet = room_row(
         SUITE_CLOSET_ROOM, 'Walk-in closet', RV.SUITE_CLOSET_CLEAR, SUITE_CLOSET_NODE,
-        'Clear interior size; excludes walls. The walk-in closet is also the way to the primary bathroom: it is '
-        f'entered from the entry nook through the sliding pocket door {SUITE_CLOSET_DOOR} ({pocket}) in its east wall, '
-        f'and the sliding pocket door {BATH_DOOR} ({bath_door}) in its south wall leads on to the bathroom. Hanging '
-        'rods and shelves on the north and west walls, with a drawer and shelf tower in the corner between them; no '
-        'window; flush ceiling light.')
+        'Clear interior size; excludes walls. Entered from the vestibule through the sliding pocket door '
+        f'{SUITE_CLOSET_DOOR} ({pocket}) at the north end of its east wall, its only door: the closet is no longer the '
+        'way to the primary bathroom. Hanging rods and shelves on the west and south walls (two tiers of rods on the '
+        'west wall) and a drawer and shelf tower on the north wall; no window; flush ceiling light.')
     nook = room_row(
-        SUITE_VESTIBULE_ROOM, SUITE_NOOK_NAMES[1], RV.SUITE_NOOK_CLEAR, SUITE_VESTIBULE_NODE,
+        SUITE_VESTIBULE_ROOM, SUITE_NOOK_NAMES[-1], RV.SUITE_VESTIBULE_CLEAR, SUITE_VESTIBULE_NODE,
         'Clear interior size; excludes walls. The entry of the primary suite: entered from the hall through the hinged '
-        f'door {SUITE_ENTRY} in its east wall, open to the bedroom over its full width ({BED_OPENING}, '
-        f'{ft(bx1 - bx0)}, up to the ceiling, no door), with the walk-in closet\'s pocket door {SUITE_CLOSET_DOOR} in '
-        f'its west wall; the south wall is solid. Attic access hatch ({hatch} in) in the ceiling.')
-    hall = room_row(
-        HALL_CLOSET_ROOM, 'Hall closet', RV.SUITE_HALL_CLOSET_CLEAR, HALL_CLOSET_NODE,
-        'Clear interior size; excludes walls. A small closet off the hall, between the primary bathroom\'s east wall '
-        f'and the hall wall, north of the shared bathroom, with four shelves. Its hinged door {HALL_CLOSET_DOOR} '
-        f'({hall_door}) opens into the hall and is shown closed.')
+        f'door {SUITE_ENTRY} in its east wall, which swings out into the hall; open to the bedroom over its full width '
+        f'({BED_OPENING}, {ft(bx1 - bx0)}, up to the ceiling, no door); the walk-in closet\'s pocket door '
+        f'{SUITE_CLOSET_DOOR} is at the north end of its west wall and the primary bathroom\'s hinged door {BATH_DOOR} '
+        f'in its south wall, shown open along the closet wall. Attic access hatch ({hatch} in) in the ceiling.')
     upsert(rooms, closet)
     upsert(rooms, nook)
-    upsert(rooms, hall)
     bed['note'] = (
         'Clear interior size; excludes walls. King bed with a low headboard on the west wall, between the two west '
         'windows (W15 and W14, one casement sash each), with a nightstand on each side; the rear sliding door W01 '
-        f'opens to the garden. Open to the entry nook at the south-east corner ({BED_OPENING}, {ft(bx1 - bx0)} wide, '
+        f'opens to the garden. Open to the vestibule at the south-east corner ({BED_OPENING}, {ft(bx1 - bx0)} wide, '
         'up to the ceiling, no door).')
+    skylight = (f', and the skylight {BATH_SKYLIGHT} ({ft(sky[1] - sky[0])} × {ft(sky[3] - sky[2])}) is in the ceiling '
+                'beside it. ' if sky else '. No skylight. ')
     bath['note'] = (
-        'Clear interior size; excludes walls. Laid out as the architect\'s Option B draws it: the only door is the '
-        f'pocket door {BATH_DOOR} from the walk-in closet, in the north wall; a freestanding tub '
-        f'({ft(nominal(tx1 - tx0))} × {ft(nominal(tz1 - tz0))}) stands in the north-west corner under the window W13, '
-        f'the {ft(nominal(sx1 - sx0))} × {ft(nominal(sz1 - sz0))} shower is in the south-west corner behind frameless '
-        f'glass, the {ft(vz1 - vz0)} double vanity runs along the east wall and the toilet is in the south-east '
-        'corner. No skylight. ' + PRIMARY_BATH_WALLS)        # the walls: seventh round
+        'Clear interior size; excludes walls and the open linen niche at the north end of the east wall, where the hall '
+        f'closet was ({ft(nz1 - nz0)} wide, {ft(nx1 - nx0)} deep, head {ft(RV.BATH_LINEN_NICHE_HEAD)}, with shelves). '
+        f'Laid out as the owner\'s hand-marked plan draws it: the only door is the hinged door {BATH_DOOR} '
+        f'({bath_door}) from the vestibule, at the east end of the north wall; the {ft(vx1 - vx0)} double vanity runs '
+        'along the north wall from the west wall; the toilet is on the east wall, facing west; the '
+        f'{ft(nominal(sx1 - sx0))} × {ft(nominal(sz1 - sz0))} shower is in the south-west corner behind frameless '
+        f'glass, its long side on the south wall, and a compact freestanding tub ({ft(nominal(tx1 - tx0))} × '
+        f'{ft(nominal(tz1 - tz0))}) stands in the south-east corner. The window W13 is in the west wall, south of the '
+        'vanity' + skylight + PRIMARY_BATH_WALLS)       # the walls: seventh round
     by_id[BEDROOM_3_BATH]['note'] = (
         f'Clear interior size; excludes walls. The shower window W11 on the west wall is {ft(wz1 - wz0)} wide and runs '
         f'from a {ft(ws)} sill to a {ft(wh)} head ({ft(wh - ws)} tall), in obscured glass with a white frame and '
         'white grid bars.')
-    return {r['id']: r for r in (closet, nook, hall, bed, bath, by_id[BEDROOM_3_BATH])}
+    return {r['id']: r for r in (closet, nook, bed, bath, by_id[BEDROOM_3_BATH])}
 
 
 def suite_doors(doors):
-    """The doors of the primary suite as the ninth round has them: D09 (suite entry, hinged), D10 (bedroom / entry
-    nook, open to the ceiling), D18 (the closet's pocket door, in the closet's new east wall), D08 (the bath's only
-    door: a pocket door from the walk-in closet) and the hall closet's door D19 (new). Returns (D18, D19)."""
+    """The doors of the primary suite as the tenth round has them: D09 (suite entry, hinged, swinging out into the
+    hall), D10 (bedroom / vestibule, open to the ceiling), D18 (the closet's pocket door, its only door, at the north
+    end of the closet's east wall), D08 (the bath's only door: a hinged door from the vestibule); the ninth round's
+    hall closet door D19 is gone. Returns D18."""
     by_id = {d['id']: d for d in doors}
     for need in (BATH_DOOR, SUITE_ENTRY, BED_OPENING):
         if need not in by_id:
             raise SystemExit('measurements.json has no door %s' % need)
-    names = {SUITE_CLOSET_DOOR: 'Walk-in closet pocket door', HALL_CLOSET_DOOR: 'Hall closet door'}
+    names = {SUITE_CLOSET_DOOR: 'Walk-in closet pocket door'}
     for tag, name in names.items():
         taken = by_id.get(tag)
         if taken is not None and taken['name'] != name:
             raise SystemExit('measurements.json: door tag %s is taken by %r' % (tag, taken['name']))
+    if by_id.get(HALL_CLOSET_DOOR) is not None:         # tenth round: the hall closet's door is gone
+        doors[:] = [d for d in doors if d['id'] != HALL_CLOSET_DOOR]
 
     def span(d, c, a, b, head, kind):
         d.update(c=r4(c), start=r4(a), end=r4(b), width=r4(b - a), height=head, sill=0, head=head, type=kind)
@@ -800,35 +887,29 @@ def suite_doors(doors):
         return f'the leaf slides {way} into the wall; shown open'
     d0, d1 = RV.SUITE_BATH_DOOR_X
     span(by_id[BATH_DOOR], RV.SUITE_BATH_DOOR_C, d0, d1, RV.SUITE_BATH_DOOR_HEAD,
-         'Sliding pocket door between the walk-in closet and the bathroom, the bathroom\'s only door; '
-         + slides(RV.SUITE_BATH_DOOR_POCKET))
+         f'Hinged door between the vestibule and the bathroom, the bathroom\'s only door, on the '
+         f'{RV.SUITE_BATH_DOOR_HINGE} jamb, opening {RV.SUITE_BATH_DOOR_SWING} into the vestibule; shown open '
+         f'{RV.SUITE_BATH_DOOR_OPEN_DEG:g} degrees, along the closet wall')
     e0, e1 = RV.SUITE_ENTRY_Z
     span(by_id[SUITE_ENTRY], RV.SUITE_ENTRY_C, e0, e1, RV.SUITE_ENTRY_HEAD,
-         f'Hinged door on the {RV.SUITE_ENTRY_HINGE} jamb, opening {RV.SUITE_ENTRY_SWING} into the entry nook; shown '
-         f'open {RV.SUITE_ENTRY_OPEN_DEG:g} degrees, along the nook\'s south wall')
+         f'Hinged door on the {RV.SUITE_ENTRY_HINGE} jamb, opening {RV.SUITE_ENTRY_SWING} into the hall; shown '
+         f'open {RV.SUITE_ENTRY_OPEN_DEG:g} degrees, folded back against the hall wall')
     b0, b1 = RV.SUITE_BED_OPENING_X
     span(by_id[BED_OPENING], RV.SUITE_NORTH_WALL_Z[0], b0, b1, RV.SUITE_BED_OPENING_HEAD,
-         'Open connection between the bedroom and the entry nook, the nook\'s full width and open to the ceiling; no '
-         'door and no header')
+         'Open connection between the bedroom and the vestibule, the vestibule\'s full width and open to the ceiling; '
+         'no door and no header')
     c0, c1 = RV.SUITE_CLOSET_DOOR_Z
     pocket = {'id': SUITE_CLOSET_DOOR, 'name': names[SUITE_CLOSET_DOOR], 'axis': RV.SUITE_CLOSET_DOOR_AXIS}
     span(pocket, RV.SUITE_CLOSET_DOOR_C, c0, c1, RV.SUITE_CLOSET_DOOR_HEAD,
-         'Sliding pocket door between the entry nook and the walk-in closet; ' + slides(RV.SUITE_CLOSET_DOOR_POCKET))
+         'Sliding pocket door between the vestibule and the walk-in closet, the closet\'s only door, at the north end '
+         'of the closet\'s east wall; ' + slides(RV.SUITE_CLOSET_DOOR_POCKET))
     pocket.update(node=SUITE_CLOSET_NODE, kind='door', basis='P')
     upsert(doors, pocket)
-    h0, h1 = RV.SUITE_HALL_CLOSET_DOOR_Z
-    hall = {'id': HALL_CLOSET_DOOR, 'name': names[HALL_CLOSET_DOOR], 'axis': RV.SUITE_HALL_CLOSET_DOOR_AXIS}
-    span(hall, RV.SUITE_ENTRY_C, h0, h1, RV.SUITE_HALL_CLOSET_DOOR_HEAD,
-         f'Hinged door on the {RV.SUITE_HALL_CLOSET_DOOR_HINGE} jamb, opening {RV.SUITE_HALL_CLOSET_DOOR_SWING} into '
-         'the hall; shown ' + ('closed' if not RV.SUITE_HALL_CLOSET_DOOR_OPEN_DEG
-                               else f'open {RV.SUITE_HALL_CLOSET_DOOR_OPEN_DEG:g} degrees'))
-    hall.update(node=HALL_CLOSET_NODE, kind='door', basis='P')
-    upsert(doors, hall)
     if by_id[BATH_DOOR]['axis'] != RV.SUITE_BATH_DOOR_AXIS or by_id[SUITE_ENTRY]['axis'] != RV.SUITE_ENTRY_AXIS \
             or by_id[BED_OPENING]['axis'] != 'x':
         raise SystemExit('measurements.json: doors %s / %s / %s do not run along the walls bl/revision_spec.py puts '
                          'them in' % (BATH_DOOR, SUITE_ENTRY, BED_OPENING))
-    return pocket, hall
+    return pocket
 
 
 def suite_windows(win, panes):
@@ -886,16 +967,17 @@ def nominal(v):
 
 
 def changes_6(rows):
-    """The sixth round (2026-11-20) in the owner's terms. Its suite is replaced by the ninth round, so its numbers
-    are the ones it built (SIXTH), no longer the spec's, and the entries the ninth round overtakes say so; the
-    Bedroom 3 bathroom's window still follows the spec. `rows`: the suite's rooms as they are now, by id."""
-    closet, nook = rows[SUITE_CLOSET_ROOM], rows[SUITE_VESTIBULE_ROOM]
+    """The sixth round (2026-11-20) in the owner's terms. Its suite is replaced by the ninth round and again by the
+    tenth, so its numbers are the ones it built (SIXTH), no longer the spec's, and the entries those rounds overtake
+    say so (the ninth round's numbers: NINTH; the tenth's: the schedule's rows); the Bedroom 3 bathroom's window
+    still follows the spec. `rows`: the suite's rooms as they are now, by id."""
     (ws, wh), (wso, who), (wz0, wz1) = RV.BED3_BATH_WIN_Y, RV.BED3_BATH_WIN_OLD_Y, RV.BED3_BATH_WIN_Z
     cw, cd = SIXTH['closet']
     vw, vd = SIXTH['vestibule']
     dw, dh, pocket = SIXTH['closet door']
     sx, sz = SIXTH['shower']
     kx, kz = SIXTH['skylight']
+    now_closet, now_nook = rows[SUITE_CLOSET_ROOM], rows[SUITE_VESTIBULE_ROOM]
     return [
         'Front bedroom suite bathroom (tour: Bedroom 3 bathroom): the window in the shower is vertically larger, '
         f'from a {fi(ws)} sill to a {fi(wh)} head ({fi(wh - ws)} tall; it was {fi(who - wso)} tall above a {fi(wso)} '
@@ -905,15 +987,17 @@ def changes_6(rows):
         f'{fi(cw)} x {fi(cd)} clear behind a new wall, entered from the suite\'s '
         f'vestibule through a sliding pocket door ({fi(dw)} x {fi(dh)}, the '
         f'leaf slides {pocket} into the wall, shown open), with hanging rods and shelves on three '
-        'sides. The open dressing area with its wardrobes is gone. Superseded by the ninth round: the closet is '
-        f'{fi(closet["width_ft"])} x {fi(closet["depth_ft"])}, with hanging on two sides, and leads on to the bathroom',
+        'sides. The open dressing area with its wardrobes is gone. Superseded by the ninth round (a closet of '
+        f'{fi(NINTH["closet"][0])} x {fi(NINTH["closet"][1])} that led on to the bathroom) and by the tenth, where it '
+        f'is {fi(now_closet["width_ft"])} x {fi(now_closet["depth_ft"])} with one door',
         f'Primary suite as on the sheet: a vestibule between the closet and the hall, {fi(vw)} x '
         f'{fi(vd)} clear, open to the bedroom over its full width (no door), with the attic access hatch '
         f'in its ceiling. The suite entry from the hall is a {fi(SIXTH["entry"])} opening with a sliding panel on '
         'the hall side, shown open'
         f'; it stands {fi(SIXTH["entry south of the sheet"])} south of its place on the sheet, where this model '
-        'has Bedroom 2\'s entry alcove on the hall side. Superseded by the ninth round: the vestibule is the '
-        f'{fi(nook["width_ft"])} wide entry nook, and the suite entry is a hinged door',
+        'has Bedroom 2\'s entry alcove on the hall side. Superseded by the ninth round (an entry nook '
+        f'{fi(NINTH["nook"])} wide behind a hinged suite door) and by the tenth, where the vestibule is '
+        f'{fi(now_nook["width_ft"])} wide again and the hinged suite door swings out into the hall',
         'Primary bedroom as on the sheet: king bed on the west wall, centred between the two west windows, with a '
         'nightstand on each side; both west windows are kept (the sheet draws only the north one), and so is the rear '
         'sliding door',
@@ -922,7 +1006,8 @@ def changes_6(rows):
         'along the south wall, the door at the east end of the north wall. The west window is at the sheet\'s '
         f'position, {fi(SIXTH["window"])} wide from the {fi(RV.TALL_SILL)} sill to the ceiling, its mullion on the '
         f'shower\'s glass line, and the {fi(kx)} x {fi(kz)} skylight moved with the shower. Superseded by the ninth '
-        'round, which lays the bathroom out as the architect\'s Option B draws it',
+        'round, which lays the bathroom out as the architect\'s Option B draws it, and by the tenth (the owner\'s '
+        'hand-marked plan)',
         'Primary bathroom in the style of the owner\'s image "primary bathroom wall style" (styles/): natural stacked '
         'stone on the vanity wall, behind the floating oak vanity with its two wooden troughs and the oak-framed '
         'mirrors, under a dark timber beam with enamel lamps; a quiet grey stone floor; brushed nickel fittings. The '
@@ -985,9 +1070,9 @@ def window_types(meas):
         'W10': two + fin('W10'),
         'W11': f'Obscured privacy glazing, two sashes; {fin("W11")}',
         'W12': two + fin('W12'),
-        # ninth round: the bath's window over the tub and the bedroom's two casements, as the architect's Option B
-        # draws them (one sash each)
-        'W13': f'Fixed clear glazing over the tub, one sash, from a {fi(RV.BATH_WIN_Y[0])} sill to a '
+        # ninth round: the bath's window and the bedroom's two casements, as the architect's Option B draws them (one
+        # sash each); the bath's stood over the tub then. Tenth round: it stands further south, over open floor
+        'W13': f'Fixed clear glazing, one sash, from a {fi(RV.BATH_WIN_Y[0])} sill to a '
                f'{fi(RV.BATH_WIN_Y[1])} head; {fin("W13")}',
         'W14': one + fin('W14'),
         'W15': one + fin('W15'),
@@ -1064,60 +1149,122 @@ def changes_7():
 
 # --------------------------------------------------------------------------------------------------- ninth round
 def changes_9(rows, doors, win):
-    """The ninth round (2026-11-29) in the owner's terms: the primary suite as the architect's Option B draws it,
-    with the numbers of the schedule as it is now (`rows`: the suite's rooms by id; `doors`, `win`: the schedule's
-    doors and windows by id). What a room or a window was before the round is what the shell still builds and the
-    spec keeps as *_OLD (the schedule's rows have the new numbers already when the tool runs a second time)."""
-    bed, bath, closet = rows[PRIMARY_BEDROOM], rows[PRIMARY_BATH], rows[SUITE_CLOSET_ROOM]
-    nook, hall = rows[SUITE_VESTIBULE_ROOM], rows[HALL_CLOSET_ROOM]
-    w15, w14, w13 = win['W15'], win['W14'], win['W13']
-    tx0, tx1, tz0, tz1 = RV.BATH_TUB
-    sx0, sx1, sz0, sz1 = RV.BATH_SHOWER
-    _, _, vz0, vz1 = RV.BATH_VANITY
-    entry, pocket, bath_door = doors[SUITE_ENTRY], doors[SUITE_CLOSET_DOOR], doors[BATH_DOOR]
-    hall_door, opening = doors[HALL_CLOSET_DOOR], doors[BED_OPENING]
-    if (w15['width'], w15['sill'], w15['head']) != (w14['width'], w14['sill'], w14['head']) \
-            or (pocket['width'], pocket['head']) != (bath_door['width'], bath_door['head']):
-        raise SystemExit('ninth round: the two bedroom windows, or the two pocket doors, are no longer alike; '
-                         'changes_9() describes them together')
-    cw, cd = SIXTH['closet']
+    """The ninth round (2026-11-29) in the owner's terms: the primary suite as the architect's Option B drew it. The
+    tenth round planned the suite again, so the entries about the entry, the closet, the bathroom, its window and the
+    hall closet are that round's own words and numbers (literals: bl/revision_spec.py's SUITE_* / BATH_* constants
+    hold the tenth round's now), and each says what the tenth round made of it, from the schedule as it is now. The
+    bedroom is as the ninth round left it and its entry is still written from the schedule. `rows`: the suite's
+    rooms by id; `doors`, `win`: the schedule's doors and windows by id."""
+    bed, closet, nook = rows[PRIMARY_BEDROOM], rows[SUITE_CLOSET_ROOM], rows[SUITE_VESTIBULE_ROOM]
+    w15, w14 = win['W15'], win['W14']
+    if (w15['width'], w15['sill'], w15['head']) != (w14['width'], w14['sill'], w14['head']):
+        raise SystemExit('ninth round: the two bedroom windows are no longer alike; changes_9() describes them together')
     bed_was = RV.SUITE_NORTH_WALL_OLD_Z[0] - RV.SUITE_BEDROOM_CLEAR[2]           # 12'-3" deep
-    bath_was = RV.PRIMARY_BATH_CLEAR[3] - RV.SUITE_BATH_WALL_OLD_Z[1]            # 7'-2" deep
     (o15a, o15b), (o14a, o14b) = RV.SUITE_WIN_OLD_Z['W15'], RV.SUITE_WIN_OLD_Z['W14']
+    south = fi(RV.BATH_WIN_Z[0] - RV.BATH_WIN_V8_Z[0])
     return [
         f'Primary suite as the architect\'s Option B draws it ({OPTION_B}): the primary bedroom, its entry, the '
         'walk-in closet and the primary bathroom follow that sheet, and a small closet is added off the hall. Every '
         'other room and the exterior are as they were, and the suite keeps its furniture, fittings and finishes, '
-        'arranged for the new plan',
+        'arranged for the new plan. Superseded in part by the tenth round: the bedroom is as this round left it; the '
+        'entry, the walk-in closet and the bathroom are planned again on the owner\'s hand-marked plan, and the hall '
+        'closet is gone',
         f'Primary bedroom: {fi(bed["depth_ft"])} deep (it was {fi(bed_was)}) and '
         f'{fi(bed["width_ft"])} wide as before; the bed, the nightstands and the rear sliding door stay where they '
         f'are. The two west windows are the sheet\'s "2640 CASE": one casement sash each, {fi(w15["width"])} wide '
         f'from a {fi(w15["sill"])} sill to a {fi(w15["head"])} head, in white frames with white grid bars (they were '
         f'{fi(o15b - o15a)} and {fi(o14b - o14a)} wide above {fi(RV.SUITE_WIN_OLD_Y[0])} sills)',
-        f'Entry nook, where the vestibule was: {fi(nook["width_ft"])} x {fi(nook["depth_ft"])} clear, open to the '
-        f'bedroom over its full width and up to the ceiling (no door, no header), with the attic access hatch in its '
-        f'ceiling. The suite door from the hall is a hinged door in a {fi(entry["width"])} opening, hinged on the '
-        f'{RV.SUITE_ENTRY_HINGE} jamb and opening into the nook, shown open; the sliding panel on the hall side is '
-        'gone',
-        f'Walk-in closet: {fi(closet["width_ft"])} x {fi(closet["depth_ft"])} clear (it was {fi(cw)} x {fi(cd)}), '
-        'with hanging rods and shelves on the north and west walls and the drawer and shelf tower in the corner '
-        f'between them. It is entered from the entry nook through a sliding pocket door ({fi(pocket["width"])} x '
-        f'{fi(pocket["head"])}, the leaf slides {RV.SUITE_CLOSET_DOOR_POCKET} into the wall) and it is the only way '
-        f'into the bathroom: a second pocket door of the same size in its south wall (the leaf slides '
-        f'{RV.SUITE_BATH_DOOR_POCKET}) leads there. Both are shown open',
-        f'Primary bathroom: {fi(bath["width_ft"])} x {fi(bath["depth_ft"])} clear (it was '
-        f'{fi(bath["width_ft"])} x {fi(bath_was)}), entered only from the walk-in closet. A '
-        f'freestanding tub ({fi(nominal(tx1 - tx0))} x {fi(nominal(tz1 - tz0))}) stands in the north-west corner under '
-        f'the window; the shower, {fi(nominal(sx1 - sx0))} x {fi(nominal(sz1 - sz0))}, is in the south-west corner '
-        f'behind frameless glass; the {fi(vz1 - vz0)} double vanity is on the {RV.BATH_STONE_WALL} wall, and the '
-        'stacked stone, the timber beam, the mirrors and the lamps have moved to that wall with it; the toilet is in '
-        'the south-east corner. The other walls stay white and the floor grey stone',
-        f'Primary bathroom window and skylight: the window is over the tub, {fi(w13["width"])} wide and '
-        f'{fi(w13["height"])} high above a {fi(w13["sill"])} sill, one fixed sash in a white frame with white grid '
-        'bars; the tall window further south is closed. Option B draws no skylight in this room, so the skylight of '
-        'the second round is removed',
-        f'Hall closet, new: {fi(hall["width_ft"])} x {fi(hall["depth_ft"])} clear, off the hall between the primary '
-        f'bathroom and the hall wall, with shelves behind a {fi(hall_door["width"])} hinged door, shown closed',
+        'Entry nook, where the vestibule was: 3\'-2" x 5\'-4 3/8" clear, open to the bedroom over its full width and up '
+        'to the ceiling (no door, no header), with the attic access hatch in its ceiling. The suite door from the hall '
+        'is a hinged door in a 2\'-8" opening, hinged on the south jamb and opening into the nook, shown open; the '
+        'sliding panel on the hall side is gone. Superseded by the tenth round: the nook is the vestibule again, '
+        f'{fi(nook["width_ft"])} wide, and the suite door swings out into the hall',
+        'Walk-in closet: 7\'-6" x 5\'-0" clear (it was 6\'-1" x 8\'-0"), with hanging rods and shelves on the north and '
+        'west walls and the drawer and shelf tower in the corner between them. It is entered from the entry nook '
+        'through a sliding pocket door (2\'-6" x 6\'-8", the leaf slides north into the wall) and it is the only way '
+        'into the bathroom: a second pocket door of the same size in its south wall (the leaf slides west) leads '
+        'there. Both are shown open. Superseded by the tenth round: the closet is '
+        f'{fi(closet["width_ft"])} x {fi(closet["depth_ft"])} with one door, and no longer leads to the bathroom',
+        'Primary bathroom: 9\'-6" x 9\'-5" clear (it was 9\'-6" x 7\'-2"), entered only from the walk-in closet. A '
+        'freestanding tub (2\'-7" x 4\'-10") stands in the north-west corner under the window; the shower, '
+        '3\'-0" x 4\'-0", is in the south-west corner behind frameless glass; the 6\'-5" double vanity is on the east '
+        'wall, and the stacked stone, the timber beam, the mirrors and the lamps have moved to that wall with it; the '
+        'toilet is in the south-east corner. The other walls stay white and the floor grey stone. Superseded by the '
+        'tenth round, which lays the room out as the owner\'s hand-marked plan draws it; its size stays',
+        'Primary bathroom window and skylight: the window is over the tub, 4\'-0" wide and 3\'-0" high above a 4\'-0" '
+        'sill, one fixed sash in a white frame with white grid bars; the tall window further south is closed. Option B '
+        'draws no skylight in this room, so the skylight of the second round is removed. Superseded by the tenth '
+        f'round: the window stands {south} further south, clear of the vanity, and the room has a skylight again',
+        'Hall closet, new: 1\'-2 5/8" x 1\'-10 5/8" clear, off the hall between the primary bathroom and the hall wall, '
+        'with shelves behind a 1\'-8" hinged door, shown closed. Superseded by the tenth round: its place is an open '
+        'linen niche of the primary bathroom, and its door in the hall is closed up',
+    ]
+
+
+# ---------------------------------------------------------------------------------------------------- tenth round
+def changes_10(rows, doors, win):
+    """The tenth round (2026-11-30) in the owner's terms: the owner's hand-marked plan sizes/newOptionB.jpg, with the
+    numbers of the schedule as it is now (`rows`: the suite's rooms by id; `doors`, `win`: the schedule's doors and
+    windows by id) and of bl/revision_spec.py. What the suite was before the round is the ninth round's (NINTH)."""
+    closet, nook, bath = rows[SUITE_CLOSET_ROOM], rows[SUITE_VESTIBULE_ROOM], rows[PRIMARY_BATH]
+    entry, pocket, bath_door = doors[SUITE_ENTRY], doors[SUITE_CLOSET_DOOR], doors[BATH_DOOR]
+    tx0, tx1, tz0, tz1 = RV.BATH_TUB
+    sx0, sx1, sz0, sz1 = RV.BATH_SHOWER
+    vx0, vx1, _, _ = RV.BATH_VANITY
+    nx0, nx1, nz0, nz1 = RV.BATH_LINEN_NICHE
+    kx0, kx1, kz0, kz1 = RV.KITCHEN_SKY_OLD
+    w13 = win['W13']
+    cw, cd = NINTH['closet']
+    missing = [wid for wid in SKYLIGHTS if wid not in win]
+    if missing or RV.KITCHEN_SKY is not None:
+        raise SystemExit('tenth round: changes_10() describes the three skylights of the owner\'s plan and no kitchen '
+                         'skylight; bl/revision_spec.py has it differently (%s)' % (', '.join(missing) or 'KITCHEN_SKY'))
+
+    def size(wid):
+        return f'{fi(win[wid]["width"])} x {fi(win[wid]["height"])}'
+    cans = '' if RV.KITCHEN_SKY_OLD_CANS_OUT else \
+        ', and the two ceiling lights the kitchen skylight had displaced are back in the closed ceiling'
+    return [
+        'Primary suite planned again on the owner\'s hand-marked plan (sizes/newOptionB.jpg, the architect\'s Option B '
+        'sheet with the owner\'s marks): the walk-in closet, the vestibule and the primary bathroom are re-arranged, '
+        'and the house\'s skylights are the three the owner drew. The primary bedroom, every other room, the furniture '
+        'outside the suite and the exterior, apart from the roof openings and the bathroom window\'s place, are as '
+        'they were; the suite keeps its materials, fittings and furniture, arranged for the new plan',
+        f'Walk-in closet: {fi(closet["width_ft"])} x {fi(closet["depth_ft"])} clear (it was {fi(cw)} x {fi(cd)}): its '
+        f'east wall stands {fi(cw - closet["width_ft"])} further west. It has one door, a sliding pocket door '
+        f'({fi(pocket["width"])} x {fi(pocket["head"])}) at the north end of that wall, used from the vestibule; the '
+        f'leaf slides {RV.SUITE_CLOSET_DOOR_POCKET} into the wall and is shown open. Hanging rods and shelves are on '
+        'the west and south walls, the drawer and shelf tower on the north wall. The closet is no longer the way into '
+        'the bathroom: the pocket door between the two is gone',
+        f'Vestibule, the entry nook of the ninth round: {fi(nook["width_ft"])} x {fi(nook["depth_ft"])} clear (it was '
+        f'{fi(NINTH["nook"])} wide), open to the bedroom over its full width and up to the ceiling. From it the '
+        'bedroom is to the north, the closet\'s sliding door to the west and the bathroom\'s door to the south',
+        f'Suite door: the same {fi(entry["width"])} opening in the hall wall, hinged on the {RV.SUITE_ENTRY_HINGE} '
+        f'jamb at the {RV.SUITE_ENTRY_FACE} face and swinging out into the hall, as the owner drew it (it opened into '
+        'the nook); shown folded back flat against the hall wall',
+        f'Primary bathroom: {fi(bath["width_ft"])} x {fi(bath["depth_ft"])} clear as before, entered from the '
+        f'vestibule through a hinged door ({fi(bath_door["width"])} x {fi(bath_door["head"])}) at the east end of its '
+        f'north wall, hinged on the {RV.SUITE_BATH_DOOR_HINGE} jamb and opening into the vestibule, shown open along '
+        f'the closet wall. The {fi(vx1 - vx0)} double vanity is on the {RV.BATH_STONE_WALL} wall, and the stacked '
+        'stone, the timber beam, the mirrors and the lamps are on that wall with it; the east wall is white again. '
+        f'The toilet is on the east wall, facing west; the shower, {fi(nominal(sx1 - sx0))} x '
+        f'{fi(nominal(sz1 - sz0))}, runs along the south wall in the south-west corner behind frameless glass; a '
+        f'compact freestanding tub ({fi(nominal(tx1 - tx0))} x {fi(nominal(tz1 - tz0))}) stands in the south-east '
+        'corner',
+        f'Linen niche: the small hall closet of the ninth round is an open niche of the bathroom, {fi(nz1 - nz0)} wide '
+        f'and {fi(nx1 - nx0)} deep under a {fi(RV.BATH_LINEN_NICHE_HEAD)} head, with the closet\'s shelves. Its door '
+        'in the hall is closed up and the hall wall is plain there',
+        f'Primary bathroom window: the same {fi(w13["width"])} x {fi(w13["height"])} window (sill {fi(w13["sill"])}, '
+        f'head {fi(w13["head"])}) stands {fi(RV.BATH_WIN_Z[0] - RV.BATH_WIN_V8_Z[0])} further south, clear of the '
+        'vanity and beside the new skylight; the wall is made good where it was, inside and outside',
+        f'Skylights, exactly the three the owner drew. Added: one over the primary bathroom ({size(BATH_SKYLIGHT)}, '
+        f'beside the west window, {in8(RV.PRIMARY_BATH_SKY[0] - RV.PRIMARY_BATH_CLEAR[0])} in off the wall), one over '
+        f'the dining area ({size("W21")}, over the open floor north of the island) and one in the foyer '
+        f'({size("W22")}, on the entry roof\'s east slope; the roof ridge runs through the place the owner drew, so it '
+        f'sits just east of it). Removed: the kitchen skylight over the sink ({fi(kx1 - kx0)} x {fi(kz1 - kz0)}) and '
+        'both earlier foyer skylights; the ceiling and the roof are closed there. Each new skylight has a white well '
+        'through the ceiling; the two ceiling lights that stood in the dining skylight\'s place are re-laid just south '
+        f'of it and the foyer\'s slot diffuser is moved clear of the new well{cans}',
     ]
 
 
@@ -1215,35 +1362,27 @@ def main():
     w = win['W09']
     w.update(sill=0, height=w.get('head', 7.5))
     # (W13, W14 and W15, the primary suite's west windows, are written further down, with their panes: suite_windows)
-    x0, x1, k0, k1 = RV.KITCHEN_SKY
-    w = win['W16']
-    w.update(start=x0, end=x1, width=round(x1 - x0, 4), height=round(k1 - k0, 4), c=9.4,
-             p=[round((x0 + x1) / 2, 3), 9.4, round((k0 + k1) / 2, 3)],
-             type='Roof glazing on the east-facing roof plane, 3\'-6" x 4\'-0", over the sink / dishwasher run')
-    for i, (sx0, sx1, sz0, sz1) in enumerate(RV.FOYER_SKY):
-        wid = f'W{18 + i}'
+    # tenth round: the skylights of the house are SKYLIGHTS (bath, dining, foyer); every other skylight row goes
+    meas['windows'] = [w for w in meas['windows'] if not (
+        w['id'] in SKYLIGHTS_GONE or (w.get('kind') == 'skylight' and w['id'] not in SKYLIGHTS)
+        or (w['id'] in SKYLIGHTS and SKYLIGHTS[w['id']][1] is None))]
+    win = {w['id']: w for w in meas['windows']}
+    if RV.FOYER_SKY and len(RV.FOYER_SKY) != 1:
+        raise SystemExit('tenth round: the foyer has one skylight (W22); bl/revision_spec.py FOYER_SKY lists %d'
+                         % len(RV.FOYER_SKY))
+    for wid, (name, well, y, node, words) in SKYLIGHTS.items():
+        if well is None:
+            continue
+        sx0, sx1, sz0, sz1 = well
         entry = win.get(wid) or {'id': wid}
-        entry.update(name=f'Foyer skylight {"(hall)" if i == 0 else "(vaulted entry)"}', axis='roof', c=10.9,
-                     start=sx0, end=sx1, width=round(sx1 - sx0, 4), height=round(sz1 - sz0, 4), sill=None, head=None,
-                     type='Roof glazing on the entry roof\'s east slope', node='H1' if i == 0 else 'E0', kind='skylight',
-                     basis='P', p=[round((sx0 + sx1) / 2, 3), 10.9, round((sz0 + sz1) / 2, 3)])
+        entry.update(name=name, axis='roof', c=y, start=sx0, end=sx1, width=round(sx1 - sx0, 4),
+                     height=round(sz1 - sz0, 4), sill=None, head=None,
+                     type=words.format(size=f'{fi(sx1 - sx0)} x {fi(sz1 - sz0)}',
+                                       off=in8(sx0 - RV.PRIMARY_BATH_CLEAR[0])), node=node, kind='skylight',
+                     basis='P', p=[round((sx0 + sx1) / 2, 3), y, round((sz0 + sz1) / 2, 3)])
         if wid not in win:
             meas['windows'].append(entry)
             win[wid] = entry
-    if RV.PRIMARY_BATH_SKY is None:     # ninth round: Option B draws no skylight in the primary bath
-        meas['windows'] = [w for w in meas['windows'] if w['id'] != 'W20']
-        win.pop('W20', None)
-    else:
-        sx0, sx1, sz0, sz1 = RV.PRIMARY_BATH_SKY
-        entry = win.get('W20') or {'id': 'W20'}
-        entry.update(name='Primary bathroom skylight (over the shower)', axis='roof', c=9.9, start=sx0, end=sx1,
-                     width=round(sx1 - sx0, 4), height=round(sz1 - sz0, 4), sill=None, head=None,
-                     type=f'Roof glazing on the west roof plane, {fi(sx1 - sx0)} x {fi(sz1 - sz0)}, over the shower',
-                     node='A0', kind='skylight', basis='P',
-                     p=[round((sx0 + sx1) / 2, 3), 9.9, round((sz0 + sz1) / 2, 3)])
-        if 'W20' not in win:
-            meas['windows'].append(entry)
-            win['W20'] = entry
     bed4 = cut = None
     for r in meas['rooms']:
         if r['id'] == BEDROOM_4:
@@ -1262,9 +1401,9 @@ def main():
     room = laundry_room()
     upsert(meas['rooms'], room)
     upsert(meas['doors'], laundry_door())
-    # ninth round: the primary suite as Option B draws it (rooms, doors; the windows follow the scene's panes)
+    # ninth and tenth round: the primary suite (rooms, doors; the windows follow the scene's panes)
     suite = suite_rooms(meas['rooms'])
-    pocket, hall_door = suite_doors(meas['doors'])
+    pocket = suite_doors(meas['doors'])
     scene = sitedata.load_scene()
     objs = scene['objects']
     host = cut_host_wall(objs)
@@ -1297,21 +1436,24 @@ def main():
     dr['owner_changes_8'] = {'date': ROUND_8['date'], 'changes': list(ROUND_8['changes'])}
     doors = {d['id']: d for d in meas['doors']}
     dr['owner_changes_9'] = {'date': '2026-11-29', 'changes': changes_9(suite, doors, win)}
+    dr['owner_changes_10'] = {'date': '2026-11-30', 'changes': changes_10(suite, doors, win)}
     lr = scene.get('layout_revision', {})
     ids = lr.get('dimension_review', {}).get('room_ids')
-    for rid in (LAUNDRY_ROOM, SUITE_VESTIBULE_ROOM, HALL_CLOSET_ROOM):
+    for rid in (LAUNDRY_ROOM, SUITE_VESTIBULE_ROOM):
         if isinstance(ids, list) and rid not in ids:
             ids.append(rid)
     # the concept's own records of the suite: the two layouts (sixth round) and the added west window (ninth)
     for key in ('primary_suite_internal_layout', 'primary_bathroom', 'primary_bedroom_additional_west_window'):
         if isinstance(lr.get(key), dict):
             lr[key]['superseded'] = ('Sixth round (2026-11-20): the suite follows the architect\'s sheet; ninth round '
-                                     '(2026-11-29): it follows the architect\'s Option B; see '
-                                     'design_revision.owner_changes_6, owner_changes_9 and the dimension schedule')
+                                     '(2026-11-29): it follows the architect\'s Option B; tenth round '
+                                     '(2026-11-30): the owner\'s hand-marked plan; see design_revision.'
+                                     'owner_changes_6, owner_changes_9, owner_changes_10 and the dimension schedule')
     if isinstance(lr.get('architect_plan'), dict):      # apply_relayout.py names the sheet the house is laid out on
         lr['architect_plan']['primary_suite'] = (
-            f'{OPTION_B} (N) FLOOR PLAN, Option B (Nov 24 2026): the primary bedroom, the entry nook, the walk-in '
-            'closet, the primary bathroom and the hall closet, since the ninth round (bl/revision_spec.py)')
+            f'{OPTION_B} (N) FLOOR PLAN, Option B (Nov 24 2026), with the owner\'s hand marks of the tenth round '
+            '(sizes/newOptionB.jpg): the primary bedroom, the vestibule, the walk-in closet and the primary '
+            'bathroom (bl/revision_spec.py)')
     scene.setdefault('tour', {})['highlights'] = list(HIGHLIGHTS)
     labels = size_labels(meas)
     for n in scene['tour']['nodes'] + scene.get('rooms', []):
@@ -1339,8 +1481,9 @@ def main():
                 if key in au:
                     au[key] = list(suite[au['id']][key]) if isinstance(au[key], list) else suite[au['id']][key]
     upsert(scene.setdefault('audit', []), dict(room))
-    for rid in (SUITE_CLOSET_ROOM, SUITE_VESTIBULE_ROOM, HALL_CLOSET_ROOM):
+    for rid in (SUITE_CLOSET_ROOM, SUITE_VESTIBULE_ROOM):
         upsert(scene['audit'], dict(suite[rid]))
+    scene['audit'] = [au for au in scene['audit'] if au.get('id') != HALL_CLOSET_ROOM]     # tenth round: gone
     cls = sitedata.load_classification()
     regions = suite_regions(cls)        # ninth round: the room regions of the suite
     design = sitedata.load_design()
@@ -1359,24 +1502,28 @@ def main():
              else ' (not in the tour yet: run apply_sweeps.py)'))
     print('bedroom 4: room %s %s x %s overall, %.2f sq ft without the closet corner %s x %s'
           % (bed4['id'], ft(bed4['width_ft']), ft(bed4['depth_ft']), bed4['area_sqft'], ft(cut[0]), ft(cut[1])))
-    print('primary suite (Option B): ' + ', '.join(
+    print('primary suite (tenth round): ' + ', '.join(
         'room %s %s %s x %s' % (r['id'], r['name'], ft(r['width_ft']), ft(r['depth_ft']))
-        for r in (suite[i] for i in (PRIMARY_BEDROOM, SUITE_VESTIBULE_ROOM, SUITE_CLOSET_ROOM, PRIMARY_BATH,
-                                     HALL_CLOSET_ROOM))))
+        for r in (suite[i] for i in (PRIMARY_BEDROOM, SUITE_VESTIBULE_ROOM, SUITE_CLOSET_ROOM, PRIMARY_BATH))))
     print('               scene walls %s reshaped and %s appended, leaves %s moved and %d appended; added %s; west '
           'wall %s; bath floor %d' % (walls, new_walls, leaves, new_leaf, added, west, floor))
     print('               %s' % ', '.join('%s %s %.3f..%.3f' % (i, doors[i]['axis'], doors[i]['start'], doors[i]['end'])
-                                         for i in (SUITE_ENTRY, BED_OPENING, pocket['id'], BATH_DOOR, hall_door['id'])))
-    print('               %s; W20 %s; W11 sill %.3f head %.3f (pane %.3f x %.3f)'
+                                         for i in (SUITE_ENTRY, BED_OPENING, pocket['id'], BATH_DOOR)))
+    print('               %s; skylights %s; W11 sill %.3f head %.3f (pane %.3f x %.3f)'
           % (', '.join('%s z %.3f..%.3f y %.3f..%.3f (pane %.3f x %.3f)'
                        % (i, win[i]['start'], win[i]['end'], win[i]['sill'], win[i]['head'], *panes[i])
                        for i in ('W15', 'W14', 'W13')),
-             'x %.3f..%.3f' % (win['W20']['start'], win['W20']['end']) if 'W20' in win else 'removed', sill, head,
+             ', '.join('%s %s x %.3f..%.3f z %.3f..%.3f' % (i, win[i]['name'], win[i]['start'], win[i]['end'],
+                                                           win[i]['p'][2] - win[i]['height'] / 2,
+                                                           win[i]['p'][2] + win[i]['height'] / 2)
+                       for i in SKYLIGHTS if i in win) or 'none', sill, head,
              pane[0], pane[1]))
-    print('               regions %s; stops %s; change lists owner_changes_8 (%d entry), owner_changes_9 (%d entries)'
+    print('               regions %s; stops %s; change lists owner_changes_8 (%d entry), owner_changes_9 (%d entries), '
+          'owner_changes_10 (%d entries)'
           % (', '.join('%s x %.3f..%.3f z %.3f..%.3f' % (k, *b) for k, b in regions.items()),
              ', '.join('%s (%.2f, %.2f)' % (k, *NODE_MOVES[k]) for k in (SUITE_VESTIBULE_NODE, 'A0')),
-             len(dr['owner_changes_8']['changes']), len(dr['owner_changes_9']['changes'])))
+             len(dr['owner_changes_8']['changes']), len(dr['owner_changes_9']['changes']),
+             len(dr['owner_changes_10']['changes'])))
     print('seventh round: %d window and door texts with the white frame and the grid (%s .. %s, %s); note of room %s; '
           'change list owner_changes_7 (%d entries)'
           % (len(typed), typed[1], typed[-1], typed[0], PRIMARY_BATH, len(dr['owner_changes_7']['changes'])))

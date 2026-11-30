@@ -19,9 +19,10 @@ What it draws: the floor footprint, room fills, walls cut at 4 ft (dark) and flo
 below the cut such as sills and the bay base (light), door leaves, window and skylight symbols,
 room labels with clear sizes in feet-inches (a door tag that would cover a room's label moves
 across its wall, away from that room: the laundry closet is no bigger than its label; with a label
-on both sides, as between the walk-in closet and the entry nook, it slides along the wall; a room
-that cannot hold its label even at the smallest size, the hall closet, gets it as a callout beside
-its door, and its hit rect reaches over the callout), chains of
+on both sides, as between the walk-in closet and the vestibule, it slides along the wall; a room
+that cannot hold its label even at the smallest size gets it as a callout beside its door, and its
+hit rect reaches over the callout: the ninth round's hall closet was one; a room's label keeps off
+a skylight over the room: the primary bathroom's and the foyer's slide south of theirs), chains of
 clear interior dimensions on all four sides (found by scanning the walls), overall outside-face
 dimensions, and one hit rect per room, window, skylight and door:
     <rect ... class="review-hit" data-measure="M01" tabindex="0" role="button" aria-label="..."/>
@@ -63,9 +64,12 @@ TAG_FILL, TAG_LINE = '#fffef8', '#97aca1'
 # place = (dx, dz) feet from the stop, or 'span' to centre the label between the walls around the stop.
 EXTRA_LABELS = [('L0', 'LIVING ROOM', 'Open plan', (0, 0)), ('K0', 'KITCHEN + DINING', 'Open plan', (0, -3)),
                 ('G0', 'GARAGE', '17′7⅜″ × 20′11″', 'span')]   # relayout X_GARAGE / Z_RIGHT (the plan's 17'-7" x 20'-11")
-# (ninth round: the primary suite follows the architect's Option B, the rest of the house the first sheet)
-SOURCE_LINE = ("Architect's plan · sizes/sizes.pdf, sheet SKA002 (Nov 13 2026); primary suite: sizes/optionB.pdf, "
-               "sheet SKA005 · clear interior sizes")
+# (ninth round: the primary suite follows the architect's Option B, the rest of the house the first sheet; tenth
+# round: the suite and the skylights follow the owner's hand marks on that Option B sheet)
+# (the line may not be wider than the drawing: a longer one widens the whole canvas)
+SOURCE_LINE = ("Architect's plan · sizes/sizes.pdf, sheet SKA002 (Nov 13 2026); primary suite and skylights: "
+               "sizes/newOptionB.jpg · clear interior sizes")
+SKY_GAP = 4.0                 # px between a room's label and a skylight's symbol or tag
 CALLOUT_OVER = 0.75           # ft: a label this much wider or taller than its room becomes a callout beside the door
 
 
@@ -242,6 +246,39 @@ def build(scene, meas):
                 return X((a + b) / 2), X(c) + side * (th / 2 + 4 + lh / 2)
         return None
 
+    def off_skylights(r, cx, cy, lw, lh):
+        """Centre of a room's label, moved off the skylights over the room (symbol and tag, which sits on the
+        symbol's middle): the label slides along z or x by the least distance that clears them and keeps it inside
+        the room; where it cannot, it stays. A room without a skylight keeps its label in the middle."""
+        x0, x1, z0, z1 = r['bounds_ft']
+        boxes = []
+        for w in windows:
+            if w['axis'] != 'roof':
+                continue
+            sx, sz = (w['p'][0], w['p'][2]) if w.get('p') else ((w['start'] + w['end']) / 2, w['c'])
+            if not (x0 <= sx <= x1 and z0 <= sz <= z1):
+                continue
+            tw, th = tag_size(w['id'] + ' skylight', 10)
+            boxes.append((min(X(sx - w['width'] / 2), X(sx) - tw / 2) - SKY_GAP,
+                          min(X(sz - w['height'] / 2), X(sz) - th / 2) - SKY_GAP,
+                          max(X(sx + w['width'] / 2), X(sx) + tw / 2) + SKY_GAP,
+                          max(X(sz + w['height'] / 2), X(sz) + th / 2) + SKY_GAP))
+
+        def clear(px, py):
+            return not any(px - lw / 2 < b[2] and px + lw / 2 > b[0] and py - lh / 2 < b[3] and py + lh / 2 > b[1]
+                           for b in boxes)
+        if clear(cx, cy):
+            return cx, cy
+        best = None
+        for b in boxes:
+            for px, py in ((cx, b[3] + lh / 2), (cx, b[1] - lh / 2), (b[2] + lw / 2, cy), (b[0] - lw / 2, cy)):
+                inside = X(x0) + 5 <= px - lw / 2 and px + lw / 2 <= X(x1) - 5 and \
+                    X(z0) + 4 <= py - lh / 2 and py + lh / 2 <= X(z1) - 4
+                move = abs(px - cx) + abs(py - cy)
+                if inside and clear(px, py) and (best is None or move < best[0] - 1e-9):
+                    best = (move, px, py)
+        return (best[1], best[2]) if best else (cx, cy)
+
     # Room labels are laid out first (and drawn after the openings), so that a door tag can keep off them.
     def room_label(r):
         """Centre, size, scale and lines of a room's label: name, clear size, area; scaled down to fit the room.
@@ -262,7 +299,7 @@ def build(scene, meas):
         at = None
         if w * k > X(x1 - x0 + CALLOUT_OVER) or h * k > X(z1 - z0 + CALLOUT_OVER):
             at = callout(r, w * k, h * k)
-        cx, cy = at or (X((x0 + x1) / 2), X((z0 + z1) / 2))
+        cx, cy = at or off_skylights(r, X((x0 + x1) / 2), X((z0 + z1) / 2), w * k, h * k)
         return cx, cy, w * k, h * k, k, ls
 
     room_labels = [room_label(r) for r in rooms]

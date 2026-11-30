@@ -45,28 +45,32 @@ python3 tools/web/build_site_data.py [--version V] [--check] [--out DIR]
   garage) and `highlights` (the reel: the entrance first, each caption once; a card opens its
   sweep at the sweep's own `yaw` and `pitch`, the view its thumbnail shows). A room nobody can
   stand in, such as the laundry closet, owns the sweep in front of it, but only when that sweep
-  carries the room's name: `LC` is "Laundry closet" and belongs to the closet, while the hall
-  closet of the ninth round names the hall's sweep `H3`, "Common hall", which stays the hall's
-  (`sweeps[H3].room` is `hall`); a click on that closet still enters on `H3`, looking at its
-  door. A room may lie inside another room's rectangle (the laundry closet is cut out of
+  carries the room's name: `LC` is "Laundry closet" and belongs to the closet. (The hall closet
+  of the ninth round, gone in the tenth, named the hall's sweep `H3`, "Common hall", which
+  stayed the hall's.) A room may lie inside another room's rectangle (the laundry closet is cut out of
   Bedroom 4, whose entry stays a rectangle): a sweep belongs to the smallest room that contains
   it, and any other lookup by position has to choose the same way. There are 52 sweeps (since
-  the seventh round; the ninth moved four and kept every id) and 18 rooms (since the ninth). In
-  the primary suite the walk-in closet keeps the id `primary_dressing` (tag M05, sweep `C0`)
-  from the open area it replaced in the sixth round; the entry nook beside it is `entry_nook`
-  (M14, sweep `S0`; it was the vestibule, `primary_vestibule`, with the sweeps `S0` and `S1`,
-  from the sixth round to the seventh); the primary bath `ensuite` (M03) has the sweeps `A0`,
-  the one the room names, and `S1` just inside its door; and the hall closet is `hall_closet`
-  (M15, no sweep of its own). An open space (living room, kitchen + dining, hall, garage) is
+  the seventh round; the ninth and the tenth each moved `S0`, `C0`, `S1` and `A0` and kept
+  every id) and 17 rooms (since the tenth: the ninth round's `hall_closet` is gone, its place
+  is the primary bath's linen niche). In
+  the primary suite the walk-in closet keeps the id `primary_dressing` (tag M05, sweep `C0`,
+  linked to `S0` only) from the open area it replaced in the sixth round; the vestibule beside
+  it keeps the id `entry_nook` (M14, sweep `S0`, label "Vestibule"; "Entry nook" in the ninth
+  round; `primary_vestibule` with the sweeps `S0` and `S1` from the sixth round to the
+  seventh); the primary bath `ensuite` (M03) has the sweeps `A0`, the one the room names, and
+  `S1` just inside its door, which is reached from `S0`. An open space (living room, kitchen + dining, hall, garage) is
   entered on the reel's card of its own name when that card stands in it, else on the sweep
   `OPEN_ROOMS` names: the living room on `L8` since the seventh round, so a click on its name
   in the floor plan opens the picture the reel shows.
 * **`dimension_plan.py`** draws one hit target per room, window, skylight and door of the
-  schedule (51 since the ninth round: 14 rooms, 19 windows and skylights, 18 doors). A room that
+  schedule (49 since the tenth round: 13 rooms, 19 windows and skylights, 17 doors; the
+  skylights are W20 primary bath, W21 dining, W22 foyer). A room that
   cannot hold its label even at the smallest size gets it as a callout beside its door, and the
-  room's target reaches over the callout: the hall closet (M15, 1'-2 5/8" wide), whose label
-  stands in the hall next to D19. The source line under the drawing names both of the architect's
-  sheets: SKA002 for the house, Option B's SKA005 for the primary suite.
+  room's target reaches over the callout (the ninth round's hall closet was the one case; no
+  room needs it now). A room's label moves off a skylight over that room, so that it does not
+  cover the skylight's tag (the foyer, the primary bath). The source line under the drawing
+  names the architect's sheet SKA002 for the house and, for the primary suite and the
+  skylights, the owner's marked plan `sizes/newOptionB.jpg`.
 * **`design.json`** (`tools/render/data/`) is hand-edited: tab order, and per view `label`, `title`,
   `text`, `refs`, `node`, `opening`, `image`.
 * **Release label.** `tour.json` is fetched without caching and names the release; the page appends
@@ -177,6 +181,7 @@ seventh round's release (2026-11-21c, the primary suite of the sixth and seventh
 purpose, while GitHub Pages shows the ninth round (the suite as the architect's Option B draws
 it). Do not run `deploy_mirror.sh` until the owner says the comparison is over; from then on the
 rule above holds again. (`tools/render/DESIGN.md`, "Ninth round", "Release and mirror".)
+The tenth round's publish left the mirror alone as well: it is still on 2026-11-21c.
 
 ## Tests
 

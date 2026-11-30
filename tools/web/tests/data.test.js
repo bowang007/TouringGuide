@@ -476,16 +476,20 @@ test('design sheet: the view "LC" and the owner\'s rounds describe the closet at
   assert.ok(last.changes.some((c) => /dining table/i.test(c) && /island/i.test(c)), 'the same round moves the dining table to the island (round ' + last.round + ')');
 });
 
-// ---- the primary suite as the architect's Option B draws it (owner's ninth round, 2026-11-29) ----------
-// sizes/optionB.pdf, sheet SKA005. The suite is four rooms: the bedroom (13'-0" deep), the entry nook behind
-// the hinged suite door (the vestibule of the sixth round, 3'-2" wide now), the walk-in closet (7'-6" x
-// 5'-0") and the bathroom (9'-6" x 9'-5"). The closet is a passage: the bathroom's only door is the pocket
-// door in the closet's south wall, so the way in is hall, nook, closet, bathroom. A small hall closet is
-// new, and the bathroom's skylight is gone. The ids the design names are M01, M03, M05, M14, M15 (rooms),
-// D08, D09, D10, D18, D19 (doors), W13, W14, W15 and W20, the skylight that left, and W11, the sixth
-// round's shower window in another bathroom; rooms are also found by their names, sweeps by where they
-// stand. Sizes are held to the sheet's figures within a tenth of a foot, positions to the rule (which
-// side, which room beyond), not to coordinates.
+// ---- the primary suite as the owner's hand-marked plan draws it (owner's tenth round, 2026-11-30) ------
+// sizes/newOptionB.jpg: the architect's Option B (sheet SKA005, the ninth round) with the owner's marks.
+// The suite is four rooms: the bedroom (13'-0" deep, as the ninth round left it), the vestibule behind the
+// suite door (4'-7" wide; the "entry nook" of the ninth round), the walk-in closet (6'-1" x 5'-0") and the
+// bathroom (9'-6" x 9'-5"). From the vestibule the bedroom is open to the north, the closet's pocket door
+// is in its west side and the bathroom's hinged door in its south side: the closet is a dead end, no
+// longer the way to the bathroom. The suite door swings out into the hall. The hall closet of the ninth
+// round is gone (its place is an open linen niche of the bathroom), the bathroom's window stands further
+// south, and the house has exactly three skylights: over the primary bathroom, over the dining area and
+// in the foyer; none over the kitchen sink. The ids the design names are M01, M03, M05, M14 (rooms), D08,
+// D09, D10, D18 (doors), W13, W14, W15, the skylights W20, W21, W22, the ids that left (M15, D19, W16, W18,
+// W19) and W11, the sixth round's shower window in another bathroom; rooms are also found by their names,
+// sweeps by where they stand. Sizes are held to the plan's figures within a tenth of a foot, positions to
+// the rule (which side, which room beyond), not to coordinates.
 const primarySuite = () => {
   const m = (id) => measurements.rooms.find((r) => r.id === id), t = (tag) => tour.rooms.find((r) => r.tag === tag), d = (id) => measurements.doors.find((x) => x.id === id);
   return { bed: m('M01'), bath: m('M03'), closet: m('M05'), nook: m('M14'), tBed: t('M01'), tBath: t('M03'), tCloset: t('M05'), tNook: t('M14'), door: d('D18'), bathDoor: d('D08') };
@@ -494,7 +498,7 @@ const sides = (r) => [r.bounds_ft[1] - r.bounds_ft[0], r.bounds_ft[3] - r.bounds
 const standing = (room) => tour.sweeps.filter((s) => !s.outdoor && holds(room, s.p[0], s.p[2]));    // sweeps that stand in a room of tour.json
 const named = (re) => tour.rooms.find((r) => re.test(r.label));
 // doors of the schedule in one side of a room (bounds_ft): in the wall just outside its clear face, or on
-// the face itself where the room is open to its neighbour without a wall (the nook to the bedroom)
+// the face itself where the room is open to its neighbour without a wall (the vestibule to the bedroom)
 function doorsIn(room, side) {
   const [x0, x1, z0, z1] = room.bounds_ft;
   const axis = side === 'east' || side === 'west' ? 'z' : 'x', face = { west: x0, east: x1, north: z0, south: z1 }[side], out = side === 'east' || side === 'south' ? 1 : -1;
@@ -509,8 +513,11 @@ function through(a, b, door, clear = 0.3) {
   return { ok: k > 0 && k < 1 && at > door.start + clear && at < door.end - clear, at };
 }
 const planHas = (...ids) => { const svg = fs.readFileSync(disk('assets/plans/dimension-plan.svg'), 'utf8'); return ids.filter((id) => !svg.includes('data-measure="' + id + '"')); };
+// the rectangle of a skylight on the plan: [x0, x1, z0, z1] (start .. end along x, `height` along z about p)
+const skyBox = (w) => [w.start, w.end, w.p[2] - w.height / 2, w.p[2] + w.height / 2];
+const overlaps = (box, b) => box[0] < b[2] && box[1] > b[0] && box[2] < b[3] && box[3] > b[1];      // a skyBox against a room's bounds [x0, z0, x1, z1] of tour.json
 
-test('primary suite: the primary bedroom M01 is 13\'-0" deep and 11\'-1" wide, open to the entry nook at its south-east corner', (t) => {
+test('primary suite: the primary bedroom M01 is 13\'-0" deep and 11\'-1" wide, open to the vestibule at its south-east corner', (t) => {
   const { bed, tBed, nook, tNook, tCloset } = primarySuite();
   assert.ok(bed && tBed, 'measurements.json and tour.json have room M01');
   assert.match(bed.name, /^primary bedroom$/i);
@@ -523,30 +530,30 @@ test('primary suite: the primary bedroom M01 is 13\'-0" deep and 11\'-1" wide, o
   assert.ok((measurements.audit || []).some((a) => a.id === 'M01' && Math.abs(a.depth_ft - 13) <= 0.1), 'the room table (audit) gives it the same depth');
   const [x0, x1, z0, z1] = bed.bounds_ft;
   assert.deepEqual(tBed.bounds.map((v) => v.toFixed(3)), [x0, z0, x1, z1].map((v) => v.toFixed(3)), 'tour.json and the schedule give the bedroom the same bounds');
-  // its south side: the opening to the nook at the east end, a wall with the closet behind it west of that
+  // its south side: the opening to the vestibule at the east end, a wall with the closet behind it west of that
   const south = doorsIn(bed, 'south');
   assert.equal(south.length, 1, 'one opening in its south side (' + south.map((d) => d.id).join(', ') + ')');
   const open = south[0];
   assert.match(open.type, /no door/i, open.id + ' is an open connection, not a door');
   assert.ok(Math.abs(open.end - x1) < 0.05, 'at the east end of the south side (' + open.start + ' .. ' + open.end + ', the room ends at ' + x1 + ')');
-  assert.ok(nook && Math.abs(open.width - sides(nook)[0]) < 0.1, 'as wide as the entry nook');
-  assert.equal(roomAt((open.start + open.end) / 2, z1 + 1).id, tNook.id, 'one foot south of the opening is the entry nook');
+  assert.ok(nook && Math.abs(open.width - sides(nook)[0]) < 0.1, 'as wide as the vestibule');
+  assert.equal(roomAt((open.start + open.end) / 2, z1 + 1).id, tNook.id, 'one foot south of the opening is the vestibule');
   assert.equal(roomAt(x0 + 1, z1 + 1).id, tCloset.id, 'behind the rest of the south wall is the walk-in closet');
   // the sweeps of the bedroom stand in it and are named after it
   const here = standing(tBed);
   assert.ok(here.length >= 3 && here.some((s) => s.id === tBed.sweep) && here.some((s) => s.id === bed.node), 'sweeps stand in the bedroom, the room\'s own (' + tBed.sweep + ') and the schedule\'s (' + bed.node + ') among them');
   for (const s of here) assert.ok(s.room === tBed.id && /^primary bedroom$/i.test(s.label), s.id + ' belongs to the bedroom and is named after it');
   assert.deepEqual(planHas('M01', open.id), [], 'targets missing in dimension-plan.svg');
-  t.diagnostic('bedroom ' + sx.toFixed(3) + ' x ' + sz.toFixed(3) + ' ft, sweeps ' + here.map((s) => s.id).join(' ') + ', open to the nook through ' + open.id);
+  t.diagnostic('bedroom ' + sx.toFixed(3) + ' x ' + sz.toFixed(3) + ' ft, sweeps ' + here.map((s) => s.id).join(' ') + ', open to the vestibule through ' + open.id);
 });
 
-test('primary suite: the walk-in closet M05 is a room of about 7\'-6" x 5\'-0" with the pocket door D18 in its east side and the bathroom\'s pocket door D08 in its south side', () => {
+test('primary suite: the walk-in closet M05 is a room of about 6\'-1" x 5\'-0" whose only door is the pocket door D18, at the north end of its east side', () => {
   const { closet, tCloset, door, bathDoor } = primarySuite();
   assert.ok(closet, 'measurements.json has room M05');
   assert.match(closet.name, /walk-in closet/i, 'M05 is named after what it is');
   assert.doesNotMatch(closet.name + ' ' + closet.note, /dressing area|open wardrobe/i, 'nothing of the open dressing area is left in its entry');
   const [sx, sz] = sides(closet);
-  assert.ok(Math.abs(sx - 7.5) <= 0.1 && Math.abs(sz - 5) <= 0.1, 'clear size about 7\'-6" x 5\'-0" (Option B), got ' + sx.toFixed(3) + ' x ' + sz.toFixed(3));
+  assert.ok(Math.abs(sx - 6.083) <= 0.1 && Math.abs(sz - 5) <= 0.1, 'clear size about 6\'-1" x 5\'-0" (the owner\'s hand-marked plan), got ' + sx.toFixed(3) + ' x ' + sz.toFixed(3));
   assert.ok(Math.abs(closet.width_ft - sx) < 0.02 && Math.abs(closet.depth_ft - sz) < 0.02, 'width and depth are the sides of the bounds');
   assert.ok(Math.abs(closet.area_sqft - sx * sz) < 0.15, 'area ' + closet.area_sqft + ' sq ft is width x depth');
   assert.ok((measurements.audit || []).some((a) => a.id === 'M05' && /walk-in closet/i.test(a.name)), 'the room table (audit) lists it under that name');
@@ -555,30 +562,29 @@ test('primary suite: the walk-in closet M05 is a room of about 7\'-6" x 5\'-0" w
   assert.match(tCloset.label, /^walk-in closet$/i);
   const [x0, x1, z0, z1] = closet.bounds_ft;
   assert.deepEqual(tCloset.bounds.map((v) => v.toFixed(3)), [x0, z0, x1, z1].map((v) => v.toFixed(3)), 'tour.json and the schedule give the closet the same bounds');
-  // two doors, both sliding pocket doors: D18 from the nook in the east side, D08 to the bathroom in the south side
+  // one door: the sliding pocket door D18 from the vestibule, at the north end of the east side
   assert.ok(door, 'measurements.json has door D18');
   assert.match(door.name, /closet/i);
   assert.match(door.name + ' ' + door.type, /pocket/i, 'D18 is a pocket door');
+  assert.match(door.type, /only door/i, 'and its entry in the schedule says that it is the closet\'s only door');
   assert.ok(doorsIn(closet, 'east').includes(door), 'D18 lies in the closet\'s east side, in the wall just outside its clear face (axis ' + door.axis + ', line ' + door.c + ', ' + door.start + ' .. ' + door.end + ')');
+  assert.ok(door.end < (z0 + z1) / 2 + 0.01 && door.start - z0 < 0.5, 'at the north end of that side (' + door.start + ' .. ' + door.end + ' in ' + z0 + ' .. ' + z1 + ')');
+  assert.ok(door.width >= 2.3 && door.width <= 3 && Math.abs(door.end - door.start - door.width) < 0.02, 'a single door, 2\'-4" to 3\'-0" wide, got ' + door.width);
+  assert.ok(Math.abs(door.height - 6.67) < 0.1, 'head at 6\'-8"');
+  const doors = ['north', 'east', 'south', 'west'].flatMap((side) => doorsIn(closet, side).map((d) => side + ' ' + d.id));
+  assert.deepEqual(doors, ['east D18'], 'D18 is the closet\'s only door: none in its north, south or west side');
+  // the bathroom's door is no door of the closet any more: it is hinged, and east of the closet's east wall
   assert.ok(bathDoor, 'measurements.json has door D08');
-  assert.match(bathDoor.name, /bath/i);
-  assert.match(bathDoor.type, /pocket/i, 'D08 is a pocket door');
-  assert.ok(doorsIn(closet, 'south').includes(bathDoor), 'D08 lies in the closet\'s south side (axis ' + bathDoor.axis + ', line ' + bathDoor.c + ', ' + bathDoor.start + ' .. ' + bathDoor.end + ')');
-  for (const d of [door, bathDoor]) {
-    assert.ok(d.width >= 2.3 && d.width <= 3 && Math.abs(d.end - d.start - d.width) < 0.02, d.id + ': a single door, 2\'-4" to 3\'-0" wide, got ' + d.width);
-    assert.ok(Math.abs(d.height - 6.67) < 0.1, d.id + ': head at 6\'-8"');
-  }
-  for (const side of ['west', 'north']) assert.deepEqual(doorsIn(closet, side).map((d) => d.id), [], 'no door in the ' + side + ' side');
-  assert.deepEqual(doorsIn(closet, 'east').map((d) => d.id), ['D18'], 'D18 is the only door of the east side');
-  assert.deepEqual(doorsIn(closet, 'south').map((d) => d.id), ['D08'], 'D08 is the only door of the south side');
-  // no window (the sheet shows none): no opening of the west wall meets the closet
+  assert.ok(bathDoor.axis === 'x' && bathDoor.start > x1, 'D08 lies east of the closet (' + bathDoor.start + ' .. ' + bathDoor.end + ', the closet ends at ' + x1 + ')');
+  assert.match(closet.note, /no longer the way/i, 'the closet\'s note says that it is no longer the way to the bathroom');
+  // no window (the plan shows none): no opening of the west wall meets the closet
   const lit = measurements.windows.filter((w) => w.axis === 'z' && Math.abs(w.c - x0) < 0.6 && w.end > z0 && w.start < z1).map((w) => w.id);
   assert.deepEqual(lit, [], 'windows in the closet\'s west wall');
-  assert.deepEqual(planHas('M05', 'D18', 'D08'), [], 'targets missing in dimension-plan.svg');
+  assert.deepEqual(planHas('M05', 'D18'), [], 'targets missing in dimension-plan.svg');
 });
 
-test('primary suite: a sweep stands in the walk-in closet; it is reached from the entry nook through D18 and leads on to the bathroom through D08', (t) => {
-  const { closet, tCloset, tNook, tBath, door, bathDoor } = primarySuite();
+test('primary suite: a sweep stands in the walk-in closet; the closet is a dead end, reached from the vestibule through D18 and from nowhere else', (t) => {
+  const { closet, tCloset, tNook, tBath, door } = primarySuite();
   const inCloset = standing(tCloset);
   assert.ok(inCloset.length >= 1, 'a sweep stands inside the closet (a room one can walk into)');
   for (const s of inCloset) {
@@ -589,90 +595,106 @@ test('primary suite: a sweep stands in the walk-in closet; it is reached from th
   assert.ok(inCloset.some((s) => s.id === closet.node), '"Visit in 3D" of M05 stands in the closet (' + closet.node + ')');
   const beside = byId.get(door.node), at = beside && roomAt(beside.p[0], beside.p[2]);
   assert.ok(at && (at.id === tCloset.id || at.id === tNook.id), '"Visit in 3D" of D18 stands on one side of the door, got ' + door.node + ' in ' + (at && at.label));
-  // the closet is a passage: every link that leaves it goes through one of its two doors, to the nook or to the bathroom
-  const out = { [tNook.id]: [], [tBath.id]: [] };
+  // every link that leaves the closet goes through D18 into the vestibule; none leads to the bathroom
+  const out = [];
   for (const s of inCloset) for (const id of s.links) {
     const o = byId.get(id);
     if (holds(tCloset, o.p[0], o.p[2])) continue;
     const far = roomAt(o.p[0], o.p[2]);
-    assert.ok(far && (far.id === tNook.id || far.id === tBath.id), 'the link ' + s.id + '-' + id + ' leads to the entry nook or to the bathroom, got ' + (far && far.label));
-    const d = far.id === tNook.id ? door : bathDoor, x = through(s, o, d);
-    assert.ok(x.ok, 'the link ' + s.id + '-' + id + ' passes through the opening of ' + d.id + ', clear of its jambs (it crosses the wall line at ' + x.at.toFixed(2) + ', opening ' + d.start + ' .. ' + d.end + ')');
-    out[far.id].push(s.id + '-' + id + ' through ' + d.id + ' at ' + x.at.toFixed(2));
+    assert.ok(far && far.id !== tBath.id, 'the link ' + s.id + '-' + id + ' does not lead to the bathroom: the door between closet and bathroom is gone');
+    assert.equal(far.id, tNook.id, 'the link ' + s.id + '-' + id + ' leads to the vestibule, got ' + far.label);
+    const x = through(s, o, door);
+    assert.ok(x.ok, 'the link ' + s.id + '-' + id + ' passes through the opening of D18, clear of its jambs (it crosses the wall line at ' + x.at.toFixed(2) + ', opening ' + door.start + ' .. ' + door.end + ')');
+    out.push(s.id + '-' + id + ' through D18 at ' + x.at.toFixed(2));
   }
-  assert.ok(out[tNook.id].length >= 1, 'the closet is linked to the entry nook');
-  assert.ok(out[tBath.id].length >= 1, 'the closet is linked to the bathroom');
-  t.diagnostic('sweeps in the closet: ' + inCloset.map((s) => s.id).join(', ') + '; ' + [...out[tNook.id], ...out[tBath.id]].join(', '));
+  assert.ok(out.length >= 1, 'the closet is linked to the vestibule');
+  // a dead end: without the vestibule's sweeps the closet is cut off, and nothing else is reached only through the closet
+  const reach = (without) => {
+    const seen = new Set([tour.start]), queue = [tour.start];
+    while (queue.length) for (const id of byId.get(queue.shift()).links) if (!seen.has(id) && !without.has(id)) { seen.add(id); queue.push(id); }
+    return seen;
+  };
+  const mine = new Set(inCloset.map((s) => s.id)), noNook = reach(new Set(standing(tNook).map((s) => s.id))), noCloset = reach(mine);
+  assert.deepEqual(inCloset.filter((s) => noNook.has(s.id)).map((s) => s.id), [], 'sweeps of the closet that are reached without passing the vestibule');
+  assert.deepEqual(tour.sweeps.filter((s) => !mine.has(s.id) && !noCloset.has(s.id)).map((s) => s.id), [], 'sweeps that are reached only through the closet');
+  t.diagnostic('sweeps in the closet: ' + inCloset.map((s) => s.id).join(', ') + '; ' + out.join(', '));
 });
 
-test('primary suite: the entry nook M14 is about 3\'-2" wide, beside the closet, between the bedroom and the hall, and its south side is solid', (t) => {
-  const { closet, nook, tNook, tCloset, tBed, tBath, door } = primarySuite();
+test('primary suite: the vestibule M14 is about 4\'-7" wide, beside the closet, between the bedroom and the hall, with the bathroom\'s hinged door D08 in its south side', (t) => {
+  const { closet, nook, tNook, tCloset, tBed, tBath, door, bathDoor } = primarySuite();
   assert.ok(nook && tNook, 'measurements.json and tour.json have room M14');
-  assert.match(nook.name, /^entry nook$/i);
-  assert.match(tNook.label, /^entry nook$/i);
+  assert.match(nook.name, /^vestibule$/i);
+  assert.match(tNook.label, /^vestibule$/i);
   const [sx, sz] = sides(nook);
-  assert.ok(Math.abs(sx - 3.167) <= 0.1, 'about 3\'-2" wide (Option B), got ' + sx.toFixed(3) + ' ft');
+  assert.ok(Math.abs(sx - 4.583) <= 0.1, 'about 4\'-7" wide (the owner\'s hand-marked plan), got ' + sx.toFixed(3) + ' ft');
   assert.ok(Math.abs(sz - 5.36) <= 0.1, 'and about 5\'-4" long, got ' + sz.toFixed(3) + ' ft');
   assert.ok(Math.abs(nook.area_sqft - sx * sz) < 0.15, 'area ' + nook.area_sqft + ' sq ft is width x depth');
-  // closet and nook stand side by side south of the bedroom, a partition wall between them
+  // closet and vestibule stand side by side south of the bedroom, a partition wall between them
   const [cx0, cx1, cz0, cz1] = closet.bounds_ft, [x0, x1, z0, z1] = nook.bounds_ft, wall = x0 - cx1;
   assert.ok(Math.abs(cz1 - z1) < 0.02, 'the same south face as the closet');
   assert.ok(wall >= 0.3 && wall <= 0.6, 'east of the closet, a wall of 4 to 7 inches between them (' + wall.toFixed(3) + ' ft)');
   assert.ok(door.c > cx1 && door.c < x0, 'the pocket door D18 is in that wall');
   assert.deepEqual(doorsIn(nook, 'west').map((d) => d.id), ['D18'], 'D18 is the only door of its west side');
   assert.ok(tBed && tBath, 'tour.json has the primary bedroom (M01) and the primary bathroom (M03)');
-  assert.ok(Math.abs(cx0 - tBed.bounds[0]) < 0.02 && Math.abs(x1 - tBed.bounds[2]) < 0.02, 'closet + wall + nook are as wide as the bedroom (' + cx0 + ' .. ' + x1 + ' against ' + tBed.bounds[0] + ' .. ' + tBed.bounds[2] + ')');
-  // north: the bedroom, open over the nook's whole width and up to the ceiling; no wall, so the two rooms share a face
-  assert.ok(Math.abs(z0 - tBed.bounds[3]) < 0.02, 'the nook begins at the bedroom\'s south face (' + z0 + ' against ' + tBed.bounds[3] + ')');
-  assert.equal(roomAt((x0 + x1) / 2, z0 - 1).id, tBed.id, 'one foot north of the nook is the primary bedroom');
+  assert.ok(Math.abs(cx0 - tBed.bounds[0]) < 0.02 && Math.abs(x1 - tBed.bounds[2]) < 0.02, 'closet + wall + vestibule are as wide as the bedroom (' + cx0 + ' .. ' + x1 + ' against ' + tBed.bounds[0] + ' .. ' + tBed.bounds[2] + ')');
+  // north: the bedroom, open over the vestibule's whole width and up to the ceiling; no wall, so the two rooms share a face
+  assert.ok(Math.abs(z0 - tBed.bounds[3]) < 0.02, 'the vestibule begins at the bedroom\'s south face (' + z0 + ' against ' + tBed.bounds[3] + ')');
+  assert.equal(roomAt((x0 + x1) / 2, z0 - 1).id, tBed.id, 'one foot north of the vestibule is the primary bedroom');
   const open = doorsIn(nook, 'north');
   assert.ok(open.length === 1 && /no door/i.test(open[0].type) && Math.abs(open[0].width - sx) < 0.1, 'open to the bedroom over its full width, no door (' + open.map((d) => d.id + ' ' + d.width + ' ft: ' + d.type).join('; ') + ')');
   assert.ok(open[0].head >= 7.9, 'and up to the ceiling: no header (head ' + open[0].head + ')');
-  // south: solid; the bathroom is entered from the closet, not from here
-  assert.deepEqual(doorsIn(nook, 'south').map((d) => d.id + ' ' + d.name), [], 'no door in its south side');
-  assert.equal(roomAt((cx0 + cx1) / 2, cz1 + 1).id, tBath.id, 'one foot south of the closet is the primary bathroom');
-  // east: the suite door from the hall, a hinged door now
+  // south: the bathroom's door, hinged on its west jamb and opening into the vestibule
+  assert.deepEqual(doorsIn(nook, 'south').map((d) => d.id), ['D08'], 'the bathroom\'s door D08 is the only door of its south side');
+  assert.match(bathDoor.name, /bath/i);
+  assert.ok(/hinged/i.test(bathDoor.type) && !/sliding|pocket/i.test(bathDoor.type), 'D08 is a hinged door, no longer a pocket door ("' + bathDoor.type + '")');
+  assert.match(bathDoor.type, /west jamb/i, 'hinged on the west jamb');
+  assert.match(bathDoor.type, /into the vestibule/i, 'and opening into the vestibule');
+  assert.ok(Math.abs(bathDoor.width - 2.5) < 0.05 && Math.abs(bathDoor.end - bathDoor.start - bathDoor.width) < 0.02 && Math.abs(bathDoor.height - 6.67) < 0.1, '2\'-6" x 6\'-8", got ' + bathDoor.width + ' x ' + bathDoor.height);
+  assert.equal(roomAt((bathDoor.start + bathDoor.end) / 2, bathDoor.c + 1).id, tBath.id, 'one foot south of that door is the primary bathroom');
+  // east: the suite door from the hall, hinged, swinging out into the hall
   const east = doorsIn(nook, 'east');
   assert.ok(east.length === 1 && /entry|entrance/i.test(east[0].name), 'the suite entry is in its east side (' + east.map((d) => d.id + ' ' + d.name).join(', ') + ')');
-  assert.ok(/hinged/i.test(east[0].type) && !/sliding|pocket/i.test(east[0].type), 'a hinged door, no longer a sliding panel ("' + east[0].type + '")');
+  assert.ok(/hinged/i.test(east[0].type) && !/sliding|pocket/i.test(east[0].type), 'a hinged door ("' + east[0].type + '")');
+  assert.match(east[0].type, /into the hall/i, 'that swings out into the hall, as the owner drew it');
   assert.ok(east[0].width >= 2.5 && east[0].width <= 3 && Math.abs(east[0].height - 6.67) < 0.1, 'about 2\'-8" x 6\'-8", got ' + east[0].width + ' x ' + east[0].height);
   const beyond = roomAt(east[0].c + 1.5, (east[0].start + east[0].end) / 2);
   assert.ok(beyond && /hall/i.test(beyond.label), 'beyond the suite entry is the hall, got ' + (beyond && beyond.label));
-  // sweeps: at least one stands in it, named after it; from the nook one steps into the bedroom, the closet and the hall, through their openings, and nowhere else
+  // sweeps: at least one stands in it, named after it; from the vestibule one steps into the bedroom, the closet, the bathroom and the hall, through their openings, and nowhere else
   const here = standing(tNook);
-  assert.ok(here.length >= 1 && here.some((s) => s.id === tNook.sweep), 'a sweep stands in the nook and the room is entered on it (' + tNook.sweep + ')');
-  for (const s of here) assert.ok(s.room === tNook.id && /^entry nook$/i.test(s.label), s.id + ' belongs to the nook and is named after it ("' + s.label + '")');
-  const ways = new Map([[tBed.id, open[0]], [tCloset.id, door], [beyond.id, east[0]]]), next = new Set();
+  assert.ok(here.length >= 1 && here.some((s) => s.id === tNook.sweep), 'a sweep stands in the vestibule and the room is entered on it (' + tNook.sweep + ')');
+  for (const s of here) assert.ok(s.room === tNook.id && /^vestibule$/i.test(s.label), s.id + ' belongs to the vestibule and is named after it ("' + s.label + '")');
+  const ways = new Map([[tBed.id, open[0]], [tCloset.id, door], [tBath.id, bathDoor], [beyond.id, east[0]]]), next = new Set();
   for (const s of here) for (const id of s.links) {
     const o = byId.get(id);
     if (holds(tNook, o.p[0], o.p[2])) continue;
     const far = roomAt(o.p[0], o.p[2]), d = far && ways.get(far.id);
-    assert.ok(d, 'the link ' + s.id + '-' + id + ' leads to the bedroom, the closet or the hall, got ' + (far && far.label));
+    assert.ok(d, 'the link ' + s.id + '-' + id + ' leads to the bedroom, the closet, the bathroom or the hall, got ' + (far && far.label));
     const x = through(s, o, d);
     assert.ok(x.ok, 'the link ' + s.id + '-' + id + ' passes through the opening of ' + d.id + ' (it crosses the line at ' + x.at.toFixed(2) + ', opening ' + d.start + ' .. ' + d.end + ')');
     next.add(far.id);
   }
-  for (const r of [tBed, tCloset, beyond]) assert.ok(next.has(r.id), 'a link leads from the nook to ' + r.label);
-  assert.deepEqual(planHas('M14', open[0].id, east[0].id), [], 'targets missing in dimension-plan.svg');
-  t.diagnostic('nook ' + sx.toFixed(3) + ' x ' + sz.toFixed(3) + ' ft, sweeps ' + here.map((s) => s.id).join(', ') + '; doors: north ' + open[0].id + ', east ' + east[0].id + ', west D18, south none');
+  for (const r of [tBed, tCloset, tBath, beyond]) assert.ok(next.has(r.id), 'a link leads from the vestibule to ' + r.label);
+  assert.deepEqual(planHas('M14', open[0].id, east[0].id, 'D08'), [], 'targets missing in dimension-plan.svg');
+  t.diagnostic('vestibule ' + sx.toFixed(3) + ' x ' + sz.toFixed(3) + ' ft, sweeps ' + here.map((s) => s.id).join(', ') + '; doors: north ' + open[0].id + ', east ' + east[0].id + ', west D18, south D08');
 });
 
-test('primary suite: the bathroom M03 is about 9\'-6" x 9\'-5" and is reached only through the walk-in closet: hall, entry nook, closet, bathroom', (t) => {
+test('primary suite: the bathroom M03 is about 9\'-6" x 9\'-5" and is entered from the vestibule through D08: hall, vestibule, bathroom, without the closet', (t) => {
   const { bath, tBath, tCloset, tNook, bathDoor } = primarySuite();
   assert.ok(bath && tBath, 'measurements.json and tour.json have room M03');
   assert.match(bath.name, /^primary bathroom$/i);
   const [sx, sz] = sides(bath);
-  assert.ok(Math.abs(sx - 9.5) <= 0.1 && Math.abs(sz - 9.417) <= 0.1, 'clear size about 9\'-6" x 9\'-5" (Option B), got ' + sx.toFixed(3) + ' x ' + sz.toFixed(3));
+  assert.ok(Math.abs(sx - 9.5) <= 0.1 && Math.abs(sz - 9.417) <= 0.1, 'clear size about 9\'-6" x 9\'-5", got ' + sx.toFixed(3) + ' x ' + sz.toFixed(3));
   assert.ok(Math.abs(bath.width_ft - sx) < 0.02 && Math.abs(bath.depth_ft - sz) < 0.02, 'width and depth are the sides of the bounds');
   assert.ok(Math.abs(bath.area_sqft - sx * sz) < 0.15, 'area ' + bath.area_sqft + ' sq ft is width x depth');
   const [x0, x1, z0, z1] = bath.bounds_ft;
   assert.deepEqual(tBath.bounds.map((v) => v.toFixed(3)), [x0, z0, x1, z1].map((v) => v.toFixed(3)), 'tour.json and the schedule give the bathroom the same bounds');
-  // one door, in the north side, and the closet behind it
+  // one door, at the east end of the north side, and the vestibule behind it
   const doors = ['north', 'east', 'south', 'west'].flatMap((side) => doorsIn(bath, side).map((d) => side + ' ' + d.id));
   assert.deepEqual(doors, ['north D08'], 'the bathroom\'s only door is D08, in its north side');
   assert.match(bathDoor.type, /only door/i, 'and its entry in the schedule says so');
-  assert.equal(roomAt((bathDoor.start + bathDoor.end) / 2, bathDoor.c - 1).id, tCloset.id, 'one foot north of the door is the walk-in closet');
-  // sweeps: every one that stands in the bathroom is the bathroom's, and its links leave the room only through D08, into the closet
+  assert.ok((bathDoor.start + bathDoor.end) / 2 > (x0 + x1) / 2, 'in the east half of that side (' + bathDoor.start + ' .. ' + bathDoor.end + ' in ' + x0 + ' .. ' + x1 + ')');
+  assert.equal(roomAt((bathDoor.start + bathDoor.end) / 2, bathDoor.c - 1).id, tNook.id, 'one foot north of the door is the vestibule');
+  // sweeps: every one that stands in the bathroom is the bathroom's, and its links leave the room only through D08, into the vestibule
   const here = standing(tBath);
   assert.ok(here.length >= 1 && here.some((s) => s.id === tBath.sweep) && here.some((s) => s.id === bath.node), 'sweeps stand in the bathroom, the room\'s own (' + tBath.sweep + ') and the schedule\'s (' + bath.node + ') among them');
   for (const s of here) assert.ok(s.room === tBath.id && /^primary bathroom$/i.test(s.label), s.id + ' belongs to the bathroom and is named after it ("' + s.label + '")');
@@ -681,12 +703,12 @@ test('primary suite: the bathroom M03 is about 9\'-6" x 9\'-5" and is reached on
     const o = byId.get(id);
     if (holds(tBath, o.p[0], o.p[2])) continue;
     const far = roomAt(o.p[0], o.p[2]), x = through(s, o, bathDoor);
-    assert.equal(far && far.id, tCloset.id, 'the link ' + s.id + '-' + id + ' leads to the walk-in closet (there is no door from the nook or the hall)');
+    assert.equal(far && far.id, tNook.id, 'the link ' + s.id + '-' + id + ' leads to the vestibule (there is no door from the closet or the hall)');
     assert.ok(x.ok, 'the link ' + s.id + '-' + id + ' passes through the opening of D08, clear of its jambs (it crosses the wall line at x ' + x.at.toFixed(2) + ', opening ' + bathDoor.start + ' .. ' + bathDoor.end + ')');
     out.push(s.id + '-' + id);
   }
-  assert.ok(out.length >= 1, 'the bathroom is linked to the closet');
-  // the way there: without the closet's sweeps no sweep of the bathroom is reached from the start, and without the nook's neither closet nor bathroom
+  assert.ok(out.length >= 1, 'the bathroom is linked to the vestibule');
+  // the way there: without the vestibule's sweeps no sweep of the bathroom is reached from the start; without the closet's every one still is
   const reach = (without) => {
     const seen = new Set([tour.start]), queue = [tour.start];
     while (queue.length) for (const id of byId.get(queue.shift()).links) if (!seen.has(id) && !without.has(id)) { seen.add(id); queue.push(id); }
@@ -695,20 +717,35 @@ test('primary suite: the bathroom M03 is about 9\'-6" x 9\'-5" and is reached on
   const ids = (room) => new Set(standing(room).map((s) => s.id));
   assert.ok(!ids(tCloset).has(tour.start) && !ids(tNook).has(tour.start) && !ids(tBath).has(tour.start), 'the tour starts outside the suite');
   const noCloset = reach(ids(tCloset)), noNook = reach(ids(tNook));
-  assert.deepEqual(here.filter((s) => noCloset.has(s.id)).map((s) => s.id), [], 'sweeps of the bathroom that are reached without passing the closet');
-  assert.deepEqual([...standing(tCloset), ...here].filter((s) => noNook.has(s.id)).map((s) => s.id), [], 'sweeps of the closet or the bathroom that are reached without passing the entry nook');
-  // the shortest walk from the start ends hall, entry nook, walk-in closet, bathroom
+  assert.deepEqual(here.filter((s) => noNook.has(s.id)).map((s) => s.id), [], 'sweeps of the bathroom that are reached without passing the vestibule');
+  assert.deepEqual(here.filter((s) => !noCloset.has(s.id)).map((s) => s.id), [], 'sweeps of the bathroom that are reached only through the closet');
+  // the shortest walk from the start ends hall, vestibule, bathroom
   const from = new Map([[tour.start, null]]), queue = [tour.start];
   while (queue.length) { const a = queue.shift(); for (const b of byId.get(a).links) if (!from.has(b)) { from.set(b, a); queue.push(b); } }
   const walk = [];
   for (let id = tBath.sweep; id; id = from.get(id)) { const r = roomAt(byId.get(id).p[0], byId.get(id).p[2]); if (r && walk[0] !== r.label) walk.unshift(r.label); }
-  assert.deepEqual(walk.slice(-3), [tNook.label, tCloset.label, tBath.label], 'the walk to ' + tBath.sweep + ' ends in the nook, the closet and the bathroom (' + walk.join(' > ') + ')');
-  assert.match(String(walk[walk.length - 4]), /hall/i, 'and comes from the hall (' + walk.join(' > ') + ')');
+  assert.deepEqual(walk.slice(-2), [tNook.label, tBath.label], 'the walk to ' + tBath.sweep + ' ends in the vestibule and the bathroom (' + walk.join(' > ') + ')');
+  assert.match(String(walk[walk.length - 3]), /hall/i, 'and comes from the hall (' + walk.join(' > ') + ')');
+  assert.ok(!walk.includes(tCloset.label), 'it does not pass the walk-in closet (' + walk.join(' > ') + ')');
   assert.deepEqual(planHas('M03', 'D08'), [], 'targets missing in dimension-plan.svg');
   t.diagnostic('bathroom ' + sx.toFixed(3) + ' x ' + sz.toFixed(3) + ' ft, sweeps ' + here.map((s) => s.id).join(', ') + '; links out: ' + out.join(', ') + '; walk: ' + walk.join(' > '));
 });
 
-test('primary suite: the reel offers the bedroom, the walk-in closet and the bathroom once each; no place is still called a dressing area or a vestibule', () => {
+// The tenth round in one short test of the links (the stops are found by the room they stand in).
+test('tenth round: the bathroom\'s sweeps link to the vestibule\'s sweep and not to the closet\'s; the closet\'s sweep links to the vestibule only', (t) => {
+  const { tBath, tCloset, tNook } = primarySuite();
+  const ids = (room) => standing(room).map((s) => s.id), bath = ids(tBath), closet = ids(tCloset), vest = ids(tNook);
+  assert.ok(bath.length && closet.length && vest.length, 'sweeps stand in the bathroom, the closet and the vestibule');
+  const links = (from, to) => from.flatMap((a) => byId.get(a).links.filter((b) => to.includes(b)).map((b) => a + '-' + b));
+  assert.ok(links(bath, vest).length >= 1, 'a sweep of the bathroom is linked to a sweep of the vestibule');
+  assert.deepEqual(links(bath, closet), [], 'links between the bathroom and the walk-in closet');
+  assert.deepEqual(links(closet, bath), [], 'links between the walk-in closet and the bathroom');
+  for (const a of closet) assert.deepEqual(byId.get(a).links.filter((b) => !vest.includes(b) && !closet.includes(b)), [], 'links of the closet\'s sweep ' + a + ' that do not lead to the vestibule');
+  for (const a of bath) assert.deepEqual(byId.get(a).links.filter((b) => !vest.includes(b) && !bath.includes(b)), [], 'links of the bathroom\'s sweep ' + a + ' that leave the room and do not lead to the vestibule');
+  t.diagnostic('bathroom ' + bath.join(' ') + ' -> vestibule ' + links(bath, vest).join(', ') + '; closet ' + closet.join(' ') + ' -> ' + links(closet, vest).join(', '));
+});
+
+test('primary suite: the reel offers the bedroom, the walk-in closet and the bathroom once each; no place is still called a dressing area, an entry nook or a hall closet', () => {
   const cards = tour.highlights.map((id) => byId.get(id));
   for (const [name, re] of [['Primary bedroom', /^primary bedroom$/i], ['Walk-in closet', /^walk-in closet$/i], ['Primary bathroom', /^primary bathroom$/i]]) {
     const mine = cards.filter((s) => re.test(s.label));
@@ -717,46 +754,32 @@ test('primary suite: the reel offers the bedroom, the walk-in closet and the bat
     assert.ok(room && holds(room, mine[0].p[0], mine[0].p[2]), 'its sweep ' + mine[0].id + ' stands in that room');
   }
   const stale = [...tour.sweeps, ...tour.rooms, ...measurements.rooms.map((r) => ({ id: r.id, label: r.name })), ...measurements.doors.map((d) => ({ id: d.id, label: d.name + ' ' + d.type }))]
-    .filter((x) => /dressing|vestibule/i.test(x.label)).map((x) => x.id + ' "' + x.label + '"');
-  assert.deepEqual(stale, [], 'sweeps, rooms and doors still named after the open dressing area or the vestibule');
+    .filter((x) => /dressing|entry nook|hall closet/i.test(x.label)).map((x) => x.id + ' "' + x.label + '"');
+  assert.deepEqual(stale, [], 'sweeps, rooms and doors still named after the open dressing area, the entry nook or the hall closet');
 });
 
-// A small closet off the hall, in the corner between the primary bathroom's east wall and the hall wall.
-// Nobody can stand in it and its door is shown closed, so it is seen from a sweep of the hall. That sweep
-// was not placed for the closet (the laundry sweep LC was placed for its closet): it stays the hall's.
-test('hall closet: room M15 is a small closet off the hall behind the hinged door D19; nobody stands in it and the hall sweep in front of it stays the hall\'s', (t) => {
-  const room = measurements.rooms.find((r) => r.id === 'M15'), door = measurements.doors.find((d) => d.id === 'D19'), tr = tour.rooms.find((r) => r.tag === 'M15');
-  assert.ok(room && tr, 'measurements.json and tour.json have room M15');
-  assert.match(room.name, /^hall closet$/i);
-  assert.match(tr.label, /^hall closet$/i);
-  const [sx, sz] = sides(room);
-  assert.ok(Math.abs(sx - 1.224) <= 0.1 && Math.abs(sz - 1.891) <= 0.1, 'clear size about 1\'-3" x 1\'-11" (Option B), got ' + sx.toFixed(3) + ' x ' + sz.toFixed(3));
-  assert.ok(Math.abs(room.width_ft - sx) < 0.02 && Math.abs(room.depth_ft - sz) < 0.02, 'width and depth are the sides of the bounds');
-  assert.ok(Math.abs(room.area_sqft - sx * sz) < 0.15, 'area ' + room.area_sqft + ' sq ft is width x depth');
-  assert.ok((measurements.audit || []).some((a) => a.id === 'M15' && /hall closet/i.test(a.name)), 'the room table (audit) lists it');
-  const [x0, x1, z0, z1] = room.bounds_ft;
-  assert.deepEqual(tr.bounds.map((v) => v.toFixed(3)), [x0, z0, x1, z1].map((v) => v.toFixed(3)), 'tour.json and the schedule give the closet the same bounds');
-  // its door: D19, hinged, 1'-8" x 6'-8", in the east side, shown closed, with the hall beyond; the bathroom is behind its west wall
-  assert.ok(door, 'measurements.json has door D19');
-  assert.match(door.name, /hall closet/i);
-  assert.ok(/hinged/i.test(door.type) && /closed/i.test(door.type), 'a hinged door, shown closed ("' + door.type + '")');
-  assert.ok(Math.abs(door.width - 1.667) < 0.1 && Math.abs(door.height - 6.67) < 0.1 && Math.abs(door.end - door.start - door.width) < 0.02, 'opening 1\'-8" x 6\'-8", got ' + door.width + ' x ' + door.height);
-  const doors = ['north', 'east', 'south', 'west'].flatMap((side) => doorsIn(room, side).map((d) => side + ' ' + d.id));
-  assert.deepEqual(doors, ['east D19'], 'D19 is the closet\'s only door, in its east side');
-  const mid = (door.start + door.end) / 2, beyond = roomAt(door.c + 1.5, mid), behind = roomAt(x0 - 1, (z0 + z1) / 2);
-  assert.ok(beyond && /^hall$/i.test(beyond.label), 'beyond the door is the hall, got ' + (beyond && beyond.label));
-  assert.ok(behind && /^primary bathroom$/i.test(behind.label), 'behind its west wall is the primary bathroom, got ' + (behind && behind.label));
-  // nobody stands in it: no sweep inside or within a hand's width, and none is named after it or belongs to it
-  assert.deepEqual(tour.sweeps.filter((s) => !s.outdoor && holds(tr, s.p[0], s.p[2], 0.3)).map((s) => s.id), [], 'sweeps standing in the hall closet');
-  assert.deepEqual(tour.sweeps.filter((s) => s.room === tr.id || /hall closet/i.test(s.label)).map((s) => s.id), [], 'sweeps that belong to the hall closet or carry its name (no chip and no reel card reads "Hall closet")');
-  // it is seen from a sweep of the hall, in front of the door on the side it opens to, and the schedule's "Visit in 3D" goes there
-  const s = byId.get(tr.sweep);
-  assert.ok(s && !s.outdoor && s.room === beyond.id && roomAt(s.p[0], s.p[2]).id === beyond.id, 'its sweep ' + tr.sweep + ' stands in the hall and is the hall\'s');
-  assert.ok(s.p[0] > door.c && Math.hypot(s.p[0] - door.c, s.p[2] - mid) <= 8, tr.sweep + ' stands on the hall side of the door, ' + Math.hypot(s.p[0] - door.c, s.p[2] - mid).toFixed(1) + ' ft from it');
-  assert.equal(room.node, tr.sweep, '"Visit in 3D" of M15 goes to ' + tr.sweep);
-  assert.equal(door.node, tr.sweep, '"Visit in 3D" of D19 goes to ' + tr.sweep);
-  assert.deepEqual(planHas('M15', 'D19'), [], 'targets missing in dimension-plan.svg');
-  t.diagnostic('hall closet ' + sx.toFixed(3) + ' x ' + sz.toFixed(3) + ' ft, door D19 ' + door.start + ' .. ' + door.end + ', seen from ' + s.id + ' "' + s.label + '"');
+// The small closet off the hall that the ninth round added (M15, behind the hinged door D19) is gone: its
+// place is an open linen niche on the bathroom's east side, and the hall wall is plain there.
+test('hall closet: the ninth round\'s room M15 and its door D19 are gone; its place is the primary bathroom\'s linen niche and the hall wall has no door there', (t) => {
+  const { bath } = primarySuite();
+  assert.deepEqual(measurements.rooms.filter((r) => r.id === 'M15' || /hall closet/i.test(r.name)).map((r) => r.id), [], 'rooms of the schedule that are the hall closet');
+  assert.deepEqual((measurements.audit || []).filter((a) => a.id === 'M15' || /hall closet/i.test(a.name)).map((a) => a.id), [], 'rows of the room table (audit) that are the hall closet');
+  assert.deepEqual(tour.rooms.filter((r) => r.tag === 'M15' || /hall closet/i.test(r.label)).map((r) => r.id), [], 'rooms of tour.json that are the hall closet');
+  assert.deepEqual(measurements.doors.filter((d) => d.id === 'D19' || /hall closet/i.test(d.name)).map((d) => d.id), [], 'doors of the schedule that are the hall closet\'s');
+  assert.deepEqual(planHas('M15', 'D19'), ['M15', 'D19'], 'dimension-plan.svg has no target for M15 or D19');
+  assert.deepEqual(tour.sweeps.filter((s) => /hall closet/i.test(s.label)).map((s) => s.id), [], 'sweeps named after the hall closet');
+  // the hall wall east of the bathroom: the only door of the suite in it is the suite entry, north of the bathroom
+  const [, x1, z0, z1] = bath.bounds_ft, hall = named(/^hall$/i);
+  assert.ok(hall, 'tour.json has the hall');
+  const inHallWall = measurements.doors.filter((d) => d.axis === 'z' && d.c > x1 && d.c < hall.bounds[0] + 0.3 && d.end > z0 && d.start < z0 + 3);
+  assert.deepEqual(inHallWall.map((d) => d.id + ' ' + d.name), [], 'doors in the hall wall where the hall closet\'s door was (z ' + z0 + ' .. ' + (z0 + 3).toFixed(2) + ')');
+  // the niche: told in the bathroom's note, with its size; it is no room of its own
+  assert.match(bath.note, /linen niche/i, 'the schedule\'s note of the primary bathroom tells of the linen niche');
+  assert.match(bath.note, /hall closet was/i, 'and says that it is where the hall closet was');
+  const at = roomAt(x1 + 0.8, z0 + 0.9);
+  assert.ok(!at || !at.tag || at.tag === 'M03', 'no measured room of its own stands in the niche\'s place (' + (at && at.label) + ')');
+  assert.deepEqual(tour.sweeps.filter((s) => !s.outdoor && s.p[0] > x1 && s.p[0] < hall.bounds[0] && s.p[2] > z0 && s.p[2] < z0 + 2).map((s) => s.id), [], 'sweeps standing in the niche');
+  t.diagnostic('rooms ' + measurements.rooms.length + ', doors ' + measurements.doors.length + '; the niche is part of the note of ' + bath.id);
 });
 
 test('windows of the sixth round: W11 from a 3\'-0" sill to a 7\'-6" head', () => {
@@ -773,11 +796,11 @@ test('windows of the sixth round: W11 from a 3\'-0" sill to a 7\'-6" head', () =
   assert.deepEqual(planHas('W11'), [], 'targets missing in dimension-plan.svg');
 });
 
-test('windows of the ninth round: W15 and W14 are 2\'-6" x 4\'-0" casements above a 3\'-0" sill, W13 is 4\'-0" wide over the tub, and the primary bathroom has no skylight', (t) => {
+test('windows of the primary suite: W15 and W14 are 2\'-6" x 4\'-0" casements above a 3\'-0" sill; W13, 4\'-0" x 3\'-0" above a 4\'-0" sill, stands south of the vanity beside the skylight', (t) => {
   const win = (id) => measurements.windows.find((w) => w.id === id);
   const inWestWall = (w, r) => w.kind !== 'skylight' && w.axis === 'z' && Math.abs(w.c - r.bounds_ft[0]) < 0.6 && w.start >= r.bounds_ft[2] - 0.05 && w.end <= r.bounds_ft[3] + 0.05;
-  const { bed, bath, closet, nook } = primarySuite();
-  // 1. the primary bedroom's two west windows, the sheet's "2640 CASE"
+  const { bed, bath } = primarySuite();
+  // 1. the primary bedroom's two west windows, the sheet's "2640 CASE" (the ninth round; the tenth leaves them)
   const w15 = win('W15'), w14 = win('W14');
   assert.ok(w15 && w14, 'the schedule has W15 and W14');
   const west = measurements.windows.filter((w) => inWestWall(w, bed)).sort((a, b) => a.start - b.start);
@@ -788,47 +811,92 @@ test('windows of the ninth round: W15 and W14 are 2\'-6" x 4\'-0" casements abov
     assert.match(w.type, /casement/i, w.id + ' is a casement');
     assert.ok((w.panes || []).length === 1 && w.panes[0].width <= w.width && w.panes[0].height <= w.height, w.id + ' has one sash, and its pane fits the opening');
   }
-  // 2. the primary bathroom's window: over the tub in the north-west corner, 4'-0" wide, 3'-0" high above a 4'-0" sill
+  // 2. the primary bathroom's window: the same unit, moved south, clear of the vanity on the north wall
   const w13 = win('W13'), [, , bz0, bz1] = bath.bounds_ft;
   assert.ok(w13, 'the schedule has W13');
   assert.deepEqual(measurements.windows.filter((w) => inWestWall(w, bath)).map((w) => w.id), ['W13'], 'W13 is the one window in the west wall of the primary bathroom');
   assert.ok(Math.abs(w13.width - 4) < 0.02 && Math.abs(w13.end - w13.start - 4) < 0.02, '4\'-0" wide, got ' + w13.width + ' (' + w13.start + ' .. ' + w13.end + ')');
   assert.ok(Math.abs(w13.sill - 4) < 0.01 && Math.abs(w13.head - 7) < 0.01 && Math.abs(w13.height - 3) < 0.01, 'from a 4\'-0" sill to a 7\'-0" head, got ' + w13.sill + ' / ' + w13.head + ' (' + w13.height + ' tall)');
-  assert.ok(w13.end < (bz0 + bz1) / 2 + 0.01, 'in the north half of the room, where the tub stands (' + w13.start + ' .. ' + w13.end + ' in ' + bz0 + ' .. ' + bz1 + ')');
+  assert.ok(Math.abs(w13.start - 20.85) < 0.05 && Math.abs(w13.end - 24.85) < 0.05, 'at z 20.85 .. 24.85, where the owner\'s plan has it (' + w13.start + ' .. ' + w13.end + ')');
+  assert.ok(w13.start - bz0 >= 1.75, 'clear of the 1\'-9" deep vanity on the north wall (' + (w13.start - bz0).toFixed(3) + ' ft south of that wall)');
+  assert.ok(w13.end < bz1 - 3, 'and north of the 3\'-0" deep shower on the south wall (' + (bz1 - w13.end).toFixed(3) + ' ft north of that wall)');
   assert.match(w13.type, /fixed/i, 'a fixed lite');
-  assert.match(w13.type, /tub/i, 'its entry says that it is over the tub');
+  assert.doesNotMatch(w13.type + ' ' + w13.name, /tub/i, 'its entry no longer says that it is over the tub');
   assert.ok((w13.panes || []).every((p) => p.width <= w13.width && p.height <= w13.height), 'its panes fit the opening');
-  // 3. no skylight in the primary bathroom: W20 has left the schedule and the plan, and no skylight lies over the suite
-  assert.ok(!win('W20'), 'the schedule has no W20');
-  assert.ok(planHas('W20').length === 1, 'dimension-plan.svg has no target for W20');
-  const sky = measurements.windows.filter((w) => w.kind === 'skylight');
-  const over = (w, r) => Array.isArray(w.p) && w.p[0] >= r.bounds_ft[0] && w.p[0] <= r.bounds_ft[1] && w.p[2] >= r.bounds_ft[2] && w.p[2] <= r.bounds_ft[3];
-  assert.deepEqual(sky.filter((w) => /primary/i.test(w.name) || [bath, bed, closet, nook].some((r) => over(w, r))).map((w) => w.id + ' ' + w.name), [], 'skylights of the primary suite: named after it, or over one of its rooms');
-  assert.match(bath.note, /no skylight/i, 'the schedule\'s note of the primary bathroom says that it has none');
+  // the skylight of the bathroom lies beside it
+  const sky = measurements.windows.filter((w) => w.kind === 'skylight' && overlaps(skyBox(w), [bath.bounds_ft[0], bz0, bath.bounds_ft[1], bz1]));
+  assert.equal(sky.length, 1, 'one skylight over the primary bathroom (' + sky.map((w) => w.id).join(', ') + ')');
+  const box = skyBox(sky[0]);
+  assert.ok(box[2] >= w13.start - 0.5 && box[3] <= w13.end + 0.5 && box[0] - bath.bounds_ft[0] <= 1, 'beside the window: within its length and within a foot of the west wall (x ' + box[0] + ' .. ' + box[1] + ', z ' + box[2].toFixed(2) + ' .. ' + box[3].toFixed(2) + ')');
+  assert.match(bath.note, /skylight/i, 'the schedule\'s note of the primary bathroom tells of the skylight');
+  assert.doesNotMatch(bath.note, /no skylight/i, 'and no longer says that the room has none');
   assert.deepEqual(planHas('W13', 'W14', 'W15'), [], 'targets missing in dimension-plan.svg');
-  t.diagnostic('W15 ' + w15.start + ' .. ' + w15.end + ', W14 ' + w14.start + ' .. ' + w14.end + ', W13 ' + w13.start + ' .. ' + w13.end + '; skylights of the house: ' + sky.map((w) => w.id + ' ' + w.name).join(', '));
+  t.diagnostic('W15 ' + w15.start + ' .. ' + w15.end + ', W14 ' + w14.start + ' .. ' + w14.end + ', W13 ' + w13.start + ' .. ' + w13.end + '; the bathroom\'s skylight: ' + sky[0].id);
 });
 
-test('design sheet: the primary bathroom\'s view and the ninth round tell of Option B: the closet as the way in, the tub under the window, the stone on the vanity wall, no skylight', () => {
+// The owner drew three skylights on the plan, and the house has exactly those: the three it had before
+// (W16 over the kitchen sink, W18 and W19 in the foyer) are gone and their tags stay retired.
+test('tenth round: exactly three skylights, over the primary bathroom (W20), the dining area (W21) and the foyer (W22); none over the kitchen sink', (t) => {
+  const sky = measurements.windows.filter((w) => w.kind === 'skylight');
+  assert.deepEqual(sky.map((w) => w.id).sort(), ['W20', 'W21', 'W22'], 'the skylights of the schedule');
+  for (const id of ['W16', 'W18', 'W19']) assert.ok(!measurements.windows.some((w) => w.id === id), 'the schedule has no ' + id);
+  assert.deepEqual(planHas('W16', 'W18', 'W19'), ['W16', 'W18', 'W19'], 'dimension-plan.svg has no target for the skylights that left');
+  assert.deepEqual(planHas('W20', 'W21', 'W22'), [], 'targets missing in dimension-plan.svg');
+  const by = (id) => sky.find((w) => w.id === id), room = (re) => named(re);
+  const bath = room(/^primary bathroom$/i), living = room(/^living room$/i), kitchen = room(/^kitchen/i), foyer = room(/^foyer$/i);
+  assert.ok(bath && living && kitchen && foyer, 'tour.json has the primary bathroom, the living room, the kitchen and the foyer');
+  const inside = (w, r) => { const b = skyBox(w); return b[0] >= r.bounds[0] && b[1] <= r.bounds[2] && b[2] >= r.bounds[1] && b[3] <= r.bounds[3]; };
+  for (const [id, name, size, r, what] of [['W20', /primary bath/i, [2, 3.5], bath, 'the primary bathroom'], ['W21', /dining/i, [6, 4], living, 'the open living area north of the kitchen'], ['W22', /foyer/i, [2, 4], foyer, 'the foyer']]) {
+    const w = by(id);
+    assert.match(w.name, name, id + ' is named after its place ("' + w.name + '")');
+    assert.ok(Math.abs(w.width - size[0]) < 0.02 && Math.abs(w.height - size[1]) < 0.02 && Math.abs(w.end - w.start - w.width) < 0.02, id + ' is ' + size[0] + ' x ' + size[1] + ' ft, got ' + w.width + ' x ' + w.height);
+    assert.ok(Array.isArray(w.p) && inside(w, r), id + ' lies over ' + what + ' (x ' + w.start + ' .. ' + w.end + ', z ' + skyBox(w)[2].toFixed(2) + ' .. ' + skyBox(w)[3].toFixed(2) + ')');
+    const s = byId.get(w.node);
+    assert.ok(s && !s.outdoor && Math.hypot(s.p[0] - w.p[0], s.p[2] - w.p[2]) <= 6, '"Visit in 3D" of ' + id + ' stands within 6 ft of it (' + w.node + ')');
+    assert.doesNotMatch(w.type, /grid|white frame/i, id + ' has no grid');
+  }
+  // none over the kitchen: the old one stood over the sink; the dining skylight is over the open floor north of the island
+  assert.deepEqual(sky.filter((w) => overlaps(skyBox(w), kitchen.bounds) || /kitchen|sink/i.test(w.name)).map((w) => w.id + ' ' + w.name), [], 'skylights over the kitchen');
+  assert.ok(skyBox(by('W21'))[3] < kitchen.bounds[1], 'the dining skylight ends north of the kitchen (z ' + skyBox(by('W21'))[3].toFixed(2) + ' against ' + kitchen.bounds[1] + ')');
+  assert.equal(sky.filter((w) => overlaps(skyBox(w), foyer.bounds)).length, 1, 'one skylight over the foyer, not two');
+  // the texts: the kitchen's view says that the skylight over the sink is removed, the tenth round lists the three,
+  // and an earlier round's entry about a kitchen or foyer skylight says that the tenth round removed it
+  const key = design.order.find((k) => /^kitchen$/i.test(design.views[k].label)), text = design.views[key].title + ' ' + design.views[key].text;
+  assert.ok(text.split(/\.\s/).some((c) => /sink/i.test(c) && /skylight/i.test(c) && /removed|closed/i.test(c)), 'the kitchen\'s view says that the skylight over the sink is removed');
+  const rounds = design.owner_changes || [], tenth = rounds.find((r) => r.round === 10);
+  assert.ok(tenth && tenth.changes.some((c) => /skylight/i.test(c) && /primary bathroom/i.test(c) && /dining/i.test(c) && /foyer/i.test(c) && /removed/i.test(c) && /over the sink/i.test(c)), 'the tenth round has an entry about the three skylights and the ones removed');
+  const old = rounds.filter((r) => r.round < 10).flatMap((r) => r.changes.filter((c) => /skylights?/i.test(c) && /^(kitchen|foyer)/i.test(c)).map((c) => [r.round, c]));
+  assert.ok(old.length >= 2, 'earlier rounds tell of the kitchen skylight and of the foyer skylights (' + old.length + ' entries)');
+  assert.deepEqual(old.filter(([, c]) => !/tenth round/i.test(c)).map(([n, c]) => 'round ' + n + ': ' + c.slice(0, 70)), [], 'entries of earlier rounds about the kitchen or foyer skylights that do not name the tenth round');
+  t.diagnostic(sky.map((w) => w.id + ' ' + w.name + ' ' + w.width + ' x ' + w.height + ' -> ' + w.node).join('; '));
+});
+
+test('design sheet: the primary bathroom\'s view and the tenth round tell of the owner\'s hand-marked plan: the door from the vestibule, the vanity and the stone on the north wall, the skylight', () => {
   const key = design.order.find((k) => /^primary bathroom$/i.test(design.views[k].label));
   assert.ok(key, 'the Design sheet has a tab "Primary bathroom"');
   const v = design.views[key], text = v.title + ' ' + v.text;
   const bath = tour.rooms.find((r) => /^primary bathroom$/i.test(r.label));
   assert.ok(byId.has(v.node) && holds(bath, byId.get(v.node).p[0], byId.get(v.node).p[2]), '"Walk into this room" stands in the primary bathroom (' + v.node + ')');
-  assert.match(text, /option b/i, 'the view says that the suite follows Option B');
-  assert.match(text, /closet[^.]*way into the bathroom|bathroom's only door|only door/i, 'the closet is the way into the bathroom');
-  assert.match(text, /tub[^.]*north-west|north-west[^.]*tub/i, 'the tub stands in the north-west corner');
-  assert.match(text, /tub[^.]*window|window[^.]*tub/i, 'under the window');
+  assert.match(text, /newOptionB|marked up by hand|hand-marked/i, 'the view says that the suite follows the owner\'s hand-marked plan');
+  assert.match(text, /vestibule/i, 'it tells of the vestibule');
+  assert.match(text, /hinged door[^.]*only door|only door[^.]*hinged/i, 'a hinged door from the vestibule is the bathroom\'s only door');
+  assert.match(text, /closet is no longer (a|the) way/i, 'the closet is no longer a way through');
+  assert.match(text, /stone[^.]*(vanity|north) wall|(vanity|north) wall[^.]*stone/i, 'the stone is on the vanity wall');
+  assert.match(text, /vanity wall, the north wall|north wall[^.]*vanity|vanity[^.]*north wall/i, 'which is the north wall');
   assert.match(text, /shower[^.]*south-west|south-west[^.]*shower/i, 'the shower stands in the south-west corner');
-  assert.match(text, /stone[^.]*(vanity|east) wall|(vanity|east) wall[^.]*stone/i, 'the stone is on the vanity wall');
-  assert.match(text, /no skylight/i, 'the room has no skylight');
-  // the sixth round's layout and the finishes of the third round are gone (the walls of the seventh round have a test of their own below)
-  assert.doesNotMatch(text, /shower[^.]*north-west|vanity[^.]*south wall|south wall[^.]*vanity|vestibule/i, 'no word of the sixth round\'s layout');
+  assert.match(text, /tub[^.]*south-east|south-east[^.]*tub/i, 'the tub stands in the south-east corner');
+  assert.match(text, /toilet[^.]*east wall/i, 'the toilet is on the east wall');
+  assert.match(text, /linen niche/i, 'the linen niche where the hall closet was');
+  assert.match(text, /skylight/i, 'the room has a skylight');
+  assert.doesNotMatch(text, /no skylight/i, 'no word of a room without a skylight');
+  // the ninth round's layout, the sixth round's and the finishes of the third round are gone (the walls of the seventh round have a test of their own below)
+  assert.doesNotMatch(text, /tub[^.]*north-west|vanity[^.]*east wall|entry nook|(entered|reached) (only )?(from|through) the (walk-in )?closet|closet[^.]*way into the bathroom/i, 'no word of the ninth round\'s layout');
+  assert.doesNotMatch(text, /shower[^.]*north-west|vanity[^.]*south wall|south wall[^.]*vanity/i, 'no word of the sixth round\'s layout');
   assert.doesNotMatch(text, /sage|subway|encaustic|brass|blue-and-cream/i, 'no word of the green shower tile, the brass or the patterned floor');
-  // no view describes the open dressing area, its wardrobes or the vestibule any more
-  const stale = Object.entries(design.views).filter(([, o]) => /dressing area|open wardrobe|vestibule/i.test(o.title + ' ' + o.text)).map(([k]) => k);
-  assert.deepEqual(stale, [], 'views that still describe the open dressing area or the vestibule');
-  // the owner's sixth round is still listed, and its entries that the ninth round overtook say so
+  // no view describes the open dressing area, its wardrobes or the entry nook any more
+  const stale = Object.entries(design.views).filter(([, o]) => /dressing area|open wardrobe|entry nook/i.test(o.title + ' ' + o.text)).map(([k]) => k);
+  assert.deepEqual(stale, [], 'views that still describe the open dressing area or the entry nook');
+  // the owner's sixth round is still listed, and its entries that later rounds overtook say so
   const rounds = design.owner_changes || [], sixth = rounds.find((r) => r.round === 6);
   assert.ok(sixth && sixth.changes.length >= 4, 'design.json has the sixth round of the owner\'s changes');
   const says = (round, ...res) => round.changes.some((c) => res.every((re) => re.test(c)));
@@ -836,22 +904,31 @@ test('design sheet: the primary bathroom\'s view and the ninth round tell of Opt
   assert.ok(says(sixth, /shower/i, /window/i, /3'-0"/, /7'-6"/), 'sixth round: the front suite\'s shower window runs from a 3\'-0" sill to a 7\'-6" head');
   assert.ok(says(sixth, /stone/i, /vanity wall/i), 'sixth round: the stone is on the vanity wall');
   assert.ok(says(sixth, /primary bedroom/i, /both west windows/i), 'sixth round: both west windows of the primary bedroom are kept');
-  assert.deepEqual(sixth.changes.filter((c) => /vestibule|6'-1" x 8'-0"|north-west corner/i.test(c) && !/ninth round/i.test(c)).map((c) => c.slice(0, 80)), [], 'entries of the sixth round about the old closet, the vestibule or the old bathroom layout that do not name the ninth round');
-  // the owner's ninth round
+  assert.deepEqual(sixth.changes.filter((c) => /vestibule|6'-1" x 8'-0"|north-west corner/i.test(c) && !(/ninth round/i.test(c) && /tenth/i.test(c))).map((c) => c.slice(0, 80)), [], 'entries of the sixth round about the old closet, the old vestibule or the old bathroom layout that do not name the ninth round and the tenth');
+  // the owner's ninth round is still listed, in its own words, and every entry the tenth round overtook says so
   const ninth = rounds.find((r) => r.round === 9);
-  assert.ok(ninth, 'design.json has the ninth round of the owner\'s changes (rounds: ' + rounds.map((r) => r.round).join(', ') + ')');
-  assert.match(String(ninth.date), /^\d{4}-\d{2}-\d{2}$/, 'with its date');
-  assert.ok(ninth.changes.length >= 5, 'with its entries (' + ninth.changes.length + ')');
+  assert.ok(ninth && ninth.changes.length >= 5, 'design.json has the ninth round of the owner\'s changes (rounds: ' + rounds.map((r) => r.round).join(', ') + ')');
   assert.ok(/option b/i.test(ninth.changes[0]) && /optionB\.pdf|SKA005/.test(ninth.changes[0]), 'its first entry names the architect\'s Option B and the sheet');
-  assert.ok(/every other room/i.test(ninth.changes[0]) && /as (they|it) (were|was)|unchanged/i.test(ninth.changes[0]), 'and says that every other room and the exterior are as they were');
   assert.ok(says(ninth, /primary bedroom/i, /13'-0"/), 'ninth round: the primary bedroom is 13\'-0" deep');
-  assert.ok(says(ninth, /entry nook/i, /hinged/i), 'ninth round: the entry nook behind a hinged suite door');
-  assert.ok(says(ninth, /walk-in closet/i, /7'-6" x 5'-0"/, /only way into the bathroom/i), 'ninth round: the walk-in closet, 7\'-6" x 5\'-0", is the only way into the bathroom');
-  assert.ok(says(ninth, /primary bathroom/i, /9'-6" x 9'-5"/, /freestanding tub/i), 'ninth round: the bathroom, 9\'-6" x 9\'-5", with a freestanding tub');
-  assert.ok(says(ninth, /stone/i, /east wall/i), 'ninth round: the stone has moved to the east wall with the vanity');
-  assert.ok(says(ninth, /window/i, /4'-0" wide/i, /4'-0" sill/i), 'ninth round: the window over the tub, 4\'-0" wide above a 4\'-0" sill');
-  assert.ok(says(ninth, /skylight/i, /removed|gone|no skylight/i), 'ninth round: the bathroom\'s skylight is removed');
-  assert.ok(says(ninth, /hall closet/i, /new/i), 'ninth round: the hall closet is new');
+  assert.ok(says(ninth, /walk-in closet/i, /7'-6" x 5'-0"/), 'ninth round: the walk-in closet was 7\'-6" x 5\'-0"');
+  assert.deepEqual(ninth.changes.filter((c) => /entry nook|7'-6" x 5'-0"|hall closet|over the tub|north-west corner|option b/i.test(c) && !/tenth round/i.test(c)).map((c) => c.slice(0, 80)), [], 'entries of the ninth round about the entry nook, the old closet, the hall closet or the old bathroom that do not name the tenth round');
+  // the owner's tenth round
+  const tenth = rounds.find((r) => r.round === 10);
+  assert.ok(tenth, 'design.json has the tenth round of the owner\'s changes (rounds: ' + rounds.map((r) => r.round).join(', ') + ')');
+  assert.equal(rounds[rounds.length - 1], tenth, 'and it is the latest');
+  assert.match(String(tenth.date), /^\d{4}-\d{2}-\d{2}$/, 'with its date');
+  assert.ok(tenth.changes.length >= 6, 'with its entries (' + tenth.changes.length + ')');
+  assert.ok(/hand-marked/i.test(tenth.changes[0]) && /newOptionB\.jpg/.test(tenth.changes[0]), 'its first entry names the owner\'s hand-marked plan and its file');
+  assert.ok(/every other room/i.test(tenth.changes[0]) && /as (they|it) (were|was)|unchanged/i.test(tenth.changes[0]), 'and says that every other room and the exterior are as they were');
+  assert.ok(says(tenth, /walk-in closet/i, /6'-1" x 5'-0"/, /one door/i, /no longer the way into the bathroom/i), 'tenth round: the walk-in closet, 6\'-1" x 5\'-0", has one door and is no longer the way into the bathroom');
+  assert.ok(says(tenth, /^vestibule/i, /4'-7"/), 'tenth round: the vestibule is 4\'-7" wide');
+  assert.ok(says(tenth, /suite door/i, /hinged/i, /into the hall/i), 'tenth round: the suite door swings out into the hall');
+  assert.ok(says(tenth, /primary bathroom/i, /9'-6" x 9'-5"/, /from the vestibule/i, /hinged door/i), 'tenth round: the bathroom, 9\'-6" x 9\'-5", is entered from the vestibule through a hinged door');
+  assert.ok(says(tenth, /vanity/i, /north wall/i, /stone/i), 'tenth round: the vanity and the stone are on the north wall');
+  assert.ok(says(tenth, /shower/i, /south wall/i, /tub/i, /south-east/i, /toilet/i, /east wall/i), 'tenth round: the shower along the south wall, the tub in the south-east corner, the toilet on the east wall');
+  assert.ok(says(tenth, /linen niche/i, /hall closet/i), 'tenth round: the hall closet is a linen niche of the bathroom');
+  assert.ok(says(tenth, /window/i, /4'-0" x 3'-0"/, /further south/i), 'tenth round: the bathroom\'s window stands further south');
+  assert.ok(says(tenth, /skylights?/i, /three/i), 'tenth round: the three skylights');
 });
 
 // ---- the owner's seventh round (2026-11-21) -------------------------------------------------------------

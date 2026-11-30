@@ -276,17 +276,24 @@ def point_drain(ctx, coll, name, x, z, y, size=0.42):
 
 
 # ------------------------------------------------------------------------------- freestanding tub
-def freestanding_tub(ctx, coll, name, x0, x1, z0, z1, floor, rim_y, basin, mat=K.CERAMIC, seg=112):
+def freestanding_tub(ctx, coll, name, x0, x1, z0, z1, floor, rim_y, basin, mat=K.CERAMIC, seg=112, axis='z',
+                     overflow=-1.0):
     """Freestanding double-ended soaking tub, a rounded oval (superellipse, exponent 2.5: the outline of sheet
-    SKA005) x0..x1 by z0..z1 at the rim, long axis along z, `rim_y` high: one closed shell. The outer wall flares
-    a little from the foot to the rim; a 2 1/2 in rolled rim; inside, steep walls that curve into a flat bottom
-    whose oval is `basin` (x0, x1, z0, z1; the long ends lie back as rests). Centre drain with a nickel cap, a
-    round overflow on the west (wall-side) inner wall at mid-length, as the sheet draws them. Returns the
-    objects and the y of the bottom."""
+    SKA005) x0..x1 by z0..z1 at the rim, long axis along `axis`, `rim_y` high: one closed shell. The outer wall
+    flares a little from the foot to the rim; a 2 1/2 in rolled rim; inside, steep walls that curve into a flat
+    bottom whose oval is `basin` (x0, x1, z0, z1; the long ends lie back as rests). Centre drain with a nickel
+    cap, a round overflow on one long inner wall at mid-length (`overflow` = -1: the low-coordinate side, +1: the
+    high one; the wall side). Returns the objects and the y of the bottom.
+    v9 bath: `axis` = 'x' lays the tub east-west (the compact tub on the south wall); 'z' is the ninth round's."""
     xc, zc = (x0 + x1) / 2, (z0 + z1) / 2
-    A, B = (x1 - x0) / 2, (z1 - z0) / 2                     # half width (x), half length (z) at the rim's outer edge
-    ab, bb = (basin[1] - basin[0]) / 2, (basin[3] - basin[2]) / 2
-    f = K.Frame(xc, zc, 1.0, 0.0)                           # u = x - xc, v = -(z - zc)
+    if axis == 'x':                                         # v9 bath: across = z, along = x
+        A, B = (z1 - z0) / 2, (x1 - x0) / 2
+        ab, bb = (basin[3] - basin[2]) / 2, (basin[1] - basin[0]) / 2
+        f = K.Frame(xc, zc, 0.0, 1.0)                       # u = z - zc, v = x - xc
+    else:
+        A, B = (x1 - x0) / 2, (z1 - z0) / 2                 # half width (x), half length (z) at the rim's outer edge
+        ab, bb = (basin[1] - basin[0]) / 2, (basin[3] - basin[2]) / 2
+        f = K.Frame(xc, zc, 1.0, 0.0)                       # u = x - xc, v = -(z - zc)
     rw = 0.205                                              # rim width (the sheet's 2 7/16 in)
     yb = floor + 0.47                                       # the bottom inside (17 in of water depth to the rim)
     rings = []
@@ -322,18 +329,21 @@ def freestanding_tub(ctx, coll, name, x0, x1, z0, z1, floor, rim_y, basin, mat=K
     parts.append(ctx.cylinder(name + ' drain', (xc, yb - 0.008, zc), 0.105, 0.012, br, coll, verts=48))
     parts.append(ctx.cylinder(name + ' drain cap', (xc, yb + 0.002, zc), 0.075, 0.016, br, coll, verts=48))
     a, y = over
-    parts.append(ctx.cylinder(name + ' overflow', (xc - a + 0.006, y, zc), 0.105, 0.03, br, coll, verts=48, axis='X'))
-    parts.append(ctx.cylinder(name + ' overflow cap', (xc - a + 0.024, y, zc), 0.07, 0.016, br, coll, verts=48, axis='X'))
+    sg = -1.0 if overflow < 0 else 1.0                      # v9 bath: either long wall
+    for nm, d, r, t in ((' overflow', 0.006, 0.105, 0.03), (' overflow cap', 0.024, 0.07, 0.016)):
+        u = sg * (a - d)
+        px, pz = f.w(u, 0.0)
+        parts.append(ctx.cylinder(name + nm, (px, y, pz), r, t, br, coll, verts=48, axis=f.axis('u')))
     return parts, yb
 
 
-def tub_filler(ctx, coll, name, x, z, floor, reach=0.74, y_top=2.92, toward=-1.0):
+def tub_filler(ctx, coll, name, x, z, floor, reach=0.74, y_top=2.92, toward=-1.0, toward_z=0.0):
     """Floor-standing tub filler in the house's brushed nickel at (x, z): a round floor flange, a slim column, a
-    swan-neck spout that reaches `reach` ft toward the tub (`toward` = -1: SCENE -x, west) and turns down over the
-    water, a lever on a side hub, and a pencil hand shower in a cradle on the other side with its hose looping
-    down from the column."""
+    swan-neck spout that reaches `reach` ft toward the tub (`toward` = -1: SCENE -x, west; v9 bath: `toward` = 0
+    and `toward_z` = 1: SCENE +z, south) and turns down over the water, a lever on a side hub, and a pencil hand
+    shower in a cradle on the other side with its hose looping down from the column."""
     br = M.nickel()
-    f = K.Frame(x, z, toward, 0.0)                          # u = toward the tub, v = along the tub
+    f = K.Frame(x, z, toward, toward_z)                     # u = toward the tub, v = along the tub
     parts = []
     r = 0.046
     parts.append(K.fcyl(ctx, f, name + ' flange', 0.0, 0.0, floor + 0.016, 0.125, 0.032, 'y', br, coll, verts=48))
@@ -492,6 +502,25 @@ def tp_holder(ctx, f, coll, name, v, y, embed=0.0):
     K.fcyl(ctx, f, name + ' bar', 0.25, v + 0.22, y, 0.02, 0.44, 'v', br, coll)
     K.fcyl(ctx, f, name + ' roll', 0.25, v + 0.24, y, 0.19, 0.36, 'v', K.matte_material('primary_paper', (0.86, 0.85, 0.82), 0.95), coll)
     K.fcyl(ctx, f, name + ' roll core', 0.25, v + 0.24, y, 0.07, 0.362, 'v',
+           K.matte_material('primary_paper_core', (0.45, 0.38, 0.30), 0.9), coll)
+
+
+def tp_stand(ctx, coll, name, x, z, floor, y=2.15, west=True):                    # v9 repair
+    """v9 repair (reviewer's finding L7). Floor-standing paper holder in the house's brushed nickel, for a toilet
+    with no side wall in reach (tenth round: the WC stands in the middle of the east wall, and a wall holder
+    could only hang beside the tank, behind a seated person). A weighted round base at plan (x, z), a slim post,
+    and an arm at height y pointing west (or east) that carries the roll: the wall holder's own bar and roll."""
+    br = M.nickel()
+    f = K.Frame(x, z, -1.0 if west else 1.0, 0.0)          # u = along the arm, out of the post
+    base = K.fcyl(ctx, f, name + ' stand base', 0.0, 0.0, floor + 0.0225, 0.27, 0.045, 'y', br, coll, verts=64)
+    ctx.add_bevel(base, 0.012, 3)
+    y0, y1 = floor + 0.04, y + 0.04
+    K.fcyl(ctx, f, name + ' stand post', 0.0, 0.0, (y0 + y1) / 2, 0.028, y1 - y0, 'y', br, coll)
+    K.fcyl(ctx, f, name + ' stand collar', 0.0, 0.0, floor + 0.075, 0.05, 0.07, 'y', br, coll)
+    K.fcyl(ctx, f, name + ' bar', 0.25, 0.0, y, 0.02, 0.5, 'u', br, coll)
+    K.fcyl(ctx, f, name + ' bar end', 0.506, 0.0, y, 0.034, 0.016, 'u', br, coll, verts=40)
+    K.fcyl(ctx, f, name + ' roll', 0.28, 0.0, y, 0.19, 0.36, 'u', K.matte_material('primary_paper', (0.86, 0.85, 0.82), 0.95), coll)
+    K.fcyl(ctx, f, name + ' roll core', 0.28, 0.0, y, 0.07, 0.362, 'u',
            K.matte_material('primary_paper_core', (0.45, 0.38, 0.30), 0.9), coll)
 
 

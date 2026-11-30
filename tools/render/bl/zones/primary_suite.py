@@ -1,15 +1,18 @@
-"""Primary suite zone: primary bedroom, entry nook, walk-in closet and the hall closet's shelves.
+"""Primary suite zone: primary bedroom, vestibule and walk-in closet.
 
-Ninth round (2026-11-29): the suite follows the architect's Option B (sizes/optionB.pdf, sheet SKA005;
-bl/revision_spec.SUITE_*). The bedroom is 13'-0" deep (z 0.225..13.225) and its furniture stands where it stood:
-the sheet draws bed and nightstands at the same places. The two west windows are the sheet's "2640 CASE" (sills
-3'-0"), so the shades are fitted to them. The vestibule became the ENTRY NOOK (x 8.142..11.308, z 13.225..18.585):
-the mirror hangs on the closet wall north of the closet's pocket door, one recessed can lights it. The WALK-IN
-CLOSET (x 0.225..7.725, z 13.585..18.585) is fitted out as an L on the north and west walls only: a double-hang bay
-and a single-hang bay over a low shelf on the north wall, a long-hang bay on the west wall, and the drawer / shelf
-tower across the corner between them, its front on the diagonal so that it faces the room and the two doors;
-nothing stands on the east and south walls, which hold the two pocket doors. The paragraphs below describe the sixth
-round's rooms where they still hold (the bedroom's furniture and its rules, the closet's finishes).
+Tenth round (2026-11-30, "v9 suite"): the suite follows the owner's hand-marked plan (sizes/newOptionB.jpg;
+bl/revision_spec.SUITE_*). The bedroom (z 0.225..13.225) and its furniture stay as they are. The VESTIBULE
+(x 6.725..11.308, z 13.225..18.585, 4'-7" wide) is open to the bedroom; from it the sliding door leads west into
+the closet and the hinged door south into the bath. Its full-height mirror hangs on the south wall between the bath
+door and the corner at the suite entry (the closet wall has the closet door and, south of it, the open bath door in
+front of it), one recessed can lights it. The WALK-IN CLOSET (x 0.225..6.308, z 13.585..18.585, 6'-1" x 5'-0") has
+its one door at the north end of its east wall and is fitted out for that: hanging on the WEST wall (two double-hang
+bays, shirts and jackets over trousers) and on the SOUTH wall (a long-hang bay and a single-hang bay over a low
+shelf), rods 1.1 ft off the walls under oak top shelves; a drawer / shelf tower 1'-5" wide and 1'-0" deep on the
+NORTH wall, clear of the west run's garments and 2'-8" short of the door wall, so the floor inside the door stays
+free. The ninth round's hall closet is the bath's linen niche now: its shelves are the bath's. The paragraphs below
+describe the sixth round's rooms where they still hold (the bedroom's furniture and its rules, the closet's
+finishes).
 
 Sixth round (2026-11-20):
 
@@ -74,9 +77,10 @@ EAST = 11.308         # east wall interior face (bedroom and vestibule)
 SOUTH_B = RS.SUITE_BEDROOM_CLEAR[3]                 # the bedroom's south wall face (the closet's north wall): 13.225
 CEIL = 8.0
 CX0, CX1, CZ0, CZ1 = RS.SUITE_CLOSET_CLEAR          # walk-in closet inside
-VX0, VX1, VZ0, VZ1 = RS.SUITE_NOOK_CLEAR            # entry nook inside (open to the bedroom at VZ0)
-NOOK_CAN_Z = 17.2                                   # the nook's ceiling light, between the attic hatch and the south wall
-CLOSET_LIGHT = (4.95, 17.0)                         # the closet's flush ceiling light (x, z): over the free floor
+VX0, VX1, VZ0, VZ1 = RS.SUITE_VESTIBULE_CLEAR       # vestibule inside (open to the bedroom at VZ0)   (v9 suite)
+NOOK_CAN_Z = 17.2                                   # the vestibule's ceiling light, between the attic hatch and the south wall
+VESTIBULE_CAN_WATTS = 8.0                           # v9 suite: the lamp the nook's can had
+CLOSET_LIGHT = (4.45, 15.55)                        # v9 suite: the closet's flush ceiling light (x, z): over the free floor
 
 # the two west windows (openings in z) and their sills: what stands in front of glass stays below SILL_CLEAR
 W15_Z = RS.SUITE_WIN_Z['W15']                       # 0.694..3.194
@@ -454,39 +458,31 @@ def build_ceiling_light(ctx, m):
     return 2
 
 
-# ----------------------------------------------------------------------------- entry nook
-def build_nook(ctx, m):
-    """The entry nook: the full-height mirror on the closet wall north of the closet's pocket door (the sixth
-    round's vestibule mirror, re-hung), one recessed can south of the attic hatch."""
+# ----------------------------------------------------------------------------- vestibule
+def build_vestibule(ctx, m):
+    """v9 suite. The vestibule: the full-height mirror (the sixth round's vestibule mirror, re-hung) on the south wall
+    between the bath door's east liner and the corner at the suite entry, facing the bedroom; one recessed can south
+    of the attic hatch, on the room's centre line."""
     c = C_DRS
-    face = VX0                                  # the closet wall's nook face
-    d0 = RS.SUITE_CLOSET_DOOR_Z[0]
-    mz0, mz1 = VZ0 + 0.50, d0 - 0.42            # between the wall's corner at the bedroom and the door's pocket jamb
+    face = VZ1                                  # the south wall's vestibule face (the bath's north wall)
+    x_l = RS.SUITE_BATH_DOOR_X[1] + RS.SUITE_BATH_DOOR_LINER      # the bath door's east liner, outer edge
+    mw = 1.25
+    mx0 = (x_l + VX1) / 2 - mw / 2              # centred on the wall between the liner and the corner
+    mx1 = mx0 + mw
     my0, my1 = 0.60, 6.90
-    fx0, fx1 = face + 0.002, face + 0.07
+    fz0, fz1 = face - 0.07, face - 0.002        # front of the frame, its back (just off the wall)
     fw = 0.07
-    _box(ctx, 'ps nook mirror glass', fx1 - 0.03, fx1 - 0.01, my0 + 0.02, my1 - 0.02, mz0 + 0.02, mz1 - 0.02, m['mirror'], c)
-    _box(ctx, 'ps nook mirror back', fx0, fx1 - 0.03, my0 + 0.04, my1 - 0.04, mz0 + 0.04, mz1 - 0.04, m['blackpaint'], c)
-    _box(ctx, 'ps nook mirror frame top', fx0, fx1, my1 - fw, my1, mz0, mz1, m['black'], c, bevel=0.006)
-    _box(ctx, 'ps nook mirror frame bottom', fx0, fx1, my0, my0 + fw, mz0, mz1, m['black'], c, bevel=0.006)
-    _box(ctx, 'ps nook mirror frame N', fx0, fx1, my0, my1, mz0, mz0 + fw, m['black'], c, bevel=0.006)
-    _box(ctx, 'ps nook mirror frame S', fx0, fx1, my0, my1, mz1 - fw, mz1, m['black'], c, bevel=0.006)
-    lighting.can(ctx, (VX0 + VX1) / 2, NOOK_CAN_Z, coll=C_LIT, kelvin=4700, watts=8.0)     # clear of the hatch (z 13.33..15.82)
+    _box(ctx, 'ps vestibule mirror glass', mx0 + 0.02, mx1 - 0.02, my0 + 0.02, my1 - 0.02, fz0 + 0.01, fz0 + 0.03, m['mirror'], c)
+    _box(ctx, 'ps vestibule mirror back', mx0 + 0.04, mx1 - 0.04, my0 + 0.04, my1 - 0.04, fz0 + 0.03, fz1, m['blackpaint'], c)
+    _box(ctx, 'ps vestibule mirror frame top', mx0, mx1, my1 - fw, my1, fz0, fz1, m['black'], c, bevel=0.006)
+    _box(ctx, 'ps vestibule mirror frame bottom', mx0, mx1, my0, my0 + fw, fz0, fz1, m['black'], c, bevel=0.006)
+    # (the stiles stand between the rails: no face of one lies in a face of the other)
+    _box(ctx, 'ps vestibule mirror frame W', mx0, mx0 + fw, my0 + fw, my1 - fw, fz0, fz1, m['black'], c, bevel=0.006)
+    _box(ctx, 'ps vestibule mirror frame E', mx1 - fw, mx1, my0 + fw, my1 - fw, fz0, fz1, m['black'], c, bevel=0.006)
+    # clear of the hatch (z 13.33..15.82). The nook's 8 W lamp: render_panos.probe at the stop S0 reads 0.071 with
+    # 8 W and with 10 W alike (0.081 in the ninth round's narrower nook): the band is lit by the bedroom's daylight
+    lighting.can(ctx, (VX0 + VX1) / 2, NOOK_CAN_Z, coll=C_LIT, kelvin=4700, watts=VESTIBULE_CAN_WATTS)
     return 7
-
-
-# ----------------------------------------------------------------------------- hall closet
-def build_hall_closet(ctx, m):
-    """The small closet off the hall (its door is shown closed): four fixed shelves on cleats."""
-    c = C_DRS
-    x0, x1, z0, z1 = RS.SUITE_HALL_CLOSET_CLEAR
-    n = 0
-    for i, y in enumerate((1.45, 2.85, 4.25, 5.65)):
-        _box(ctx, f'ps hall closet shelf {i}', x0 + 0.004, x1 - 0.16, y, y + 0.06, z0 + 0.004, z1 - 0.004, m['lacquer'], c, bevel=0.004)
-        for tag, za, zb in (('N', z0, z0 + 0.06), ('S', z1 - 0.06, z1)):
-            _box(ctx, f'ps hall closet shelf {i} cleat {tag}', x0 + 0.004, x1 - 0.22, y - 0.09, y, za, zb, m['trim'], c)
-        n += 3
-    return n
 
 
 # ----------------------------------------------------------------------------- walk-in closet
@@ -498,42 +494,37 @@ MID_SHELF = 3.62
 # v8 repair: 34 W (was 60). The same lamp in 23 % less floor made the closet 0.66 stop brighter than the closet of the
 # live tour (render_panos.probe median 0.151 against 0.096), and it is now the room the bath is entered from: the bath
 # read as unlit through the door. 36 W measured 0.103 on the built model; 34 W is the level the owner knows.
-CLOSET_WATTS = 34.0    # the flush ceiling light's lamp (Blender watts as built; the renders scale fixtures by 0.12)
+# v9 suite: the closet lost another 19 % of its floor (37.5 -> 30.4 sq ft) and has white fronts on three sides of the
+# free floor now. render_panos.probe median on the built model at the middle of the free floor (5.0, 15.1): 0.124 with
+# 28 W, against 0.066 at the ninth round's stop C0 and the 0.10 the eighth release had; 22 W brings it back there.
+CLOSET_WATTS = 22.0    # the flush ceiling light's lamp (Blender watts as built; the renders scale fixtures by 0.12)
 BAY_D = 1.30           # depth of the hanging bays' shelves and uprights
-TOWER_W = 1.70         # the corner tower's diagonal front
-_LEG = TOWER_W / math.sqrt(2.0)
-XB, ZB = CX0 + GAP, CZ0 + GAP                    # backs of the uprights on the west / north wall: 0.31, 13.67
-XS, ZS = XB + BAY_D, ZB + BAY_D                  # fronts of the bays' shelves: x 1.61 (west run), z 14.97 (north run)
-NX0, WZ0 = XS + _LEG, ZS + _LEG                  # where the north run and the west run begin: x 2.812, z 16.172
-NX1, WZ1 = CX1 - GAP, CZ1 - GAP                  # ... and end: x 7.64, z 18.50
-XR, ZR = CX0 + 1.10, CZ0 + 1.10                  # the rods: 1.1 ft off the west wall and off the north wall
-# the corner tower's frame: u along its front from the west run's end (XS, WZ0) to the north run's (NX0, ZS), d square
-# to it (0 = the front, negative = into the corner)
-TOW_ROT = math.pi / 4
-TOW_U = (math.cos(TOW_ROT), -math.sin(TOW_ROT))
-TOW_D = (math.sin(TOW_ROT), math.cos(TOW_ROT))
+# v9 suite: hanging on the WEST and SOUTH walls, a drawer / shelf tower on the NORTH wall
+XB, XS, XR = CX0 + GAP, CX0 + GAP + BAY_D, CX0 + 1.10      # west run: backs of the uprights 0.31, fronts of the shelves 1.61, rod 1.325
+ZBS, ZSS, ZRS = CZ1 - GAP, CZ1 - GAP - BAY_D, CZ1 - 1.10   # south run: backs 18.50, fronts of the shelves 17.20, rod 17.485
+WZ0, WZ1 = CZ0 + GAP, CZ1 - GAP                  # the west run, wall to wall: z 13.67..18.50
+SX0, SX1 = XS, CX1 - GAP                         # the south run, from the west run's front line to the east wall: x 1.61..6.223
+REACH = 0.80                                     # garments reach this far either side of their rod (a jacket's shoulders)
+S_FIRST = XR + REACH + 0.175                     # the south rod's first garment: clear of the west run's garments (x 2.30)
+# the tower on the north wall: clear of the west run's garments, short of the door wall (its east side x 3.62)
+NT_W, NT_D = 1.40, 1.00
+NT_X0 = XR + REACH + 0.095                       # 2.22
+NT_X1 = NT_X0 + NT_W
+NT_ZB, NT_ZF = CZ0 + GAP, CZ0 + GAP + NT_D       # its back 13.67, its front 14.67
+PANEL = 0.06                                     # thickness of uprights, sides and shelves
+TOW_ROT = 0.0
 
 
 def _tow(u, d):
-    return XS + TOW_U[0] * u + TOW_D[0] * d, WZ0 + TOW_U[1] * u + TOW_D[1] * d
+    """The north tower's frame: u along its front from the inner face of its west side, d square to the front
+    (0 = the front, negative = toward the wall)."""
+    return NT_X0 + PANEL + u, NT_ZF + d
 
 
 def _tbox(ctx, name, u0, u1, y0, y1, d0, d1, mat, coll, bevel=0.0, seg=3):
-    """Box in the corner tower's frame."""
+    """Box in the tower's frame."""
     x, z = _tow((u0 + u1) / 2, (d0 + d1) / 2)
     return ctx.box_c(name, (x, (y0 + y1) / 2, z), (abs(u1 - u0), abs(y1 - y0), abs(d1 - d0)), TOW_ROT, mat, coll, bevel, seg)
-
-
-def _tslab(ctx, name, y0, y1, mat, coll, inset=0.0, front=0.0):
-    """A level slab over the tower's whole plan: the pentagon between the corner, the two runs' end uprights and the
-    diagonal front (`front` behind it), `inset` off the two walls' back panels."""
-    f = front * math.sqrt(2.0)
-    pts = [(XB + inset, ZB + inset), (NX0, ZB + inset), (NX0, ZS - f), (XS - f, WZ0), (XB + inset, WZ0)]
-    v = [(x, y0, z) for x, z in pts] + [(x, y1, z) for x, z in pts]
-    faces = [(4, 3, 2, 1, 0), (5, 6, 7, 8, 9)] + [(i, (i + 1) % 5, (i + 1) % 5 + 5, i + 5) for i in range(5)]
-    ob = G.mesh_ft(ctx, name, v, faces, mat, coll)
-    G._fix_normals(ob)
-    return ob
 
 
 def _rail(along, a, b):
@@ -639,7 +630,7 @@ def _linen_box(ctx, m, name, x0, x1, y0, y1, z0, z1, face):
 
 
 def _linen_box_t(ctx, m, name, u0, u1, y0, y1, d0, d1):
-    """Linen storage box in the corner tower's frame, its leather tab on the front."""
+    """Linen storage box in the tower's frame, its leather tab on the front."""
     c = C_DRS
     _tbox(ctx, name, u0, u1, y0, y1, d0, d1, m['linenbox'], c, bevel=0.025, seg=3)
     _tbox(ctx, name + ' tab', (u0 + u1) / 2 - 0.15, (u0 + u1) / 2 + 0.15, (y0 + y1) / 2 + 0.035, (y0 + y1) / 2 + 0.125,
@@ -647,128 +638,144 @@ def _linen_box_t(ctx, m, name, u0, u1, y0, y1, d0, d1):
 
 
 def build_closet(ctx, m):
-    """Walk-in closet fit-out, an L on the north and west walls as Option B draws it: hanging on both, the drawer /
-    shelf tower across the corner between them, facing the middle of the room. Nothing on the east and south walls."""
+    """v9 suite. Walk-in closet fit-out for the 6'-1" x 5'-0" room with its door at the north end of the east wall:
+    hanging on the WEST wall (two double-hang bays) and on the SOUTH wall (a long-hang bay, a single-hang bay over a
+    low shelf), a drawer / shelf tower on the NORTH wall. The south run's rod starts clear of the west run's
+    garments (its top shelf runs into the corner); nothing stands on the east wall or in front of the door."""
     c = C_DRS
     n = 0
     oak, cb, lac, blk = m['oak'], m['caseback'], m['lacquer'], m['black']
     rnd = random.Random(42)
     sway = Vector((rnd.random() * 30, rnd.random() * 30, rnd.random() * 30))
-    T = 0.06                                         # panel thickness
+    T = PANEL                                        # panel thickness
     HT = 7.02                                        # top of the hanging bays' shelves / uprights
     TT = 7.30                                        # top of the tower
-    W = TOWER_W
+    W = NT_W - 2 * T                                 # the tower's clear width between its sides
 
-    # ---------------- the corner tower: a five-sided case between the two runs' end uprights, its front on the diagonal
-    _box(ctx, 'ps closet tower side N', NX0, NX0 + T, 0.0, TT, ZB, ZS, lac, c, bevel=0.004)      # = the north run's west end
-    _box(ctx, 'ps closet tower side W', XB, XS, 0.0, TT, WZ0, WZ0 + T, lac, c, bevel=0.004)      # = the west run's north end
-    _box(ctx, 'ps closet tower back N', XB, NX0, 0.33, TT, ZB, ZB + 0.04, cb, c)
-    _box(ctx, 'ps closet tower back W', XB, XB + 0.04, 0.33, TT, ZB + 0.04, WZ0, cb, c)
-    _tbox(ctx, 'ps closet tower kick', 0.0, W, 0.0, 0.33, -1.50, -0.12, m['blackpaint'], c)
-    _tslab(ctx, 'ps closet tower top', TT - T, TT, lac, c)
-    n += 6
+    # ---------------- north wall: the drawer / shelf tower
+    _box(ctx, 'ps closet tower side W', NT_X0, NT_X0 + T, 0.0, TT, NT_ZB, NT_ZF, lac, c, bevel=0.004)
+    _box(ctx, 'ps closet tower side E', NT_X1 - T, NT_X1, 0.0, TT, NT_ZB, NT_ZF, lac, c, bevel=0.004)
+    _box(ctx, 'ps closet tower back', NT_X0 + T, NT_X1 - T, 0.33, TT - T, NT_ZB, NT_ZB + 0.04, cb, c)
+    _tbox(ctx, 'ps closet tower kick', 0.0, W, 0.0, 0.33, -NT_D + 0.02, -0.12, m['blackpaint'], c)
+    _tbox(ctx, 'ps closet tower top', 0.0, W, TT - T, TT, -NT_D, 0.0, lac, c)
+    n += 5
     drows = [(0.36, 0.98), (1.01, 1.63), (1.66, 2.28), (2.31, 2.93)]
     for i, (r0, r1) in enumerate(drows):             # slab drawer fronts with a finger lip along the top edge
         _tbox(ctx, f'ps closet tower drawer {i}', 0.008, W - 0.008, r0, r1 - 0.06, -0.06, 0.0, oak, c, bevel=0.005)
         _tbox(ctx, f'ps closet tower drawer lip {i}', 0.008, W - 0.008, r1 - 0.06, r1, -0.06, -0.02, oak, c)
         _tbox(ctx, f'ps closet tower drawer shadow {i}', 0.02, W - 0.02, r1 - 0.056, r1 - 0.025, -0.022, -0.019, m['blackpaint'], c)
         n += 3
-    _tbox(ctx, 'ps closet tower drawer case', -0.03, W + 0.03, 0.33, 2.95, -1.50, -0.06, cb, c)
+    _tbox(ctx, 'ps closet tower drawer case', 0.0, W, 0.33, 2.95, -NT_D + 0.04, -0.06, cb, c)
     shelves = [2.95, 3.90, 4.82, 5.74, 6.56]
     for yy in shelves:
-        _tslab(ctx, f'ps closet tower shelf {yy}', yy, yy + 0.06, oak, c, inset=0.04, front=0.02)
+        _tbox(ctx, f'ps closet tower shelf {yy}', 0.0, W, yy, yy + 0.06, -NT_D + 0.04, -0.02, oak, c)
         if yy > 3.0:
             _tbox(ctx, f'ps closet tower led {yy}', 0.05, W - 0.05, yy - 0.012, yy, -0.17, -0.13, m['led'], C_LIT)
         n += 2
     _tbox(ctx, 'ps closet tower led top', 0.05, W - 0.05, TT - T - 0.012, TT - T, -0.17, -0.13, m['led'], C_LIT)
     knit = ['#e8e2d6', '#c9b89c', '#8f8b84', '#f0ede6', '#3e3f42', '#b9a07a', '#2f3746', '#d9d4ca']
-    stacks = [(3.01, 0.56, [0, 6, 1]), (3.96, 1.14, [4, 2, 0, 3]), (4.88, 0.56, [7, 0, 5])]
+    stacks = [(3.01, 0.44, [0, 6, 1]), (3.96, 0.64, [4, 2, 0, 3]), (4.88, 0.78, [7, 0, 5])]
     for si, (y, us, seq) in enumerate(stacks):
         for k, ci in enumerate(seq):
             col = knit[ci]
             mat = M.fabric(f'knit_{col[1:]}', col, rough=0.95, sheen=0.5, weave_scale=420, bump=0.7, kind='knit')
             hh = rnd.uniform(0.15, 0.19)
-            x, z = _tow(us + rnd.uniform(-0.02, 0.02), -0.60 + rnd.uniform(-0.02, 0.02))
-            G.folded_item(ctx, f'ps closet tower folded {si}.{k}', x, y, z, 0.92, 0.94, hh, TOW_ROT + rnd.uniform(-0.035, 0.035), mat, c)
+            x, z = _tow(us + rnd.uniform(-0.015, 0.015), -0.50 + rnd.uniform(-0.015, 0.015))
+            G.folded_item(ctx, f'ps closet tower folded {si}.{k}', x, y, z, 0.76, 0.78, hh, rnd.uniform(-0.03, 0.03), mat, c)
             y += hh - 0.005
             n += 2
-    bx, bz = _tow(1.28, -0.42)
-    G.lathe(ctx, 'ps closet tower bowl', [(0.0, 0.0), (0.11, 0.0), (0.17, 0.04), (0.2, 0.1), (0.205, 0.12),
-                                          (0.19, 0.12), (0.155, 0.06), (0.0, 0.05)],
+    bx, bz = _tow(1.05, -0.40)
+    G.lathe(ctx, 'ps closet tower bowl', [(0.0, 0.0), (0.09, 0.0), (0.14, 0.035), (0.165, 0.085), (0.17, 0.105),
+                                          (0.157, 0.105), (0.128, 0.052), (0.0, 0.043)],
             (bx, 3.01, bz), m['vase_sand'], c, segs=48, cap_top=False, cap_bottom=False)
-    for i, (u0, u1) in enumerate(((0.07, W / 2 - 0.03), (W / 2 + 0.03, W - 0.07))):
-        _linen_box_t(ctx, m, f'ps closet tower box {i}', u0, u1, 5.80, 6.46, -1.02, -0.10)
-        _linen_box_t(ctx, m, f'ps closet tower top box {i}', u0, u1, 6.62, 7.20, -1.02, -0.14)
+    for i, (u0, u1) in enumerate(((0.05, W / 2 - 0.03), (W / 2 + 0.03, W - 0.05))):
+        _linen_box_t(ctx, m, f'ps closet tower box {i}', u0, u1, 5.80, 6.46, -0.90, -0.10)
+        _linen_box_t(ctx, m, f'ps closet tower top box {i}', u0, u1, 6.62, 7.20, -0.90, -0.14)
         n += 4
 
-    # ---------------- west wall: one bay of long hanging (coats) south of the tower; garments face north
-    z0, z1 = WZ0 + T, WZ1 - T
+    # ---------------- west wall: two double-hang bays, wall to wall (shirts and jackets over trousers); garments face north
+    zm = (WZ0 + WZ1) / 2 - 0.03                      # the upright between the two bays
+    _box(ctx, 'ps closet W upright north end', XB, XS, 0.0, HT, WZ0, WZ0 + T, lac, c, bevel=0.004)
+    _box(ctx, 'ps closet W upright mid', XB, XS, 0.0, HT, zm, zm + T, lac, c, bevel=0.004)
     _box(ctx, 'ps closet W upright south end', XB, XS, 0.0, HT, WZ1 - T, WZ1, lac, c, bevel=0.004)
-    _box(ctx, 'ps closet W top shelf', XB, XS, TOP_SHELF, HT, z0, z1, oak, c, bevel=0.004)
-    _cyl(ctx, 'ps closet W rod', (XR, ROD_HI, (z0 + z1) / 2), ROD_R, z1 - z0, blk, c, axis='Z', verts=20)
-    _box(ctx, 'ps closet W led', XS - 0.16, XS - 0.12, TOP_SHELF - 0.012, TOP_SHELF, z0 + 0.05, z1 - 0.05, m['led'], C_LIT)
-    n += 4
-    n += _hang(ctx, m, 'W', 'z', XR, z0 + 0.05, z1 - 0.05, ROD_HI,
-               [('#b9a27c', 'coat'), ('#4f5357', 'coat'), ('#e6dfd1', 'coat'), ('#2f3a4c', 'jacket'), ('#8a8474', 'coat'),
-                ('#c2b294', 'jacket'), ('#6b6864', 'coat'), ('#d8c9b0', 'coat'), ('#3f444c', 'jacket'), ('#a39c90', 'coat')],
-               rnd, sway, front=-1, pitch=(0.21, 0.29))
-    zm = (z0 + z1) / 2
-    _linen_box(ctx, m, 'ps closet W floor box 0', XB + 0.12, XS - 0.05, 0.0, 0.82, z0 + 0.10, zm - 0.04, 'x+')
-    _linen_box(ctx, m, 'ps closet W floor box 1', XB + 0.12, XS - 0.05, 0.0, 0.82, zm + 0.04, z1 - 0.10, 'x+')
-    _linen_box(ctx, m, 'ps closet W top box 0', XB + 0.1, XS - 0.08, HT, HT + 0.58, z0 + 0.08, z0 + 1.50, 'x+')
-    n += 6
-
-    # ---------------- north wall: a double-hang bay beside the tower, a single-hang bay over a low shelf to the east
-    xm = NX0 + T + 2.42                              # the upright between the two bays
-    _box(ctx, 'ps closet N upright mid', xm, xm + T, 0.0, HT, ZB, ZS, lac, c, bevel=0.004)
-    _box(ctx, 'ps closet N upright east', NX1 - T, NX1, 0.0, HT, ZB, ZS, lac, c, bevel=0.004)
-    n += 2
-    for tag, x0, x1 in (('N', NX0 + T, xm), ('NE', xm + T, NX1 - T)):
-        _box(ctx, f'ps closet {tag} top shelf', x0, x1, TOP_SHELF, HT, ZB, ZS, oak, c, bevel=0.004)
-        _cyl(ctx, f'ps closet {tag} rod', ((x0 + x1) / 2, ROD_HI, ZR), ROD_R, x1 - x0, blk, c, axis='X', verts=20)
-        _box(ctx, f'ps closet {tag} led', x0 + 0.06, x1 - 0.06, TOP_SHELF - 0.012, TOP_SHELF, ZS - 0.16, ZS - 0.12, m['led'], C_LIT)
-        n += 3
-    x0, x1 = NX0 + T, xm                             # double hang: shirts and jackets over trousers
-    _box(ctx, 'ps closet N mid shelf', x0, x1, MID_SHELF, MID_SHELF + 0.06, ZB, ZS, oak, c, bevel=0.004)
-    _cyl(ctx, 'ps closet N rod lower', ((x0 + x1) / 2, ROD_LO, ZR), ROD_R, x1 - x0, blk, c, axis='X', verts=20)
-    _box(ctx, 'ps closet N led mid', x0 + 0.06, x1 - 0.06, MID_SHELF - 0.012, MID_SHELF, ZS - 0.16, ZS - 0.12, m['led'], C_LIT)
     n += 3
-    n += _hang(ctx, m, 'N', 'x', ZR, x1 - 0.04, x0 + 0.04, ROD_HI,
-               [('#f4f2ee', 'shirt'), ('#ece7dd', 'shirt'), ('#dcd3c4', 'shirt'), ('#f1f1ee', 'stripe'),
-                ('#b7c5d2', 'shirt'), ('#d9ccb4', 'shirt'), ('#e9e4d8', 'shirt'), ('#c2b294', 'jacket'),
-                ('#8f8a80', 'jacket'), ('#6b6864', 'jacket'), ('#3f444c', 'jacket')],
-               rnd, sway, front=1, pitch=(0.20, 0.28), clear=MID_SHELF + 0.13)
-    n += _trousers(ctx, m, 'N', 'x', ZR, x1 - 0.04, x0 + 0.04, ROD_LO,
-                   ['#2f3134', '#c8bea9', '#454b57', '#e4ddcf', '#6f6b64', '#b6a789', '#8b8e93', '#d9d2c4',
-                    '#57534d', '#a39c90', '#34383f', '#cfc6b4', '#7a766e'], rnd, sway, front=1)
-    for i, (a, b) in enumerate(((x0 + 0.08, x0 + 1.16), (x0 + 1.24, x1 - 0.08))):
-        _linen_box(ctx, m, f'ps closet N top box {i}', a, b, HT, HT + 0.58, ZB + 0.06, ZS - 0.08, 'z+')
+    shirts = [('#f4f2ee', 'shirt'), ('#ece7dd', 'shirt'), ('#dcd3c4', 'shirt'), ('#f1f1ee', 'stripe'), ('#b7c5d2', 'shirt'),
+              ('#d9ccb4', 'shirt'), ('#e9e4d8', 'shirt'), ('#9aa38d', 'shirt'), ('#f4f2ee', 'shirt'), ('#f1f1ee', 'stripe'),
+              ('#ece7dd', 'shirt')]
+    jackets = [('#c2b294', 'jacket'), ('#8f8a80', 'jacket'), ('#6b6864', 'jacket'), ('#3f444c', 'jacket'), ('#2f3a4c', 'jacket'),
+               ('#d8c9b0', 'jacket'), ('#e6dfd1', 'shirt'), ('#55585c', 'jacket'), ('#b9a27c', 'jacket'), ('#a39c90', 'jacket')]
+    slacks = ['#2f3134', '#c8bea9', '#454b57', '#e4ddcf', '#6f6b64', '#b6a789', '#8b8e93', '#d9d2c4',
+              '#57534d', '#a39c90', '#34383f', '#cfc6b4', '#7a766e']
+    for tag, z0, z1, upper, lower in (('WN', WZ0 + T, zm, shirts, slacks), ('WS', zm + T, WZ1 - T, jackets, slacks[5:] + slacks[:5])):
+        _box(ctx, f'ps closet {tag} top shelf', XB, XS, TOP_SHELF, HT, z0, z1, oak, c, bevel=0.004)
+        _box(ctx, f'ps closet {tag} mid shelf', XB, XS, MID_SHELF, MID_SHELF + 0.06, z0, z1, oak, c, bevel=0.004)
+        _cyl(ctx, f'ps closet {tag} rod', (XR, ROD_HI, (z0 + z1) / 2), ROD_R, z1 - z0, blk, c, axis='Z', verts=20)
+        _cyl(ctx, f'ps closet {tag} rod lower', (XR, ROD_LO, (z0 + z1) / 2), ROD_R, z1 - z0, blk, c, axis='Z', verts=20)
+        _box(ctx, f'ps closet {tag} led', XS - 0.16, XS - 0.12, TOP_SHELF - 0.012, TOP_SHELF, z0 + 0.06, z1 - 0.06, m['led'], C_LIT)
+        _box(ctx, f'ps closet {tag} led mid', XS - 0.16, XS - 0.12, MID_SHELF - 0.012, MID_SHELF, z0 + 0.06, z1 - 0.06, m['led'], C_LIT)
+        n += 6
+        n += _hang(ctx, m, tag, 'z', XR, z0 + 0.04, z1 - 0.04, ROD_HI, upper, rnd, sway, front=-1, pitch=(0.20, 0.28),
+                   clear=MID_SHELF + 0.13)
+        n += _trousers(ctx, m, tag, 'z', XR, z0 + 0.04, z1 - 0.04, ROD_LO, lower, rnd, sway, front=-1)
+    for i, (a, b) in enumerate(((WZ0 + T + 0.08, WZ0 + T + 1.20), (zm - 1.02, zm - 0.06), (zm + T + 0.10, zm + T + 1.50))):
+        _linen_box(ctx, m, f'ps closet W top box {i}', XB + 0.1, XS - 0.08, HT, HT + 0.58, a, b, 'x+')
         n += 2
-    x0, x1 = xm + T, NX1 - T                         # single hang over a low shelf with boxes
-    _box(ctx, 'ps closet NE low shelf', x0, x1, 1.16, 1.22, ZB, ZS, oak, c, bevel=0.004)
+
+    # ---------------- south wall: a long-hang bay beside the corner, a single-hang bay over a low shelf to the east;
+    # garments face east. The top shelf runs into the corner (it butts on the west run's); the rod starts on a
+    # bracket under it, clear of the west run's garments
+    xm = 3.92                                        # the upright between the two bays
+    _box(ctx, 'ps closet S upright mid', xm, xm + T, 0.0, HT, ZSS, ZBS, lac, c, bevel=0.004)
+    _box(ctx, 'ps closet S upright east', SX1 - T, SX1, 0.0, HT, ZSS, ZBS, lac, c, bevel=0.004)
+    n += 2
+    xr0 = S_FIRST - 0.10                             # the rod's west end, on its bracket
+    for tag, x0, x1, r0 in (('S', SX0, xm, xr0), ('SE', xm + T, SX1 - T, xm + T)):
+        _box(ctx, f'ps closet {tag} top shelf', x0, x1, TOP_SHELF, HT, ZSS, ZBS, oak, c, bevel=0.004)
+        _cyl(ctx, f'ps closet {tag} rod', ((r0 + x1) / 2, ROD_HI, ZRS), ROD_R, x1 - r0, blk, c, axis='X', verts=20)
+        _box(ctx, f'ps closet {tag} led', max(x0, r0) + 0.06, x1 - 0.06, TOP_SHELF - 0.012, TOP_SHELF, ZSS + 0.12, ZSS + 0.16, m['led'], C_LIT)
+        n += 3
+    # the bracket: a flat black hanger from the shelf's underside with a cup round the rod's end
+    _box(ctx, 'ps closet S rod bracket', xr0 - 0.012, xr0 + 0.012, ROD_HI - 0.02, TOP_SHELF, ZRS - 0.045, ZRS + 0.045, blk, c, bevel=0.004)
+    _box(ctx, 'ps closet S rod bracket foot', xr0 - 0.09, xr0 + 0.09, TOP_SHELF - 0.012, TOP_SHELF, ZRS - 0.06, ZRS + 0.06, blk, c)
+    _cyl(ctx, 'ps closet S rod bracket cup', (xr0 + 0.02, ROD_HI, ZRS), ROD_R + 0.014, 0.07, blk, c, axis='X', verts=24)
+    n += 3
+    x0, x1 = S_FIRST, xm                             # long hang: coats
+    n += _hang(ctx, m, 'S', 'x', ZRS, x1 - 0.04, x0 - 0.18, ROD_HI,
+               [('#b9a27c', 'coat'), ('#4f5357', 'coat'), ('#e6dfd1', 'coat'), ('#2f3a4c', 'jacket'), ('#8a8474', 'coat'),
+                ('#c2b294', 'jacket'), ('#6b6864', 'coat'), ('#d8c9b0', 'coat')],
+               rnd, sway, front=1, pitch=(0.21, 0.29))
+    xh = (x0 + x1) / 2
+    for i, (a, b) in enumerate(((x0 + 0.02, xh - 0.04), (xh + 0.04, x1 - 0.10))):
+        _linen_box(ctx, m, f'ps closet S floor box {i}', a, b, 0.0, 0.82, ZSS + 0.05, ZBS - 0.12, 'z-')
+        n += 2
+    for i, (a, b) in enumerate(((SX0 + 0.12, SX0 + 1.10), (SX0 + 1.18, xm - 0.08))):
+        _linen_box(ctx, m, f'ps closet S top box {i}', a, b, HT, HT + 0.58, ZSS + 0.08, ZBS - 0.06, 'z-')
+        n += 2
+    x0, x1 = xm + T, SX1 - T                         # single hang over a low shelf with boxes
+    _box(ctx, 'ps closet SE low shelf', x0, x1, 1.16, 1.22, ZSS, ZBS, oak, c, bevel=0.004)
     n += 1
-    n += _hang(ctx, m, 'NE', 'x', ZR, x1 - 0.04, x0 + 0.04, ROD_HI,
+    n += _hang(ctx, m, 'SE', 'x', ZRS, x1 - 0.04, x0 + 0.04, ROD_HI,
                [('#e6dfd1', 'coat'), ('#b9a27c', 'coat'), ('#f4f2ee', 'shirt'), ('#9aa38d', 'shirt'),
                 ('#d8c9b0', 'jacket'), ('#f1f1ee', 'stripe'), ('#55585c', 'coat'), ('#ece7dd', 'shirt'),
                 ('#2f3a4c', 'coat'), ('#c9b89c', 'jacket')], rnd, sway, front=1, pitch=(0.21, 0.29), clear=1.45)
     xh = (x0 + x1) / 2
     for i, (a, b) in enumerate(((x0 + 0.08, xh - 0.04), (xh + 0.04, x1 - 0.08))):
-        _linen_box(ctx, m, f'ps closet NE floor box {i}', a, b, 0.0, 0.84, ZB + 0.06, ZS - 0.10, 'z+')
+        _linen_box(ctx, m, f'ps closet SE floor box {i}', a, b, 0.0, 0.84, ZSS + 0.10, ZBS - 0.06, 'z-')
         n += 2
     denim = ['#3b4a5e', '#5d6f86', '#2c3442']
     ys = 1.22
     for k, col in enumerate(denim):                  # on the low shelf: folded denim and a lidded fabric basket
         mat = M.fabric(f'denim_{col[1:]}', col, rough=0.9, sheen=0.3, weave_scale=380, bump=0.5)
         hh = rnd.uniform(0.16, 0.2)
-        G.folded_item(ctx, f'ps closet NE folded {k}', x1 - 0.62 + rnd.uniform(-0.02, 0.02), ys, (ZB + ZS) / 2 + 0.06,
+        G.folded_item(ctx, f'ps closet SE folded {k}', x1 - 0.62 + rnd.uniform(-0.02, 0.02), ys, (ZBS + ZSS) / 2 - 0.06,
                       1.0, 0.95, hh, rnd.uniform(-0.03, 0.03), mat, c)
         ys += hh - 0.005
         n += 2
-    G.lathe(ctx, 'ps closet NE basket', [(0.0, 0.0), (0.38, 0.0), (0.44, 0.05), (0.48, 0.62), (0.45, 0.66), (0.42, 0.66),
+    G.lathe(ctx, 'ps closet SE basket', [(0.0, 0.0), (0.38, 0.0), (0.44, 0.05), (0.48, 0.62), (0.45, 0.66), (0.42, 0.66),
                                          (0.42, 0.60), (0.0, 0.60)],
-            (x0 + 0.56, 1.22, (ZB + ZS) / 2 + 0.02), m['linenbox'], c, segs=48, cap_top=False, cap_bottom=False)
+            (x0 + 0.56, 1.22, (ZBS + ZSS) / 2 - 0.02), m['linenbox'], c, segs=48, cap_top=False, cap_bottom=False)
     for i, (a, b) in enumerate(((x0 + 0.08, xh - 0.04), (xh + 0.04, x1 - 0.08))):
-        _linen_box(ctx, m, f'ps closet NE top box {i}', a, b, HT, HT + 0.58, ZB + 0.06, ZS - 0.08, 'z+')
+        _linen_box(ctx, m, f'ps closet SE top box {i}', a, b, HT, HT + 0.58, ZSS + 0.08, ZBS - 0.06, 'z-')
         n += 2
     n += 1
 
@@ -815,15 +822,15 @@ def _world_bbox(ob, dg):
 
 def _checks(ctx, notes):
     """Geometry audit on the built zone: nothing in front of the west windows' glass, the east side of the bedroom
-    clear, nothing in the door openings, nothing inside a wall; and the old camera-clearance report."""
+    clear, nothing in the door openings or in the bath door's swing, nothing inside a wall; and the old
+    camera-clearance report."""
     dg = bpy.context.evaluated_depsgraph_get()
     bbs = {ob.name: _world_bbox(ob, dg) for ob in _zone_meshes(ctx)}
     glass, aisle, doors, walls, cams = [], [], [], [], []
-    d0, d1 = RS.SUITE_CLOSET_DOOR_Z
+    d0, d1 = RS.SUITE_CLOSET_DOOR_Z                      # strike jamb (north), pocket jamb: the leaf shows at d1
     b0, b1 = RS.SUITE_BATH_DOOR_X
     e0, e1 = RS.SUITE_ENTRY_Z
-    leaf = RS.suite_entry_leaf()['aabb']                 # the suite entry's open leaf, along the nook's south wall
-    hx0, hx1, hz0, hz1 = RS.SUITE_HALL_CLOSET_CLEAR
+    bw = RS.SUITE_BATH_LEAF_W + 0.1                      # the bath door's swing: a square on its hinge jamb, in the vestibule
     for name, b in bbs.items():
         x0, x1, y0, y1, z0, z1 = b
         if name.startswith('ps shade'):
@@ -836,24 +843,21 @@ def _checks(ctx, notes):
         # east side of the bedroom: 3 ft clear along the east wall from the vestibule to the slider (below 6.5 ft)
         if 0.1 < y1 and y0 < 6.5 and x1 > EAST - 3.0 and x0 < EAST - 0.12 and z0 < SOUTH_B and z1 > NORTH and name != 'ps rug':
             aisle.append((name, round(x0, 3)))
-        # door openings (below the heads) and the swing of the suite entry's leaf
+        # door openings (below the heads), 1.5 ft of floor inside the closet's door, the swing of the bath door's leaf
         for tag, (ax0, ax1, az0, az1) in (('bedroom opening', (VX0, VX1, SOUTH_B - 0.4, VZ0 + 0.4)),
-                                          ('closet door', (CX1 - 0.1, VX0 + 0.1, d0 + RS.SUITE_CLOSET_LEAF_SHOWN + 0.03, d1 - 0.03)),
-                                          ('bath door', (b0 + RS.SUITE_BATH_LEAF_SHOWN + 0.03, b1 - 0.03, CZ1 - 0.1, CZ1 + 0.5)),
-                                          ('suite entry', (VX1 - 0.1, VX1 + 0.6, e0 + 0.03, e1 - 0.03)),
-                                          ('suite entry leaf swing', (leaf[0] - 0.05, VX1, e0, leaf[5] + 0.05))):
+                                          ('closet door', (CX1 - 1.5, VX0 + 0.1, d0 + 0.03, d1 - RS.SUITE_CLOSET_LEAF_SHOWN - 0.03)),
+                                          ('bath door', (b0 + 0.03, b1 - 0.03, CZ1 - 0.1, CZ1 + 0.5)),
+                                          ('bath door leaf swing', (b0, b0 + bw, CZ1 - bw, CZ1)),
+                                          ('suite entry', (VX1 - 0.6, VX1 + 0.6, e0 + 0.03, e1 - 0.03))):
             if x0 < ax1 and x1 > ax0 and z0 < az1 and z1 > az0 and y0 < 6.5 and y1 > 0.05:
                 doors.append((tag, name))
-        # inside a wall: the faces of the bedroom, the nook, the closet and the hall closet (0.02 ft tolerance)
+        # inside a wall: the faces of the bedroom, the vestibule and the closet (0.02 ft tolerance)
         cz = (z0 + z1) / 2
-        in_hall_closet = x0 > hx0 - 0.02 and x1 < hx1 + 0.02 and z0 > hz0 - 0.02 and z1 < hz1 + 0.02
-        if in_hall_closet:
-            pass
-        elif x0 < WEST - 0.02 or z0 < NORTH - 0.02 or x1 > EAST + 0.02 or z1 > CZ1 + 0.02:
+        if x0 < WEST - 0.02 or z0 < NORTH - 0.02 or x1 > EAST + 0.02 or z1 > CZ1 + 0.02:
             walls.append((name, [round(v, 3) for v in b]))
         elif z0 < CZ0 - 0.02 and z1 > SOUTH_B + 0.02 and x0 < VX0 - 0.02:           # through the bedroom's south wall
             walls.append((name, [round(v, 3) for v in b]))
-        elif cz > CZ0 and x0 < VX0 - 0.02 and x1 > CX1 + 0.02 and not (z0 > d0 and z1 < d1):   # through the closet's east wall
+        elif cz > CZ0 and x0 < VX0 - 0.02 and x1 > CX1 + 0.02:                      # through the closet's east wall
             walls.append((name, [round(v, 3) for v in b]))
         for cid, (cx, cz) in CAMS.items():
             if y0 > 6.5 or y1 < 0.1:
@@ -917,9 +921,8 @@ def fit_out(ctx):
     counts['east_art'] = build_east_art(ctx, m)
     counts['details'] = build_details(ctx, m)
     counts['ceiling_light'] = build_ceiling_light(ctx, m)
-    counts['nook'] = build_nook(ctx, m)
+    counts['vestibule'] = build_vestibule(ctx, m)        # v9 suite (was the entry nook; the hall closet's shelves are gone)
     counts['closet'] = build_closet(ctx, m)
-    counts['hall_closet'] = build_hall_closet(ctx, m)
     bpy.context.view_layer.update()
     _checks(ctx, notes)
     objs = [o for o in ctx.coll(ZONE).all_objects]

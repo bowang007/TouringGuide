@@ -54,17 +54,19 @@ SAME_FT, SAME_RAD = 1e-4, 1e-6
 # Sixth round (the primary suite laid out as on the architect's sheet; a kept layout keeps the views of the rooms
 # as they were before):
 #   P5  at the foot of the bed: the bed on the west wall between the two west windows
-# Ninth round (the suite as the architect's Option B draws it; C0, S1 and A0 had sixth-round views of rooms that
-# are gone). Chosen on test panoramas of the built model:
-#   S0  in the entry nook, looking north: the bedroom through the 3'-2" opening, the bed and the rear sliding door
-#       (the authored view, 10 degrees further left, has the nook's mirror wall in a third of the picture)
-#   C0  the walk-in closet from the corner where its two doors meet: the hanging on the west wall, the drawer and
-#       shelf tower across the corner, the double-hung north wall
-#   S1  just inside the bath's door, looking south down the room: the vanity on its stone wall with a mirror and
-#       the beam at the left, the toilet, the towel, the shower's glass at the right
-#   A0  at the far end of the bath, looking back north: the window over the tub, the tub and its filler, the door
-#       to the closet, the vanity with its basins, an oak mirror and a lamp on the stone wall (the room's best
-#       view, and the one the Design sheet's still shows; every schedule entry that names A0 is in it)
+# Tenth round (the suite planned again on the owner's hand-marked plan; the ninth round's views of S0, C0, S1 and
+# A0 were of rooms that are gone). Chosen on test panoramas of the built model:
+#   S0  in the vestibule, looking north: the bedroom through the 4'-7" opening, the bed and the rear sliding door,
+#       the corner of the closet wall at the left edge (the closet's door is 60 degrees further left, the bath's
+#       door behind the left shoulder, the suite door to the hall at the right hand)
+#   C0  one step inside the walk-in closet's door, looking south-west: the hanging on the south wall at the left,
+#       the double-hung west wall ahead, the edge of the drawer and shelf tower at the right
+#   S1  just inside the bath's door, looking west along the vanity: the stone wall with a mirror and a lamp at the
+#       right, the two basins, the window with the skylight above it ahead, the shower's glass at the left (the
+#       room's best single view: window, skylight, vanity and stone in one picture)
+#   A0  in the middle of the bath, looking north-west: the window at the left, the vanity with its basins, both
+#       oak mirrors, the lamps and the beam on the stone wall. The skylight is overhead (above the frame), the
+#       shower, the tub and the toilet behind
 # Seventh round (the living room: fireplace sealed, sofa on the east wall, television on the west wall). The two
 # new sweeps whose automatic view looked out of the living room, at the dining table and the hall:
 #   L7  between the media console and the coffee table: the sofa on the wall where the fireplace was, its two
@@ -76,7 +78,8 @@ SAME_FT, SAME_RAD = 1e-4, 1e-6
 # (LC, the laundry sweep, has no entry any more: its view is place_sweeps.py LAUNDRY['pitch'].)
 OPENING = {'G0': (105.0, -3.0), 'H2': (40.0, -2.0),
            'P5': (-90.0, -3.0),
-           'S0': (-5.0, -4.0), 'C0': (-70.0, -6.0), 'S1': (170.0, -8.0), 'A0': (-8.0, -8.0),
+           'P2': (-124.0, -3.0),     # P2: toward the bed, not through the open bath door at the toilet (tenth round)
+           'S0': (-8.0, -4.0), 'C0': (-130.0, -6.0), 'S1': (-97.0, -3.0), 'A0': (-38.0, -2.0),
            'A3': (-75.0, -3.0),      # A3: face the taller shower window (sixth round)
            'L7': (85.0, -4.0), 'L8': (0.0, -4.0),
            'D0': (-172.0, -3.0)}     # D0: across the dining table at the refrigerator and microwave (seventh round)
