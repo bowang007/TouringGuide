@@ -67,6 +67,11 @@ SAME_FT, SAME_RAD = 1e-4, 1e-6
 #   A0  in the middle of the bath, looking north-west: the window at the left, the vanity with its basins, both
 #       oak mirrors, the lamps and the beam on the stone wall. The skylight is overhead (above the frame), the
 #       shower, the tub and the toilet behind
+# Eleventh round (the bath's shower, toilet and tub in a row along the south wall). No stop moves:
+#   S1  just inside the bath's door, turned to face the row as the owner described it walking in: the shower with
+#       its glass door on the left, the toilet in the middle, the tub on the right under the window, the skylight
+#       above it (it looked west along the vanity)
+#   A0  keeps its view of the window, the vanity and the stone wall; the row is behind it, one turn away
 # Seventh round (the living room: fireplace sealed, sofa on the east wall, television on the west wall). The two
 # new sweeps whose automatic view looked out of the living room, at the dining table and the hall:
 #   L7  between the media console and the coffee table: the sofa on the wall where the fireplace was, its two
@@ -79,7 +84,7 @@ SAME_FT, SAME_RAD = 1e-4, 1e-6
 OPENING = {'G0': (105.0, -3.0), 'H2': (40.0, -2.0),
            'P5': (-90.0, -3.0),
            'P2': (-124.0, -3.0),     # P2: toward the bed, not through the open bath door at the toilet (tenth round)
-           'S0': (-8.0, -4.0), 'C0': (-130.0, -6.0), 'S1': (-97.0, -3.0), 'A0': (-38.0, -2.0),
+           'S0': (-8.0, -4.0), 'C0': (-130.0, -6.0), 'S1': (-150.0, -8.0), 'A0': (-38.0, -2.0),
            'A3': (-75.0, -3.0),      # A3: face the taller shower window (sixth round)
            'L7': (85.0, -4.0), 'L8': (0.0, -4.0),
            'D0': (-172.0, -3.0)}     # D0: across the dining table at the refrigerator and microwave (seventh round)

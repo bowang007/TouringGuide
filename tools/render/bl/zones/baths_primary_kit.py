@@ -505,13 +505,18 @@ def tp_holder(ctx, f, coll, name, v, y, embed=0.0):
            K.matte_material('primary_paper_core', (0.45, 0.38, 0.30), 0.9), coll)
 
 
-def tp_stand(ctx, coll, name, x, z, floor, y=2.15, west=True):                    # v9 repair
+def tp_stand(ctx, coll, name, x, z, floor, y=2.15, west=True, toward=None):       # v9 repair
     """v9 repair (reviewer's finding L7). Floor-standing paper holder in the house's brushed nickel, for a toilet
     with no side wall in reach (tenth round: the WC stands in the middle of the east wall, and a wall holder
     could only hang beside the tank, behind a seated person). A weighted round base at plan (x, z), a slim post,
-    and an arm at height y pointing west (or east) that carries the roll: the wall holder's own bar and roll."""
+    and an arm at height y pointing west (or east) that carries the roll: the wall holder's own bar and roll.
+    v10 bath: `toward` = (dx, dz), a unit plan direction, points the arm that way instead (the WC on the south wall
+    faces north: (0, -1))."""
     br = M.nickel()
-    f = K.Frame(x, z, -1.0 if west else 1.0, 0.0)          # u = along the arm, out of the post
+    if toward is not None:                                  # v10 bath
+        f = K.Frame(x, z, float(toward[0]), float(toward[1]))
+    else:
+        f = K.Frame(x, z, -1.0 if west else 1.0, 0.0)      # u = along the arm, out of the post
     base = K.fcyl(ctx, f, name + ' stand base', 0.0, 0.0, floor + 0.0225, 0.27, 0.045, 'y', br, coll, verts=64)
     ctx.add_bevel(base, 0.012, 3)
     y0, y1 = floor + 0.04, y + 0.04

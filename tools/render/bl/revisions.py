@@ -731,7 +731,11 @@ def bath_window(ctx):
     nz0, nz1, ny0, ny1, dep = S.BATH_SHOWER_NICHE
     sb = bbox(south)
     out = {'removed': gone, 'opening z': (z0, z1), 'sill, head': (s, h), 'was': was}
-    if sb[4] < nz0 - 0.3 and sb[5] > nz1 + 0.3 and sb[1] - sb[0] > dep + 0.15:
+    if getattr(S, 'BATH_SHOWER_NICHE_WALL', 'west') != 'west':
+        # v10 bath (eleventh round): the shower stands in the south-east corner and its niche is in the south wall
+        # (bl/zones/baths_primary._niche_recess cuts it); this wall's south solid stays whole
+        out['niche'] = 'none in the west wall (the shower niche is in the %s wall)' % S.BATH_SHOWER_NICHE_WALL
+    elif sb[4] < nz0 - 0.3 and sb[5] > nz1 + 0.3 and sb[1] - sb[0] > dep + 0.15:
         nm = 'Primary bathroom west wall — south solid'
         _like(south, f'{nm} (south of the shower niche)', sb[0], sb[1], sb[2], sb[3], nz1, sb[5])
         _like(south, f'{nm} (below the shower niche)', sb[0], sb[1], sb[2], ny0, nz0, nz1)

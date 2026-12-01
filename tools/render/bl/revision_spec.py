@@ -130,27 +130,47 @@ BATH_SHOWER_OLD = (0.225, 5.225, 21.195, 24.21)       # v8 bath: where it was (s
 # shower 5'-0" x 3'-0" in the SOUTH-west corner, its long side on the south wall: x0 (west wall), x1 (centre line of the
 # east glass), z0 (centre line of the north glass), z1 (south wall). Frameless glass on its north side (the door, hinged
 # on the west wall, and a fixed panel) and on its east side (one fixed panel).
-BATH_SHOWER = (0.225, 5.225, 25.362, 28.362)          # v9 bath (ninth round: 0.225, 3.225, 24.362, 28.362)
+# v10 bath (eleventh round, 2026-11-30 afternoon; DESIGN_V10): the owner: "when we enter the primary bath, the left
+# most one is shower, the right most one is bath tub, and in between we have toilet ... put the shower and the bathtub
+# vertically". Standing in the doorway facing the south wall: the shower on the left (EAST), the toilet in the middle,
+# the tub on the right (WEST, by the window); shower and tub lengthwise (north-south). Only these three fixtures and
+# what hangs on them move; the room, the door, the vanity wall, the linen niche, the window and the skylight stay.
+# shower 3'-0" x 5'-0" in the SOUTH-EAST corner, its long side on the east wall: x0 (centre line of the WEST glass),
+# x1 (east wall), z0 (centre line of the north glass), z1 (south wall). Frameless glass on its west side (one fixed
+# panel) and on its north side (a short fixed strip at the corner and the door, hinged on the east wall's tile).
+BATH_SHOWER = (6.725, 9.725, 23.362, 28.362)          # v10 bath (tenth round: 0.225, 5.225, 25.362, 28.362)
+BATH_SHOWER_V9 = (0.225, 5.225, 25.362, 28.362)       # v10 bath: where it stood in the tenth round (x1 = its east glass)
 BATH_SHOWER_V8 = (0.225, 3.225, 24.362, 28.362)       # v9 bath: where it stood in the ninth round
-BATH_SHOWER_DOOR_W = 2.2                              # v9 bath: the glass door's width, from the west wall's tile
-BATH_SHOWER_DRAIN = (2.725, 26.862)                   # v9 bath: centre drain (x, z), the middle of the 5 x 3 ft floor
+BATH_SHOWER_DOOR_W = 2.333                            # v10 bath: the glass door's width, 2'-4", from the east wall's tile (tenth round: 2.2, from the west wall's)
+BATH_SHOWER_DRAIN = (8.225, 25.862)                   # v10 bath: centre drain (x, z), the middle of the 3 x 5 ft floor (tenth round: 2.725, 26.862)
 # recessed niche in the shower's WEST wall (the outer wall, 0.45 thick): z0, z1, y0, y1, depth into the wall from its
 # bath face; centred on the shower's 4 ft, its sill on a tile joint (two 24 in courses above the floor).
 # (BATH_NICHE below is the sixth round's niche in the old north wall; bl/revisions.bath_door, which read it, is gone.)   v8 integrate
-BATH_SHOWER_NICHE = (26.162, 27.562, 4.03, 5.23, 0.25)          # v9 bath: centred on the shower's 3 ft (ninth round: 25.662, 27.062)
+# v10 bath: the niche is in the shower's SOUTH wall now (the wall to Bedroom 4, 0.36 thick), centred on the shower's
+# 3 ft: x0, x1, y0, y1, depth into the wall from its bath face. BATH_SHOWER_NICHE_WALL names the wall; with 'south'
+# bl/revisions.bath_window leaves the west wall whole and bl/zones/baths_primary.py cuts the recess.
+BATH_SHOWER_NICHE = (7.525, 8.925, 4.03, 5.23, 0.25)            # v10 bath (tenth round, west wall: z 26.162..27.562)
+BATH_SHOWER_NICHE_WALL = 'south'                                # v10 bath (tenth round: 'west')
+BATH_SHOWER_NICHE_V9 = (26.162, 27.562, 4.03, 5.23, 0.25)       # v10 bath: the tenth round's niche in the west wall (z0, z1, ...)
 # freestanding tub, a rounded oval 2'-7" x 4'-10" in the north-west corner, long axis north-south, 1 in off the west
 # wall and 1 3/8 in off the north wall, under the window: x0, x1, z0, z1 of its outline at the rim
 # v9 bath: a COMPACT freestanding soaking tub, a rounded oval 4'-0" x 2'-4", in the SOUTH-east corner, long axis
 # east-west, 3 in off the shower's east glass and the east wall, 4 in off the south wall (the ninth round's 2'-7" x
 # 4'-10" tub under the window is not built any more).
-BATH_TUB = (5.475, 9.475, 25.695, 28.028)             # v9 bath (ninth round: 0.302, 2.879, 19.062, 23.895)
+# v10 bath: the FULL-SIZE freestanding tub again (the ninth round's rounded oval, 2'-7" x 4'-10", 23 in to the rim),
+# in the SOUTH-WEST corner, long axis north-south, 1 in off the west wall and the south wall, under the south part of
+# the window (the tenth round's compact 4'-0" x 2'-4" tub in the south-east corner is not built any more).
+BATH_TUB = (0.302, 2.879, 23.445, 28.278)             # v10 bath (tenth round: 5.475, 9.475, 25.695, 28.028)
+BATH_TUB_V9 = (5.475, 9.475, 25.695, 28.028)          # v10 bath: where the tenth round's compact tub stood
 BATH_TUB_V8 = (0.302, 2.879, 19.062, 23.895)          # v9 bath: where the ninth round's tub stood
-BATH_TUB_AXIS = 'x'                                   # v9 bath: its long axis (ninth round: 'z')
-BATH_TUB_RIM_Y = 2.0                                  # v9 bath: 24 in to the rim, a deep soaker (ninth round: 23 in)
-BATH_TUB_BASIN = (6.225, 8.725, 26.142, 27.582)       # v9 bath: the flat bottom's oval (drain at its centre)
+BATH_TUB_AXIS = 'z'                                   # v10 bath: its long axis (tenth round: 'x')
+BATH_TUB_RIM_Y = 23.0 / 12.0                          # v10 bath: 23 in to the rim, the ninth round's tub (tenth round: 24 in)
+BATH_TUB_BASIN = (0.744, 2.436, 24.532, 27.191)       # v10 bath: the flat bottom's oval (drain at its centre), the ninth round's
 # floor-standing filler on the room (north) side of the tub, at mid-length: (x, z) of its column; the spout reaches
 # south over the rim. (Ninth round: east of the tub under the window, 3.11, 21.4785.)
-BATH_TUB_FILLER = (7.475, 25.45)                      # v9 bath
+# v10 bath: on the tub's EAST (room) side, 0.23 ft off the rim, 0.86 ft north of mid-length: north of the toilet's
+# clear floor space, the spout reaching west over the rim.
+BATH_TUB_FILLER = (3.07, 25.0)                        # v10 bath (tenth round: 7.475, 25.45)
 # v9 bath: the bath's door is a hinged door from the vestibule in the north wall, clear opening x 6.925..9.425, hinged
 # on the west jamb and swinging north into the vestibule. The door, its frame and the wall are the suite's revision
 # (their constants govern the door); this is the opening as DESIGN_V9 gives it, around which the bath's stone, tile
@@ -183,8 +203,12 @@ BATH_NICHE = (2.55, 3.95, 4.03, 5.23, 0.25)      # its sill on a tile joint (two
 # space (x0, x1, z0, z1). (Sixth to eighth release: south-west corner, centre line x 1.48, facing north.)
 # v9 bath (tenth round): the toilet stands on the EAST wall between the niche and the tub, tank on the wall, facing
 # west; centre line z 23.80. (Ninth round: south-east corner, z 26.860.)
-BATH_TOILET_Z = 23.80                                 # v9 bath (ninth round: 26.860)
-BATH_TOILET_CLEAR = (5.725, 9.725, 22.30, 25.30)      # v9 bath: its clear floor space, 3 ft wide on the centre line
+# v10 bath (eleventh round): the toilet stands on the SOUTH wall between the tub and the shower, tank on the wall,
+# facing north; centre line x 4.80, midway between the tub's rim (2.879) and the shower's west glass (6.709).
+# BATH_TOILET_Z, the tenth round's centre line on the east wall, is gone (only bl/zones/baths_primary.py read it).
+BATH_TOILET_X = 4.80                                  # v10 bath (tenth round: east wall, centre line z 23.80)
+BATH_TOILET_V9_Z = 23.80                              # v10 bath: where it stood in the tenth round
+BATH_TOILET_CLEAR = (3.30, 6.30, 24.287, 28.362)      # v10 bath: its clear floor space, 3 ft wide on the centre line, to 21 in in front of the bowl
 # v9 bath: double vanity on the NORTH wall from the west wall, 6'-5" x 1'-9" (x0, x1, z0 = the wall's face, z1), basins
 # centred at x. (Ninth round: east wall, x 7.975..9.725, z 18.945..25.362, basins at z 20.355 / 23.776: BATH_BASINS_Z,
 # removed. Sixth to eighth release: south wall, x 3.225..9.725, z 26.62..28.362, basins at x 4.57 / 8.40.)
