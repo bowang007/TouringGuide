@@ -287,13 +287,27 @@ def timber():
     return _make('timber', build, (target, 0.6))
 
 
-def beam():
+def beam(straight=False):
     """Old hewn oak beam: dark, dry and rough. The plank scan is stretched along the beam (one long grain, no board
-    joints in sight), darkened, with checks (long drying cracks) and adze facets as bump."""
+    joints in sight), darkened, with checks (long drying cracks) and adze facets as bump.
+
+    straight=True (v13 repair, the wall beam on the south wall): on vertical faces the coordinate along the beam is
+    the plain world axis the face runs along, not the tangent worked out from the shading normal. The hewn beam's
+    faces wander, so that tangent turns a little along the length, and it is multiplied by the face's distance from
+    the world origin: on the south wall (8.6 m out) the turn cancelled the run of the coordinate over about 3 in and
+    the grain there was drawn as flat streaks with mirrored grain beside it. Same sign and offset as the tangent
+    gives on a face that does not wander. The ceiling beam keeps the old mapping (its look is not to change)."""
     target = hexlin('#5b4633')
 
     def build(g, P):
         a, b, A, B = g.planar()
+        if straight:
+            fr = g.frame()
+            sx = g.mul(g.f('SIGN', fr['ny']), -1.0)                    # the tangent (-ny, nx) snapped to a world axis
+            sy = g.f('SIGN', fr['nx'])
+            along_x = g.gt(g.absf(fr['ny']), g.absf(fr['nx']))         # a vertical face that looks north or south
+            a = g.lerp(g.lerp(g.mul(fr['py'], sy), g.mul(fr['px'], sx), along_x), a, fr['horiz'])
+            A = g.vmix(g.vmix(g.vec(0.0, sy, 0.0), g.vec(sx, 0.0, 0.0), along_x), A, fr['horiz'])
         s = g.sample('weathered_brown_planks', g.add(a, 0.13), g.add(g.mul(b, 0.42), 0.31), A, B, 1.1, stretch=3.2)
         if not s:
             raise RuntimeError('weathered_brown_planks unavailable')
@@ -306,7 +320,7 @@ def beam():
         height = g.add(g.add(g.mul(n, 0.5), g.mul(fac, 0.7)), g.mul(check, -1.0))
         nrm = g.normal(s['pert'], 1.2, height=height, dist=0.004)
         return _out(g, g.bsdf(col, g.rough_from(s, 0.82, 0.3, lo=0.6), 0.0, nrm))
-    return _make('beam', build, (target, 0.85))
+    return _make('beam_straight' if straight else 'beam', build, (target, 0.85))
 
 
 # -------------------------------------------------------------------------------------- metal

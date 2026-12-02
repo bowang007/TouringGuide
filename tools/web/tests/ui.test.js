@@ -180,7 +180,8 @@ test('Dimensions: the laundry closet M13 inside Bedroom 4 and its doors D17 are 
 });
 
 // The walk-in closet (M05) and the vestibule (M14) of the primary suite stand side by side, the closet's
-// pocket door (D18) in the 5 inch wall between them, and the bathroom's hinged door (D08) is in the
+// pocket door (D18) is in the closet's north wall, the bedroom's south wall (owner's thirteenth round; it was
+// in the 5 inch wall between closet and vestibule), and the bathroom's hinged door (D08) is in the
 // vestibule's south wall, drawn open along the closet wall: no tag may lie under a room's name or a door
 // leaf, and each of the four takes its own click. The sizes are the ones of the owner's hand-marked plan
 // (owner's tenth round).
@@ -353,7 +354,7 @@ test('Design: the owner\'s rounds are listed newest first, each under its ordina
   await s.waitFor(() => document.getElementById('designChanges').open, { what: 'the list of changes to open' });
   const shown = await s.page.$$eval('#designChangeList h4', (hs) => hs.map((h) => ({ head: h.textContent.trim(), items: [...h.nextElementSibling.querySelectorAll('li')].map((li) => li.textContent) })));
   assert.equal(shown.length, rounds.length, 'one heading per round');
-  const words = ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth'];
+  const words = ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth', 'Thirteenth'];
   rounds.slice().reverse().forEach((r, i) => {
     assert.equal(shown[i].head, (words[r.round] ? words[r.round] + ' round' : 'Round ' + r.round) + (r.date ? ' · ' + r.date : ''), 'heading of round ' + r.round);
     assert.deepEqual(shown[i].items, r.changes, 'the entries of round ' + r.round);

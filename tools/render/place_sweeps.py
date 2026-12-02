@@ -25,13 +25,16 @@ How the layout is found (all distances in SCENE feet; x west->east, z north->sou
     the model no longer leaves standing room for (< 0.8 ft) goes to the nearest clear cell of its room, with
     a warning, so that an id the measurements and design views name is not lost.
     The walk-in closet's stop C0 is the exception. Since the owner's tenth round (the owner's hand-marked plan,
-    bl/revision_spec.py SUITE_CLOSET_*) the closet has one door, the pocket door from the vestibule at the
-    north end of its east wall, and is no longer a passage. C0 stands one step inside that door: the cell
-    nearest the point 1 ft inside the door wall on the axis of the door's clear passage from which a body
-    walks straight out through the door and, 1.1 ft wide, straight to a stop outside the closet; cells with
-    1.5 ft of clearance first, then --min-clear, then --keep-clear (the closet's open floor is 2.9 ft deep, so
-    the stop has 1.17 ft to the wall behind it). The rule applies whenever C0's place has lost its clearance
-    or its way out, also to a kept layout, and to a kept C0 the closet's wall has moved onto (WALKIN).
+    bl/revision_spec.py SUITE_CLOSET_*) the closet has one door and is no longer a passage; since the
+    thirteenth round that pocket door is in the closet's north wall, the bedroom's south wall, and one walks
+    in from the bedroom (it was at the north end of the east wall, from the vestibule). C0 stands one step
+    inside that door: the cell nearest the point 1 ft inside the door wall on the axis of the door's clear
+    passage from which a body walks straight out through the door and, 1.1 ft wide, straight to a stop
+    outside the closet (the bedroom's P4); cells with 1.5 ft of clearance first, then --min-clear, then
+    --keep-clear (the free floor in front of the door is 3.2 ft wide between the west wall's garments and the
+    drawer tower on the east wall, so the stop has about 1.1 ft to the tower). The rule applies whenever C0's
+    place has lost its clearance or its way out, also to a kept layout (the thirteenth round's tower stands
+    beside the tenth round's stop), and to a kept C0 the closet's wall has moved onto (WALKIN).
     The primary bath has a second stop besides its seed A0, just inside its door (a hinged door from the
     vestibule since the tenth round): on the axis of the door's clear passage, 1.5 ft into the room. It
     carries the id S1, the id of the stop at the bath's door since the sixth round (BATH_DOOR).
@@ -177,27 +180,40 @@ LAUNDRY = {'id': 'LC', 'label': 'Laundry closet', 'names': ('laundry', 'washer',
            'dist': 4.0,
            'pitch': -14.0}
 # walk-in closet of the owner's tenth round (the owner's hand-marked plan sizes/newOptionB.jpg; bl/revision_spec.py
-# SUITE_CLOSET_*): 6'-1" x 5'-0", hung on its west and south walls, with ONE door: the sliding pocket door at the
-# north end of its east wall, from the vestibule. It is no longer a passage (the ninth round's closet was the way
-# into the bath and its stop stood where two door passages crossed). Its one stop C0 stands in the open floor in
-# front of the door, one step inside it: the cell nearest the point WALKIN['dist'] inside the door wall on the axis
-# of the door's clear passage from which a body walks straight out to the point WALKIN['beyond'] outside the door
-# and, a body WALKIN['body'] wide, straight to a stop outside the closet (the vestibule's). Cells with 1.5 ft of
-# clearance come first, then --min-clear, then --keep-clear: the closet's open floor is 2.9 ft deep between the
-# north wall and the garments on the south wall, so no cell has 1.5 ft, and from the middle of that floor
-# (1.4 ft) the open leaf's nose is in every line to a place in the vestibule that also has a way to the hall;
-# the row nearer the north wall (1.17 ft to it, the wall behind the camera) has that line. The clear passage is the
-# opening less the 0.30 ft of leaf that shows (on the pocket's side) and the strike liner.
-_CLOSET_Z = (RS.SUITE_CLOSET_DOOR_Z[0] + RS.SUITE_CLOSET_DOOR_LINER, RS.SUITE_CLOSET_DOOR_Z[1] - RS.SUITE_CLOSET_LEAF_SHOWN) \
-    if RS.SUITE_CLOSET_DOOR_POCKET == 'south' else \
-    (RS.SUITE_CLOSET_DOOR_Z[0] + RS.SUITE_CLOSET_LEAF_SHOWN, RS.SUITE_CLOSET_DOOR_Z[1] - RS.SUITE_CLOSET_DOOR_LINER)
+# SUITE_CLOSET_*): 6'-1" x 5'-0", hung on its west and south walls, with ONE door. Since the thirteenth round
+# ("make the walkin closet door facing the bedroom") that sliding pocket door is in the closet's NORTH wall, the
+# bedroom's south wall, and one walks in from the bedroom; the drawer tower and a shelf bay stand on the east wall
+# (the tenth round had the door at the north end of the east wall, from the vestibule, and the tower on the north
+# wall). The closet is no passage. Its one stop C0 stands in the free floor in front of the door, one step inside
+# it: the cell nearest the point WALKIN['dist'] inside the door wall on the axis of the door's clear passage from
+# which a body walks straight out to the point WALKIN['beyond'] outside the door and, a body WALKIN['body'] wide,
+# straight to a stop outside the closet (the bedroom's P4 at the bed's south side). Cells with 1.5 ft of clearance
+# come first, then --min-clear, then --keep-clear: the free floor is 3.2 ft wide between the west wall's garments
+# and the tower, so the cells that have 1.5 ft stand west of the passage's axis, where the open leaf's nose is in
+# the line of a body to P4; the cell on the axis (about 1.1 ft to the tower's drawer fronts) has that line. The
+# clear passage is the opening less the 0.30 ft of leaf that shows (on the pocket's side) and the strike liner.
+# RS.SUITE_CLOSET_DOOR_SPAN is the opening ALONG the door's wall (low jamb, high jamb), RS.SUITE_CLOSET_DOOR_AXIS
+# the axis it runs along; RS.SUITE_CLOSET_DOOR_Z is NOT the opening any more (the wall's two faces).
+_CLOSET_PASS = (RS.SUITE_CLOSET_DOOR_SPAN[0] + RS.SUITE_CLOSET_LEAF_SHOWN, RS.SUITE_CLOSET_DOOR_SPAN[1] - RS.SUITE_CLOSET_DOOR_LINER) \
+    if RS.SUITE_CLOSET_DOOR_POCKET in ('west', 'north') else \
+    (RS.SUITE_CLOSET_DOOR_SPAN[0] + RS.SUITE_CLOSET_DOOR_LINER, RS.SUITE_CLOSET_DOOR_SPAN[1] - RS.SUITE_CLOSET_LEAF_SHOWN)
+# the door wall: its closet face, its other face, the side of it the closet lies on (+1: larger x / z), the room beyond
+_CLOSET_WALL = {'north': (RS.SUITE_NORTH_WALL_Z[1], RS.SUITE_NORTH_WALL_Z[0], 1.0, 'bedroom'),
+                'east': (RS.SUITE_CLOSET_WALL_X[0], RS.SUITE_CLOSET_WALL_X[1], -1.0, 'vestibule')}[RS.SUITE_CLOSET_DOOR_WALL]
+if RS.SUITE_CLOSET_DOOR_AXIS != {'north': 'x', 'east': 'z'}[RS.SUITE_CLOSET_DOOR_WALL]:
+    raise SystemExit('bl/revision_spec.py: SUITE_CLOSET_DOOR_AXIS %r does not go with SUITE_CLOSET_DOOR_WALL %r'
+                     % (RS.SUITE_CLOSET_DOOR_AXIS, RS.SUITE_CLOSET_DOOR_WALL))
 WALKIN = {'id': 'C0',
           'clear': RS.SUITE_CLOSET_CLEAR,           # x0, x1, z0, z1 inside the closet
-          # the pocket door from the vestibule: clear passage along z (strike liner .. leaf nose), the x of the
-          # wall's closet face and of its vestibule face; the leaf slides RS.SUITE_CLOSET_DOOR_POCKET
-          'pass_z': _CLOSET_Z,
-          'closet_x': RS.SUITE_CLOSET_WALL_X[0],
-          'nook_x': RS.SUITE_CLOSET_WALL_X[1],
+          # the pocket door from the bedroom: the axis its opening runs along, the clear passage along it (leaf
+          # nose .. strike liner), the door wall's closet face and its other face (z for the north wall), the side
+          # the closet lies on and the room beyond the door; the leaf slides RS.SUITE_CLOSET_DOOR_POCKET
+          'axis': RS.SUITE_CLOSET_DOOR_AXIS,
+          'pass': _CLOSET_PASS,
+          'face_in': _CLOSET_WALL[0],
+          'face_out': _CLOSET_WALL[1],
+          'into': _CLOSET_WALL[2],
+          'beyond_room': _CLOSET_WALL[3],
           'dist': 1.0,                              # ft into the closet from the door wall's closet face
           'beyond': 1.0,                            # a body must walk straight to the point this far outside the door
           'body': (-0.55, 0.0, 0.55)}               # ... and, 1.1 ft wide (the tool's links: 0.9), to a stop outside
@@ -734,11 +750,18 @@ def near_cell(L, target, ok, reach=1.0):
     return None
 
 
+def walkin_point(inside):
+    """The point on the axis of the closet door's clear passage that lies `inside` ft inside the closet from the
+    door wall's closet face (inside > 0), or -inside ft outside the wall's other face (inside < 0). (x, z)."""
+    mid = (WALKIN['pass'][0] + WALKIN['pass'][1]) / 2
+    across = (WALKIN['face_in'] if inside >= 0 else WALKIN['face_out']) + WALKIN['into'] * inside
+    return (mid, across) if WALKIN['axis'] == 'x' else (across, mid)
+
+
 def walkin_ways():
     """The point a body must reach in a straight walk from the walk-in closet's stop: WALKIN['beyond'] outside the
     closet's one door, on the axis of the door's clear passage. {name of the room beyond: (x, z)}."""
-    zc = (WALKIN['pass_z'][0] + WALKIN['pass_z'][1]) / 2
-    return {'vestibule': (WALKIN['nook_x'] + WALKIN['beyond'], zc)}
+    return {WALKIN['beyond_room']: walkin_point(-WALKIN['beyond'])}
 
 
 def walkin_in(x, z, grow=0.0):
@@ -771,8 +794,7 @@ def place_walkin(L, x, z, c):
     g, a = L.g, L.a
     if not (walkin_in(x, z) or (c < a.relaxed_clear and walkin_in(x, z, a.nudge))):
         return None                               # the stop is not in the closet: an older plan
-    zc = (WALKIN['pass_z'][0] + WALKIN['pass_z'][1]) / 2
-    target = (WALKIN['closet_x'] - WALKIN['dist'], zc)
+    target = walkin_point(WALKIN['dist'])
     outside = [s for s in L.sw if not s['outdoor'] and not walkin_in(s['x'], s['z'])
                and math.hypot(s['x'] - target[0], s['z'] - target[1]) <= a.link_max]
 
