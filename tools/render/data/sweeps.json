@@ -1,6 +1,6 @@
 {
  "eye": 5.0853,
- "generated_from": "house_v10.blend",
+ "generated_from": "house_v12.blend",
  "units": {
   "length": "ft",
   "angle": "deg",
@@ -12,7 +12,7 @@
   "min_sep": 4.0,
   "nudge": 1.5,
   "garage_max": 4,
-  "max_sweeps": 52,
+  "max_sweeps": 50,
   "link_max": 11.0,
   "visible_max": 40.0,
   "door_radius": 3.0,
@@ -164,14 +164,14 @@
    1.17,
    1.87
   ],
-  "reachable_sqft": 817.1
+  "reachable_sqft": 817.7
  },
  "notes": [
   "laundry closet: sweep LC at (19.45, 30.14), 4.00 ft in front of the door wall, clearance 2.39 ft",
-  "kept layout sweeps.json (house_v10.blend): 52 sweeps unchanged; moved -; new -; removed -"
+  "kept layout sweeps.json (house_v12_bath.blend): 52 sweeps unchanged; moved -; new -; removed -"
  ],
  "keep": {
-  "from": "sweeps.json (house_v10.blend)",
+  "from": "sweeps.json (house_v12_bath.blend)",
   "unchanged": [
    "E0",
    "H1",
@@ -799,7 +799,7 @@
    ],
    "outdoor": false,
    "origin": "seed",
-   "clearance": 2.12
+   "clearance": 1.88
   },
   {
    "id": "T2",
@@ -1851,7 +1851,7 @@
    ],
    "outdoor": false,
    "origin": "door",
-   "clearance": 1.6
+   "clearance": 1.38
   },
   {
    "id": "X0",

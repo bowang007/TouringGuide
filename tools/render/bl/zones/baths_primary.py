@@ -1,5 +1,34 @@
 """Primary ensuite (tour stop A0) of zone `baths`; see baths.py for the shared helpers.
 
+Twelfth round (2026-12-01, "v12 bath"; DESIGN_V12), the owner: "when we enter the primary bath, the double sink is
+vertically there ... right next to the wall shared with the shared bathroom. On the right hand side, there is the
+toilet ... next to the wall shared with the walkin closet. The shower and the bathtub are next to the wall with the
+window." The SAME pieces, re-arranged inside the same room (numbers: bl/revision_spec.py, the constants marked
+"v12 bath"); the room, its door, the linen niche, the window, the skylight and the ceiling beam stay:
+  * east wall (the wall shared with the shared bathroom), south of the linen niche - the stacked STONE, full height,
+    from a white stop at the niche's south jamb (z 20.835) to the south wall, with the timber beam across it; the
+    floating oak double VANITY (6'-5" x 1'-9", x 7.975..9.725, z 21.945..28.362) from the south wall, its free north
+    end 3'-0" from the door's wall; deck taps, the two oak-framed mirrors and an enamel lamp over each basin; its
+    mat in front of it.
+  * north wall (the closet wall), west of the door - plain white with the tile base; the TOILET, tank on the wall,
+    facing south, centre line x 4.80, the shelf with its still life over it, the paper stand on its west side (away
+    from the door); the towel bar over the tub's north end; the light switch beside the door's frame.
+  * west wall (the window wall) - the full-size freestanding oval TUB, 2'-7" x 4'-10", long axis north-south, under
+    the window and the skylight (x 0.302..2.879, z 19.737..24.570), its floor-standing filler on its east side.
+  * south-west corner - the SHOWER, 4'-0" x 3'-0", its long side on the south wall (x 0.225..4.225,
+    z 25.362..28.362): white tile on the west and south walls, frameless low-iron glass on the north side (one fixed
+    panel) and on the east side (a short fixed strip at the glass corner and the 2'-4" door, hinged on the south
+    wall's tile, opening out east into the floor before the south basin), the exposed nickel set on the south wall
+    over the centre drain, the tiled niche in the west wall (bl/revisions.bath_window cuts the recess), the white
+    mosaic floor behind flush stone thresholds. Two robe hooks on the south wall beyond the open door, a mat before
+    the door.
+  * four cans (the south-west one inside the shower now) and the fan grille between the toilet and the shower.
+  * where the eleventh round's row stood on the south wall (shower, toilet, tub, the niche in the south wall) and
+    its vanity wall on the north: the room's stone floor, the painted walls, the white tile base; the south wall is
+    whole again.
+
+HISTORY (the layouts below are not built any more; their materials and fixture types are).
+
 Eleventh round (2026-11-30 afternoon, "v10 bath"), the owner: "when we enter the primary bath, the left most one is
 shower, the right most one is bath tub, and in between we have toilet ... put the shower and the bathtub vertically"
 (left as one walks in = east). ONLY the shower, the toilet and the tub and what hangs on them are re-laid, in a row on
@@ -94,19 +123,22 @@ BASE_Y = 0.5                                   # top of the white tile base on t
 XW, XE, ZN, ZS = X0 + T, X1 - T, Z0 + T, Z1 - T      # faces of the tile on the west / south wall and of the tile base
 #                                                (T thick: it covers the shell's 0.05 ft painted skirting); the painted
 #                                                walls' own faces are X0, X1, Z0, Z1
-ZSP = Z0 + 0.06                                # the stone wall's mesh plane (mortar bed) on the NORTH wall, in front of
-#                                                the shell skirting
-GX, GZ = S.BATH_SHOWER[0], S.BATH_SHOWER[2]    # v10 bath: centre lines of the shower's WEST and north glass (6.725, 23.362)
-TILE_W = GX - 0.05                             # v10 bath: the shower tile runs this far west on the south wall (under the
-#                                                wall channel of the west glass)
-TILE_N = GZ - 0.12                             # ... and this far north on the EAST wall (under the door's hinge plates)
+XSP = X1 - 0.06                                # v12 bath: the stone wall's mesh plane (mortar bed) on the EAST wall, in
+#                                                front of the shell skirting (ninth round: the same; tenth / eleventh:
+#                                                ZSP on the north wall)
+GX, GZ = S.BATH_SHOWER[1], S.BATH_SHOWER[2]    # v12 bath: centre lines of the shower's EAST and north glass (4.225, 25.362)
+TILE_E = GX + 0.12                             # v12 bath: the shower tile runs this far east on the south wall (under the
+#                                                door's hinge plates)
+TILE_N = GZ - 0.05                             # ... and this far north on the WEST wall (under the wall channel of the
+#                                                north glass)
 TRIM = 0.012                                   # width of the white edge profile that ends the tile there
 # the room's door (the suite's): the hinged door from the vestibule in the north wall. Its clear opening as DESIGN_V9
 # gives it; build_room() reads the outer edges of its jamb liners off the built model (_door_frame)
 D0, D1 = S.BATH_FIT_DOOR_X
 DF = list(S.BATH_FIT_DOOR_FRAME)               # outer edges of the door's jamb liners (west, east)
-STOP_W, STOP_D = 0.06, 0.17                    # the white stop that ends the stone beside the door's frame: width, depth
-#                                                off the wall (the proudest stones stand 0.153 off it)
+STOP_W, STOP_D = 0.06, 0.17                    # the white stop that ends the stone at the linen niche's south jamb
+#                                                (v12 bath; until then beside the door's frame): width, depth off the
+#                                                wall (the proudest stones stand 0.153 off it)
 # the open linen niche in the east wall (bl/revisions._bath_linen_niche prepares the walls, the head and the floor)
 NX0, NX1, NZ0, NZ1 = S.BATH_LINEN_NICHE
 NHEAD = S.BATH_LINEN_NICHE_HEAD
@@ -116,20 +148,22 @@ GY0, GY1 = THR + 0.02, 6.6                     # shower glass: bottom, top
 BEAM_Y = (6.72, 7.32)                          # the wall beam
 BEAM_D = 0.52                                  # ... its depth
 BEAM_BACK = 0.03                               # ... and how far its back stands behind the stone's mesh plane (let into
-#                                                the mortar bed; 0.01 until the ninth round: the lamps stand 1.015 ft
-#                                                clear of the skylight's well with 0.03)
+#                                                the mortar bed)
 # v8 repair: the ceiling beam is NOT turned with the stone. It stays on the line it has had since the sixth round
 # (north-south, x 5.631..6.131) and runs from the north wall to the south wall.
 BEAM_X = 5.881                                 # the ceiling beam's centre line (as in the live build)
 # v8 repair: the four cans carry a stronger, wider lamp than the other baths' (26 W, 160 degrees) since the ninth
-# round, when the room had no skylight. Left as it is in the tenth round (lights are re-placed, not changed).
+# round, when the room had no skylight. Left as it is (lights are re-placed, not changed).
 CAN_WATTS, CAN_BEAM = 26.0, 100.0              # lighting.can: spot size = 1.6 x beam (160 degrees)
-# v10 bath: two robe hooks on the east wall between the linen niche and the shower door (z, height), and the mat
-# before the shower door (width along the door, depth)
-# v10 repair (R1): the hook nearer the shower stood 0.77 ft from the door's hinge line and stopped the leaf at 81
-# degrees; the pair now hangs at z 21.35 / 21.95 (the north one 0.5 ft past the linen niche), the leaf opens 85
-HOOKS_Z, HOOKS_Y = (21.35, 21.95), 5.6
-MAT_W, MAT_D = 2.0, 1.35
+# v12 bath: the two robe hooks hang on the south wall east of the shower door's hinge, beyond the open leaf (its free
+# edge reaches x 6.56 when it stands along the wall): x of each, height. The mat before the shower door: width along
+# the door, depth, and its edge's distance from the glass line.
+HOOKS_X, HOOKS_Y = (6.80, 7.40), 5.6
+MAT_W, MAT_D, MAT_OFF = 2.0, 1.35, 0.13
+# v12 bath: the towel bar hangs on the north wall over the tub's north end, centred on the tub (the tub stands under
+# the window now, where the bar hung): half length, height. The switch: north wall, this far west of the door's frame.
+BAR_HALF, BAR_Y = 0.825, 3.3
+SWITCH_OFF = 0.35
 
 
 def _wall(obs):
@@ -187,153 +221,126 @@ def _floor(ctx):
                 ob.data.materials.append(stone)
             n += 1
     e = 0.06                                   # half width of the threshold strips under the glass
-    # v10 bath: the shower is in the south-east corner (the mosaic runs under the tile of the east and south walls)
-    K.box(ctx, 'A0 shower floor', GX + e, X1, FL, FL + 0.012, GZ + e, Z1, M.shower_mosaic(), C)
-    K.box(ctx, 'A0 shower threshold N', GX - e, XE, FL, THR, GZ - e, GZ + e, M.sill(), C, bevel=0.006)
-    K.box(ctx, 'A0 shower threshold W', GX - e, GX + e, FL, THR, GZ + e, ZS, M.sill(), C, bevel=0.006)
+    # v12 bath: the shower is in the south-west corner (the mosaic runs under the tile of the west and south walls)
+    K.box(ctx, 'A0 shower floor', X0, GX - e, FL, FL + 0.012, GZ + e, Z1, M.shower_mosaic(), C)
+    K.box(ctx, 'A0 shower threshold N', XW, GX + e, FL, THR, GZ - e, GZ + e, M.sill(), C, bevel=0.006)
+    K.box(ctx, 'A0 shower threshold E', GX - e, GX + e, FL, THR, GZ + e, ZS, M.sill(), C, bevel=0.006)
     dx, dz = S.BATH_SHOWER_DRAIN
     Q.point_drain(ctx, C, 'A0 shower drain', dx, dz, FL + 0.012)
     return n
 
 
 # ------------------------------------------------------------------------------------ walls
-def _niche_recess():
-    """v10 bath. The shower niche (revision_spec.BATH_SHOWER_NICHE) is a real recess in the bath face of the SOUTH
-    wall (shell piece `Old front wall below ensuite`, 0.36 ft thick, the wall to Bedroom 4), inside the shower in
-    the south-east corner. The piece is split round it as bl/revisions.bath_window split the west wall until the
-    tenth round: west of the niche (the piece that keeps the name), east of it, below, above, and a 0.11 ft back
-    toward Bedroom 4 (copies: same paint, same `scene_index`). Bedroom 4's face of the wall stays one plane."""
-    from ..revisions import COLL_SHELL, _like, bbox, find, move_face
-    nx0, nx1, ny0, ny1, dep = S.BATH_SHOWER_NICHE
-    nm = 'Old front wall below ensuite'
-    obs = [o for o in find(rf'^\d+ {nm}$', COLL_SHELL) if o.type == 'MESH' and len(o.data.vertices) == 8]
-    if len(obs) != 1:
-        return f'FAILED: {len(obs)} shell pieces "{nm}", expected 1'
-    wall = obs[0]
-    b = bbox(wall)
-    if not (b[0] < nx0 - 0.3 and b[1] > nx1 + 0.3 and abs(b[4] - Z1) < 0.01 and b[5] - b[4] > dep + 0.1
-            and b[2] < ny0 - 0.3 and b[3] > ny1 + 0.3):
-        return f'FAILED: the south wall does not take the niche: {[round(float(v), 3) for v in b]}'
-    _like(wall, f'{nm} (east of the shower niche)', nx1, b[1], b[2], b[3], b[4], b[5])
-    _like(wall, f'{nm} (below the shower niche)', nx0, nx1, b[2], ny0, b[4], b[5])
-    _like(wall, f'{nm} (above the shower niche)', nx0, nx1, ny1, b[3], b[4], b[5])
-    _like(wall, f'{nm} (behind the shower niche)', nx0, nx1, ny0, ny1, b[4] + dep, b[5])
-    move_face(wall, 'x', b[1], nx0)
-    bpy.context.view_layer.update()
-    return [nx0, nx1, ny0, ny1, round(float(b[4] + dep), 3)]
-
-
 def _walls(ctx):
-    """Shower: white tile, full height, on its east and south walls. North wall: the stacked stone, from the west
-    wall to the stop at the door's frame. Every other wall is the shell's painted wall as it stands (the house's
-    wall white, floor to ceiling): this room adds nothing to it but a low white tile base, which runs on round the
-    linen niche. The ceiling is the shell's white ceiling."""
-    nx0, nx1, ny0, ny1, dep = S.BATH_SHOWER_NICHE
-    # the tile base's material is the tenth round's, joints where they were (a vertical joint at z 26.862 on the west
-    # wall: the centre line of that round's niche)
-    vz0, vz1 = S.BATH_SHOWER_NICHE_V9[:2]
-    tile = M.shower_tile(a0_ft=-(vz0 + vz1) / 2, floor_ft=FL)
-    tile_s = M.shower_tile(a0_ft=-2.725, floor_ft=FL, name='shower_tile_south')   # south wall, as in the tenth round: its
-    #                                    joints fall at x 2.725 and 6.725, so the shower's 3 ft is ONE tile wide, the
-    #                                    joint standing behind the west glass's wall channel
-    tile_e = M.shower_tile(a0_ft=(GZ + Z1) / 2, floor_ft=FL, name='shower_tile_east')     # v10 bath. East wall: one joint,
-    #                                    on the centre line of the shower's length (the set's riser, the drain)
-    # --- shower (v10 bath): white tile, full height, on the south wall (with the niche) and the east wall. On each
-    # wall the tile runs a little past the glass line and ends on a white edge profile: on the south wall behind the
-    # west glass's wall channel, on the east wall under the door's hinge plates
-    _skin(ctx, 'A0 tile shower south', 'z', ZS, Z1, TILE_W, X1, FL, CEIL, tile_s, C, holes=[(nx0, nx1, ny0, ny1)])
-    _skin(ctx, 'A0 tile shower east', 'x', XE, X1, TILE_N, ZS, FL, CEIL, tile_e, C)
-    _box(ctx, 'A0 tile shower edge trim', TILE_W - TRIM, TILE_W, FL, CEIL, ZS - 0.004, Z1, 'paint_trim', C)
-    _box(ctx, 'A0 tile shower edge trim E', XE - 0.004, X1, FL, CEIL, TILE_N - TRIM, TILE_N, 'paint_trim', C)
+    """Shower: white tile, full height, on its west and south walls. East wall: the stacked stone, from the stop at
+    the linen niche's south jamb to the south wall. Every other wall is the shell's painted wall as it stands (the
+    house's wall white, floor to ceiling): this room adds nothing to it but a low white tile base, which runs on
+    round the linen niche. The ceiling is the shell's white ceiling. Returns the stone's north end (z)."""
+    if S.BATH_SHOWER_NICHE_WALL != 'west':
+        raise RuntimeError('v12 bath: the shower niche is built in the west wall (BATH_SHOWER_NICHE_WALL)')
+    nz0, nz1, ny0, ny1, dep = S.BATH_SHOWER_NICHE
+    tile = M.shower_tile(a0_ft=-(nz0 + nz1) / 2, floor_ft=FL)     # west wall: a vertical joint on the niche's centre line
+    #                                    (z 26.862, where it has been since the tenth round)
+    tile_s = M.shower_tile(a0_ft=-GX, floor_ft=FL, name='shower_tile_south')   # v12 bath. South wall: its joints fall on
+    #                                    the east glass line (x 4.225, behind the door's hinge edge) and in the west
+    #                                    corner, so the shower's 4 ft is ONE tile wide
+    # --- shower (v12 bath): white tile, full height, on the south wall and the west wall (with the niche). On each
+    # wall the tile runs a little past the glass line and ends on a white edge profile: on the south wall under the
+    # door's hinge plates, on the west wall under the north glass's wall channel
+    _skin(ctx, 'A0 tile shower south', 'z', ZS, Z1, X0, TILE_E, FL, CEIL, tile_s, C)
+    _skin(ctx, 'A0 tile shower west', 'x', X0, XW, TILE_N, ZS, FL, CEIL, tile, C, holes=[(nz0, nz1, ny0, ny1)])
+    _box(ctx, 'A0 tile shower edge trim', TILE_E, TILE_E + TRIM, FL, CEIL, ZS - 0.004, Z1, 'paint_trim', C)
+    _box(ctx, 'A0 tile shower edge trim W', X0, XW + 0.004, FL, CEIL, TILE_N - TRIM, TILE_N, 'paint_trim', C)
     # niche lining: tiled back, sides and head, a stone sill a little proud of the wall
-    zb = Z1 + dep                              # the recess's back (shell)
+    xb = X0 - dep                              # the recess's back (shell)
     lt = 0.02
-    _box(ctx, 'A0 tile niche back', nx0, nx1, ny0, ny1, zb - lt, zb, tile_s, C)
-    _box(ctx, 'A0 tile niche side W', nx0, nx0 + lt, ny0 + 0.035, ny1 - lt, ZS, zb - lt, tile_s, C)
-    _box(ctx, 'A0 tile niche side E', nx1 - lt, nx1, ny0 + 0.035, ny1 - lt, ZS, zb - lt, tile_s, C)
-    _box(ctx, 'A0 tile niche head', nx0, nx1, ny1 - lt, ny1, ZS, zb - lt, tile_s, C)
-    _box(ctx, 'A0 tile niche sill', nx0, nx1, ny0, ny0 + 0.035, ZS - 0.012, zb - lt, M.sill(), C, bevel=0.004)
+    _box(ctx, 'A0 tile niche back', xb, xb + lt, ny0, ny1, nz0, nz1, tile, C)
+    _box(ctx, 'A0 tile niche side N', xb + lt, XW, ny0 + 0.035, ny1 - lt, nz0, nz0 + lt, tile, C)
+    _box(ctx, 'A0 tile niche side S', xb + lt, XW, ny0 + 0.035, ny1 - lt, nz1 - lt, nz1, tile, C)
+    _box(ctx, 'A0 tile niche head', xb + lt, XW, ny1 - lt, ny1, nz0, nz1, tile, C)
+    _box(ctx, 'A0 tile niche sill', xb + lt, XW + 0.012, ny0, ny0 + 0.035, nz0, nz1, M.sill(), C, bevel=0.004)
     # --- the painted walls' base: the shower's white tile, BASE_Y high and as thick as the tile (flush with it; it
-    # covers the shell's painted skirting). v10 bath: West wall: from the stone to the south wall (under the window,
-    # behind the tub). South wall: from the west wall to the shower's edge trim (behind the tub and the toilet).
-    # East wall: from the niche's corner to the shower's edge trim. North wall: from the door's frame east, on into
-    # the niche; then the niche's back and its south side, which meets the east wall's run on the outside corner.
-    _skin(ctx, 'A0 tile base west', 'x', X0, XW, ZSP, ZS, FL, BASE_Y, tile, C)
-    _skin(ctx, 'A0 tile base south', 'z', ZS, Z1, X0, TILE_W - TRIM, FL, BASE_Y, tile_s, C)
-    _skin(ctx, 'A0 tile base east', 'x', XE, X1, NZ1 - T, TILE_N - TRIM, FL, BASE_Y, tile, C)
+    # covers the shell's painted skirting). v12 bath: West wall: from the north corner to the shower's edge trim
+    # (behind the tub, under the window). South wall: from the shower's edge trim to the stone (under the hooks and
+    # the vanity's end). North wall: from the west corner to the door's frame (behind the toilet; `north west`), and
+    # from the frame east, on into the linen niche; then the niche's back and its south side, which runs out to the
+    # face of the stone's stop. The stone wall has no base.
+    _skin(ctx, 'A0 tile base west', 'x', X0, XW, ZN, TILE_N - TRIM, FL, BASE_Y, tile, C)
+    _skin(ctx, 'A0 tile base south', 'z', ZS, Z1, TILE_E + TRIM, XSP, FL, BASE_Y, tile_s, C)
+    _skin(ctx, 'A0 tile base north west', 'z', Z0, ZN, X0, DF[0], FL, BASE_Y, tile, C)
     _skin(ctx, 'A0 tile base north', 'z', Z0, ZN, DF[1], NX1, FL, BASE_Y, tile, C)
     _skin(ctx, 'A0 tile base niche back', 'x', NX1 - T, NX1, ZN, NZ1 - T, FL, BASE_Y, tile, C)
-    _skin(ctx, 'A0 tile base niche south', 'z', NZ1 - T, NZ1, X1, NX1, FL, BASE_Y, tile, C)
-    # --- north wall: stacked stone, full height, from the west wall to the stop beside the door's frame: a dense
-    # grid (~1cm) the material displaces in world space; its west end stands a hair inside the painted west wall,
-    # its east end a hair inside the stop
-    sx0, sx1 = X0 - 0.01, DF[0] - STOP_W
-    nx = int(round((sx1 + 0.01 - sx0) / 0.034))
+    _skin(ctx, 'A0 tile base niche south', 'z', NZ1 - T, NZ1, X1 - STOP_D, NX1, FL, BASE_Y, tile, C)
+    # --- east wall (v12 bath): stacked stone, full height, from the stop at the niche's south jamb to the south
+    # wall: a dense grid (~1cm) the material displaces in world space; its north end stands a hair inside the stop,
+    # its south end a hair inside the painted south wall
+    sz0, sz1 = NZ1 + STOP_W, Z1 + 0.01
+    nz = int(round((sz1 - sz0 + 0.01) / 0.034))
     ny = int(round((CEIL - FL) / 0.034))
-    _wall(Q.grid_wall_z(ctx, 'A0 tile north stone', ZSP, sx0, sx1 + 0.01, FL, CEIL, nx, ny, M.stone(), C, facing=1))
-    # the stop: a painted return, floor to ceiling, that closes the stone's end against the door's frame (deeper
-    # than the proudest stone, so no stone edge and no mortar bed shows from the door)
-    _box(ctx, 'A0 stone end stop', sx1, DF[0], FL, CEIL, Z0, Z0 + STOP_D, 'paint_trim', C)
-    return sx1
+    _wall(Q.grid_wall_x(ctx, 'A0 tile east stone', XSP, sz0 - 0.01, sz1, FL, CEIL, nz, ny, M.stone(), C, facing=-1))
+    # the stop: a painted return, floor to ceiling, on the niche's south jamb line, that closes the stone's end
+    # (deeper than the proudest stone, so no stone edge and no mortar bed shows from the door)
+    _box(ctx, 'A0 stone end stop', X1 - STOP_D, X1, FL, CEIL, NZ1, sz0, 'paint_trim', C)
+    return sz0
 
 
 # ------------------------------------------------------------------------------------ shower
 def _shower(ctx):
     ni = M.nickel()
     t = 0.0155                                 # half the glass thickness
-    # v10 bath. North side, facing the room's door: a short fixed strip from the corner, then the door (2'-4"), hinged
-    # on the east wall's tile and opening outward (north), where it comes to stand along the east wall
-    xd1 = XE - 0.05
-    xd0 = xd1 - S.BATH_SHOWER_DOOR_W
-    Q.glass_panel(ctx, C, 'A0 shower glass door', (xd0, GZ), (xd1, GZ), GY0 + 0.02, GY1)
-    Q.glass_panel(ctx, C, 'A0 shower glass north', (GX + t + 0.004, GZ), (xd0 - 0.02, GZ), GY0, GY1)
-    Q.u_channel(ctx, C, 'A0 shower channel north', (GX + 0.04, GZ), (xd0 - 0.01, GZ), THR)
-    # west side: one fixed panel (5'-0") from the corner to a channel on the south wall's tile
-    Q.glass_panel(ctx, C, 'A0 shower glass west', (GX, GZ - t), (GX, ZS - 0.02), GY0, GY1)
-    Q.u_channel(ctx, C, 'A0 shower channel west', (GX, GZ - 0.0375), (GX, ZS - 0.01), THR)
-    K.box(ctx, 'A0 shower channel wall', GX - 0.0375, GX + 0.0375, THR, GY1, ZS - 0.065, ZS, ni, C, bevel=0.006)
+    # v12 bath. North side: one fixed panel from the channel on the west wall's tile to the glass corner
+    Q.glass_panel(ctx, C, 'A0 shower glass north', (XW + 0.03, GZ), (GX - t - 0.004, GZ), GY0, GY1)
+    Q.u_channel(ctx, C, 'A0 shower channel north', (XW + 0.02, GZ), (GX - 0.04, GZ), THR)
+    K.box(ctx, 'A0 shower channel wall', XW, XW + 0.065, THR, GY1, GZ - 0.0375, GZ + 0.0375, ni, C, bevel=0.006)
+    # east side: a short fixed strip that closes the glass corner, then the door (2'-4"), hinged on the south wall's
+    # tile and opening outward (east), where it comes to stand along the south wall
+    zd1 = ZS - 0.05
+    zd0 = zd1 - S.BATH_SHOWER_DOOR_W
+    Q.glass_panel(ctx, C, 'A0 shower glass east', (GX, GZ - t), (GX, zd0 - 0.02), GY0, GY1)
+    Q.u_channel(ctx, C, 'A0 shower channel east', (GX, GZ - 0.0375), (GX, zd0 - 0.01), THR)
+    Q.glass_panel(ctx, C, 'A0 shower glass door', (GX, zd0), (GX, zd1), GY0 + 0.02, GY1)
     for i, yy in enumerate((GY0 + 0.95, GY1 - 0.95)):
-        Q.clamp(ctx, C, f'A0 shower hinge {i}', XE - 0.11, yy, GZ, 'x', size=(0.24, 0.26, 0.09))
-        K.box(ctx, f'A0 shower hinge {i} plate', XE - 0.018, XE, yy - 0.16, yy + 0.16, GZ - 0.1, GZ + 0.1, ni, C, bevel=0.006)
-        Q.clamp(ctx, C, f'A0 shower corner clamp {i}', GX + 0.04, yy, GZ + 0.04, 'x', size=(0.085, 0.12, 0.085))
-    # pull: a bar on each face of the door, on two posts through the glass, at its free (west) edge
-    xp = xd0 + 0.28
-    for dz in (-0.1, 0.1):
-        ctx.cylinder('A0 shower door pull', (xp, 3.7, GZ + dz), 0.026, 1.1, ni, C, verts=24)
+        Q.clamp(ctx, C, f'A0 shower hinge {i}', GX, yy, ZS - 0.11, 'z', size=(0.24, 0.26, 0.09))
+        K.box(ctx, f'A0 shower hinge {i} plate', GX - 0.1, GX + 0.1, yy - 0.16, yy + 0.16, ZS - 0.018, ZS, ni, C, bevel=0.006)
+        Q.clamp(ctx, C, f'A0 shower corner clamp {i}', GX - 0.04, yy, GZ + 0.04, 'x', size=(0.085, 0.12, 0.085))
+    # pull: a bar on each face of the door, on two posts through the glass, at its free (north) edge
+    zp = zd0 + 0.28
+    for dx in (-0.1, 0.1):
+        ctx.cylinder('A0 shower door pull', (GX + dx, 3.7, zp), 0.026, 1.1, ni, C, verts=24)
     for yy in (3.3, 4.1):
-        ctx.cylinder('A0 shower door pull post', (xp, yy, GZ), 0.016, 0.2, ni, C, verts=16, axis='Z')
-    # exposed nickel set on the east wall, centred on the shower's length; the rain head over the drain, the hand
+        ctx.cylinder('A0 shower door pull post', (GX, yy, zp), 0.016, 0.2, ni, C, verts=16, axis='X')
+    # exposed nickel set on the south wall, centred on the shower's length; the rain head over the drain, the hand
     # shower on its riser
-    fs = K.Frame(XE, 0.0, -1.0, 0.0)           # the east wall's tile face: u = XE - x, v = z
-    Q.exposed_shower(ctx, fs, C, 'A0 shower set', (GZ + Z1) / 2, y_valve=3.6, y_top=6.72, reach=1.31,
+    fs = K.Frame(0.0, ZS, 0.0, -1.0)           # the south wall's tile face: u = ZS - z, v = -x
+    Q.exposed_shower(ctx, fs, C, 'A0 shower set', -(X0 + GX) / 2, y_valve=3.6, y_top=6.72, reach=1.31,
                      head_r=0.36, hand_y=4.55)
-    # the niche's bottles (its sill top is the shelf), as they stood: the bottles on the right, the soap on the left
-    nx0, nx1, ny0, ny1, dep = S.BATH_SHOWER_NICHE
-    ys, zc = ny0 + 0.035, Z1 + dep / 2 - 0.035
-    Q.bottle(ctx, C, 'A0 niche bottle 0', nx0 + 0.3, ys, zc, 0.085, 0.56, M.flat('stoneware', '#d9d2c2', 0.45), neck=0.36,
+    # the niche's bottles (its sill top is the shelf)
+    nz0, nz1, ny0, ny1, dep = S.BATH_SHOWER_NICHE
+    ys, xc = ny0 + 0.035, X0 - dep / 2 + 0.035
+    Q.bottle(ctx, C, 'A0 niche bottle 0', xc, ys, nz0 + 0.3, 0.085, 0.56, M.flat('stoneware', '#d9d2c2', 0.45), neck=0.36,
              stopper=ni)
-    Q.bottle(ctx, C, 'A0 niche bottle 1', nx0 + 0.56, ys, zc - 0.01, 0.075, 0.48, M.flat('amber', '#3a1c08', 0.1), neck=0.4,
+    Q.bottle(ctx, C, 'A0 niche bottle 1', xc + 0.01, ys, nz0 + 0.56, 0.075, 0.48, M.flat('amber', '#3a1c08', 0.1), neck=0.4,
              stopper=ni)
-    K.box(ctx, 'A0 niche soap', nx1 - 0.48, nx1 - 0.2, ys, ys + 0.07, zc - 0.08, zc + 0.07, M.flat('soap', '#e6dcc6', 0.6), C,
+    K.box(ctx, 'A0 niche soap', xc - 0.07, xc + 0.08, ys, ys + 0.07, nz1 - 0.48, nz1 - 0.2, M.flat('soap', '#e6dcc6', 0.6), C,
           bevel=0.025)
-    # two robe hooks on the east wall beside the door (its hinge side), between the linen niche and the shower
-    fe = K.Frame(X1, 0.0, -1.0, 0.0)           # the painted east wall: u = X1 - x, v = z
-    for i, zz in enumerate(HOOKS_Z):
-        K.fcyl(ctx, fe, f'A0 robe hook {i} rose', 0.012, zz, HOOKS_Y, 0.065, 0.024, 'u', ni, C, verts=40)
-        K.fcyl(ctx, fe, f'A0 robe hook {i} peg', 0.10, zz, HOOKS_Y, 0.022, 0.2, 'u', ni, C)
-        K.fcyl(ctx, fe, f'A0 robe hook {i} knob', 0.20, zz, HOOKS_Y, 0.04, 0.024, 'u', ni, C, verts=40)
-    # a woven bath mat before the door (the vanity's mat, smaller, without fringe)
-    xm = (xd0 + xd1) / 2
-    K.box(ctx, 'A0 bath mat', xm - MAT_W / 2, xm + MAT_W / 2, FL, FL + 0.03, GZ - 0.2 - MAT_D, GZ - 0.2, M.jute('x'), C,
+    # the two robe hooks on the south wall, beyond the door's hinge side (clear of the open leaf)
+    fss = K.Frame(0.0, Z1, 0.0, -1.0)          # the painted south wall: u = Z1 - z, v = -x
+    for i, xx in enumerate(HOOKS_X):
+        K.fcyl(ctx, fss, f'A0 robe hook {i} rose', 0.012, -xx, HOOKS_Y, 0.065, 0.024, 'u', ni, C, verts=40)
+        K.fcyl(ctx, fss, f'A0 robe hook {i} peg', 0.10, -xx, HOOKS_Y, 0.022, 0.2, 'u', ni, C)
+        K.fcyl(ctx, fss, f'A0 robe hook {i} knob', 0.20, -xx, HOOKS_Y, 0.04, 0.024, 'u', ni, C, verts=40)
+    # the woven bath mat before the door (the vanity's mat, smaller, without fringe), its length along the door
+    zm = (zd0 + zd1) / 2
+    K.box(ctx, 'A0 bath mat', GX + MAT_OFF, GX + MAT_OFF + MAT_D, FL, FL + 0.03, zm - MAT_W / 2, zm + MAT_W / 2, M.jute('z'), C,
           bevel=0.01)
-    return xd0, xd1
+    return zd0, zd1
 
 
 # ------------------------------------------------------------------------------------ tub
 def _tub(ctx):
-    """v10 bath. South-west corner: the full-size freestanding oval tub of the ninth round, long axis north-south,
-    the overflow on its west (wall) side, and its floor-standing filler on the room (east) side, north of the
-    toilet's clear floor space, the spout reaching west over the rim."""
+    """v12 bath. West wall, under the window and the skylight: the full-size freestanding oval tub, long axis
+    north-south, the overflow on its west (wall) side, and its floor-standing filler on the room (east) side, south
+    of mid-length (outside the toilet's clear floor space), the spout reaching west over the rim."""
     parts, yb = Q.freestanding_tub(ctx, C, 'A0 tub', *S.BATH_TUB, FL, S.BATH_TUB_RIM_Y, S.BATH_TUB_BASIN,
                                    axis=S.BATH_TUB_AXIS, overflow=-1.0)
     fx, fz = S.BATH_TUB_FILLER
@@ -342,110 +349,110 @@ def _tub(ctx):
 
 
 # ------------------------------------------------------------------------------------ vanity wall
-def _vanity(ctx, sx1):
-    """North wall: the floating oak slab with two carved troughs, deck taps, oak-framed mirrors on the stone, the
-    timber beam above them with two enamel lamps, and what stands on and under the slab. `sx1` = the stone's east
-    end (the stop's west face)."""
-    vx0, vx1, _, vz1 = S.BATH_VANITY
-    vx0 = max(vx0, X0)                         # the slab's west end meets the painted west wall
+def _vanity(ctx, sz0):
+    """v12 bath. East wall: the floating oak slab with two carved troughs from the south wall (the end that stood
+    against the west wall stands against the south wall; its north end is free and faces the door), deck taps,
+    oak-framed mirrors on the stone, the timber beam above them with two enamel lamps, and what stands on and under
+    the slab: the tenth round's arrangement, measured from the wall end. `sz0` = the stone's north end (the stop's
+    south face). Returns the x of the proudest stones' faces."""
+    vx0, _, vz0, vz1 = S.BATH_VANITY
+    vz1 = min(vz1, Z1)                         # the slab's south end meets the painted south wall
     yb, yt = 2.38, 2.83                        # 5.4in thick, top at 34in
     oak = M.oak()
-    fv = K.Frame(0.0, ZSP, 0.0, 1.0)           # the stone's mesh plane: u = z - ZSP, v = x
-    top = K.fbox(ctx, fv, 'A0 vanity top', -0.008, vz1 - ZSP, vx0, vx1, yb, yt, oak, C)
-    zf = ZSP + M.stone_relief_ft(1.0)          # the proudest stones' faces
+    fv = K.Frame(XSP, 0.0, -1.0, 0.0)          # the stone's mesh plane: u = XSP - x, v = z
+    top = K.fbox(ctx, fv, 'A0 vanity top', -0.008, XSP - vx0, vz0, vz1, yb, yt, oak, C)
+    xf = XSP - M.stone_relief_ft(1.0)          # the proudest stones' faces
     a, b, bd = 0.46, 0.62, 0.36                # basins 14.9 x 11in, 4.3in deep
-    zc = (vz1 + zf) / 2 + 0.05                 # basins a little forward of the middle: the taps stand behind them
-    xb = S.BATH_BASINS_X
-    for i, xx in enumerate(xb):
-        cut = K.sink_cutter(ctx, fv, C, f'A0 vanity cutter {i}', zc - ZSP, xx, yt - bd, yt + 0.12, a, b, 9)
+    xc = (vx0 + xf) / 2 - 0.05                 # basins a little forward of the middle: the taps stand behind them
+    zb = S.BATH_BASINS_Z                       # 0: by the south wall, 1: by the free end
+    for i, zz in enumerate(zb):
+        cut = K.sink_cutter(ctx, fv, C, f'A0 vanity cutter {i}', XSP - xc, zz, yt - bd, yt + 0.12, a, b, 9)
         K.bool_cut(top, cut)
-        K.fcyl(ctx, fv, f'A0 basin {i} drain', zc - ZSP, xx, yt - bd + 0.004, 0.065, 0.008, 'y', M.nickel(), C, verts=40)
-        Q.deck_tap(ctx, fv, C, f'A0 tap {i}', (zf + 0.13) - ZSP, xx, yt, lever=1 if i else -1)
+        K.fcyl(ctx, fv, f'A0 basin {i} drain', XSP - xc, zz, yt - bd + 0.004, 0.065, 0.008, 'y', M.nickel(), C, verts=40)
+        Q.deck_tap(ctx, fv, C, f'A0 tap {i}', XSP - (xf - 0.13), zz, yt, lever=-1 if i else 1)      # levers on the outer sides
     ctx.add_bevel(top, 0.012, 3)
     # mirrors, hung on the stone (their backs touch the proudest stones)
-    fm = K.Frame(0.0, zf - 0.006, 0.0, 1.0)
-    for i, xx in enumerate(xb):
-        Q.wood_mirror(ctx, fm, C, f'A0 mirror {i}', xx - 1.0, xx + 1.0, 3.85, 6.35)
-    # the beam across the stone above the mirrors, let into it: from the west wall to the stop at the door's frame
-    # (its end stands 0.02 inside the stop's width); a lamp over each basin on its face
-    zb = ZSP - BEAM_BACK + BEAM_D / 2
-    Q.hewn_beam(ctx, 'A0 wall beam', 'x', X0 - 0.02, sx1 + STOP_W - 0.02, zb, BEAM_Y[0], BEAM_Y[1], BEAM_D, M.beam(), C, seed=1.3)
-    fl = K.Frame(0.0, zb + BEAM_D / 2 - 0.01, 0.0, 1.0)
-    for i, xx in enumerate(xb):
-        Q.enamel_lamp(ctx, fl, C, f'A0 lamp {i}', xx, (BEAM_Y[0] + BEAM_Y[1]) / 2)
+    fm = K.Frame(xf - 0.006, 0.0, -1.0, 0.0)
+    for i, zz in enumerate(zb):
+        Q.wood_mirror(ctx, fm, C, f'A0 mirror {i}', zz - 1.0, zz + 1.0, 3.85, 6.35)
+    # the beam across the stone above the mirrors, let into it: from the stop at the niche's jamb (its end stands
+    # 0.02 inside the stop's width) to the south wall; a lamp over each basin on its face
+    xb = XSP + BEAM_BACK - BEAM_D / 2
+    Q.hewn_beam(ctx, 'A0 wall beam', 'z', sz0 - STOP_W + 0.02, Z1 + 0.02, xb, BEAM_Y[0], BEAM_Y[1], BEAM_D, M.beam(), C, seed=1.3)
+    fl = K.Frame(xb - BEAM_D / 2 + 0.01, 0.0, -1.0, 0.0)
+    for i, zz in enumerate(zb):
+        Q.enamel_lamp(ctx, fl, C, f'A0 lamp {i}', zz, (BEAM_Y[0] + BEAM_Y[1]) / 2)
     # on the slab, between the basins: a barrel cactus in a galvanised bucket, two folded striped hand towels, soap
-    xm = (xb[0] + xb[1]) / 2
-    Q.bucket(ctx, C, 'A0 cactus pot', xm + 0.35, yt, zf + 0.36, 0.25, 0.40, M.galvanised())
-    Q.revolve(ctx, 'A0 cactus soil', [(0.225, 0.345), (0.02, 0.355)], xm + 0.35, yt, zf + 0.36, M.flat('soil', '#3a2e24', 0.95), C,
+    zm = (zb[0] + zb[1]) / 2
+    Q.bucket(ctx, C, 'A0 cactus pot', xf - 0.36, yt, zm - 0.35, 0.25, 0.40, M.galvanised())
+    Q.revolve(ctx, 'A0 cactus soil', [(0.225, 0.345), (0.02, 0.355)], xf - 0.36, yt, zm - 0.35, M.flat('soil', '#3a2e24', 0.95), C,
               seg=32, cap0=False, cap1=True)
-    Q.barrel_cactus(ctx, C, 'A0 cactus', xm + 0.35, yt + 0.33, zf + 0.36, 0.2, 0.78)
-    st = M.striped('striped_hand', base='#cfc4a8', stripe='#4a4a40', pitch_in=1.25, duty=0.3, axis='x')
-    K.folded_towel(ctx, C, 'A0 hand towel 0', xm - 0.5, yt, zc + 0.02, 0.62, 0.5, 0.06, 0.0, st)
-    K.folded_towel(ctx, C, 'A0 hand towel 1', xm - 0.5, yt + 0.06, zc + 0.02, 0.6, 0.48, 0.06, 0.04, st)
-    K.bottle(ctx, C, 'A0 soap', xb[0] + b + 0.22, yt, zf + 0.2, r=0.1, h=0.5, mat=M.flat('amber', '#3a1c08', 0.1))
+    Q.barrel_cactus(ctx, C, 'A0 cactus', xf - 0.36, yt + 0.33, zm - 0.35, 0.2, 0.78)
+    # (its own material: the stripes run across the towel's length, which lies north-south now; the linen niche's
+    # towels keep `striped_hand`)
+    st = M.striped('striped_hand_ns', base='#cfc4a8', stripe='#4a4a40', pitch_in=1.25, duty=0.3, axis='y')
+    K.folded_towel(ctx, C, 'A0 hand towel 0', xc - 0.02, yt, zm + 0.5, 0.62, 0.5, 0.06, math.pi / 2, st)
+    K.folded_towel(ctx, C, 'A0 hand towel 1', xc - 0.02, yt + 0.06, zm + 0.5, 0.6, 0.48, 0.06, math.pi / 2 + 0.04, st)
+    K.bottle(ctx, C, 'A0 soap', xf - 0.2, yt, zb[0] - b - 0.22, r=0.1, h=0.5, mat=M.flat('amber', '#3a1c08', 0.1))
     for nm in ('A0 soap pump', 'A0 soap pump head'):         # nickel pump to match the fittings
         ob = bpy.data.objects.get(nm)
         if ob is not None and len(ob.data.materials):
             ob.data.materials[0] = M.nickel()
     # seagrass basket with rolled towels under the slab
-    bx, bz = xb[1] - 0.9, zc - 0.05
-    K.asset_prop(ctx, C, 'wicker_basket_01', bx, FL, bz, rot=0.0, height=0.5, name='A0 basket')
+    bx, bz = xc + 0.05, zb[1] + 0.9
+    K.asset_prop(ctx, C, 'wicker_basket_01', bx, FL, bz, rot=math.pi / 2, height=0.5, name='A0 basket')
     terry = K.towel_band_material('primary_towel_white', K.WHITE_TOWEL)
-    for i, (dx, dy) in enumerate(((-0.315, 0.0), (0.0, 0.0), (0.315, 0.0), (-0.1575, 0.268), (0.1575, 0.268))):
-        tw = ctx.cylinder(f'A0 basket towel {i}', (bx + dx, FL + 0.216 + dy, bz), 0.155, 0.66, None, C, verts=32, axis='Z')
+    for i, (dz, dy) in enumerate(((0.315, 0.0), (0.0, 0.0), (-0.315, 0.0), (0.1575, 0.268), (-0.1575, 0.268))):
+        tw = ctx.cylinder(f'A0 basket towel {i}', (bx, FL + 0.216 + dy, bz + dz), 0.155, 0.66, None, C, verts=32, axis='X')
         tw.data.materials.append(terry)
         ctx.add_bevel(tw, 0.035, 2)
     # fringed woven mat in front of the vanity, its length along the wall
-    mx0, mx1, mz0, mz1 = xm - 1.7, xm + 1.7, vz1 + 0.15, vz1 + 2.05
-    K.box(ctx, 'A0 rug woven', mx0, mx1, FL, FL + 0.03, mz0, mz1, M.jute('x'), C, bevel=0.01)
-    Q.fringe(ctx, C, 'A0 rug fringe W', mx0 + 0.01, mz0 + 0.02, mz1 - 0.02, FL + 0.012, -1, seed=1.0)
-    Q.fringe(ctx, C, 'A0 rug fringe E', mx1 - 0.01, mz0 + 0.02, mz1 - 0.02, FL + 0.012, 1, seed=4.0)
-    return zf
+    # v12 repair (review F2): the mat lies 0.30 ft further east, its east edge 0.15 ft under the floating slab's
+    # front, so 0.52 ft (6 1/4 in) of floor shows between it and the bath mat before the shower door (was 0.22 ft)
+    mz0, mz1, mx0, mx1 = zm - 1.7, zm + 1.7, vx0 - 1.75, vx0 + 0.15
+    K.box(ctx, 'A0 rug woven', mx0, mx1, FL, FL + 0.03, mz0, mz1, M.jute('z'), C, bevel=0.01)
+    Q.fringe(ctx, C, 'A0 rug fringe N', mz0 + 0.01, mx0 + 0.02, mx1 - 0.02, FL + 0.012, -1, seed=4.0, axis='z')
+    Q.fringe(ctx, C, 'A0 rug fringe S', mz1 - 0.01, mx0 + 0.02, mx1 - 0.02, FL + 0.012, 1, seed=1.0, axis='z')
+    return xf
 
 
 def _toilet(ctx):
-    """v10 bath. South wall, between the tub and the shower: the floor-standing one-piece WC, its tank to the painted
-    wall (just clear of the tile base), facing north; paper on the floor stand beside the seat, on the tub's side,
-    its arm pointing north."""
-    fw = K.Frame(S.BATH_TOILET_X, ZS - 0.01, 0.0, -1.0)      # u = out of the south wall (north), v = centre line - x
+    """v12 bath. North wall (the closet wall), west of the door: the floor-standing one-piece WC, its tank to the
+    painted wall (just clear of the tile base), facing south; paper on the floor stand beside the seat, on its west
+    side (away from the door), its arm pointing south."""
+    fw = K.Frame(S.BATH_TOILET_X, ZN + 0.01, 0.0, 1.0)       # u = out of the north wall (south), v = x - centre line
     K.skirted_wc(ctx, fw, C, 'A0 WC', floor=FL, length=2.25)     # 2'-3" from the tile base
-    # v9 repair (reviewer's finding L7): the wall holder hung on the east wall beside the tank, 0.3..0.7 ft behind
-    # the seat's back edge, i.e. behind a seated person, and no side wall is in reach (niche wall 2.97 ft, tub
-    # 1.90 ft). The same bar and roll now stand on a nickel floor stand between the bowl (z 24.41) and the tub
-    # (z 25.84 at this x), beside the seat: base x 8.18..8.72, z 24.78..25.32, the roll at x 7.99..8.35, 0.31 ft
-    # east of the tub filler's lever.
-    # v10 bath: the same stand, turned with the toilet, on its west (tub) side, 1.275 ft off the south wall. The stand
-    # and its roll keep outside the 15 in each side of the centre line (base x 3.00..3.54, roll x 3.08..3.46: 0.64 ft
-    # off the bowl, 0.2 ft off the tub's rim, which curves away there); on the east side the base would stand 0.1 ft
-    # off the shower's glass.
-    Q.tp_stand(ctx, C, 'A0 paper', S.BATH_TOILET_X - 1.25 - 0.28, Z1 - 1.275, FL, toward=(0.0, -1.0))
+    # the same stand as since the tenth round (v9 repair, reviewer's finding L7: no side wall is in reach), 1.275 ft
+    # off the wall. The stand and its roll keep outside the 15 in each side of the centre line (base x 3.00..3.54,
+    # 0.64 ft off the bowl, 0.5 ft off the tub's rim, which curves away there).
+    Q.tp_stand(ctx, C, 'A0 paper', S.BATH_TOILET_X - 1.25 - 0.28, Z0 + 1.275, FL, toward=(0.0, 1.0))
 
 
 def _shelf(ctx):
-    """v10 bath. South wall, over the toilet (it goes with the toilet): the reclaimed-timber shelf on forged iron
+    """v12 bath. North wall, over the toilet (it goes with the toilet): the reclaimed-timber shelf on forged iron
     brackets with its small still life (stoneware and glass bottles, a framed botanical print, a trailing
-    succulent), turned a quarter with the toilet: every piece stands where it stood, seen facing the wall."""
-    zp = Z1                                    # the painted wall's face
-    fp = K.Frame(0.0, zp, 0.0, -1.0)           # u = zp - z, v = -x
+    succulent), turned half round with the toilet: every piece stands where it stood, seen facing the wall."""
+    zp = Z0                                    # the painted wall's face
+    fp = K.Frame(0.0, zp, 0.0, 1.0)            # u = z - zp, v = x
     ys, dep, th = 4.75, 0.55, 0.14
-    xe = S.BATH_TOILET_X + 0.81                # 1.62 ft long, centred on the toilet: its east (left) end
-    xw = xe - 1.62
-    K.fbox(ctx, fp, 'A0 shelf timber', 0.0, dep, -xe, -xw, ys, ys + th, M.timber(), C, bevel=0.012)
-    for i, xx in enumerate((xe - 0.3, xw + 0.3)):
-        Q.iron_bracket(ctx, fp, C, f'A0 shelf bracket {i}', -xx, ys, depth=0.46, drop=0.44)
+    xw = S.BATH_TOILET_X - 0.81                # 1.62 ft long, centred on the toilet: its west (left) end
+    xe = xw + 1.62
+    K.fbox(ctx, fp, 'A0 shelf timber', 0.0, dep, xw, xe, ys, ys + th, M.timber(), C, bevel=0.012)
+    for i, xx in enumerate((xw + 0.3, xe - 0.3)):
+        Q.iron_bracket(ctx, fp, C, f'A0 shelf bracket {i}', xx, ys, depth=0.46, drop=0.44)
     y = ys + th
     ware = M.flat('stoneware', '#d9d2c2', 0.45)
-    # laid out from the east end (the left, toward the shower) to the west end, where the plant trails
-    Q.bottle(ctx, C, 'A0 shelf flagon', xe - 0.2, y, zp - 0.27, 0.095, 0.5, ware, neck=0.34)
+    # laid out from the west end (the left, toward the tub) to the east end, where the plant trails
+    Q.bottle(ctx, C, 'A0 shelf flagon', xw + 0.2, y, zp + 0.27, 0.095, 0.5, ware, neck=0.34)
     Q.revolve(ctx, 'A0 shelf flagon glaze', [(0.0955, 0.31), (0.087, 0.335), (0.04, 0.385), (0.0335, 0.40), (0.0335, 0.475)],
-              xe - 0.2, y, zp - 0.27, M.flat('ochre_glaze', '#8a6234', 0.25), C, seg=32, cap0=False, cap1=False)
-    Q.bottle(ctx, C, 'A0 shelf bottle green', xe - 0.42, y, zp - 0.36, 0.055, 0.36, M.flat('green_glass', '#2f4a3c', 0.08), neck=0.45)
+              xw + 0.2, y, zp + 0.27, M.flat('ochre_glaze', '#8a6234', 0.25), C, seg=32, cap0=False, cap1=False)
+    Q.bottle(ctx, C, 'A0 shelf bottle green', xw + 0.42, y, zp + 0.36, 0.055, 0.36, M.flat('green_glass', '#2f4a3c', 0.08), neck=0.45)
     w, h, lean = 0.5, 0.66, 7.0
-    Q.framed_print(ctx, C, 'A0 shelf print', xe - 0.78, y, zp - (0.05 + h * math.sin(math.radians(lean)) + 0.012), w, h, lean, 'north')
-    Q.jar(ctx, C, 'A0 shelf jar', xe - 1.08, y, zp - 0.38, 0.075, 0.2, ware)
-    Q.bottle(ctx, C, 'A0 shelf bottle amber', xe - 1.2, y, zp - 0.22, 0.07, 0.6, M.flat('amber', '#3a1c08', 0.1), neck=0.42,
+    Q.framed_print(ctx, C, 'A0 shelf print', xw + 0.78, y, zp + (0.05 + h * math.sin(math.radians(lean)) + 0.012), w, h, lean, 'south')
+    Q.jar(ctx, C, 'A0 shelf jar', xw + 1.08, y, zp + 0.38, 0.075, 0.2, ware)
+    Q.bottle(ctx, C, 'A0 shelf bottle amber', xw + 1.2, y, zp + 0.22, 0.07, 0.6, M.flat('amber', '#3a1c08', 0.1), neck=0.42,
              stopper=M.flat('cork', '#9c7a52', 0.9))
-    Q.trailing_plant(ctx, C, 'A0 shelf trailing plant', xw + 0.2, y, zp - 0.3, heading=-math.pi / 2 - 0.25, fan=(-1.25, 1.0))
+    Q.trailing_plant(ctx, C, 'A0 shelf trailing plant', xe - 0.2, y, zp + 0.3, heading=math.pi / 2 - 0.25, fan=(-1.25, 1.0))
 
 
 def _niche(ctx):
@@ -490,21 +497,22 @@ def _niche(ctx):
 
 
 def _walls_fittings(ctx):
-    """West wall, under the window, between the vanity and the tub (v10 bath: the tub's north end is 0.6 ft south of
-    it): a nickel towel bar with a striped bath towel. East wall, just south of the niche (beside the way in): the
-    light switch. West wall, over the vanity's end: an outlet. (Unchanged in the eleventh round.)"""
-    fww = K.Frame(X0, 0.0, 1.0, 0.0)           # the painted west wall: u = x - X0, v = -z
-    yb = 3.3
-    u, rb = Q.towel_bar(ctx, fww, C, 'A0 towel bar', -22.80, -21.15, yb)
-    K.draped(ctx, fww, C, 'A0 bath towel', u, u, -22.63, -21.32, yb + rb, 1.55, 1.95,
+    """v12 bath. North wall, over the tub's north end and centred on the tub: the nickel towel bar with the striped
+    bath towel (it hung on the west wall under the window, where the tub stands now). North wall, just west of the
+    door's frame: the light switch (the stone covers its old place on the east wall). South wall, over the vanity's
+    wall end: the outlet."""
+    fn = K.Frame(0.0, Z0, 0.0, 1.0)            # the painted north wall: u = z - Z0, v = x
+    xc = (S.BATH_TUB[0] + S.BATH_TUB[1]) / 2
+    u, rb = Q.towel_bar(ctx, fn, C, 'A0 towel bar', xc - BAR_HALF, xc + BAR_HALF, BAR_Y)
+    K.draped(ctx, fn, C, 'A0 bath towel', u, u, xc - BAR_HALF + 0.17, xc + BAR_HALF - 0.17, BAR_Y + rb, 1.55, 1.95,
              M.striped('striped_bath', base='#a79d7e', stripe='#3c3b33', pitch_in=1.6, duty=0.34, axis='z'), th=0.055, rc=rb)
-    fe = K.Frame(X1, 0.0, -1.0, 0.0)           # the painted east wall: u = X1 - x, v = z
-    zs = NZ1 + 0.35
-    K.fbox(ctx, fe, 'A0 switch plate', 0.0, 0.018, zs - 0.19, zs + 0.19, 4.0, 4.38, 'paint_trim', C, bevel=0.006)
+    xs = DF[0] - SWITCH_OFF
+    K.fbox(ctx, fn, 'A0 switch plate', 0.0, 0.018, xs - 0.19, xs + 0.19, 4.0, 4.38, 'paint_trim', C, bevel=0.006)
     for k in (-1, 1):
-        K.fbox(ctx, fe, f'A0 switch rocker {k}', 0.018, 0.026, zs + k * 0.085 - 0.05, zs + k * 0.085 + 0.05, 4.08, 4.30,
+        K.fbox(ctx, fn, f'A0 switch rocker {k}', 0.018, 0.026, xs + k * 0.085 - 0.05, xs + k * 0.085 + 0.05, 4.08, 4.30,
                K.CERAMIC, C, bevel=0.004)
-    K.outlet(ctx, fww, C, 'A0 outlet', -19.9, 3.6)
+    fss = K.Frame(0.0, Z1, 0.0, -1.0)          # the painted south wall: u = Z1 - z, v = -x
+    K.outlet(ctx, fss, C, 'A0 outlet', -(X1 - 0.955), 3.6)
 
 
 def _ceiling(ctx):
@@ -550,17 +558,16 @@ def build_room(ctx):
         out['door frame'] = f'FAILED: the door frame is not where DESIGN_V9 has it: {DF}'
         DF[0], DF[1] = S.BATH_FIT_DOOR_FRAME
     out['floor slabs restyled'] = _floor(ctx)
-    out['shower niche (south wall)'] = _niche_recess()          # v10 bath
-    sx1 = _walls(ctx)
-    out['stone x'] = (round(X0, 3), round(sx1, 3))
-    out['shower door x'] = tuple(round(v, 3) for v in _shower(ctx))
+    sz0 = _walls(ctx)
+    out['stone z'] = (round(sz0, 3), round(Z1, 3))             # v12 bath (east wall)
+    out['shower door z'] = tuple(round(v, 3) for v in _shower(ctx))
     out['tub bottom y'] = round(_tub(ctx), 3)
-    zf = _vanity(ctx, sx1)
+    xf = _vanity(ctx, sz0)
     _toilet(ctx)
     _shelf(ctx)
     out['niche parts'] = _niche(ctx)
     _walls_fittings(ctx)
     out['cans'], out['cans clear of the skylight well'] = _ceiling(ctx)
     out['objects'] = len(ctx.coll(C).all_objects)
-    out['stone face z'] = round(zf, 3)
+    out['stone face x'] = round(xf, 3)
     return out

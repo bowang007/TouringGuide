@@ -133,6 +133,15 @@ skylight, wall box, region or stop is written differently.
     words and numbers (BATH_SHOWER_V9, BATH_TUB_V9: where they stood in that round) and says what the eleventh made
     of them.
   * design.json is hand-edited (view A0); SUPERSEDED reports words of the tenth round's fixture places.
+
+Twelfth round (2026-12-01): the primary bath's fixtures laid out again as the owner described them (bl/revision_spec.py
+"v12 bath": BATH_VANITY on the east wall, BATH_TOILET_X on the north wall, BATH_TUB and BATH_SHOWER along the west
+wall). Nothing else changes: no room, door, window, skylight, wall box, region or stop is written differently.
+  * measurements.json: the note of the primary bath (M03) names the fixtures in their new places.
+  * scene.json: the change list `owner_changes_12`; the tenth and eleventh rounds' entries about the bath's fixtures
+    keep their own words and numbers (BATH_*_V9, BATH_*_V10: where the fixtures stood in those rounds) and say what
+    the twelfth made of them.
+  * design.json is hand-edited (view A0); SUPERSEDED reports words of the eleventh round's row.
 """
 import argparse
 import os
@@ -262,7 +271,8 @@ HIGHLIGHTS = ['E0', 'L8', 'D0', 'K0', 'P0', 'B2', 'B3', 'B4', LAUNDRY_NODE, 'A0'
 # the ninth round, which the tenth plans again: the entry nook, the closet as the way into the bathroom with its
 # second pocket door, the tub under the window, the vanity on the east wall, the bath without a skylight; and the
 # skylights the tenth round removes: the kitchen's over the sink and the foyer's two; the places the bath's shower,
-# tub and toilet had in the tenth round, which the eleventh puts in a row on the south wall)
+# tub and toilet had in the tenth round, which the eleventh puts in a row on the south wall; that row and the
+# vanity on the north wall, which the twelfth round lays out again: vanity east, toilet north, tub and shower west)
 SUPERSEDED = ('kitchen\'s south-west corner', 'behind one door', 'table for four',
               'Sage tile', 'sage-green', 'encaustic', 'between the vanity and the shower', 'dressing area',
               'black frame', 'black grid', 'large clear panes', 'panelled fridge', 'wall ovens',
@@ -271,7 +281,9 @@ SUPERSEDED = ('kitchen\'s south-west corner', 'behind one door', 'table for four
               'below its transom', 'roman shade',
               'way into the bathroom', 'second pocket door', 'corner under the window', 'now the east wall',
               'draws no skylight', '3′6″ × 4′ skylight', 'over the sink and dishwasher', 'two foyer skylights',
-              'fills the south-west corner', 'compact freestanding', 'toilet is on the east wall')
+              'fills the south-west corner', 'compact freestanding', 'toilet is on the east wall',
+              'in a row along', 'toilet in the middle', 'the vanity wall, the north wall', 'south-east corner behind',
+              'back to the far wall')
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Sixth round (2026-11-20): the primary suite as the architect's sheet divides it, and the taller shower window of the
@@ -319,7 +331,8 @@ GARDEN_DOOR = 'D14'                 # the living room's glazed door to the deck:
 #                                     Its `type` keeps the word "Glazed": white_windows finds the door by it.
 WINDOW_FINISH = 'white frame, white grid bars'
 # The primary bath's walls (a sentence of the room's note): the board wainscot, its cap rail and the plaster are gone.
-# The stone is on the wall the vanity stands on: the south wall until the ninth round, the east wall since.
+# The stone is on the wall the vanity stands on: the south wall until the ninth round, the east wall in the ninth,
+# the north wall in the tenth and eleventh, the east wall again since the twelfth.
 PRIMARY_BATH_WALLS = (f'Walls: natural stacked stone on the vanity wall ({RV.BATH_STONE_WALL}); every other wall plain '
                       'white from the floor to the ceiling above a white tile base; matte white tile in the shower; '
                       'white ceiling.')
@@ -831,8 +844,14 @@ def suite_rooms(rooms):
     bx0, bx1 = RV.SUITE_BED_OPENING_X
     tx0, tx1, tz0, tz1 = RV.BATH_TUB
     sx0, sx1, sz0, sz1 = RV.BATH_SHOWER
-    vx0, vx1, _, _ = RV.BATH_VANITY
+    _, _, vz0, vz1 = RV.BATH_VANITY                 # twelfth round: on the east wall, its length runs along z
     (ws, wh), (wz0, wz1) = RV.BED3_BATH_WIN_Y, RV.BED3_BATH_WIN_Z
+    if RV.BATH_STONE_WALL != 'east' or RV.BATH_TOILET_WALL != 'north' or RV.BATH_TUB_AXIS != 'z' \
+            or RV.BATH_SHOWER_NICHE_WALL != 'west' or sz1 - sz0 >= sx1 - sx0 \
+            or not (tz0 < RV.BATH_WIN_Z[0] and RV.BATH_WIN_Z[1] < sz0 and tx1 < RV.BATH_TOILET_X < RV.BATH_VANITY[0]):
+        raise SystemExit('twelfth round: the note of room %s describes the vanity on the east wall, the toilet on the '
+                         'north wall, the tub under the west window and the shower in the south-west corner with its '
+                         'long side on the south wall; bl/revision_spec.py has it differently' % PRIMARY_BATH)
     pocket = f'{ft(RV.SUITE_CLOSET_DOOR_W)} × {ft(RV.SUITE_CLOSET_DOOR_HEAD)}'
     bath_door = f'{ft(RV.SUITE_BATH_DOOR_W)} × {ft(RV.SUITE_BATH_DOOR_HEAD)}'
     nx0, nx1, nz0, nz1 = RV.BATH_LINEN_NICHE
@@ -862,16 +881,17 @@ def suite_rooms(rooms):
     bath['note'] = (
         'Clear interior size; excludes walls and the open linen niche at the north end of the east wall, where the hall '
         f'closet was ({ft(nz1 - nz0)} wide, {ft(nx1 - nx0)} deep, head {ft(RV.BATH_LINEN_NICHE_HEAD)}, with shelves). '
-        f'The door and the vanity are as the owner\'s hand-marked plan draws them: the only door is the hinged door '
-        f'{BATH_DOOR} ({bath_door}) from the vestibule, at the east end of the north wall; the {ft(vx1 - vx0)} double '
-        'vanity runs along the north wall from the west wall. The shower, the toilet and the tub stand in a row along '
-        'the south wall, the far wall as one walks in (eleventh round): on the left the '
-        f'{ft(nominal(sx1 - sx0))} × {ft(nominal(sz1 - sz0))} shower, in the south-east corner behind frameless glass, '
-        f'its {ft(RV.BATH_SHOWER_DOOR_W)} glass door in its north side, facing the room\'s door; in the middle the '
-        'toilet, its tank on the south wall, facing north; on the right the freestanding tub '
-        f'({ft(nominal(tx1 - tx0))} × {ft(nominal(tz1 - tz0))}), in the south-west corner, its north end under the '
-        'window. Shower and tub stand lengthwise, their long sides north to south. The window W13 is in the west '
-        'wall, south of the vanity' + skylight + PRIMARY_BATH_WALLS)       # the walls: seventh round
+        f'The only door is the hinged door {BATH_DOOR} ({bath_door}) from the vestibule, at the east end of the '
+        'north wall. The fixtures stand as the owner laid them out (twelfth round). The '
+        f'{ft(vz1 - vz0)} double vanity runs north to south along the east wall, the wall shared with the shared '
+        f'bathroom: on the left as one walks in, from the south wall to {ft(vz0 - RV.PRIMARY_BATH_CLEAR[2])} short of '
+        'the door\'s wall. The toilet is on the north wall, the wall shared with the walk-in closet: on the right as '
+        'one walks in, west of the door, its tank on the wall, facing south. The tub and the shower stand along the '
+        'west wall, the wall with the window: the freestanding tub '
+        f'({ft(nominal(tx1 - tx0))} × {ft(nominal(tz1 - tz0))}) lengthwise under the window and the skylight, the '
+        f'{ft(nominal(sx1 - sx0))} × {ft(nominal(sz1 - sz0))} shower in the south-west corner behind frameless glass, '
+        f'its long side on the south wall and its {ft(RV.BATH_SHOWER_DOOR_W)} glass door in its east side. The window '
+        'W13 is in the west wall, over the tub' + skylight + PRIMARY_BATH_WALLS)       # the walls: seventh round
     by_id[BEDROOM_3_BATH]['note'] = (
         f'Clear interior size; excludes walls. The shower window W11 on the west wall is {ft(wz1 - wz0)} wide and runs '
         f'from a {ft(ws)} sill to a {ft(wh)} head ({ft(wh - ws)} tall), in obscured glass with a white frame and '
@@ -1223,12 +1243,13 @@ def changes_10(rows, doors, win):
     numbers of the schedule as it is now (`rows`: the suite's rooms by id; `doors`, `win`: the schedule's doors and
     windows by id) and of bl/revision_spec.py. What the suite was before the round is the ninth round's (NINTH).
     The bath's shower and tub are quoted where this round built them (BATH_SHOWER_V9, BATH_TUB_V9): the eleventh
-    round moved them, and the entry about them says so."""
+    round moved them, and the entry about them says so. The vanity and its stone wall likewise (BATH_VANITY_V10,
+    BATH_STONE_WALL_V10): the twelfth round moved them."""
     closet, nook, bath = rows[SUITE_CLOSET_ROOM], rows[SUITE_VESTIBULE_ROOM], rows[PRIMARY_BATH]
     entry, pocket, bath_door = doors[SUITE_ENTRY], doors[SUITE_CLOSET_DOOR], doors[BATH_DOOR]
     tx0, tx1, tz0, tz1 = RV.BATH_TUB_V9             # eleventh round: BATH_TUB / BATH_SHOWER are that round's now; this
     sx0, sx1, sz0, sz1 = RV.BATH_SHOWER_V9          # entry keeps the places and sizes the tenth round built
-    vx0, vx1, _, _ = RV.BATH_VANITY
+    vx0, vx1, _, _ = RV.BATH_VANITY_V10             # twelfth round: BATH_VANITY / BATH_STONE_WALL are that round's now
     nx0, nx1, nz0, nz1 = RV.BATH_LINEN_NICHE
     kx0, kx1, kz0, kz1 = RV.KITCHEN_SKY_OLD
     w13 = win['W13']
@@ -1263,13 +1284,15 @@ def changes_10(rows, doors, win):
         f'Primary bathroom: {fi(bath["width_ft"])} x {fi(bath["depth_ft"])} clear as before, entered from the '
         f'vestibule through a hinged door ({fi(bath_door["width"])} x {fi(bath_door["head"])}) at the east end of its '
         f'north wall, hinged on the {RV.SUITE_BATH_DOOR_HINGE} jamb and opening into the vestibule, shown open along '
-        f'the closet wall. The {fi(vx1 - vx0)} double vanity is on the {RV.BATH_STONE_WALL} wall, and the stacked '
+        f'the closet wall. The {fi(vx1 - vx0)} double vanity is on the {RV.BATH_STONE_WALL_V10} wall, and the stacked '
         'stone, the timber beam, the mirrors and the lamps are on that wall with it; the east wall is white again. '
         f'The toilet is on the east wall, facing west; the shower, {fi(nominal(sx1 - sx0))} x '
         f'{fi(nominal(sz1 - sz0))}, runs along the south wall in the south-west corner behind frameless glass; a '
         f'compact freestanding tub ({fi(nominal(tx1 - tx0))} x {fi(nominal(tz1 - tz0))}) stands in the south-east '
-        'corner. Superseded in part by the eleventh round: the shower, the toilet and the tub stand in a row along '
-        'the south wall; the room, its door, the vanity and the stone wall are as this round left them',
+        'corner. Superseded in part by the eleventh round, which stood the shower, the toilet and the tub in a row '
+        'along the south wall, and by the twelfth, which lays the fixtures out again: the vanity with its stone wall '
+        'on the east wall, the toilet on the north wall, the tub and the shower along the window wall; the room and '
+        'its door are as this round left them',
         f'Linen niche: the small hall closet of the ninth round is an open niche of the bathroom, {fi(nz1 - nz0)} wide '
         f'and {fi(nx1 - nx0)} deep under a {fi(RV.BATH_LINEN_NICHE_HEAD)} head, with the closet\'s shelves. Its door '
         'in the hall is closed up and the hall wall is plain there',
@@ -1290,36 +1313,94 @@ def changes_10(rows, doors, win):
 # ------------------------------------------------------------------------------------------------- eleventh round
 def changes_11():
     """The eleventh round (2026-11-30, afternoon) in the owner's terms: the primary bath's shower, toilet and tub in a
-    row along the south wall, from bl/revision_spec.py ("v10 bath"). What they were before is the tenth round's
+    row along the south wall, quoted where that round built them (bl/revision_spec.py BATH_SHOWER_V10, BATH_TUB_V10:
+    the twelfth round moved them, and each entry says so). What they were before is the tenth round's
     (BATH_SHOWER_V9, BATH_TUB_V9)."""
-    tx0, tx1, tz0, tz1 = RV.BATH_TUB
-    sx0, sx1, sz0, sz1 = RV.BATH_SHOWER
+    tx0, tx1, tz0, tz1 = RV.BATH_TUB_V10            # twelfth round: BATH_TUB / BATH_SHOWER are that round's now; these
+    sx0, sx1, sz0, sz1 = RV.BATH_SHOWER_V10         # entries keep the places and sizes the eleventh round built
     ox0, ox1, oz0, oz1 = RV.BATH_TUB_V9
-    if RV.BATH_TUB_AXIS != 'z' or sz1 - sz0 <= sx1 - sx0 or not tx1 < RV.BATH_TOILET_X < sx0 \
-            or RV.BATH_SHOWER_NICHE_WALL != 'south':
+    nx0, nx1, nz0, nz1 = RV.BATH_SHOWER             # ... and say where the twelfth round put the shower
+    if sz1 - sz0 <= sx1 - sx0 or not tx1 < RV.BATH_TOILET_X < sx0:
         raise SystemExit('eleventh round: changes_11() describes a tub in the south-west corner, a toilet in the '
-                         'middle and a shower in the south-east corner, both lengthwise, the shower\'s niche in the '
-                         'south wall; bl/revision_spec.py has it differently')
+                         'middle and a shower in the south-east corner, both lengthwise (BATH_TUB_V10, '
+                         'BATH_SHOWER_V10); bl/revision_spec.py has it differently')
     return [
         'Primary bathroom, the shower, the toilet and the tub only: they stand in a row along the far wall, the south '
         'wall, as the owner asked: "when we enter the primary bath, the left most one is shower, the right most one '
         'is bath tub, and in between we have toilet", with the shower and the tub placed lengthwise so that all three '
         'fit. Left is the owner\'s left walking in. The room, its door, the vanity on its stone wall, the linen '
-        'niche, the window, the skylight, the finishes and every other room are as they were',
+        'niche, the window, the skylight, the finishes and every other room are as they were. Superseded by the '
+        'twelfth round, which lays the bathroom\'s fixtures out again: the vanity on the east wall, the toilet on '
+        'the north wall, the tub and the shower along the window wall',
         f'Shower, on the left (the south-east corner): {fi(nominal(sx1 - sx0))} x {fi(nominal(sz1 - sz0))}, its long '
         'side on the east wall, behind frameless glass on its west and north sides. The glass door, '
         f'{fi(RV.BATH_SHOWER_DOOR_W)} wide, is in the north side and faces the room\'s door; it is hinged at the east '
         'wall and shown closed. The rain shower set is on the east wall, the niche in the south wall, the drain in '
-        'the middle of the mosaic floor; the walls are tiled in the same matte white',
+        'the middle of the mosaic floor; the walls are tiled in the same matte white. Superseded by the twelfth '
+        f'round: the shower is in the south-west corner, {fi(nominal(nx1 - nx0))} x {fi(nominal(nz1 - nz0))}',
         'Toilet, in the middle: the same toilet, its tank on the south wall, facing north, half way between the tub '
-        'and the shower\'s glass, with the paper stand on its west side and the timber shelf on the wall above it',
+        'and the shower\'s glass, with the paper stand on its west side and the timber shelf on the wall above it. '
+        'Superseded by the twelfth round: the toilet is on the north wall, facing south',
         f'Tub, on the right (the south-west corner, by the window): the freestanding oval tub at full size again, '
         f'{fi(nominal(tx1 - tx0))} x {fi(nominal(tz1 - tz0))} (the compact one was {fi(nominal(ox1 - ox0))} x '
         f'{fi(nominal(oz1 - oz0))}), lengthwise, its north end under the window, with the floor-standing filler on '
-        'its room side',
+        'its room side. Superseded by the twelfth round: the same tub stands further north along the west wall, '
+        'under the window',
         'Where the shower, the compact tub and the toilet stood, the stone floor, the white wall and the tile base '
         'are made good. Added: two robe hooks on the east wall beside the shower door and a bath mat in front of it. '
-        'The ceiling lights and the exhaust fan are where they were',
+        'The ceiling lights and the exhaust fan are where they were. Superseded by the twelfth round: the hooks and '
+        'the mat are at the shower\'s new door, and one ceiling light and the exhaust fan are moved',
+    ]
+
+
+# -------------------------------------------------------------------------------------------------- twelfth round
+def changes_12():
+    """The twelfth round (2026-12-01) in the owner's terms: the primary bath's fixtures laid out again, from
+    bl/revision_spec.py ("v12 bath"). What they were before is the eleventh round's (the *_V10 names)."""
+    tx0, tx1, tz0, tz1 = RV.BATH_TUB
+    sx0, sx1, sz0, sz1 = RV.BATH_SHOWER
+    vx0, vx1, vz0, vz1 = RV.BATH_VANITY
+    ox0, ox1, oz0, oz1 = RV.BATH_SHOWER_V10
+    (wz0, wz1), (bx0, bx1, bz0, bz1) = RV.BATH_WIN_Z, RV.PRIMARY_BATH_CLEAR
+    cans_moved = sum(1 for c in RV.BATH_CANS if sx0 < c[0] < sx1 and sz0 < c[1] < sz1)
+    if RV.BATH_STONE_WALL != 'east' or abs(vx1 - bx1) > 0.01 or abs(vz1 - bz1) > 0.01 \
+            or RV.BATH_TOILET_WALL != 'north' or not tx1 < RV.BATH_TOILET_X < RV.SUITE_BATH_DOOR_X[0] \
+            or RV.BATH_TUB_AXIS != 'z' or not (tz0 < wz0 and wz1 < sz0) or abs(sx0 - bx0) > 0.01 \
+            or abs(sz1 - bz1) > 0.01 or sx1 - sx0 <= sz1 - sz0 or RV.BATH_SHOWER_NICHE_WALL != 'west' \
+            or cans_moved != 1:
+        raise SystemExit('twelfth round: changes_12() describes the vanity on the east wall from the south wall, the '
+                         'toilet on the north wall west of the door, the tub under the west window, the shower in the '
+                         'south-west corner with its long side on the south wall and its niche in the west wall, and '
+                         'one ceiling light over the shower; bl/revision_spec.py has it differently')
+    return [
+        'Primary bathroom, the fixtures only, laid out again on the owner\'s new design: "the double sinks sits right '
+        'next to the wall shared with the shared bathroom", "On the right hand side, there is the toilet", next to the '
+        'wall shared with the walk-in closet, and "The shower and the bathtub are next to the wall with the window". '
+        'Right is the owner\'s right walking in. The same vanity, toilet, tub and shower fittings are re-arranged; '
+        'the room, its door, the linen niche, the window, the skylight, the finishes and every other room are as '
+        'they were',
+        f'Double vanity, on the east wall (the wall shared with the shared bathroom): the same {fi(vz1 - vz0)} '
+        'floating oak vanity with its two basins, turned to run north to south, on the left as one walks in, from the '
+        f'south wall to {fi(vz0 - bz0)} short of the door\'s wall. The stacked stone, the timber beam, the two '
+        'mirrors and the lamps are on that wall with it, the stone from the linen niche to the south wall; the north '
+        'wall, where they were, is plain white above a tile base',
+        'Toilet, on the north wall (the wall shared with the walk-in closet): on the right as one walks in, west of '
+        'the door, its tank on the wall, facing south, with the timber shelf on the wall above it and the paper stand '
+        'on its west side',
+        f'Tub, on the west wall (the wall with the window): the same freestanding oval tub, '
+        f'{fi(nominal(tx1 - tx0))} x {fi(nominal(tz1 - tz0))}, lengthwise under the window and the skylight, with the '
+        'floor-standing filler on its room side',
+        f'Shower, on the west wall beyond the window, in the south-west corner: {fi(nominal(sx1 - sx0))} x '
+        f'{fi(nominal(sz1 - sz0))} (it was {fi(nominal(ox1 - ox0))} x {fi(nominal(oz1 - oz0))}), its long side on '
+        'the south wall, behind frameless glass on its north and east sides. The glass door, '
+        f'{fi(RV.BATH_SHOWER_DOOR_W)} wide, is in the east side, toward the vanity; it is hinged at the south wall '
+        'and shown closed. The rain shower set is on the south wall, the niche in the west wall, the drain in the '
+        'middle of the mosaic floor; the walls are tiled in the same matte white',
+        'Where the row stood along the south wall, the stone floor, the white wall and the tile base are made good, '
+        'and the shower niche in that wall is closed. Placed where they are used: the two robe hooks on the south '
+        'wall beside the shower door and the bath mat in front of it, the towel bar on the north wall at the end of '
+        'the tub, the light switch on the north wall beside the door, the outlet at the vanity. One ceiling light is '
+        'moved over the shower and the exhaust fan stands between the toilet and the shower',
     ]
 
 
@@ -1493,6 +1574,7 @@ def main():
     dr['owner_changes_9'] = {'date': '2026-11-29', 'changes': changes_9(suite, doors, win)}
     dr['owner_changes_10'] = {'date': '2026-11-30', 'changes': changes_10(suite, doors, win)}
     dr['owner_changes_11'] = {'date': '2026-11-30', 'changes': changes_11()}
+    dr['owner_changes_12'] = {'date': '2026-12-01', 'changes': changes_12()}
     lr = scene.get('layout_revision', {})
     ids = lr.get('dimension_review', {}).get('room_ids')
     for rid in (LAUNDRY_ROOM, SUITE_VESTIBULE_ROOM):
@@ -1575,11 +1657,12 @@ def main():
                        for i in SKYLIGHTS if i in win) or 'none', sill, head,
              pane[0], pane[1]))
     print('               regions %s; stops %s; change lists owner_changes_8 (%d entry), owner_changes_9 (%d entries), '
-          'owner_changes_10 (%d entries), owner_changes_11 (%d entries)'
+          'owner_changes_10 (%d entries), owner_changes_11 (%d entries), owner_changes_12 (%d entries)'
           % (', '.join('%s x %.3f..%.3f z %.3f..%.3f' % (k, *b) for k, b in regions.items()),
              ', '.join('%s (%.2f, %.2f)' % (k, *NODE_MOVES[k]) for k in (SUITE_VESTIBULE_NODE, 'A0')),
              len(dr['owner_changes_8']['changes']), len(dr['owner_changes_9']['changes']),
-             len(dr['owner_changes_10']['changes']), len(dr['owner_changes_11']['changes'])))
+             len(dr['owner_changes_10']['changes']), len(dr['owner_changes_11']['changes']),
+             len(dr['owner_changes_12']['changes'])))
     print('seventh round: %d window and door texts with the white frame and the grid (%s .. %s, %s); note of room %s; '
           'change list owner_changes_7 (%d entries)'
           % (len(typed), typed[1], typed[-1], typed[0], PRIMARY_BATH, len(dr['owner_changes_7']['changes'])))
