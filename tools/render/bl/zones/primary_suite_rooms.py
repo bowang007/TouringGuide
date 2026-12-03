@@ -8,29 +8,23 @@ owner then drew on that sheet by hand. Now, starting again from the pieces the s
 
 * the BEDROOM's south wall (shell piece 1836) stands at z 13.225 / 13.585 and runs from the west wall to x 6.725
   (1'-5" shorter than in the ninth round); the header over the old bedroom opening (1901) goes: east of the wall
-  the bedroom is open into the VESTIBULE (x 6.725..11.308, 4'-7") up to the ceiling. v11 closet (twelfth round's
-  preview: "make it facing north ... facing the bed"): this wall holds the closet's door now, so it is three pieces:
-  1836 itself from the west wall to the pocket jamb (x 3.000; the leaf slides into it), a header over the door and a
-  piece east of it to x 6.725 (copies of 1836);
-* the WALK-IN CLOSET's east wall, x 6.308 / 6.725 (5 in), z 13.585..18.585: v11 closet: ONE plain piece, no opening
-  (tenth and eleventh rounds: three pieces round the door at its north end); a copy of 1836, so it keeps its
-  `scene_index` (web bake class 'wall') and the interior paint on every face. The closet is 6'-1" x 5'-0" and has
-  one door;
+  the bedroom is open into the VESTIBULE (x 6.725..11.308, 4'-7") up to the ceiling;
+* the WALK-IN CLOSET's east wall, x 6.308 / 6.725 (5 in), z 13.585..18.585, in three pieces (a 3/4 in return north of
+  the door, the header, the pocket wall south of the door): copies of 1836, so they keep its `scene_index` (web bake
+  class 'wall') and the interior paint on every face. The closet is 6'-1" x 5'-0" and has this one door;
 * the closet / BATH wall, z 18.585 / 18.945: one straight wall from the west wall to the hall wall, solid but for the
   bath door (the ninth round's pocket-door opening x 5.022..7.522 is not built). The shell's bath north wall (1885
   and its door header 1903) is moved onto it and a new piece runs on east of the door; the shared bath's north wall
   (1845) keeps its place. The ninth round's piece that carries the bath's east wall north to this wall is still built
   here; the bath's revision opens it for the linen niche. The bath-side faces are plain painted wall with the
   shell's baseboard section: the bath's own finish (bl/zones/baths_primary.py) goes on them;
-* the CLOSET DOOR (D18), 2'-4" x 6'-8". v11 closet: in the closet's NORTH wall (the bedroom's south wall), opening
-  x 3.000..5.333, facing the bed and used from the bedroom (tenth and eleventh rounds: at the north end of the
-  closet's east wall, "east side of that new wall", the leaf sliding south): the same sliding pocket door with a
-  full strike jamb (east), a split jamb at the pocket mouth (west), split head trim with the black track between,
-  the flush leaf standing 0.30 ft out of its pocket at the opening's west side (it slides WEST, into the wall behind
-  the south nightstand's stretch) with a flush pull on both faces and an edge pull, two floor guides;
+* the CLOSET DOOR (D18), 2'-4" x 6'-8", at the north end of the closet's east wall ("east side of that new wall"): a
+  sliding pocket door with a full strike jamb beside the closet's north wall, a split jamb at the pocket mouth, split
+  head trim with the black track between, the flush leaf standing 0.30 ft out of its pocket (it slides SOUTH) with
+  a flush pull on both faces and an edge pull, two floor guides;
 * the BATH DOOR (D08), 2'-6" x 6'-8", in the closet / bath wall, x 6.925..9.425: painted jamb liners and head trim,
   stop beads, an oak saddle between the vestibule's oak and the bath's tile, and a flush leaf hinged on the WEST jamb
-  at the vestibule face, standing open at 90 degrees along the closet wall (a plain wall since v11 closet),
+  at the vestibule face, standing open at 90 degrees along the closet wall (in front of the closet door's pocket),
   with three black butt hinges, a lever on each face, a latch and its strike, and a rubber bumper on the closet
   wall where the lever would meet it;
 * the SUITE ENTRY (D09) in the hall wall, opening z 15.428..18.095 as before: the leaf now hangs on the south jamb
@@ -40,10 +34,7 @@ owner then drew on that sheet by hand. Now, starting again from the pieces the s
   hall closet door (D19: opening, header, liners, leaf, pull) is not built, the baseboard runs through;
 * baseboards: the shell's runs are carried to the new corners and jambs and new runs (copies of the closet's west
   run) go along every new face; the outside corner at the bedroom's opening and the 1 1/2 in of wall between the
-  closet wall and the bath door get plinth blocks (bl/revisions.skirting_trim would remove such stubs). v11 closet:
-  the runs on both faces of the bedroom's south wall stop at the closet door's liners (the bedroom's two families
-  and the closet's run each get a copy east of the door); the closet's east wall carries one run on each face from
-  corner to corner;
+  closet wall and the bath door get plinth blocks (bl/revisions.skirting_trim would remove such stubs);
 * the attic access hatch in the vestibule's ceiling (a painted panel in a thin frame; nothing is cut), where it was.
 
 The bedroom's two west windows are bl/revisions.primary_bedroom_windows. The closet's interior, the vestibule's mirror
@@ -227,28 +218,20 @@ def build(ctx):
     _reshape(north, nb[0], wx1, nb[2], nb[3], nz0, nz1)
     _paint_all(north)
     remove([header])
-    # ------------------------------------------------------------ 2. the closet's east wall and its north wall round the door
-    # v11 closet: the east wall is ONE plain piece (the door's opening at its north end is not built); the door is in
-    # the north wall (the bedroom's south wall, just reshaped): a header over it and a piece east of it are copies of
-    # 1836, and 1836 itself is cut back to the pocket jamb: the wall the leaf slides into
+    out['bedroom south wall 1836'] = {'box': _r(bbox(north)), 'was z': _r((oz0, oz1)), 'header 1901': 'removed',
+                                      'opening to the vestibule x': _r(RS.SUITE_BED_OPENING_X)}
+
+    # ------------------------------------------------------------ 2. the closet's east wall
     ceil = [ceiling_y(x, z) for x in (cx0 + 0.5, wx0 + 0.2, wx1 + 0.5, 10.8) for z in (cz0 + 0.3, 16.0, cz1 - 0.3)]
     top = max(RS.SUITE_CEILING, max(ceil))
     out['ceiling y'] = [round(min(ceil), 3), round(max(ceil), 3)]
-    dx0, dx1 = RS.SUITE_CLOSET_DOOR_X
-    if RS.SUITE_CLOSET_DOOR_WALL != 'north' or RS.SUITE_CLOSET_DOOR_AXIS != 'x' or not nb[0] + 2.5 < dx0 < dx1 < wx0 - 0.5:
-        raise RuntimeError(f'closet door: this module builds it in the north wall, between x {nb[0] + 2.5:.3f} and {wx0 - 0.5:.3f}')
     walls = {}
     for name, x0, x1, y0, y1, z0, z1 in RS.suite_closet_walls():
-        in_north = abs(z0 - nz0) < 1e-6                           # a piece of the north wall: as high as 1836
-        y1 = (nb[3] if in_north else top) if y1 == RS.SUITE_CEILING else y1
-        z1 = z1 + EMBED if abs(z1 - cz1) < 1e-6 else z1          # the east wall: into the closet / bath wall
-        walls[name] = _like(north, name, x0, x1, y0, y1, z0, z1)   # (the east wall's north end butts on the north wall, flush
-        _paint_all(walls[name])                                    # with that wall's east end: no face of one lies in the other's)
-    _end(north, 'x', wx1, dx0, "bedroom south wall 1836, east end (the closet door's pocket jamb)")
-    out['bedroom south wall 1836'] = {'box': _r(bbox(north)), 'was z': _r((oz0, oz1)), 'header 1901': 'removed',
-                                      'opening to the vestibule x': _r(RS.SUITE_BED_OPENING_X),
-                                      'closet door in it x': _r((dx0, dx1)), 'east end x': round(wx1, 3)}
-    out['closet walls'] = {n: _r(bbox(o)) for n, o in walls.items()}
+        y1 = top if y1 == RS.SUITE_CEILING else y1
+        z1 = z1 + EMBED if abs(z1 - cz1) < 1e-6 else z1          # into the closet / bath wall
+        walls[name] = _like(north, name, x0, x1, y0, y1, z0, z1)   # (its north end butts on the wall 1836, flush with
+        _paint_all(walls[name])                                    # that wall's east end: no face of one lies in the other's)
+    out['closet east wall'] = {n: _r(bbox(o)) for n, o in walls.items()}
 
     # ------------------------------------------------------------ 3. the closet / bath wall and the bath's east wall
     bz0, bz1 = RS.SUITE_BATH_WALL_Z
@@ -279,17 +262,11 @@ def build(ctx):
                                  'spec': {k: _r(v) for k, v in rows.items()}}
 
     # ------------------------------------------------------------ 4. the closet's pocket door (D18)
-    # v11 closet: in the north wall (faces z 13.225 bedroom / 13.585 closet), the opening along x, the pocket WEST.
-    # (Tenth and eleventh rounds: in the east wall, axis z, faces (wx0, wx1), rooms ('closet', 'vestibule'), the
-    # pocket south, the strike liner scribed to the closet's north-east corner.)
     lp = RS.SUITE_CLOSET_DOOR_LINER_PROUD
-    out['closet door'] = _pocket_door(ctx, 'Primary closet', RS.SUITE_CLOSET_DOOR_AXIS, (nz0, nz1), (lp, lp), (dx0, dx1),
-                                      'low' if RS.SUITE_CLOSET_DOOR_POCKET == 'west' else 'high',
+    out['closet door'] = _pocket_door(ctx, 'Primary closet', 'z', (wx0, wx1), (lp, lp), RS.SUITE_CLOSET_DOOR_Z,
+                                      'high' if RS.SUITE_CLOSET_DOOR_POCKET == 'south' else 'low',
                                       RS.SUITE_CLOSET_DOOR_HEAD, RS.SUITE_CLOSET_DOOR_LINER, RS.SUITE_CLOSET_SLOT,
-                                      RS.suite_closet_leaf(), RS.SUITE_CLOSET_PULL, ('bedroom', 'closet'))
-    out['closet door'].update(wall=RS.SUITE_CLOSET_DOOR_WALL, axis=RS.SUITE_CLOSET_DOOR_AXIS,
-                              **{'leaf fully open': _r(RS.suite_closet_leaf(0.0)['aabb'][:2]),
-                                 'east wall opening closed z': _r(RS.SUITE_CLOSET_DOOR_OLD_Z)})
+                                      RS.suite_closet_leaf(), RS.SUITE_CLOSET_PULL, ('closet', 'vestibule'), corner=cz0)
 
     # ------------------------------------------------------------ 5. the bath door (D08): hinged, from the vestibule
     bl_, (bp0, bp1), bh = RS.SUITE_BATH_DOOR_LINER, RS.SUITE_BATH_DOOR_LINER_PROUD, RS.SUITE_BATH_DOOR_HEAD
@@ -302,8 +279,9 @@ def build(ctx):
     out['bath door'] = {'opening x': _r((b0, b1)), 'head': bh, 'hinge': RS.SUITE_BATH_DOOR_HINGE, 'swing': RS.SUITE_BATH_DOOR_SWING,
                         'open deg': RS.SUITE_BATH_DOOR_OPEN_DEG,
                         'leaf': _hinged_door(ctx, 'Primary bath', bleaf, bh, lever=RS.SUITE_BATH_LEVER),
-                        'leaf off the closet wall': round(bleaf['aabb'][0] - wx1, 3),      # (v11 closet: that wall is plain;
-                        'ninth round pocket opening closed x': _r(RS.SUITE_BATH_DOOR_OLD_X)}  # no closet door beside the leaf)
+                        'leaf off the closet wall': round(bleaf['aabb'][0] - wx1, 3),
+                        'leaf tip south of the closet door pocket jamb': round(bleaf['aabb'][4] - RS.SUITE_CLOSET_DOOR_Z[1], 3),
+                        'ninth round pocket opening closed x': _r(RS.SUITE_BATH_DOOR_OLD_X)}
     # a rubber bumper on the closet wall at the height of the lever: the open leaf's lever bar stops against it
     kit = laundry.Kit(ctx, c, None)
     br, bd = RS.SUITE_BATH_WALL_STOP
@@ -363,23 +341,16 @@ def build(ctx):
         return _need(_one(r'^\d+ ' + pat, pick), what)
     dz = nz0 - oz0                                                 # the bedroom's south wall moved by this much
     cl = RS.SUITE_CLOSET_DOOR_LINER
-    la, lb = dx0 - cl, dx1 + cl                      # v11 closet: outer edges of the closet door's liners, along x (were along z)
+    la, lb = RS.SUITE_CLOSET_DOOR_Z[0] - cl, RS.SUITE_CLOSET_DOOR_Z[1] + cl          # outer edges of the closet door's liners
     ba, bb_ = b0 - bl_, b1 + bl_                                                     # ... and of the bath door's
     # bedroom face of the bedroom's south wall: the room's two families of runs move with the wall and run on to its
-    # east end; the west wall's second family follows to the new corner. v11 closet: each run stops at the closet
-    # door's west liner and a copy of it runs from the east liner to the wall's east end
+    # east end; the west wall's second family follows to the new corner
     moved = 0
     for pat in (r'Primary south retained — (painted baseboard|baseboard top reveal)$',
                 r'Painted skirting — Retained wall over primary closet$'):
         for ob in [o for o in find(r'^\d+ ' + pat, COLL_SHELL) if len(o.data.vertices) == 8 and bbox(o)[5] < oz0 + 0.01]:
             b = bbox(ob)
-            # (the two families lie one over the other: the first ends 0.002 ft short of the liners, so that no two of
-            # their end faces lie in one plane where they show beside the casing)
-            first = pat.startswith('Primary south')
-            e = 0.002 if first else 0.0
-            _reshape(ob, b[0], la - e, b[2], b[3], b[4] + dz, b[5] + dz)
-            side = ' (east of the closet door)' if first else ' (bedroom face, east of the closet door)'
-            _like(ob, re.sub(r'^\d+ ', '', ob.name) + side, lb + e, wx1, b[2], b[3], b[4] + dz, b[5] + dz)
+            _reshape(ob, b[0], wx1, b[2], b[3], b[4] + dz, b[5] + dz)
             moved += 1
     for ob in find(r'^\d+ Primary west — (painted baseboard|baseboard top reveal)$', COLL_SHELL):
         b = bbox(ob)
@@ -404,26 +375,25 @@ def build(ctx):
     zb = min([bbox(o)[4] for o in find(r'^\d+ Painted skirting — Retained wall over primary closet$', COLL_SHELL)
               if nz0 - 0.2 < bbox(o)[4] and bbox(o)[5] < nz0 + 0.01] or [nz0 - P])
     skirt('NE (bedroom opening)', wx1, wx1 + P, zb, nz0, block=True)
-    # the closet: north (v11 closet: the shell's run on the wall's closet face, from the west corner to the closet
-    # door's west liner, and a new run from its east liner to the east wall), west (the shell's run, cut to the room),
-    # south (the shell's run of the old bath wall's closet face: the wall is solid, it runs to the east wall), east
-    # (v11 closet: one run between the north and the south run; the wall has no door any more)
+    # the closet: north (the shell's run on the wall's closet face, to the closet door's strike liner, which is scribed
+    # to the corner), west (the shell's run, cut to the room), south (the shell's run of the old bath wall's closet
+    # face: the wall is solid, it runs to the east wall), east (south of the closet door only)
     n_in = named(r'Painted skirting — Retained wall over primary closet$', lambda b: oz1 - 0.02 < b[4] < oz1 + 0.05,
                  "closet north baseboard")
     b = bbox(n_in)
-    _reshape(n_in, b[0], la, b[2], b[3], cz0 - S, cz0 + P)
-    skirt('Primary closet north wall, closet face, east of the door', lb, cx1, cz0 - S, cz0 + P)
+    _reshape(n_in, b[0], cx1 - lp, b[2], b[3], cz0 - S, cz0 + P)
     b = bbox(src)
     _reshape(src, b[0], b[1], b[2], b[3], cz0 + P, cz1 - P)
     s_in = named(r'Painted skirting — Ensuite north / closet south$', lambda b: b[5] < q0 + 0.01, "old bath wall's closet-face baseboard")
     b = bbox(s_in)
     _reshape(s_in, b[0], cx1, b[2], b[3], cz1 - P, cz1 + S)
-    skirt('Primary closet east wall, closet face', cx1 - P, cx1 + S, cz0 + P, cz1 - P)
-    # the vestibule: west (v11 closet: one run from the outside corner at the bedroom to the south wall's run; the
-    # closet's east wall is plain), south (a plinth block on the 1 1/2 in of wall between the closet wall's run and the
-    # bath door's hinge liner: bl/revisions.skirting_trim removes a baseboard run between 0.10 and 0.15 ft long; a run
-    # east of the door), east (the shell's runs on the hall wall's vestibule face go to the suite entry's liners)
-    skirt('Primary closet east wall, vestibule face', wx1 - S, wx1 + P, nz0, kz1 - P)
+    skirt('Primary closet east wall, closet face S', cx1 - P, cx1 + S, lb, cz1 - P)
+    # the vestibule: west (both sides of the closet door, from the outside corner at the bedroom), south (a plinth block
+    # on the 1 1/2 in of wall between the closet wall's run and the bath door's hinge liner: bl/revisions.skirting_trim
+    # removes a baseboard run between 0.10 and 0.15 ft long; a run east of the door), east (the shell's runs on the
+    # hall wall's vestibule face go to the suite entry's liners)
+    skirt('Primary closet east wall, vestibule face N', wx1 - S, wx1 + P, nz0, la)
+    skirt('Primary closet east wall, vestibule face S', wx1 - S, wx1 + P, lb, kz1 - P)
     skirt('SW of the vestibule (bath door hinge jamb)', wx1 + P, ba, kz1 - P, kz1 + S, block=True)
     skirt('Vestibule south wall', bb_, kx1 - P, kz1 - P, kz1 + S)
     for pat, pick, k, new, what in (

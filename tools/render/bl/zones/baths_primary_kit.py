@@ -341,18 +341,9 @@ def tub_filler(ctx, coll, name, x, z, floor, reach=0.74, y_top=2.92, toward=-1.0
     """Floor-standing tub filler in the house's brushed nickel at (x, z): a round floor flange, a slim column, a
     swan-neck spout that reaches `reach` ft toward the tub (`toward` = -1: SCENE -x, west; v9 bath: `toward` = 0
     and `toward_z` = 1: SCENE +z, south) and turns down over the water, a lever on a side hub, and a pencil hand
-    shower in a cradle on the other side with its hose looping down from the column.
-    v13 bath: (`toward`, `toward_z`) may be any unit plan direction (the filler at the tub's shoulder points at the
-    tub's middle); the two short cylinders that lie along v are then turned onto it (baths_kit.fcyl only knows the
-    plan axes)."""
+    shower in a cradle on the other side with its hose looping down from the column."""
     br = M.nickel()
     f = K.Frame(x, z, toward, toward_z)                     # u = toward the tub, v = along the tub
-    skew = abs(f.dx) > 1e-6 and abs(f.dz) > 1e-6            # v13 bath: not square to the walls
-
-    def along_v(ob):                                        # v13 bath
-        if skew:
-            ob.rotation_euler = (0.0, math.pi / 2, math.atan2(-f.lz, f.lx))
-        return ob
     parts = []
     r = 0.046
     parts.append(K.fcyl(ctx, f, name + ' flange', 0.0, 0.0, floor + 0.016, 0.125, 0.032, 'y', br, coll, verts=48))
@@ -361,7 +352,7 @@ def tub_filler(ctx, coll, name, x, z, floor, reach=0.74, y_top=2.92, toward=-1.0
     # the mixer body: a short barrel on the column with a hub and a lever on one side, the cradle on the other
     ym = y_top - 0.42
     parts.append(K.fcyl(ctx, f, name + ' body', 0.0, 0.0, ym, 0.066, 0.26, 'y', br, coll, verts=40))
-    parts.append(along_v(K.fcyl(ctx, f, name + ' lever hub', 0.0, 0.10, ym, 0.04, 0.09, 'v', br, coll, verts=32)))
+    parts.append(K.fcyl(ctx, f, name + ' lever hub', 0.0, 0.10, ym, 0.04, 0.09, 'v', br, coll, verts=32))
     parts.append(K.fbox(ctx, f, name + ' lever', -0.02, 0.24, 0.125, 0.16, ym - 0.016, ym + 0.016, br, coll, bevel=0.012))
     # swan neck: up, a quarter bend toward the tub, across, a quarter bend down to the outlet
     rc1, rc2 = 0.2, 0.12
@@ -375,7 +366,7 @@ def tub_filler(ctx, coll, name, x, z, floor, reach=0.74, y_top=2.92, toward=-1.0
                         K.matte_material('primary_aerator', (0.08, 0.08, 0.08), 0.6), coll))
     # hand shower: a cradle on the other side, a slim handset standing in it, the hose from the body's underside
     vh = -0.17
-    parts.append(along_v(K.fcyl(ctx, f, name + ' cradle arm', 0.0, vh / 2, ym + 0.06, 0.02, abs(vh), 'v', br, coll)))
+    parts.append(K.fcyl(ctx, f, name + ' cradle arm', 0.0, vh / 2, ym + 0.06, 0.02, abs(vh), 'v', br, coll))
     parts.append(K.fcyl(ctx, f, name + ' cradle', 0.0, vh, ym + 0.06, 0.045, 0.07, 'y', br, coll, verts=32))
     parts.append(K.fcyl(ctx, f, name + ' handset', 0.0, vh, ym + 0.33, 0.03, 0.56, 'y', br, coll, verts=32))
     parts.append(K.fcyl(ctx, f, name + ' handset head', 0.02, vh, ym + 0.63, 0.04, 0.09, 'y', br, coll, verts=32))
