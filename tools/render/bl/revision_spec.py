@@ -452,6 +452,8 @@ def bath_door_leaf(open_deg=None):
 #   * WALK-IN CLOSET 6'-1" x 5'-0" (was 7'-6"): its east wall moved 1'-5" west to x 6.308 / 6.725. It is no longer a
 #     passage: ONE door, a sliding pocket door at the NORTH end of its east wall (the owner: "east side of that new
 #     wall"), whose leaf slides SOUTH into the wall.
+#     (v11 closet, the fourteenth round: that door is in the closet's NORTH wall now, facing the bed, and the east
+#     wall is plain, so the open bath door no longer stands in front of a pocket: SUITE_CLOSET_DOOR_* below.)
 #   * VESTIBULE 4'-7" x 5'-4 5/16" (the ninth round's "entry nook", 3'-2"): open to the bedroom at full height over
 #     its whole width: no door, jamb or header. 6'-1" + 5 in + 4'-7" = 11'-1".
 #   * BATH DOOR (D08): a hinged door from the vestibule in the bath's north wall, x 6.925..9.425 (2'-6"), hinge on the
@@ -523,12 +525,28 @@ SUITE_BATH_EAST_WALL_EXT = 'Primary bath east wall north extension'     # v9 sui
 # closet door (D18), vestibule -> closet: a sliding pocket door at the NORTH end of the closet's east wall, 2'-4"; the
 # leaf slides SOUTH into the wall (pocket z 15.983..18.40, behind where the open bath door stands). 3/4 in of wall
 # between its north (strike) jamb and the closet's north wall.                                              (v9 suite)
+#
+# v11 closet (first a PREVIEW for the owner, 2026-11-30 evening, DESIGN_V11; live for a day in the withdrawn
+# thirteenth round; built for good as the FOURTEENTH round, 2026-12-03), the owner: "can you redesign the
+# walkin closet to make it facing north? in other words, it should be facing the bed in the primary bedroom". The
+# three lines above describe the tenth and eleventh rounds. Now the closet's one door (D18) is in its NORTH wall, the
+# bedroom's south wall (z 13.225 / 13.585, 0.36 thick): bedroom -> closet, the same 2'-4" sliding pocket door, clear
+# opening x 3.000..5.333, used from the bedroom side; the leaf slides WEST into the wall (fully open it lies at
+# x 0.607..3.000, in the stretch of wall behind the south nightstand). The closet's east wall is one plain wall: the
+# opening z 13.650..15.983 is closed and the pocket taken out. Names that CHANGED MEANING with the wall (each marked):
+# SUITE_CLOSET_DOOR_AXIS, _C, _Z, _POCKET, suite_closet_walls(), suite_closet_leaf(); new: SUITE_CLOSET_DOOR_WALL,
+# _X, _SPAN, _OLD_Z, _OLD_C. Width, head, liners, leaf, slot, staging and pulls are the door's as before.
 SUITE_CLOSET_DOOR_W = 2.333
 SUITE_CLOSET_DOOR_HEAD = 6.67
-SUITE_CLOSET_DOOR_AXIS = 'z'                             # the opening runs along z in the wall x = SUITE_CLOSET_DOOR_C
-SUITE_CLOSET_DOOR_C = (SUITE_CLOSET_WALL_X[0] + SUITE_CLOSET_WALL_X[1]) / 2          # 6.5165
-SUITE_CLOSET_DOOR_Z = (13.650, 13.650 + SUITE_CLOSET_DOOR_W)            # 13.650..15.983: strike jamb (north), pocket jamb
-SUITE_CLOSET_DOOR_POCKET = 'south'                       # the leaf slides south, into the wall z 15.983..18.40
+SUITE_CLOSET_DOOR_WALL = 'north'                         # v11 closet (new): the closet wall that holds the door ('east' in the tenth and eleventh rounds)
+SUITE_CLOSET_DOOR_AXIS = 'x'                             # v11 closet (was 'z'): the opening runs along x in the wall z = SUITE_CLOSET_DOOR_C
+SUITE_CLOSET_DOOR_C = (SUITE_NORTH_WALL_Z[0] + SUITE_NORTH_WALL_Z[1]) / 2            # v11 closet (was 6.5165, the east wall's centre line x): 13.405, the north wall's centre line z
+SUITE_CLOSET_DOOR_X = (3.000, 3.000 + SUITE_CLOSET_DOOR_W)              # v11 closet (new): 3.000..5.333: pocket jamb (west), strike jamb (east)
+SUITE_CLOSET_DOOR_SPAN = SUITE_CLOSET_DOOR_X             # v11 closet (new): the opening ALONG the wall (low jamb, high jamb), whatever SUITE_CLOSET_DOOR_AXIS is
+SUITE_CLOSET_DOOR_Z = SUITE_NORTH_WALL_Z                 # v11 closet (was 13.650, 15.983 = the opening along the east wall): now the door's extent in z, ACROSS its wall (bedroom face 13.225, closet face 13.585); the opening is SUITE_CLOSET_DOOR_X
+SUITE_CLOSET_DOOR_OLD_Z = (13.650, 13.650 + SUITE_CLOSET_DOOR_W)        # v11 closet (new): 13.650..15.983, where the door was in the east wall; that wall is solid there now
+SUITE_CLOSET_DOOR_OLD_C = (SUITE_CLOSET_WALL_X[0] + SUITE_CLOSET_WALL_X[1]) / 2      # v11 closet (new): 6.5165, the east wall's centre line x (the old SUITE_CLOSET_DOOR_C)
+SUITE_CLOSET_DOOR_POCKET = 'west'                        # v11 closet (was 'south'): the leaf slides west, into the wall x 0.607..3.000
 SUITE_CLOSET_DOOR_LINER = 0.03          # painted jamb liners: this far into the opening (and into the wall) on each side
 SUITE_CLOSET_DOOR_LINER_PROUD = 0.035   # liners and head trim stand this far off both wall faces (the house's casing)
 SUITE_CLOSET_LEAF_W = 2.393             # 2'-4 3/4" leaf for the 2'-4" opening: closed, it laps 0.09 into the pocket
@@ -537,6 +555,8 @@ SUITE_CLOSET_LEAF_Y = (0.02, 6.60)
 SUITE_CLOSET_SLOT = 0.0695              # half width of the pocket slot between the split jambs (leaf + 0.012 each side)
 # The door is shown open with this much of the leaf out of its pocket: 2.00 ft between the leaf's edge and the strike
 # jamb's liner. Fully open (flush with the pocket jamb) the leaf ends at z 18.376, 0.21 ft short of the bath wall.
+# v11 closet: in the north wall the leaf shows at the opening's WEST side (x 3.000..3.300); fully open its far edge is
+# at x 0.607, 0.38 ft short of the west wall's inside face.
 SUITE_CLOSET_LEAF_SHOWN = 0.30
 SUITE_CLOSET_PULL = (0.14, 2.95, 3.55)  # flush pull on both faces: its centre's inset from the leading edge, y0, y1
 # bath door (D08), vestibule -> bath: a hinged door in the closet / bath wall, 2'-6", its west jamb 0.2 ft east of
@@ -613,15 +633,19 @@ SUITE_WIN_HINGE = {'W15': 'north', 'W14': 'south'}       # the casement's hinge 
 
 
 def suite_closet_walls():
-    """v9 suite. The three pieces of the walk-in closet's east wall [(name, x0, x1, y0, y1, z0, z1)]: the 3/4 in
-    return north of the door (it butts on the bedroom's south wall, whose east end is flush with this wall's
-    vestibule face), the header over the door, and the pocket wall south of it, into which the leaf slides."""
+    """v11 closet (MEANING CHANGED; in the tenth and eleventh rounds: the three pieces of the east wall round the door
+    in it). The wall pieces the suite's revision ADDS round the walk-in closet [(name, x0, x1, y0, y1, z0, z1)]: its
+    east wall, one plain piece (it butts on the bedroom's south wall, whose east end is flush with this wall's
+    vestibule face), and the two new pieces of its NORTH wall, which holds the door now: the header over the door and
+    the wall east of it. The wall WEST of the door, into which the leaf slides, is the shell piece SUITE_NORTH_WALL
+    itself, cut back to the pocket jamb: suite_existing_walls()."""
     x0, x1 = SUITE_CLOSET_WALL_X
     z0, z1 = SUITE_CLOSET_CLEAR[2:]
-    d0, d1 = SUITE_CLOSET_DOOR_Z
-    return [('Primary closet east wall north of the door', x0, x1, 0.0, SUITE_CEILING, z0, d0),
-            ('Primary closet east wall door header', x0, x1, SUITE_CLOSET_DOOR_HEAD, SUITE_CEILING, d0, d1),
-            ('Primary closet east wall door pocket', x0, x1, 0.0, SUITE_CEILING, d1, z1)]
+    n0, n1 = SUITE_NORTH_WALL_Z                                                                    # v11 closet
+    d0, d1 = SUITE_CLOSET_DOOR_X                                                                   # v11 closet (was SUITE_CLOSET_DOOR_Z)
+    return [('Primary closet east wall', x0, x1, 0.0, SUITE_CEILING, z0, z1),                      # v11 closet (was three pieces)
+            ('Primary closet north wall door header', d0, d1, SUITE_CLOSET_DOOR_HEAD, SUITE_CEILING, n0, n1),         # v11 closet (new)
+            ('Primary closet north wall east of the door', d1, SUITE_NORTH_WALL_X1, 0.0, SUITE_CEILING, n0, n1)]      # v11 closet (new)
 
 
 def suite_bath_walls():
@@ -653,9 +677,11 @@ def suite_hall_walls():
 
 def suite_existing_walls():
     """Existing shell / SCENE wall objects the suite's revision reshapes: {name: (x0, x1, y0, y1, z0, z1)} as they are
-    afterwards. (The header SUITE_NORTH_HEADER is removed; the bath's east wall SUITE_BATH_EAST_WALL keeps its box.)"""
+    afterwards. (The header SUITE_NORTH_HEADER is removed; the bath's east wall SUITE_BATH_EAST_WALL keeps its box.)
+    v11 closet: SUITE_NORTH_WALL ends at the closet door's pocket jamb (x 3.000; it ran to SUITE_NORTH_WALL_X1); the
+    header over the door and the wall east of it are new pieces: suite_closet_walls()."""
     n0, n1 = SUITE_NORTH_WALL_Z
-    out = {SUITE_NORTH_WALL: (0.0, SUITE_NORTH_WALL_X1, 0.0, SUITE_CEILING, n0, n1),
+    out = {SUITE_NORTH_WALL: (0.0, SUITE_CLOSET_DOOR_X[0], 0.0, SUITE_CEILING, n0, n1),      # v11 closet (x1 was SUITE_NORTH_WALL_X1)
            'Shared bathroom north / walk-in south': (SUITE_BATH_EAST_WALL_X[1], 12.237, 0.0, SUITE_CEILING) + SUITE_BATH_WALL_OLD_Z}
     for row in suite_bath_walls()[:2] + suite_hall_walls():
         out[row[0]] = row[1:]
@@ -676,10 +702,11 @@ def _suite_pocket_leaf(name, axis, c, t, jamb, into, shown, w, y):
 
 def suite_closet_leaf(shown=None):
     """The closet's pocket door leaf with `shown` ft of it out of the pocket (default SUITE_CLOSET_LEAF_SHOWN; the
-    opening's width = closed, 0 = flush with the pocket jamb). The pocket is SOUTH of the opening (v9 suite)."""
+    opening's width = closed, 0 = flush with the pocket jamb). v11 closet: the leaf lies in the closet's NORTH wall
+    and its pocket is WEST of the opening (tenth and eleventh rounds: in the east wall, the pocket south)."""
     s = SUITE_CLOSET_LEAF_SHOWN if shown is None else shown
-    return _suite_pocket_leaf('Primary closet pocket door leaf (open)', 'z', SUITE_CLOSET_DOOR_C, SUITE_CLOSET_LEAF_T,
-                              SUITE_CLOSET_DOOR_Z[1], 1.0, s, SUITE_CLOSET_LEAF_W, SUITE_CLOSET_LEAF_Y)
+    return _suite_pocket_leaf('Primary closet pocket door leaf (open)', SUITE_CLOSET_DOOR_AXIS, SUITE_CLOSET_DOOR_C,      # v11 closet
+                              SUITE_CLOSET_LEAF_T, SUITE_CLOSET_DOOR_X[0], -1.0, s, SUITE_CLOSET_LEAF_W, SUITE_CLOSET_LEAF_Y)   # v11 closet (was _Z[1], +1: the pocket south)
 
 
 def _suite_swing_leaf(name, pivot, along0, through0, w, open_deg, y=None):

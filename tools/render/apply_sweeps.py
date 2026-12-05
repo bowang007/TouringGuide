@@ -81,6 +81,15 @@ SAME_FT, SAME_RAD = 1e-4, 1e-6
 #       stacked stone with both oak mirrors and a lamp, the whole vanity with its two basins, the floor under and
 #       beside it and the south wall with a robe hook at the right (its old view, north-west, is the plain north
 #       wall above the toilet now); the tub and the window are behind it, the shower at the right hand
+# Fourteenth round (the walk-in closet's door in its north wall, facing the bedroom). C0 alone moves, to one step
+# inside the new door at (4.25, 14.5); chosen on a test panorama of the built model:
+#   C0  looking south-south-west into the closet, as one walks in from the bedroom: the hanging on the south wall
+#       at the left, the corner, the west wall's jackets over trousers at the right. The door and the bedroom are
+#       behind the visitor; the drawer tower, 1.1 ft to the east, is out of the picture (its old view, (-130, -6)
+#       from (5.25, 14.75), was of the same two walls)
+#   S0  keeps its view north into the bedroom; the closet wall at its left edge is plain now (no door in it)
+#   P4  keeps the automatic view, north-north-east over the bed to the rear sliding door; the closet's door is
+#       behind it
 # Seventh round (the living room: fireplace sealed, sofa on the east wall, television on the west wall). The two
 # new sweeps whose automatic view looked out of the living room, at the dining table and the hall:
 #   L7  between the media console and the coffee table: the sofa on the wall where the fireplace was, its two
@@ -93,7 +102,7 @@ SAME_FT, SAME_RAD = 1e-4, 1e-6
 OPENING = {'G0': (105.0, -3.0), 'H2': (40.0, -2.0),
            'P5': (-90.0, -3.0),
            'P2': (-124.0, -3.0),     # P2: toward the bed, not through the open bath door at the toilet (tenth round)
-           'S0': (-8.0, -4.0), 'C0': (-130.0, -6.0), 'S1': (-146.0, -10.0), 'A0': (108.0, -13.0),
+           'S0': (-8.0, -4.0), 'C0': (-150.0, -8.0), 'S1': (-146.0, -10.0), 'A0': (108.0, -13.0),
            'A3': (-75.0, -3.0),      # A3: face the taller shower window (sixth round)
            'L7': (85.0, -4.0), 'L8': (0.0, -4.0),
            'D0': (-172.0, -3.0)}     # D0: across the dining table at the refrigerator and microwave (seventh round)

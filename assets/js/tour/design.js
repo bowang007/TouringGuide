@@ -44,7 +44,7 @@ export function createDesign(opts) {
   // the owner's rounds of changes (design.json `owner_changes`), newest first
   const rounds = (D.owner_changes || []).slice().reverse();
   if (rounds.length) {
-    const ordinal = ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth'];
+    const ordinal = ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth', 'Thirteenth', 'Fourteenth'];
     $('designChangeList').innerHTML = rounds.map((r) => '<h4>' + esc((ordinal[r.round] ? ordinal[r.round] + ' round' : 'Round ' + r.round) + (r.date ? ' · ' + r.date : '')) + '</h4><ul>' + (r.changes || []).map((c) => '<li>' + esc(c) + '</li>').join('') + '</ul>').join('');
     $('designChanges').hidden = false;
   }

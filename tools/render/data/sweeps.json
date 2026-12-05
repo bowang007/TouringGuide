@@ -1,6 +1,6 @@
 {
  "eye": 5.0853,
- "generated_from": "house_v12.blend",
+ "generated_from": "house_v14.blend",
  "units": {
   "length": "ft",
   "angle": "deg",
@@ -132,7 +132,7 @@
    "seed-moved": 4
   },
   "links": 67,
-  "walkable_pairs": 104,
+  "walkable_pairs": 103,
   "components": 1,
   "diameter_hops": 16,
   "degree_min_median_max": [
@@ -152,26 +152,28 @@
   ],
   "nearest_visible_sweep_ft_min_median_max": [
    2.9,
-   4.04,
+   4.03,
    10.44
   ],
   "visible_per_sweep_min_median_max": [
    1,
-   15,
-   27
+   14,
+   26
   ],
   "clearance_ft_min_median": [
-   1.17,
+   1.1,
    1.87
   ],
-  "reachable_sqft": 817.7
+  "reachable_sqft": 817.2
  },
  "notes": [
+  "keep C0: clearance 0.10 ft < 0.9 ft at (5.25, 14.75): the seed rule decides",
+  "walk-in closet: seed C0 at (5.25, 14.75), clearance 0.10 ft: no straight way through the door to the bedroom (ps closet tower drawer 0 at 0.5 ft); moved 1.03 ft to (4.25, 14.50), clearance 1.10 ft, 0.10 ft from the point 1.0 ft inside its door on the axis of the clear passage (4.30, 14.59)",
   "laundry closet: sweep LC at (19.45, 30.14), 4.00 ft in front of the door wall, clearance 2.39 ft",
-  "kept layout sweeps.json (house_v12_bath.blend): 52 sweeps unchanged; moved -; new -; removed -"
+  "kept layout sweeps.json (house_v12.blend): 51 sweeps unchanged; moved C0 1.03 ft; new -; removed -"
  ],
  "keep": {
-  "from": "sweeps.json (house_v12_bath.blend)",
+  "from": "sweeps.json (house_v12.blend)",
   "unchanged": [
    "E0",
    "H1",
@@ -186,7 +188,6 @@
    "L1",
    "P0",
    "S0",
-   "C0",
    "A0",
    "T2",
    "B2",
@@ -226,7 +227,9 @@
    "OD",
    "OP"
   ],
-  "moved": {},
+  "moved": {
+   "C0": 1.03
+  },
   "reaimed": [],
   "new": [],
   "removed": [],
@@ -377,7 +380,6 @@
     "K0",
     "D0",
     "S0",
-    "C0",
     "T2",
     "GA",
     "D1",
@@ -516,7 +518,6 @@
     "L0",
     "L1",
     "S0",
-    "C0",
     "T2",
     "D1",
     "H0",
@@ -719,7 +720,6 @@
    "pitch": -2.961802,
    "links": [
     "P0",
-    "C0",
     "T2",
     "S1"
    ],
@@ -728,7 +728,6 @@
     "K0",
     "D0",
     "P0",
-    "C0",
     "A0",
     "T2",
     "D1",
@@ -753,30 +752,25 @@
    "label": "Walk-in closet",
    "room": "wic",
    "p": [
-    5.25,
+    4.25,
     5.0853,
-    14.75
+    14.5
    ],
    "floor": 0.0,
    "yaw": -15.642246,
    "pitch": -12.704875,
    "links": [
-    "S0"
+    "P4"
    ],
    "visible": [
-    "H3",
-    "D0",
-    "S0",
-    "T2",
-    "D1",
-    "H0",
-    "K1",
-    "K2",
-    "K3"
+    "P2",
+    "P3",
+    "P4",
+    "P5"
    ],
    "outdoor": false,
    "origin": "seed-moved",
-   "clearance": 1.17
+   "clearance": 1.1
   },
   {
    "id": "A0",
@@ -824,7 +818,6 @@
     "K0",
     "D0",
     "S0",
-    "C0",
     "B2",
     "A1",
     "D1",
@@ -1033,7 +1026,6 @@
     "L0",
     "L1",
     "S0",
-    "C0",
     "T2",
     "H0",
     "H4",
@@ -1160,7 +1152,6 @@
     "L0",
     "L1",
     "S0",
-    "C0",
     "T2",
     "GA",
     "D1",
@@ -1254,7 +1245,6 @@
     "L0",
     "L1",
     "S0",
-    "C0",
     "T2",
     "D1",
     "H4",
@@ -1298,7 +1288,6 @@
     "L0",
     "L1",
     "S0",
-    "C0",
     "T2",
     "D1",
     "H0",
@@ -1342,7 +1331,6 @@
     "L0",
     "L1",
     "S0",
-    "C0",
     "T2",
     "D1",
     "H0",
@@ -1738,6 +1726,7 @@
    "visible": [
     "P0",
     "S0",
+    "C0",
     "P3",
     "P4",
     "P5",
@@ -1765,6 +1754,7 @@
    "visible": [
     "P0",
     "S0",
+    "C0",
     "P2",
     "P4",
     "P5"
@@ -1786,10 +1776,12 @@
    "yaw": 20.0,
    "pitch": 0.0,
    "links": [
-    "P0"
+    "P0",
+    "C0"
    ],
    "visible": [
     "P0",
+    "C0",
     "P2",
     "P3",
     "P5"
@@ -1817,6 +1809,7 @@
    "visible": [
     "P0",
     "S0",
+    "C0",
     "P2",
     "P3",
     "P4",

@@ -110,6 +110,7 @@ round's numbers.
     from the vestibule in the bath's north wall, D09 swings out into the hall. W13 stands at BATH_WIN_Z. Skylights
     (SKYLIGHTS): the kitchen's W16 and the foyer's W18 / W19 are gone; W20 is the primary bath's again, W21 the
     dining area's and W22 the foyer's one.
+    (Fourteenth round: D18 is in the closet's north wall, the bedroom's south wall; see below.)
   * scene.objects: as in the ninth round, from the new numbers; of what that round appended, the hall closet's
     header, return and leaf are no longer written; the piece that carried the bath's east wall north is the stub
     south of the niche, and the niche's head block is appended.
@@ -142,6 +143,26 @@ wall). Nothing else changes: no room, door, window, skylight, wall box, region o
     keep their own words and numbers (BATH_*_V9, BATH_*_V10: where the fixtures stood in those rounds) and say what
     the twelfth made of them.
   * design.json is hand-edited (view A0); SUPERSEDED reports words of the eleventh round's row.
+
+Thirteenth round (2026-12-02): withdrawn. It had laid out the primary bath again and turned the walk-in closet's door
+to the bedroom; the owner asked for the previous version back and the tour returned to the twelfth round's release.
+Nothing of it is written here except its one line in the change lists (ROUND_13), as with the eighth round.
+
+Fourteenth round (2026-12-03): the walk-in closet's one door D18 is in the closet's north wall, the bedroom's south
+wall, and faces the bed (bl/revision_spec.py "v11 closet": SUITE_CLOSET_DOOR_WALL / _AXIS / _C / _SPAN / _POCKET).
+It is the closet door of the withdrawn thirteenth round and nothing else of that round: the primary bath is as the
+twelfth round built it. No room's size, no window, skylight, region or seed is written differently.
+  * measurements.json: door D18 (axis, line, extent and text) and the notes of the closet (M05), the vestibule (M14)
+    and the primary bedroom (M01).
+  * scene.objects: the bedroom's south wall west of the door is shortened IN PLACE; the three pieces the tenth round
+    appended for the closet's east wall are the plain east wall, the header over the door and the wall east of the
+    door, at the same indices (suite_walls()), and the pocket door's leaf lies in the north wall.
+  * tour stops: C0 is place_sweeps.py's (WALKIN); no seed moves (NODE_MOVES).
+  * scene.json: the change lists `owner_changes_13` (the withdrawn round, as one line) and `owner_changes_14`; the
+    tenth round's entries about the closet and the vestibule keep their own words (TENTH) and say what the
+    fourteenth made of them.
+  * design.json is hand-edited (view A0, one sentence: the way into the closet); SUPERSEDED reports the tenth round's
+    "pocket door on the west".
 """
 import argparse
 import os
@@ -257,6 +278,9 @@ HOST_TOL = 0.01                 # ft: how far the scene's host wall may be from 
 #       toilet are all round it, and the vanity on its stone wall is behind.
 # Eleventh round (the bath's shower, toilet and tub in a row on the south wall): no stop moves. A0 keeps its place in
 # the middle of the open floor (2.0 ft to the shower's west glass, measured on the build), S1 its place inside the door.
+# Fourteenth round (the closet's door in its north wall, facing the bedroom): no seed is moved here. S0 keeps its
+# place; the closet's pocket door is no longer west of it (that wall is plain), so its line west is gone. C0 is
+# place_sweeps.py's (WALKIN): one step inside the new door, on a straight line to the bedroom's stop P4.
 NODE_MOVES = {'K0': (27.6, 26.9), 'S0': (9.0, 15.75), 'A0': (4.75, 23.0)}
 # the highlight reel: the old page's room stops (tools/web/build_site_data.py HIGHLIGHTS) plus the laundry sweep,
 # after Bedroom 4, which the closet stands next to
@@ -283,7 +307,8 @@ SUPERSEDED = ('kitchen\'s south-west corner', 'behind one door', 'table for four
               'draws no skylight', '3′6″ × 4′ skylight', 'over the sink and dishwasher', 'two foyer skylights',
               'fills the south-west corner', 'compact freestanding', 'toilet is on the east wall',
               'in a row along', 'toilet in the middle', 'the vanity wall, the north wall', 'south-east corner behind',
-              'back to the far wall')
+              'back to the far wall',
+              'pocket door on the west')           # fourteenth round: the closet's door is in the bedroom's south wall
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Sixth round (2026-11-20): the primary suite as the architect's sheet divides it, and the taller shower window of the
@@ -297,6 +322,30 @@ SUITE_CLOSET_DOOR = 'D18'           # new: the next free D tag
 BATH_DOOR, SUITE_ENTRY, BED_OPENING = 'D08', 'D09', 'D10'
 SUITE_CLOSET_NODE, SUITE_VESTIBULE_NODE = 'C0', 'S0'
 SUITE_CLOSET_NAMES = ('Primary dressing + storage', 'Walk-in closet')   # room M05 before / after the round
+# Fourteenth round (2026-12-03): the closet's one door D18 is in its NORTH wall, the bedroom's south wall, and faces
+# the bedroom and the garden (bl/revision_spec.py SUITE_CLOSET_DOOR_WALL / _AXIS / _C / _SPAN / _POCKET, marked
+# "v11 closet"); its east wall, where the tenth round had the door, is one plain piece. The three boxes the tenth
+# round appended for that east wall (north of the door, header, pocket) are no pieces of the house any more: on a
+# scene that still has them (a re-run without apply_relayout.py) each takes the place of one of the three pieces
+# RV.suite_closet_walls() returns now, in place, so that no stale box stays and no index shifts (suite_walls()).
+SUITE_CLOSET_WALLS_V10 = ('Primary closet east wall north of the door', 'Primary closet east wall door header',
+                          'Primary closet east wall door pocket')
+# What the tenth round built at the closet's door, for its own entry of the change list (changes_10()): the spec's
+# constants hold the fourteenth round's values now.
+TENTH = {'closet door': ('at the north end of that wall, used from the vestibule', 'south'),
+         'closet tower': 'north'}
+ROUND_14_DATE = '2026-12-03'
+# The thirteenth round (2026-12-02) did two things in one release: it laid out the primary bath again (the vanity on
+# the far wall, a low wall beside the door, a smaller tub) and turned the closet's door to the bedroom. The next day
+# the owner asked for the previous version back, the whole of it, and the round was taken back completely (the tour
+# returned to the twelfth-round release): nothing of its bath is in the data, and the closet's door is in it as the
+# fourteenth round's, which the owner asked for by itself. The thirteenth stays in the list as one line, like the
+# eighth (ROUND_8): the rounds are numbered without a gap.
+ROUND_13 = {'date': '2026-12-02', 'changes': [
+    'Withdrawn at the owner\'s request. This round had laid out the primary bathroom again, with the vanity on the '
+    'far wall, a low wall beside the door and a smaller tub, and had turned the walk-in closet\'s door to the '
+    'bedroom. The tour went back to the twelfth round, and the bathroom is as that round built it; the closet\'s '
+    'door was turned to the bedroom again in the fourteenth round']}
 # existing SCENE objects the round reshapes in place, besides the suite's walls (ninth round, below): the wall below /
 # above W11 and its frame, and the two old leaves
 BED3_BATH_WIN_WALLS = ('Ensuite privacy window sill wall', 'Ensuite privacy window head wall')
@@ -635,8 +684,10 @@ def suite_walls(objs):
     wall. The header the concept had over the bedroom opening is gone from the build (the bedroom is open to the
     nook up to the ceiling) and an object may not be removed: what is left of it lies inside the bedroom's south
     wall, from its old west end to that wall's new east end, so that nothing spans the opening. The closet's east
-    wall (pocket, header, return) is appended, at the indices its three pieces had. Returns (indices reshaped,
-    indices appended)."""
+    wall (one plain piece since the fourteenth round) and the two pieces of the bedroom's south wall at the closet's
+    door (the header over it, the wall east of it; the wall west of it is the existing piece, shortened in place)
+    are appended, at the indices the tenth round's three east-wall pieces had; on a scene that still holds those
+    three they are replaced in place (SUITE_CLOSET_WALLS_V10). Returns (indices reshaped, indices appended)."""
     done, new = [], []
     for name, box in RV.suite_existing_walls().items():
         found = named(objs, name, 'walls')
@@ -653,8 +704,21 @@ def suite_walls(objs):
     n0, n1 = RV.SUITE_NORTH_WALL_Z
     index, name = NORTH_HEADER
     done.append(reshape(objs, name, index=index, at={'y1': RV.SUITE_CEILING}, x1=RV.SUITE_NORTH_WALL_X1, z0=n0, z1=n1))
-    for row in RV.suite_closet_walls():
-        new.append(upsert(objs, wall_box(row), key='name'))
+    rows = RV.suite_closet_walls()
+    if len(rows) != len(SUITE_CLOSET_WALLS_V10):
+        raise SystemExit('the closet\'s walls: bl/revision_spec.py suite_closet_walls() returns %d pieces, the scene '
+                         'has %d places for them (SUITE_CLOSET_WALLS_V10): an index would shift'
+                         % (len(rows), len(SUITE_CLOSET_WALLS_V10)))
+    for gone, row in zip(SUITE_CLOSET_WALLS_V10, rows):
+        stale = named(objs, gone, 'walls') if gone != row[0] else []
+        if len(stale) == 1 and not named(objs, row[0], 'walls'):
+            objs[stale[0]] = wall_box(row)             # a re-run on the tenth round's scene: same index, new piece
+            new.append(stale[0])
+        else:
+            new.append(upsert(objs, wall_box(row), key='name'))
+    left = [name for name in SUITE_CLOSET_WALLS_V10 if name not in [r[0] for r in rows] and named(objs, name, 'walls')]
+    if left:
+        raise SystemExit('the scene still has the closet\'s old east-wall pieces %s' % ', '.join(left))
     return done, new
 
 
@@ -852,30 +916,37 @@ def suite_rooms(rooms):
         raise SystemExit('twelfth round: the note of room %s describes the vanity on the east wall, the toilet on the '
                          'north wall, the tub under the west window and the shower in the south-west corner with its '
                          'long side on the south wall; bl/revision_spec.py has it differently' % PRIMARY_BATH)
+    if RV.SUITE_CLOSET_DOOR_WALL != 'north' or RV.SUITE_CLOSET_DOOR_AXIS != 'x':
+        raise SystemExit('fourteenth round: the notes of rooms %s, %s and %s describe the closet\'s door in its north '
+                         'wall, the bedroom\'s south wall; bl/revision_spec.py has it differently'
+                         % (SUITE_CLOSET_ROOM, SUITE_VESTIBULE_ROOM, PRIMARY_BEDROOM))
     pocket = f'{ft(RV.SUITE_CLOSET_DOOR_W)} × {ft(RV.SUITE_CLOSET_DOOR_HEAD)}'
     bath_door = f'{ft(RV.SUITE_BATH_DOOR_W)} × {ft(RV.SUITE_BATH_DOOR_HEAD)}'
     nx0, nx1, nz0, nz1 = RV.BATH_LINEN_NICHE
     sky = RV.PRIMARY_BATH_SKY
     closet = room_row(
         SUITE_CLOSET_ROOM, 'Walk-in closet', RV.SUITE_CLOSET_CLEAR, SUITE_CLOSET_NODE,
-        'Clear interior size; excludes walls. Entered from the vestibule through the sliding pocket door '
-        f'{SUITE_CLOSET_DOOR} ({pocket}) at the north end of its east wall, its only door: the closet is no longer the '
-        'way to the primary bathroom. Hanging rods and shelves on the west and south walls (two tiers of rods on the '
-        'west wall) and a drawer and shelf tower on the north wall; no window; flush ceiling light.')
+        'Clear interior size; excludes walls. Entered from the primary bedroom through the sliding pocket door '
+        f'{SUITE_CLOSET_DOOR} ({pocket}) in its north wall, the bedroom\'s south wall, its only door: the door faces '
+        'the bedroom and the garden beyond it, and the closet is no longer the way to the primary bathroom. Hanging '
+        'rods and shelves on the west and south walls (two tiers of rods on the west wall) and a drawer and shelf '
+        'tower with a bay of open shelves on the east wall; no window; flush ceiling light.')
     nook = room_row(
         SUITE_VESTIBULE_ROOM, SUITE_NOOK_NAMES[-1], RV.SUITE_VESTIBULE_CLEAR, SUITE_VESTIBULE_NODE,
         'Clear interior size; excludes walls. The entry of the primary suite: entered from the hall through the hinged '
         f'door {SUITE_ENTRY} in its east wall, which swings out into the hall; open to the bedroom over its full width '
-        f'({BED_OPENING}, {ft(bx1 - bx0)}, up to the ceiling, no door); the walk-in closet\'s pocket door '
-        f'{SUITE_CLOSET_DOOR} is at the north end of its west wall and the primary bathroom\'s hinged door {BATH_DOOR} '
-        f'in its south wall, shown open along the closet wall. Attic access hatch ({hatch} in) in the ceiling.')
+        f'({BED_OPENING}, {ft(bx1 - bx0)}, up to the ceiling, no door); the primary bathroom\'s hinged door '
+        f'{BATH_DOOR} is in its south wall, shown open along the closet wall. Its west wall, the walk-in closet\'s '
+        'east wall, is plain: the closet is entered from the bedroom. Attic access hatch '
+        f'({hatch} in) in the ceiling.')
     upsert(rooms, closet)
     upsert(rooms, nook)
     bed['note'] = (
         'Clear interior size; excludes walls. King bed with a low headboard on the west wall, between the two west '
         'windows (W15 and W14, one casement sash each), with a nightstand on each side; the rear sliding door W01 '
         f'opens to the garden. Open to the vestibule at the south-east corner ({BED_OPENING}, {ft(bx1 - bx0)} wide, '
-        'up to the ceiling, no door).')
+        f'up to the ceiling, no door). The walk-in closet\'s sliding pocket door {SUITE_CLOSET_DOOR} is in the south '
+        'wall, west of that opening, facing the bed.')
     skylight = (f', and the skylight {BATH_SKYLIGHT} ({ft(sky[1] - sky[0])} × {ft(sky[3] - sky[2])}) is in the ceiling '
                 'beside it. ' if sky else '. No skylight. ')
     bath['note'] = (
@@ -901,9 +972,10 @@ def suite_rooms(rooms):
 
 def suite_doors(doors):
     """The doors of the primary suite as the tenth round has them: D09 (suite entry, hinged, swinging out into the
-    hall), D10 (bedroom / vestibule, open to the ceiling), D18 (the closet's pocket door, its only door, at the north
-    end of the closet's east wall), D08 (the bath's only door: a hinged door from the vestibule); the ninth round's
-    hall closet door D19 is gone. Returns D18."""
+    hall), D10 (bedroom / vestibule, open to the ceiling), D18 (the closet's pocket door, its only door: since the
+    fourteenth round in the closet's north wall, the bedroom's south wall, between the bedroom and the closet),
+    D08 (the bath's only door: a hinged door from the vestibule); the ninth round's hall closet door D19 is gone.
+    Returns D18."""
     by_id = {d['id']: d for d in doors}
     for need in (BATH_DOOR, SUITE_ENTRY, BED_OPENING):
         if need not in by_id:
@@ -934,11 +1006,20 @@ def suite_doors(doors):
     span(by_id[BED_OPENING], RV.SUITE_NORTH_WALL_Z[0], b0, b1, RV.SUITE_BED_OPENING_HEAD,
          'Open connection between the bedroom and the vestibule, the vestibule\'s full width and open to the ceiling; '
          'no door and no header')
-    c0, c1 = RV.SUITE_CLOSET_DOOR_Z
+    # fourteenth round: the opening ALONG its wall is SUITE_CLOSET_DOOR_SPAN (SUITE_CLOSET_DOOR_Z is the wall's two
+    # faces now), and the wall is the closet's north wall, the bedroom's south wall
+    c0, c1 = RV.SUITE_CLOSET_DOOR_SPAN
+    n0, n1 = RV.SUITE_NORTH_WALL_Z
+    if RV.SUITE_CLOSET_DOOR_WALL != 'north' or RV.SUITE_CLOSET_DOOR_AXIS != 'x' \
+            or not n0 < RV.SUITE_CLOSET_DOOR_C < n1 or abs((c1 - c0) - RV.SUITE_CLOSET_DOOR_W) > 1e-6:
+        raise SystemExit('fourteenth round: door %s is written as the pocket door in the closet\'s north wall, the '
+                         'bedroom\'s south wall (SUITE_CLOSET_DOOR_WALL / _AXIS / _C / _SPAN); bl/revision_spec.py '
+                         'has it differently' % SUITE_CLOSET_DOOR)
     pocket = {'id': SUITE_CLOSET_DOOR, 'name': names[SUITE_CLOSET_DOOR], 'axis': RV.SUITE_CLOSET_DOOR_AXIS}
     span(pocket, RV.SUITE_CLOSET_DOOR_C, c0, c1, RV.SUITE_CLOSET_DOOR_HEAD,
-         'Sliding pocket door between the vestibule and the walk-in closet, the closet\'s only door, at the north end '
-         'of the closet\'s east wall; ' + slides(RV.SUITE_CLOSET_DOOR_POCKET))
+         'Sliding pocket door between the primary bedroom and the walk-in closet, the closet\'s only door, in the '
+         'bedroom\'s south wall (the closet\'s north wall), facing the bedroom and the garden; '
+         + slides(RV.SUITE_CLOSET_DOOR_POCKET))
     pocket.update(node=SUITE_CLOSET_NODE, kind='door', basis='P')
     upsert(doors, pocket)
     if by_id[BATH_DOOR]['axis'] != RV.SUITE_BATH_DOOR_AXIS or by_id[SUITE_ENTRY]['axis'] != RV.SUITE_ENTRY_AXIS \
@@ -1244,8 +1325,10 @@ def changes_10(rows, doors, win):
     windows by id) and of bl/revision_spec.py. What the suite was before the round is the ninth round's (NINTH).
     The bath's shower and tub are quoted where this round built them (BATH_SHOWER_V9, BATH_TUB_V9): the eleventh
     round moved them, and the entry about them says so. The vanity and its stone wall likewise (BATH_VANITY_V10,
-    BATH_STONE_WALL_V10): the twelfth round moved them."""
+    BATH_STONE_WALL_V10): the twelfth round moved them. The closet's door and tower too (TENTH): the fourteenth round
+    moved the door to the closet's north wall, and the entries about the closet and the vestibule say so."""
     closet, nook, bath = rows[SUITE_CLOSET_ROOM], rows[SUITE_VESTIBULE_ROOM], rows[PRIMARY_BATH]
+    door_place, door_slides = TENTH['closet door']
     entry, pocket, bath_door = doors[SUITE_ENTRY], doors[SUITE_CLOSET_DOOR], doors[BATH_DOOR]
     tx0, tx1, tz0, tz1 = RV.BATH_TUB_V9             # eleventh round: BATH_TUB / BATH_SHOWER are that round's now; this
     sx0, sx1, sz0, sz1 = RV.BATH_SHOWER_V9          # entry keeps the places and sizes the tenth round built
@@ -1271,13 +1354,17 @@ def changes_10(rows, doors, win):
         'they were; the suite keeps its materials, fittings and furniture, arranged for the new plan',
         f'Walk-in closet: {fi(closet["width_ft"])} x {fi(closet["depth_ft"])} clear (it was {fi(cw)} x {fi(cd)}): its '
         f'east wall stands {fi(cw - closet["width_ft"])} further west. It has one door, a sliding pocket door '
-        f'({fi(pocket["width"])} x {fi(pocket["head"])}) at the north end of that wall, used from the vestibule; the '
-        f'leaf slides {RV.SUITE_CLOSET_DOOR_POCKET} into the wall and is shown open. Hanging rods and shelves are on '
-        'the west and south walls, the drawer and shelf tower on the north wall. The closet is no longer the way into '
-        'the bathroom: the pocket door between the two is gone',
+        f'({fi(pocket["width"])} x {fi(pocket["head"])}) {door_place}; the '
+        f'leaf slides {door_slides} into the wall and is shown open. Hanging rods and shelves are on '
+        f'the west and south walls, the drawer and shelf tower on the {TENTH["closet tower"]} wall. The closet is no '
+        'longer the way into the bathroom: the pocket door between the two is gone. Superseded in part by the '
+        'fourteenth round: the same door is in the closet\'s north wall and faces the bedroom, the east wall is '
+        'plain, and the tower stands on the east wall; the closet\'s size is as this round left it',
         f'Vestibule, the entry nook of the ninth round: {fi(nook["width_ft"])} x {fi(nook["depth_ft"])} clear (it was '
         f'{fi(NINTH["nook"])} wide), open to the bedroom over its full width and up to the ceiling. From it the '
-        'bedroom is to the north, the closet\'s sliding door to the west and the bathroom\'s door to the south',
+        'bedroom is to the north, the closet\'s sliding door to the west and the bathroom\'s door to the south. '
+        'Superseded in part by the fourteenth round: the closet\'s door is in the bedroom\'s south wall, and the '
+        'vestibule\'s west wall is plain',
         f'Suite door: the same {fi(entry["width"])} opening in the hall wall, hinged on the {RV.SUITE_ENTRY_HINGE} '
         f'jamb at the {RV.SUITE_ENTRY_FACE} face and swinging out into the hall, as the owner drew it (it opened into '
         'the nook); shown folded back flat against the hall wall',
@@ -1401,6 +1488,41 @@ def changes_12():
         'wall beside the shower door and the bath mat in front of it, the towel bar on the north wall at the end of '
         'the tub, the light switch on the north wall beside the door, the outlet at the vanity. One ceiling light is '
         'moved over the shower and the exhaust fan stands between the toilet and the shower',
+    ]
+
+
+# ----------------------------------------------------------------------------------------------- fourteenth round
+# (the thirteenth round is withdrawn and has no entries of its own: ROUND_13, above)
+def changes_14(doors):
+    """The fourteenth round (2026-12-03) in the owner's terms: the walk-in closet's door faces the bed. From
+    bl/revision_spec.py (SUITE_CLOSET_DOOR_*, marked "v11 closet": the design was previewed under that name, and the
+    withdrawn thirteenth round had built it) and the schedule's door D18 (`doors`: by id). What the door was before
+    is the tenth round's (TENTH). The primary bath is not in this round: it is as the twelfth round built it
+    (changes_12()), and the first entry says so."""
+    pocket = doors[SUITE_CLOSET_DOOR]
+    x0, x1 = RV.SUITE_CLOSET_DOOR_SPAN
+    if RV.SUITE_CLOSET_DOOR_WALL != 'north' or RV.SUITE_CLOSET_DOOR_POCKET != 'west' or pocket['axis'] != 'x' \
+            or abs(pocket['start'] - x0) > 1e-3 or abs(pocket['end'] - x1) > 1e-3:
+        raise SystemExit('fourteenth round: changes_14() describes the closet\'s pocket door in its north wall, '
+                         'the leaf sliding west; bl/revision_spec.py or the schedule has it differently')
+    return [
+        'Walk-in closet, its door only: "update the layout of the walkin closet so that the walkin closet in primary '
+        'bedroom is facing the bed". '
+        f'The closet\'s one door, the same white sliding pocket door ({fi(pocket["width"])} x {fi(pocket["head"])}), '
+        'is in the closet\'s north wall now, which is the bedroom\'s south wall: it faces the bed and, across the '
+        'bedroom, the rear sliding door and the garden. One walks into the closet from the bedroom, along the south '
+        f'side of the bed. The leaf slides {RV.SUITE_CLOSET_DOOR_POCKET} into the wall and is shown open. It is the '
+        'design that was shown as a preview and that the withdrawn thirteenth round had built. The closet\'s size, '
+        'the bedroom and its furniture, the vestibule and every other room are as they were, and the primary '
+        'bathroom is as the twelfth round built it',
+        'Where the door was, at the north end of the closet\'s east wall, the wall is closed: one plain white wall '
+        'on the closet side and on the vestibule side, with the baseboards run through. From the vestibule the '
+        'bedroom is to the north and the bathroom\'s door to the south, as before; the bathroom\'s door still '
+        'stands open along that wall',
+        'Inside the closet: the hanging rods and shelves on the west and south walls are as they were. The drawer '
+        'and shelf tower moves from the north wall to the east wall, beside the door, with a bay of open shelves '
+        'next to it; the north wall holds nothing but the door, and the floor in front of the door is free. The '
+        'flush ceiling light is over the free floor',
     ]
 
 
@@ -1575,6 +1697,8 @@ def main():
     dr['owner_changes_10'] = {'date': '2026-11-30', 'changes': changes_10(suite, doors, win)}
     dr['owner_changes_11'] = {'date': '2026-11-30', 'changes': changes_11()}
     dr['owner_changes_12'] = {'date': '2026-12-01', 'changes': changes_12()}
+    dr['owner_changes_13'] = {'date': ROUND_13['date'], 'changes': list(ROUND_13['changes'])}
+    dr['owner_changes_14'] = {'date': ROUND_14_DATE, 'changes': changes_14(doors)}
     lr = scene.get('layout_revision', {})
     ids = lr.get('dimension_review', {}).get('room_ids')
     for rid in (LAUNDRY_ROOM, SUITE_VESTIBULE_ROOM):
@@ -1657,12 +1781,14 @@ def main():
                        for i in SKYLIGHTS if i in win) or 'none', sill, head,
              pane[0], pane[1]))
     print('               regions %s; stops %s; change lists owner_changes_8 (%d entry), owner_changes_9 (%d entries), '
-          'owner_changes_10 (%d entries), owner_changes_11 (%d entries), owner_changes_12 (%d entries)'
+          'owner_changes_10 (%d entries), owner_changes_11 (%d entries), owner_changes_12 (%d entries), '
+          'owner_changes_13 (%d entry), owner_changes_14 (%d entries)'
           % (', '.join('%s x %.3f..%.3f z %.3f..%.3f' % (k, *b) for k, b in regions.items()),
              ', '.join('%s (%.2f, %.2f)' % (k, *NODE_MOVES[k]) for k in (SUITE_VESTIBULE_NODE, 'A0')),
              len(dr['owner_changes_8']['changes']), len(dr['owner_changes_9']['changes']),
              len(dr['owner_changes_10']['changes']), len(dr['owner_changes_11']['changes']),
-             len(dr['owner_changes_12']['changes'])))
+             len(dr['owner_changes_12']['changes']), len(dr['owner_changes_13']['changes']),
+             len(dr['owner_changes_14']['changes'])))
     print('seventh round: %d window and door texts with the white frame and the grid (%s .. %s, %s); note of room %s; '
           'change list owner_changes_7 (%d entries)'
           % (len(typed), typed[1], typed[-1], typed[0], PRIMARY_BATH, len(dr['owner_changes_7']['changes'])))

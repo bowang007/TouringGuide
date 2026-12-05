@@ -1179,7 +1179,11 @@ def suite_rooms(ctx):
     door closet -> bath), its 3'-2" entry nook and the hall closet's door are not built any more. The geometry is in
     bl/zones/primary_suite_rooms.py (walls as copies of the existing walls, so they bake as walls and carry the
     interior paint; jambs, leaves and hardware; baseboards on every face; the attic hatch). It runs before the
-    bath's own revisions (bath_window, primary_bath_fit_out), which build on these walls."""
+    bath's own revisions (bath_window, primary_bath_fit_out), which build on these walls.
+    v11 closet (a preview on 2026-11-30, the fourteenth round since 2026-12-03), the owner: "can you redesign the walkin closet to make
+    it facing north? in other words, it should be facing the bed in the primary bedroom": the closet's one door is in
+    its NORTH wall now, the bedroom's south wall (the same sliding pocket door, opening x 3.000..5.333, the leaf
+    slides west), and the closet's east wall is plain (revision_spec.SUITE_CLOSET_DOOR_*). Nothing else differs."""
     from .zones import primary_suite_rooms
     return primary_suite_rooms.build(ctx)
 
@@ -1302,7 +1306,9 @@ def suite_fit_out(ctx):
     """The primary suite's furniture on the architect's plan: the bedroom as the sheet draws it (king bed on the west
     wall between the two windows, two nightstands, rug), the vestibule's mirror and lights, the walk-in closet's
     hanging on three sides. bl/zones/primary_suite.py is written in plan feet and builds here, after the warp and
-    after suite_rooms; a build without that zone (`--zones none`, another zone's preview) skips it."""
+    after suite_rooms; a build without that zone (`--zones none`, another zone's preview) skips it.
+    (v11 closet: the closet's fit-out is the one for its door in the north wall: hanging west and south as before,
+    the tower and a shelf bay on the east wall.)"""
     if 'primary_suite' not in ctx.stats:
         return 'zone primary_suite not built: skipped'
     from .zones import primary_suite
