@@ -163,6 +163,20 @@ twelfth round built it. No room's size, no window, skylight, region or seed is w
     fourteenth made of them.
   * design.json is hand-edited (view A0, one sentence: the way into the closet); SUPERSEDED reports the tenth round's
     "pocket door on the west".
+
+Fifteenth round (2026-12-04): the primary bath's vanity unit after the owner's three photos of a sink
+(styles/primarybathSink1.PNG .. 3.PNG, reference only; bl/revision_spec.py "v15 vanity": BATH_BASINS_Z,
+BATH_VANITY_BAYS_Z, BATH_VANITY_SETBACK). A floor-standing painted cabinet under a marble top stands where the floating
+oak slab was, in the same place and at the same size (BATH_VANITY is unchanged), and the basket under the slab is
+gone; the two mirrors and the two lamps follow the basins, about 2 3/4 in each. Nothing else changes: no room, door,
+window, skylight, wall box, region, stop or schedule row is written differently (the note of M03 tells of the
+vanity's place and length, not of its make).
+  * scene.json: the change list `owner_changes_15`; the entries of the third, sixth, seventh and twelfth rounds that
+    tell of the oak vanity keep their own words and say that the fifteenth round replaced the unit. The lines of the
+    thirteenth and fourteenth rounds that say the bathroom is as the twelfth round built it keep those words, which
+    are true of their rounds, and end with a clause that the vanity unit was replaced in the fifteenth.
+  * design.json is hand-edited (view A0: the sentences about the vanity and the one that names the style images);
+    SUPERSEDED reports words of the oak slab.
 """
 import argparse
 import os
@@ -211,8 +225,9 @@ CHANGES_3 = [
     'Bedroom 4: the bed is turned across the room, headboard on the north wall, so the room\'s length stays open',
     'Kitchen, primary bathroom, shared bathroom and garage door restyled from the owner\'s style images (styles/); '
     'the primary bathroom\'s finishes of this round (green shower tile, patterned floor) are superseded by the sixth '
-    'round, the oak trough vanity stays; the kitchen\'s black steel grid window and its refrigerator behind cabinet '
-    'panels are superseded by the seventh round (a white grid window, a visible stainless-steel refrigerator)',
+    'round, the oak trough vanity by the fifteenth (a floor-standing painted cabinet under a marble top); the '
+    'kitchen\'s black steel grid window and its refrigerator behind cabinet panels are superseded by the seventh '
+    'round (a white grid window, a visible stainless-steel refrigerator)',
 ]
 CHANGES_4 = [
     'Laundry closet with a stacked front-load washer and dryer behind a 2\'-6" x 6\'-8" door opening. It was first '
@@ -296,7 +311,9 @@ HIGHLIGHTS = ['E0', 'L8', 'D0', 'K0', 'P0', 'B2', 'B3', 'B4', LAUNDRY_NODE, 'A0'
 # second pocket door, the tub under the window, the vanity on the east wall, the bath without a skylight; and the
 # skylights the tenth round removes: the kitchen's over the sink and the foyer's two; the places the bath's shower,
 # tub and toilet had in the tenth round, which the eleventh puts in a row on the south wall; that row and the
-# vanity on the north wall, which the twelfth round lays out again: vanity east, toilet north, tub and shower west)
+# vanity on the north wall, which the twelfth round lays out again: vanity east, toilet north, tub and shower west;
+# the floating oak slab with its carved basins, the vanity from the third round to the fourteenth, which the
+# fifteenth replaces with a painted cabinet under a marble top)
 SUPERSEDED = ('kitchen\'s south-west corner', 'behind one door', 'table for four',
               'Sage tile', 'sage-green', 'encaustic', 'between the vanity and the shower', 'dressing area',
               'black frame', 'black grid', 'large clear panes', 'panelled fridge', 'wall ovens',
@@ -308,7 +325,8 @@ SUPERSEDED = ('kitchen\'s south-west corner', 'behind one door', 'table for four
               'fills the south-west corner', 'compact freestanding', 'toilet is on the east wall',
               'in a row along', 'toilet in the middle', 'the vanity wall, the north wall', 'south-east corner behind',
               'back to the far wall',
-              'pocket door on the west')           # fourteenth round: the closet's door is in the bedroom's south wall
+              'pocket door on the west',           # fourteenth round: the closet's door is in the bedroom's south wall
+              'floating solid-oak', 'carved into the wood')    # fifteenth round: the vanity is a painted cabinet
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Sixth round (2026-11-20): the primary suite as the architect's sheet divides it, and the taller shower window of the
@@ -335,6 +353,10 @@ SUITE_CLOSET_WALLS_V10 = ('Primary closet east wall north of the door', 'Primary
 TENTH = {'closet door': ('at the north end of that wall, used from the vestibule', 'south'),
          'closet tower': 'north'}
 ROUND_14_DATE = '2026-12-03'
+# Fifteenth round (2026-12-04, the day of the owner's request): the primary bath's vanity unit, rebuilt after the
+# owner's three photos of a sink (bl/revision_spec.py "v15 vanity"; changes_15()). Its place and size are the twelfth
+# round's (RV.BATH_VANITY), so the note of M03 and the checks on that rectangle hold as they are.
+ROUND_15_DATE = '2026-12-04'
 # The thirteenth round (2026-12-02) did two things in one release: it laid out the primary bath again (the vanity on
 # the far wall, a low wall beside the door, a smaller tub) and turned the closet's door to the bedroom. The next day
 # the owner asked for the previous version back, the whole of it, and the round was taken back completely (the tour
@@ -345,7 +367,8 @@ ROUND_13 = {'date': '2026-12-02', 'changes': [
     'Withdrawn at the owner\'s request. This round had laid out the primary bathroom again, with the vanity on the '
     'far wall, a low wall beside the door and a smaller tub, and had turned the walk-in closet\'s door to the '
     'bedroom. The tour went back to the twelfth round, and the bathroom is as that round built it; the closet\'s '
-    'door was turned to the bedroom again in the fourteenth round']}
+    'door was turned to the bedroom again in the fourteenth round, and the bathroom\'s vanity unit was replaced in '
+    'the fifteenth']}
 # existing SCENE objects the round reshapes in place, besides the suite's walls (ninth round, below): the wall below /
 # above W11 and its frame, and the two old leaves
 BED3_BATH_WIN_WALLS = ('Ensuite privacy window sill wall', 'Ensuite privacy window head wall')
@@ -1130,7 +1153,8 @@ def changes_6(rows):
         'mirrors, under a dark timber beam with enamel lamps; a quiet grey stone floor; brushed nickel fittings. The '
         'green shower tile and the blue patterned floor are gone. The grey-green board wainscot with cream plaster '
         'above it on the other walls and the cream shower tile of this round are superseded by the seventh round '
-        '(white walls, white tile)',
+        '(white walls, white tile), and the floating oak vanity by the fifteenth (a floor-standing painted cabinet '
+        'under a marble top)',
     ]
 
 
@@ -1244,7 +1268,8 @@ def changes_7():
         'are removed. Every wall except the vanity wall is plain white from the floor to the ceiling, above a white '
         'tile base; the ceiling is white and the shower tile is matte white (it was cream). The stacked stone on the '
         'vanity wall stays as the one feature wall, with the timber beams, the oak vanity and mirrors, the lamps, '
-        'the shelf, the grey stone floor, the fittings and the layout',
+        'the shelf, the grey stone floor, the fittings and the layout (the oak vanity until the fifteenth round, '
+        'which replaced the vanity unit)',
         'Fireplace sealed, sofa on that side, television opposite: the living room\'s fireplace is removed with its '
         'stone surround, firebox and hearth ledge, and the east wall is a plain white wall with its baseboard; the '
         'east windows are untouched. The sofa stands against that wall, facing west, with a side table and a lamp at '
@@ -1443,7 +1468,9 @@ def changes_11():
 # -------------------------------------------------------------------------------------------------- twelfth round
 def changes_12():
     """The twelfth round (2026-12-01) in the owner's terms: the primary bath's fixtures laid out again, from
-    bl/revision_spec.py ("v12 bath"). What they were before is the eleventh round's (the *_V10 names)."""
+    bl/revision_spec.py ("v12 bath"). What they were before is the eleventh round's (the *_V10 names). The vanity's
+    entry keeps the unit that round turned, the floating oak slab, and says that the fifteenth round replaced it
+    (changes_15()); the place and the length it names are still the spec's (BATH_VANITY)."""
     tx0, tx1, tz0, tz1 = RV.BATH_TUB
     sx0, sx1, sz0, sz1 = RV.BATH_SHOWER
     vx0, vx1, vz0, vz1 = RV.BATH_VANITY
@@ -1470,7 +1497,10 @@ def changes_12():
         'floating oak vanity with its two basins, turned to run north to south, on the left as one walks in, from the '
         f'south wall to {fi(vz0 - bz0)} short of the door\'s wall. The stacked stone, the timber beam, the two '
         'mirrors and the lamps are on that wall with it, the stone from the linen niche to the south wall; the north '
-        'wall, where they were, is plain white above a tile base',
+        'wall, where they were, is plain white above a tile base. Superseded in part by the fifteenth round: the '
+        'vanity unit is replaced by a floor-standing painted cabinet under a marble top, in the same place and of '
+        'the same length; the stone and the beam are as this round left them, and the mirrors and the lamps moved '
+        'about 2 3/4 in with the basins',
         'Toilet, on the north wall (the wall shared with the walk-in closet): on the right as one walks in, west of '
         'the door, its tank on the wall, facing south, with the timber shelf on the wall above it and the paper stand '
         'on its west side',
@@ -1498,7 +1528,8 @@ def changes_14(doors):
     bl/revision_spec.py (SUITE_CLOSET_DOOR_*, marked "v11 closet": the design was previewed under that name, and the
     withdrawn thirteenth round had built it) and the schedule's door D18 (`doors`: by id). What the door was before
     is the tenth round's (TENTH). The primary bath is not in this round: it is as the twelfth round built it
-    (changes_12()), and the first entry says so."""
+    (changes_12()), and the first entry says so. That is true of this round and stays; the fifteenth round replaced
+    the bath's vanity unit afterwards (changes_15()), and the entry ends with a clause that says so."""
     pocket = doors[SUITE_CLOSET_DOOR]
     x0, x1 = RV.SUITE_CLOSET_DOOR_SPAN
     if RV.SUITE_CLOSET_DOOR_WALL != 'north' or RV.SUITE_CLOSET_DOOR_POCKET != 'west' or pocket['axis'] != 'x' \
@@ -1514,7 +1545,8 @@ def changes_14(doors):
         f'side of the bed. The leaf slides {RV.SUITE_CLOSET_DOOR_POCKET} into the wall and is shown open. It is the '
         'design that was shown as a preview and that the withdrawn thirteenth round had built. The closet\'s size, '
         'the bedroom and its furniture, the vestibule and every other room are as they were, and the primary '
-        'bathroom is as the twelfth round built it',
+        'bathroom is as the twelfth round built it (its vanity unit was replaced afterwards, in the fifteenth '
+        'round)',
         'Where the door was, at the north end of the closet\'s east wall, the wall is closed: one plain white wall '
         'on the closet side and on the vestibule side, with the baseboards run through. From the vestibule the '
         'bedroom is to the north and the bathroom\'s door to the south, as before; the bathroom\'s door still '
@@ -1523,6 +1555,55 @@ def changes_14(doors):
         'and shelf tower moves from the north wall to the east wall, beside the door, with a bay of open shelves '
         'next to it; the north wall holds nothing but the door, and the floor in front of the door is free. The '
         'flush ceiling light is over the free floor',
+    ]
+
+
+# ------------------------------------------------------------------------------------------------ fifteenth round
+def changes_15():
+    """The fifteenth round (2026-12-04) in the owner's terms: the primary bath's vanity unit, rebuilt after the
+    owner's three photos of a sink (styles/primarybathSink1.PNG .. 3.PNG: reference only, never copied). From
+    bl/revision_spec.py ("v15 vanity": BATH_VANITY, which is unchanged, BATH_VANITY_BAYS_Z, BATH_VANITY_SETBACK,
+    BATH_BASINS_Z; the basins' centres from the twelfth round to the fourteenth are BATH_BASINS_V12_Z). The heights
+    and sections are bl/zones/baths_primary.py's (VAN_*), written here as built: the top at 34 in, 5 in fronts over
+    the sink bays, a 1 1/4 in edge over the drawer bay, a 4 in upstand, basins 19 x 12 1/2 x 5 1/2 in, 9 in spouts,
+    seven knobs. Only the vanity unit is in this round: the third entry says what went, the last what stayed."""
+    vx0, vx1, vz0, vz1 = RV.BATH_VANITY
+    b0, b1, b2, b3 = RV.BATH_VANITY_BAYS_Z
+    (s_now, n_now), (s_was, n_was) = RV.BATH_BASINS_Z, RV.BATH_BASINS_V12_Z
+    bz0, bz1 = RV.PRIMARY_BATH_CLEAR[2], RV.PRIMARY_BATH_CLEAR[3]
+    moved = in8(n_was - n_now)                          # how far each basin stands further out, in inches
+    if RV.BATH_STONE_WALL != 'east' or abs(vz1 - bz1) > 0.01 or abs(b0 - vz0) > 1e-3 or not b0 < b1 < b2 < b3 < vz1 \
+            or abs((b1 - b0) - (b3 - b2)) > 1e-3 or abs(n_now - (b0 + b1) / 2) > 1e-3 \
+            or abs(s_now - (b2 + b3) / 2) > 1e-3 or not n_now < n_was < s_was < s_now or in8(s_now - s_was) != moved:
+        raise SystemExit('fifteenth round: changes_15() describes a vanity on the east wall from the south wall, with '
+                         'two equal sink bays, a drawer bay between them and a filler at the south wall, a basin in '
+                         'the middle of each sink bay, each basin the same distance further out than the twelfth '
+                         'round\'s; bl/revision_spec.py has it differently')
+    return [
+        'Primary bathroom, the vanity only, after the owner\'s three photos of a sink: "there are 3 images for the '
+        'primary bath sink, you should update the 3D model based on that primary bath sink". The double vanity is '
+        'now a floor-standing cabinet painted a warm off-white, under a white marble top. It stands where the vanity '
+        f'stood and has its size: {fi(vz1 - vz0)} long on the east wall, the wall shared with the shared bathroom, '
+        f'from the south wall to {fi(vz0 - bz0)} short of the door\'s wall, {fi(vx1 - vx0)} from the wall to the '
+        f'front of its sink bays, its top at 2\'-10". It has three bays. The two sink bays, {fi(b1 - b0)} wide, '
+        'stand forward, each with a pair of framed panel doors; the drawer bay between them, '
+        f'{fi(b2 - b1)} wide, stands {in8(RV.BATH_VANITY_SETBACK)} in back, with a reeded top drawer over two '
+        f'framed drawers. Seven round knobs in aged bronze, a recessed plinth, and a {in8(vz1 - b3)} in filler '
+        'strip that closes the cabinet to the south wall',
+        'The top and the basins: one slab of white marble with soft grey veins lies over all three bays. Over the '
+        'sink bays its front is 5 in tall; over the drawer bay it shows a 1 1/4 in edge, and a 4 in upstand runs '
+        'along the stone wall. Two white rectangular basins, 19 x 12 1/2 in and 5 1/2 in deep, are mounted under the marble, '
+        f'one in the middle of each sink bay: {fi(s_now - n_now)} between their centres, '
+        f'{in8((s_now - n_now) - (s_was - n_was))} in more than before, each basin about {moved} in further '
+        'out. Each has a three-piece tap set on the marble, in the bathroom\'s brushed nickel: a 9 in curved spout '
+        'between two lever valves',
+        'Gone: the floating oak slab with its two basins carved into the wood and its two taps, and the seagrass '
+        'basket with rolled towels that stood under it. The cactus, the two hand towels and the soap bottle that '
+        'stood on the slab stand on the marble',
+        'What stays: the stacked stone wall and its timber beam are untouched. The two oak-framed mirrors and the '
+        'two enamel lamps are the same; each is centred over its basin as before, and so moved about 2 3/4 in with '
+        'it. The mat in front of the vanity, the outlet, the toilet, the tub, the shower, the linen niche, the door, '
+        'the window, the skylight, the finishes and every other room are as they were',
     ]
 
 
@@ -1699,6 +1780,7 @@ def main():
     dr['owner_changes_12'] = {'date': '2026-12-01', 'changes': changes_12()}
     dr['owner_changes_13'] = {'date': ROUND_13['date'], 'changes': list(ROUND_13['changes'])}
     dr['owner_changes_14'] = {'date': ROUND_14_DATE, 'changes': changes_14(doors)}
+    dr['owner_changes_15'] = {'date': ROUND_15_DATE, 'changes': changes_15()}
     lr = scene.get('layout_revision', {})
     ids = lr.get('dimension_review', {}).get('room_ids')
     for rid in (LAUNDRY_ROOM, SUITE_VESTIBULE_ROOM):
@@ -1782,13 +1864,13 @@ def main():
              pane[0], pane[1]))
     print('               regions %s; stops %s; change lists owner_changes_8 (%d entry), owner_changes_9 (%d entries), '
           'owner_changes_10 (%d entries), owner_changes_11 (%d entries), owner_changes_12 (%d entries), '
-          'owner_changes_13 (%d entry), owner_changes_14 (%d entries)'
+          'owner_changes_13 (%d entry), owner_changes_14 (%d entries), owner_changes_15 (%d entries)'
           % (', '.join('%s x %.3f..%.3f z %.3f..%.3f' % (k, *b) for k, b in regions.items()),
              ', '.join('%s (%.2f, %.2f)' % (k, *NODE_MOVES[k]) for k in (SUITE_VESTIBULE_NODE, 'A0')),
              len(dr['owner_changes_8']['changes']), len(dr['owner_changes_9']['changes']),
              len(dr['owner_changes_10']['changes']), len(dr['owner_changes_11']['changes']),
              len(dr['owner_changes_12']['changes']), len(dr['owner_changes_13']['changes']),
-             len(dr['owner_changes_14']['changes'])))
+             len(dr['owner_changes_14']['changes']), len(dr['owner_changes_15']['changes'])))
     print('seventh round: %d window and door texts with the white frame and the grid (%s .. %s, %s); note of room %s; '
           'change list owner_changes_7 (%d entries)'
           % (len(typed), typed[1], typed[-1], typed[0], PRIMARY_BATH, len(dr['owner_changes_7']['changes'])))

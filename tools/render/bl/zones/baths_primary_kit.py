@@ -6,6 +6,12 @@ and the shower's centre drain.
 Same conventions as baths_kit (SCENE feet; a wall Frame has u = distance out of the wall face,
 v = along the wall, y = height). The room is built after the warp, in plan feet (baths_primary.py),
 so nothing here depends on how bl/warp.py reads names; bake_web.py still classes objects by name.
+
+Fifteenth round (2026-12-04, "v15 vanity"; DESIGN_V15): the parts of the painted break-front vanity (the last
+section of this file): `Parts` gathers several pieces into ONE mesh object (the web model wants few objects);
+`slabs` (a union of boxes as one skin: marble top with aprons, face frames, plinth), `panel_front` (frame-and-panel
+front), `panel_inset`, `fluted_front` (reeded drawer front), `knob`, `rrect_prism` (the top's cut-out),
+`undermount_basin`, `drain_stopper`, `widespread_tap`. The older builders are as they were.
 """
 import math
 
@@ -715,3 +721,366 @@ def trailing_plant(ctx, coll, name, x, y, z, pot_r=0.14, pot_h=0.26, strands=11,
         ctx.coll(coll).objects.link(ob)
         out.append(ob)
     return out
+
+
+# ------------------------------------------------------------------------------ v15 vanity
+# Fifteenth round: the painted break-front vanity under a marble top. Every builder below takes a wall Frame f and
+# (u, v, y) numbers like the rest of the kit; pieces go into a `Parts`, which makes one mesh object of them.
+def _oriented(pts, faces, fix):
+    """Faces (index tuples into the 3D points pts) with their winding put right. fix = 'closed': a closed skin, its
+    normals outward (bmesh); fix = (dx, dy, dz): an open sheet, every face turned to look along that direction;
+    fix = None: as given. (The web bake shades a face by its normal.)"""
+    if fix is None:
+        return [tuple(fc) for fc in faces]
+    if fix == 'closed':
+        bm = bmesh.new()
+        vs = [bm.verts.new(p) for p in pts]
+        for fc in faces:
+            bm.faces.new([vs[i] for i in fc])
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        out = [tuple(v.index for v in fc.verts) for fc in bm.faces]
+        bm.free()
+        return out
+    out = []
+    for fc in faces:
+        nx = ny = nz = 0.0                      # Newell's normal
+        for i in range(len(fc)):
+            a, b = pts[fc[i]], pts[fc[(i + 1) % len(fc)]]
+            nx += (a[1] - b[1]) * (a[2] + b[2])
+            ny += (a[2] - b[2]) * (a[0] + b[0])
+            nz += (a[0] - b[0]) * (a[1] + b[1])
+        out.append(tuple(fc) if nx * fix[0] + ny * fix[1] + nz * fix[2] >= 0 else tuple(reversed(fc)))
+    return out
+
+
+class Parts:
+    """Pieces gathered into ONE mesh object. add() takes a piece in a wall frame's (u, v, y) feet; build() makes
+    the object, with one material slot per entry of `mats` (a piece names its slot)."""
+
+    def __init__(self):
+        self.verts, self.faces, self.slots = [], [], []
+
+    def add(self, f, pts, faces, slot=0, fix='closed'):
+        """One piece: pts = (u, v, y) points in frame f, faces = index tuples. `fix` as in _oriented, the
+        direction in the frame's (u, v, y)."""
+        faces = _oriented(pts, faces, fix)      # (u, v, y) is right-handed, as SCENE (x, y, z) is: same winding
+        n = len(self.verts)
+        self.verts += fpts(f, pts)
+        self.faces += [tuple(n + i for i in fc) for fc in faces]
+        self.slots += [slot] * len(faces)
+
+    def build(self, ctx, name, mats, coll, bevel=0.0, segments=2, sharp_deg=40.0):
+        """The mesh object. bevel > 0 (ft): eased arrises (a Bevel modifier, as ctx.add_bevel makes it: smooth
+        shading, edges sharper than 30 degrees kept); bevel = 0: smooth shading with edges sharper than
+        sharp_deg kept (None: all smooth)."""
+        me = bpy.data.meshes.new(name)
+        me.from_pydata([tuple(ft2bl(*p)) for p in self.verts], [], self.faces)
+        if me.validate():
+            raise RuntimeError(f'{name}: a degenerate face in its pieces')
+        for m in mats:
+            me.materials.append(K.as_mat(ctx, m))
+        me.polygons.foreach_set('material_index', self.slots)
+        me.update()
+        ob = bpy.data.objects.new(name, me)
+        ctx.coll(coll).objects.link(ob)
+        if bevel > 0:
+            ctx.add_bevel(ob, bevel, segments)
+        else:
+            me.shade_smooth()
+            if sharp_deg:
+                try:
+                    me.set_sharp_from_angle(angle=math.radians(sharp_deg))
+                except Exception:
+                    pass
+        return ob
+
+
+def slabs(parts, f, boxes, holes=(), slot=0):
+    """The union of the boxes (u0, u1, v0, v1, y0, y1), less the boxes `holes`, as ONE closed skin (no face inside
+    it, coplanar faces merged): a stone top with its aprons and upstand, a face frame with its openings, a plinth
+    that follows a break-front. The boxes must meet face to face (two that touch only along an edge would leave a
+    skin that is not a solid's).
+    The merge matters: a box's plane must not leave an edge across a face of another box. (v15 repair, reviews
+    L1 / C1: the plane of the drawer bay's top edge left an edge along both sink bays' tops, 0.005 ft before the
+    basins' cut-outs, and the top's bevel folded that strip over itself: a black line along the cut-outs' front
+    rims.) A face with an opening in it keeps only the seams that tie the opening to its outline."""
+    allb = list(boxes) + list(holes)
+
+    def cuts(i):
+        return sorted({round(b[i], 5) for b in allb} | {round(b[i + 1], 5) for b in allb})
+
+    def inside(b, c):
+        return b[0] < c[0] < b[1] and b[2] < c[1] < b[3] and b[4] < c[2] < b[5]
+    us, vs, ys = cuts(0), cuts(2), cuts(4)
+    occ = set()
+    for i in range(len(us) - 1):
+        for j in range(len(vs) - 1):
+            for k in range(len(ys) - 1):
+                c = ((us[i] + us[i + 1]) / 2, (vs[j] + vs[j + 1]) / 2, (ys[k] + ys[k + 1]) / 2)
+                if any(inside(b, c) for b in boxes) and not any(inside(h, c) for h in holes):
+                    occ.add((i, j, k))
+    bm = bmesh.new()
+    vid = {}
+
+    def vert(i, j, k):
+        if (i, j, k) not in vid:
+            vid[(i, j, k)] = bm.verts.new((us[i], vs[j], ys[k]))
+        return vid[(i, j, k)]
+    quads = (((1, 0, 0), ((1, 0, 0), (1, 1, 0), (1, 1, 1), (1, 0, 1))), ((-1, 0, 0), ((0, 0, 0), (0, 0, 1), (0, 1, 1), (0, 1, 0))),
+             ((0, 1, 0), ((0, 1, 0), (0, 1, 1), (1, 1, 1), (1, 1, 0))), ((0, -1, 0), ((0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1))),
+             ((0, 0, 1), ((0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1))), ((0, 0, -1), ((0, 0, 0), (0, 1, 0), (1, 1, 0), (1, 0, 0))))
+    for (i, j, k) in sorted(occ):
+        for d, q in quads:
+            if (i + d[0], j + d[1], k + d[2]) not in occ:
+                bm.faces.new([vert(i + a, j + b, k + c) for a, b, c in q])
+    bm.normal_update()                          # (new faces have no normal yet, and dissolve_limit compares normals)
+    bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(1.0), verts=bm.verts[:], edges=bm.edges[:])
+    bm.verts.index_update()
+    pts = [tuple(v.co) for v in bm.verts]
+    faces = [tuple(v.index for v in fc.verts) for fc in bm.faces]
+    bm.free()
+    parts.add(f, pts, faces, slot, fix='closed')
+
+
+def _rings_skin(parts, f, rings, slot=0):
+    """A closed skin through rectangles (u, v0, v1, y0, y1), first to last: the first and the last are capped."""
+    pts = []
+    for u, v0, v1, y0, y1 in rings:
+        pts += [(u, v0, y0), (u, v1, y0), (u, v1, y1), (u, v0, y1)]
+    faces = [(0, 1, 2, 3)]
+    for r in range(len(rings) - 1):
+        for k in range(4):
+            a, b = 4 * r + k, 4 * r + (k + 1) % 4
+            faces.append((a, b, b + 4, a + 4))
+    n = 4 * (len(rings) - 1)
+    faces.append((n, n + 1, n + 2, n + 3))
+    parts.add(f, pts, faces, slot, fix='closed')
+
+
+PANEL_STEP = 0.014        # frame-and-panel fronts: the moulding's first step down from the frame's face (3/16 in)
+PANEL_BAND = 0.04         # ... its flat band (1/2 in)
+PANEL_DROP = 0.026        # ... and the second step down to the panel (5/16 in), a chamfer 1/8 in wide
+
+
+def panel_front(parts, f, u, v0, v1, y0, y1, t=0.0625, stile=0.19, slot=0):
+    """Frame-and-panel ("shaker") front, v0..v1 by y0..y1, its face in the plane u, t thick: a flat frame `stile`
+    wide all round; at the frame's inner edge a small moulding (a step down, a flat band, a chamfer); the flat
+    panel 1/2 in behind the frame's face. One closed skin (a cabinet's hinged front, a drawer front)."""
+    def ring(ins, uu):
+        return (uu, v0 + ins, v1 - ins, y0 + ins, y1 - ins)
+    _rings_skin(parts, f, [ring(0.0, u - t), ring(0.0, u), ring(stile, u), ring(stile + 0.003, u - PANEL_STEP),
+                           ring(stile + PANEL_BAND, u - PANEL_STEP),
+                           ring(stile + PANEL_BAND + 0.012, u - PANEL_STEP - PANEL_DROP)], slot)
+
+
+def panel_inset(parts, f, u, v0, v1, y0, y1, slot=0, margin=0.012):
+    """The moulding and the panel of panel_front alone, for a frame built with slabs(): the frame's opening
+    v0..v1 by y0..y1 (a hole through it) is its first step; this piece is the band, the chamfer and the panel,
+    `margin` wider than the opening all round (let into the frame). u = the frame's face."""
+    ub = u - PANEL_STEP
+
+    def ring(ins, uu):
+        return (uu, v0 + ins, v1 - ins, y0 + ins, y1 - ins)
+    _rings_skin(parts, f, [ring(-margin, ub - PANEL_DROP - 0.02), ring(-margin, ub), ring(PANEL_BAND - 0.003, ub),
+                           ring(PANEL_BAND + 0.009, ub - PANEL_DROP)], slot)
+
+
+def fluted_front(parts, f, u, v0, v1, y0, y1, t=0.0625, border=0.04, reeds=24, depth=0.021, seg=10, slot=0):
+    """Reeded ("fluted") drawer front: a plain border `border` wide in the plane u, and inside it `reeds` upright
+    half-round ribs side by side, each `depth` proud of the field between them, their crests a hair behind the
+    border's face. The ribs are real geometry: one piece each (an open half-round sheet standing on the field);
+    each runs on through the border's slope and ends 0.004 ft inside the border, so its open ends are not seen
+    (v15 repair, reviews L3 / C8: the ribs stopped at the slope's foot, and a slit showed at each end)."""
+    crest = u - 0.002
+    field = crest - depth
+
+    def ring(ins, uu):
+        return (uu, v0 + ins, v1 - ins, y0 + ins, y1 - ins)
+    _rings_skin(parts, f, [ring(0.0, u - t), ring(0.0, u), ring(border, u), ring(border + 0.003, field)], slot)
+    a0, a1 = v0 + border + 0.003, v1 - border - 0.003
+    c0, c1 = y0 + border - 0.004, y1 - border + 0.004
+    p = (a1 - a0) / reeds
+    for i in range(reeds):
+        c = a0 + p * (i + 0.5)
+        pts = []
+        for k in range(seg + 1):
+            a = math.pi * k / seg
+            vv, uu = c - p / 2 * math.cos(a), field + depth * math.sin(a)
+            pts += [(uu, vv, c0), (uu, vv, c1)]
+        parts.add(f, pts, [(2 * k, 2 * k + 2, 2 * k + 3, 2 * k + 1) for k in range(seg)], slot, fix=(1.0, 0.0, 0.0))
+    return crest
+
+
+def knob(parts, f, u, v, y, r=0.052, slot=0, seg=28):
+    """Round cabinet knob, 2r across (1 1/4 in), on a short neck with a small rose, standing out of the plane u at
+    (v, y): turned about the axis out of the front. Projects 0.076 ft (15/16 in: on a front that stands 1 in
+    behind a top's edge it keeps behind that edge)."""
+    k = r / 0.052
+    prof = [(0.027, 0.0), (0.027, 0.005), (0.018, 0.009), (0.015, 0.016), (0.015, 0.026), (0.022, 0.035),
+            (0.043, 0.043), (0.050, 0.048), (0.052, 0.055), (0.050, 0.064), (0.043, 0.070), (0.022, 0.075), (0.006, 0.076)]
+    pts, faces = [], []
+    for rr, du in prof:
+        for j in range(seg):
+            a = 2 * math.pi * j / seg
+            pts.append((u + du * k, v + rr * k * math.cos(a), y + rr * k * math.sin(a)))
+    for i in range(len(prof) - 1):
+        for j in range(seg):
+            a, b = i * seg + j, i * seg + (j + 1) % seg
+            faces.append((a, b, b + seg, a + seg))
+    faces.append(tuple(range(seg)))
+    faces.append(tuple(range((len(prof) - 1) * seg, len(prof) * seg)))
+    parts.add(f, pts, faces, slot, fix='closed')
+
+
+def rrect(a, b, r, n=6):
+    """Outline of a rectangle 2a by 2b with corner radius r (r <= a, b), centred on the origin: 4 x (n + 1) points
+    (du, dv), corner by corner. Outlines made with the same n pair up point for point (a = b = r is a circle)."""
+    pts = []
+    for q, (su, sv) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+        for i in range(n + 1):
+            t = math.pi / 2 * (q + i / n)
+            pts.append((su * (a - r) + r * math.cos(t), sv * (b - r) + r * math.sin(t)))
+    return pts
+
+
+def rrect_prism(ctx, f, coll, name, uc, vc, y0, y1, a, b, r, n=8):
+    """Upright prism on a rounded rectangle (2a front to back, 2b along the wall, corner radius r) from y0 to y1:
+    the cutter of a basin's cut-out in a stone top (baths_kit.bool_cut hides it)."""
+    P = Parts()
+    out = rrect(a, b, r, n)
+    m = len(out)
+    pts = [(uc + du, vc + dv, y) for y in (y0, y1) for du, dv in out]
+    faces = [(k, (k + 1) % m, (k + 1) % m + m, k + m) for k in range(m)]
+    faces += [tuple(range(m)), tuple(range(m, 2 * m))]
+    P.add(f, pts, faces, 0, fix='closed')
+    return P.build(ctx, name, [], coll, sharp_deg=30.0)
+
+
+def undermount_basin(ctx, f, coll, name, uc, vc, y_under, a=0.521, b=0.792, depth=0.458, r=0.17, mat=K.CERAMIC, n=8):
+    """Undermount basin under a stone top whose underside is y_under, centred at (uc, vc): a rectangular white
+    ceramic bowl with rounded corners, 2a front to back by 2b along the wall at its rim (12 1/2 x 19 in), `depth`
+    deep (5 1/2 in): walls that fall nearly plumb and curve into a floor that drains to the middle. Its rim and
+    the flat flange round it lie a hair inside the stone, so the bowl begins at the stone's underside; the top's
+    cut-out is made a little smaller than the rim (the stone's edge stands proud of the bowl's wall). The inside
+    only (nothing sees its outside, in the cabinet); a nickel drain in the bottom (drain_stopper). Returns
+    (bowl, drain)."""
+    yr, yb = y_under + 0.003, y_under - depth
+    levels = [(yr, a + 0.11, b + 0.11, r + 0.11),                      # the flange's outer edge
+              (yr, a, b, r),                                           # the rim
+              (y_under - 0.05, a - 0.003, b - 0.003, r)]
+    # (level, how far the wall has come in from the rim, corner radius). The wall falls nearly plumb for 3/4 of
+    # the depth (it comes in 1/4 in), then turns into the floor on a quarter ellipse 1 3/4 in wide; the floor
+    # falls 1/8 in to the drain
+    wall, turn, fall = 0.022, 0.15, 0.012
+    y1 = y_under - depth * 0.74
+    levels.append(((y_under - 0.05 + y1) / 2, a - 0.012, b - 0.012, r))
+    for k in range(9):
+        t = math.pi / 2 * k / 8
+        ins = wall + turn * (1.0 - math.cos(t))
+        levels.append((y1 - (y1 - (yb + fall)) * math.sin(t), a - ins, b - ins, r + 0.012 * math.sin(t)))
+    levels += [(yb + fall * 0.45, a - 0.31, b - 0.31, r - 0.03), (yb, 0.075, 0.075, 0.0749)]
+    pts = []
+    for y, aa, bb, rr in levels:
+        rr = min(rr, aa, bb)
+        pts += [(uc + du, vc + dv, y) for du, dv in rrect(aa, bb, rr, n)]
+    m = 4 * (n + 1)
+    faces = []
+    for i in range(len(levels) - 1):
+        for k in range(m):
+            p, q = i * m + k, i * m + (k + 1) % m
+            faces.append((p, q, q + m, p + m))
+    faces.append(tuple(range((len(levels) - 1) * m, len(levels) * m)))
+    # an open bowl: every face is turned to look at the bowl's axis above the rim (up and inward)
+    fixed = []
+    for fc in faces:
+        c = [sum(pts[i][j] for i in fc) / len(fc) for j in range(3)]
+        fixed += _oriented(pts, [fc], (uc - c[0], vc - c[1], y_under + 0.6 - c[2]))
+    P = Parts()
+    P.add(f, pts, fixed, 0, fix=None)
+    bowl = P.build(ctx, name, [mat], coll, sharp_deg=None)
+    drain = drain_stopper(ctx, f, coll, name + ' drain', uc, vc, yb)
+    return bowl, drain
+
+
+def drain_stopper(ctx, f, coll, name, u, v, y_floor, seg=32):
+    """A basin's drain in the bath's nickel, standing on the bowl's floor y_floor at (u, v): a low rounded flange
+    ring 1 11/16 in across and, inside it, a domed stopper 1 3/8 in across that rises 1/8 in above its seat (a
+    quarter ellipse; a small flat on its crown). ONE mesh object, a closed turned piece; its foot stands 0.001 ft
+    under the floor. (v15 repair, reviews L2 / C5: the drain was a flat disc; its one face mirrored one patch of
+    the stone wall and read as a copper disc in the white bowl. A dome gathers the whole room, as the taps do.)"""
+    prof = [(0.0700, 0.0), (0.0700, 0.0030), (0.0690, 0.0046), (0.0668, 0.0057), (0.0640, 0.0060), (0.0612, 0.0054),
+            (0.0598, 0.0044), (0.0590, 0.0030)]         # the flange ring, from its foot over its crown to the seat
+    R, rise, n = 0.0573, 0.0104, 6                      # the stopper: its radius, its rise, bands
+    te = math.acos(0.006 / R)
+    prof += [(R * math.cos(te * i / n), 0.0030 + rise * math.sin(te * i / n)) for i in range(n + 1)]
+    P = Parts()
+    _turned(P, f, u, v, y_floor - 0.001, prof, seg=seg)
+    return P.build(ctx, name, [M.nickel()], coll, sharp_deg=40.0)
+
+
+def _turned(parts, f, u, v, y, prof, slot=0, seg=32):
+    """A turned piece about the upright through (u, v): prof = [(radius, height above y), ...], capped."""
+    pts, faces = [], []
+    for r, h in prof:
+        for j in range(seg):
+            a = 2 * math.pi * j / seg
+            pts.append((u + r * math.cos(a), v + r * math.sin(a), y + h))
+    for i in range(len(prof) - 1):
+        for j in range(seg):
+            a, b = i * seg + j, i * seg + (j + 1) % seg
+            faces.append((a, b, b + seg, a + seg))
+    faces.append(tuple(range(seg)))
+    faces.append(tuple(range((len(prof) - 1) * seg, len(prof) * seg)))
+    parts.add(f, pts, faces, slot, fix='closed')
+
+
+def _pipe(parts, f, path, radii, slot=0, seg=16):
+    """A round pipe along the (u, v, y) points `path`, its radius given point by point; capped."""
+    P, F = _frames(path)
+    pts, faces = [], []
+    for p, (t, n, b), r in zip(P, F, radii):
+        for k in range(seg):
+            a = 2 * math.pi * k / seg
+            q = p + (n * math.cos(a) + b * math.sin(a)) * r
+            pts.append((q.x, q.y, q.z))
+    m = len(P)
+    for i in range(m - 1):
+        for k in range(seg):
+            a, c = i * seg + k, i * seg + (k + 1) % seg
+            faces.append((a, c, c + seg, a + seg))
+    faces.append(tuple(range(seg)))
+    faces.append(tuple(range((m - 1) * seg, m * seg)))
+    parts.add(f, pts, faces, slot, fix='closed')
+
+
+def widespread_tap(ctx, f, coll, name, u, v, y_deck, spread=1.0 / 3, height=0.75, reach=0.36, lean=0.03):
+    """Deck-mounted three-piece ("widespread") basin set in the bath's nickel, at (u, v) on the deck y_deck: a
+    spout on a turned base whose pipe rises, turns over in a half circle toward the basin (+u) and comes down to
+    a collared mouth `reach` in front of its foot (`height` to the top of the bend: 9 in), and a lever valve on a
+    low turned base `spread` (4 in) to each side, its lever pointing away from the spout and `lean` toward the
+    basin. ONE mesh object (two materials: the metal, the dark of the mouth)."""
+    P = Parts()
+    rt = 0.03                                   # the spout's pipe: 3/4 in
+    R = reach / 2
+    yc = y_deck + height - rt - R               # centre of the bend
+    _turned(P, f, u, v, y_deck, [(0.088, 0.0), (0.088, 0.014), (0.08, 0.022), (0.06, 0.036), (0.049, 0.07), (0.045, 0.11),
+                                 (0.055, 0.118), (0.055, 0.14), (0.045, 0.148), (0.038, 0.17), (0.02, 0.174)], seg=40)
+    path = [(u, v, y_deck + 0.15), (u, v, (y_deck + 0.15 + yc) / 2), (u, v, yc - 0.02)]
+    path += [(uu, v, yy) for uu, yy in arc((u + R, yc), R, math.pi, 0.0, 20)]
+    ym = yc - 0.07                              # the mouth
+    path += [(u + reach, v, yc - 0.035), (u + reach, v, ym + 0.03), (u + reach, v, ym + 0.028), (u + reach, v, ym)]
+    radii = [rt] * (len(path) - 3) + [rt, rt + 0.006, rt + 0.006]
+    _pipe(P, f, path, radii, seg=20)
+    _turned(P, f, u + reach, v, ym - 0.002, [(rt - 0.004, 0.0), (rt - 0.004, 0.004)], slot=1, seg=20)      # the mouth's dark
+    for s in (-1.0, 1.0):
+        vh = v + s * spread
+        _turned(P, f, u, vh, y_deck, [(0.076, 0.0), (0.076, 0.014), (0.068, 0.022), (0.052, 0.036), (0.043, 0.062), (0.04, 0.085),
+                                      (0.05, 0.093), (0.05, 0.106), (0.044, 0.112), (0.044, 0.15), (0.038, 0.162), (0.02, 0.17),
+                                      (0.006, 0.172)], seg=32)
+        yl = y_deck + 0.132                     # the lever leaves the valve's head
+        lv = [(u, vh + s * 0.02, yl), (u + lean * 0.3, vh + s * 0.09, yl + 0.004), (u + lean * 0.65, vh + s * 0.17, yl + 0.008),
+              (u + lean, vh + s * 0.25, yl + 0.006), (u + lean * 1.06, vh + s * 0.275, yl + 0.004),
+              (u + lean * 1.1, vh + s * 0.295, yl + 0.003)]
+        _pipe(P, f, lv, [0.022, 0.019, 0.015, 0.0135, 0.019, 0.012], seg=14)
+    return P.build(ctx, name, [M.nickel(), K.matte_material('primary_aerator', (0.08, 0.08, 0.08), 0.6)], coll,
+                   sharp_deg=40.0)

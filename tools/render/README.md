@@ -315,7 +315,9 @@ python3 tools/render/extract_scene.py && python3 tools/web/dimension_plan.py
   One link changed back: `C0`-`S1` went, `S0`-`S1` came. A second run on its own result keeps
   all 52. Fourteenth round (the closet's door in its north wall, placed on
   `house_v14.blend` against the twelfth round's layout): 51 unchanged; `C0` moved 1.03 ft to
-  (4.25, 14.5); one link changed: `S0`-`C0` went, `P4`-`C0` came.
+  (4.25, 14.5); one link changed: `S0`-`C0` went, `P4`-`C0` came. Fifteenth round (the primary
+  bath's vanity unit rebuilt in the same rectangle, placed on `house_v15.blend` against the
+  fourteenth round's layout): all 52 unchanged, no link changed.
 * **The walk-in closet's stop `C0` stands one step inside the closet's door** (`WALKIN`,
   `walkin_point`, `walkin_in`, `walkin_off`, `place_walkin`). Since the tenth round the closet
   has one door and is no longer the way into the bath; since the fourteenth round that pocket
@@ -729,13 +731,23 @@ three skylights drawn there (`DESIGN.md`, "Tenth round").
     bath door's leaf in the vestibule included) or in a wall.
   * **Primary bath** (ninth round, in Option B's walls; re-laid inside them in the tenth, on
     the owner's marked plan; shower, toilet and tub put in a row on the south wall in the
-    eleventh; all fixtures laid out again in the twelfth; `bath_window`, `primary_bath_skylight`, `primary_bath_fit_out`;
+    eleventh; all fixtures laid out again in the twelfth; the vanity unit replaced in the fifteenth;
+    `bath_window`, `primary_bath_skylight`, `primary_bath_fit_out`;
     numbers `BATH_*`, `PRIMARY_BATH_*`; its walls and its door are the suite's revision). The
     room is 9'-6" × 9'-5" (x 0.225..9.725, z 18.945..28.362) and is entered from the
-    vestibule, through the hinged door D08 at the east end of its north wall. The floating oak
+    vestibule, through the hinged door D08 at the east end of its north wall. The
     double vanity (6'-5"), its two mirrors, the timber beam and the lamps are on the east
     wall (twelfth round; `BATH_VANITY`, x 7.975..9.725, z 21.945..28.362), from the south wall
-    to 3'-0" short of the door's wall. Beside the door, where the hall closet was, an open **linen
+    to 3'-0" short of the door's wall. Since the fifteenth round the vanity is a floor-standing
+    break-front cabinet painted a warm off-white under one white marble top
+    (`baths_primary._vanity()`, after the owner's photos `styles/primarybathSink1.PNG` to
+    `primarybathSink3.PNG`): along the wall from its free north end a sink bay 28 1/2 in wide,
+    a drawer bay 18 in wide that stands 3 in back and a second sink bay, with a 2 in filler to
+    the south wall (`BATH_VANITY_BAYS_Z`, `BATH_VANITY_SETBACK`); an undermount basin in the
+    middle of each sink bay (`BATH_BASINS_Z`, z 27.0075 and 23.1325) with a three-piece deck
+    tap set, and a mirror and a lamp over each. Until then it was a floating oak slab with two
+    carved basins, their centres at `BATH_BASINS_V12_Z`, and a basket under it.
+    Beside the door, where the hall closet was, an open **linen
     niche** (x 9.725..11.308, z 18.945..20.835, head 6'-8", four shelves) opens the north end
     of the east wall. The toilet is on the north wall west of the door, its tank on the wall,
     facing south (twelfth round; centre line x 4.80, `BATH_TOILET_X`, `BATH_TOILET_WALL`). The
@@ -808,8 +820,8 @@ three skylights drawn there (`DESIGN.md`, "Tenth round").
     furniture (today `L0`, 0.93 ft from the coffee table).
   * Third round: Bedroom 4's bed is turned across the room (`bedrooms.build_bed4`), and the
     kitchen, the shared bath (`baths_shared.py`) and the garage door follow the owner's style
-    images in `styles/`. Of the primary bath's third-round restyle the oak trough vanity
-    remains; the sixth round replaced the rest.
+    images in `styles/`. Of the primary bath's third-round restyle nothing remains: the sixth
+    round replaced all of it but the oak trough vanity, and the fifteenth replaced that.
 * **Web data:** `apply_revisions_web.py` writes the opening list, the room notes and the change
   lists (`design_revision.owner_changes[_N]`; the fourth round's entries say that the fifth
   superseded them). The laundry closet comes from `bl/revision_spec.py`: room M13 (2'-10" wide
@@ -874,7 +886,12 @@ three skylights drawn there (`DESIGN.md`, "Tenth round").
   place on a scene that still has them), the
   bath's north wall east of its door, the stub of the bath's east wall south of the niche
   and the niche's head (5371 to 5373): 5374 objects; 3159 is the suite leaf on the hall
-  face, 4123 the bath's hinged leaf. `owner_changes_14` is the fourteenth round's: the
+  face, 4123 the bath's hinged leaf. `owner_changes_15` is the fifteenth round's: the
+  primary bath's vanity unit (four entries, `changes_15()`: the cabinet, the top and the
+  basins, what went, what stays). That round writes no room, door, window or scene object
+  differently (the note of M03 tells of the vanity's place and length, which stay), and the
+  entries of the third, sixth, seventh and twelfth rounds that tell of the oak vanity name it.
+  `owner_changes_14` is the fourteenth round's: the
   closet's door (three entries, `changes_14()`). `owner_changes_13` is one line (`ROUND_13`):
   the thirteenth round, which had re-laid the primary bath and turned the closet's door, was
   withdrawn at the owner's request, as the eighth was (`ROUND_8`, `owner_changes_8`), and

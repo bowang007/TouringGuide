@@ -1,5 +1,30 @@
 """Primary ensuite (tour stop A0) of zone `baths`; see baths.py for the shared helpers.
 
+Fifteenth round (2026-12-04, "v15 vanity"; DESIGN_V15), the owner: "there are 3 images for the primary bath sink,
+you should update the 3D model based on that primary bath sink" (styles/primarybathSink1..3.PNG). ONLY the vanity
+unit is rebuilt (_vanity), in the same place and envelope (bl/revision_spec.BATH_VANITY: east wall, x 7.975..9.725,
+z 21.945..28.362, top at 34 in); the room, the stone wall and its beam, the mirrors and the lamps (their look and
+size), the mat and everything else are the twelfth round's, described in the next paragraph:
+  * a floor-standing BREAK-FRONT cabinet in a warm cream satin paint: two sink bays 28 1/2 in wide that stand
+    forward and, between them, an 18 in drawer bay that stands 3 in back (BATH_VANITY_BAYS_Z, BATH_VANITY_SETBACK),
+    a 2 in filler to the south wall, a recessed plinth, a frame-and-panel end at the free north end (the first
+    thing seen from the door);
+  * each sink bay: a pair of frame-and-panel fronts in a face frame, a small moulding round each panel, one dark
+    bronze knob on each near the meeting line; the drawer bay: a reeded ("fluted") top drawer front under the
+    top (below a narrow rail: its top edge is 0.55 in under the marble) and two framed drawer fronts, one knob
+    each;
+  * one white MARBLE top with soft grey veins: over each sink bay it has a 5 in apron with returns and stands
+    1 in before the fronts; over the drawer bay its edge is 1 1/4 in thick and stands back with the bay; a 4 in
+    upstand at the back, before the proudest stones;
+  * two UNDERMOUNT rectangular white basins, each in the middle of its sink bay (BATH_BASINS_Z: each about
+    2 3/4 in further out than before, 5 1/2 in further apart, and the mirrors and lamps with them), each with a
+    domed nickel stopper in its drain, and a deck-mounted three-piece nickel tap set at each: a tall curved
+    spout between two lever valves;
+  * on the top, where they stood on the slab: the cactus, the two hand towels, the soap. The seagrass basket
+    and its towels (they stood under the floating slab) are gone: the cabinet goes to the floor.
+The oak slab with its carved troughs and single-lever taps is not built any more (baths_primary_kit.deck_tap and
+the material `oak` stay: the mirrors' frames are oak).
+
 Twelfth round (2026-12-01, "v12 bath"; DESIGN_V12), the owner: "when we enter the primary bath, the double sink is
 vertically there ... right next to the wall shared with the shared bathroom. On the right hand side, there is the
 toilet ... next to the wall shared with the walkin closet. The shower and the bathtub are next to the wall with the
@@ -7,9 +32,9 @@ window." The SAME pieces, re-arranged inside the same room (numbers: bl/revision
 "v12 bath"); the room, its door, the linen niche, the window, the skylight and the ceiling beam stay:
   * east wall (the wall shared with the shared bathroom), south of the linen niche - the stacked STONE, full height,
     from a white stop at the niche's south jamb (z 20.835) to the south wall, with the timber beam across it; the
-    floating oak double VANITY (6'-5" x 1'-9", x 7.975..9.725, z 21.945..28.362) from the south wall, its free north
-    end 3'-0" from the door's wall; deck taps, the two oak-framed mirrors and an enamel lamp over each basin; its
-    mat in front of it.
+    floating oak double VANITY (replaced in the fifteenth round, above; 6'-5" x 1'-9", x 7.975..9.725,
+    z 21.945..28.362) from the south wall, its free north end 3'-0" from the door's wall; deck taps, the two
+    oak-framed mirrors and an enamel lamp over each basin; its mat in front of it.
   * north wall (the closet wall), west of the door - plain white with the tile base; the TOILET, tank on the wall,
     facing south, centre line x 4.80, the shelf with its still life over it, the paper stand on its west side (away
     from the door); the towel bar over the tub's north end; the light switch beside the door's frame.
@@ -164,6 +189,31 @@ MAT_W, MAT_D, MAT_OFF = 2.0, 1.35, 0.13
 # the window now, where the bar hung): half length, height. The switch: north wall, this far west of the door's frame.
 BAR_HALF, BAR_Y = 0.825, 3.3
 SWITCH_OFF = 0.35
+# v15 vanity: the painted break-front cabinet under the marble top (plan numbers: revision_spec.BATH_VANITY,
+# BATH_VANITY_BAYS_Z, BATH_VANITY_SETBACK, BATH_BASINS_Z). Heights and sections, feet:
+VAN_TOP_Y = 2.83                               # top of the marble: 34 in (as the oak slab's)
+VAN_APRON = 5.0 / 12                           # the sink bays' marble apron
+VAN_EDGE = 1.25 / 12                           # the top's own thickness: its edge over the drawer bay, the aprons' thickness
+VAN_OVER = 1.0 / 12                            # the marble stands this far before the fronts under it
+VAN_SIDE = 0.02                                # ... and this far (1/4 in) beyond the cabinet's sides (the free end, the sink
+#                                                bays' sides in the break-front)
+VAN_UPSTAND = (4.0 / 12, 0.75 / 12)            # the upstand: height, thickness before the proudest stones
+VAN_PLINTH_Y = 0.36                            # top of the plinth: 4 in above the floor
+VAN_PLINTH_IN = 2.0 / 12                       # the plinth stands this far behind the fronts (and the free end)
+VAN_T = 0.0625                                 # 3/4 in stock: face frames, fronts, the end
+VAN_GAP = 0.125 / 12                           # the reveal round every front: 1/8 in
+VAN_STILE = 0.115                              # face frames: the stiles (1 3/8 in)
+VAN_RAIL = (0.125, 0.10, 0.0625, 0.035)        # ... the rail on the plinth, the rail under an apron, a rail between two
+#                                                drawers, the rail under the drawer bay's top
+VAN_FRONT_STILE = (0.19, 0.14)                 # the frame of a hinged front (2 1/4 in) and of a drawer front
+VAN_FLUTED = 6.5 / 12                          # height of the reeded drawer front
+VAN_KNOB_DROP = 0.36                           # a hinged front's knob: this far below the front's top edge
+VAN_BASIN = (12.5 / 24, 19.0 / 24, 5.5 / 12, 0.17)   # the bowl: half its depth front to back, half its width along the
+#                                                wall, how deep it is, its rim's corner radius
+VAN_BASIN_FRONT = 0.24                         # stone between the top's front edge and the bowl (2 7/8 in)
+VAN_CUT_PROUD = 0.015                          # the cut-out's edge stands this far proud of the bowl's wall (3/16 in)
+VAN_TAP_BACK = 0.125                           # the taps' line: this far behind the bowl's back edge
+VAN_TAP = (1.0 / 3, 0.75, 0.36)                # the valves' distance from the spout (4 in), the spout's height (9 in), its reach
 
 
 def _wall(obs):
@@ -350,27 +400,120 @@ def _tub(ctx):
 
 # ------------------------------------------------------------------------------------ vanity wall
 def _vanity(ctx, sz0):
-    """v12 bath. East wall: the floating oak slab with two carved troughs from the south wall (the end that stood
-    against the west wall stands against the south wall; its north end is free and faces the door), deck taps,
-    oak-framed mirrors on the stone, the timber beam above them with two enamel lamps, and what stands on and under
-    the slab: the tenth round's arrangement, measured from the wall end. `sz0` = the stone's north end (the stop's
-    south face). Returns the x of the proudest stones' faces."""
+    """v15 vanity. East wall, from the south wall to its free north end 3'-0" from the door's wall: the painted
+    break-front cabinet under one marble top (the module docstring's first paragraph; numbers: the VAN_* constants
+    above and revision_spec), two undermount basins with a three-piece tap set each, and what stood on the oak
+    slab. On the stone above it, as since the twelfth round: the oak-framed mirrors, the timber beam with two
+    enamel lamps; mirrors and lamps stand on the basins' centre lines (BATH_BASINS_Z), which are the middles of
+    the sink bays now. The mat before the vanity lies where it lay (on the middle of the twelfth round's basins).
+    `sz0` = the stone's north end (the stop's south face). Returns the x of the proudest stones' faces."""
     vx0, _, vz0, vz1 = S.BATH_VANITY
-    vz1 = min(vz1, Z1)                         # the slab's south end meets the painted south wall
-    yb, yt = 2.38, 2.83                        # 5.4in thick, top at 34in
-    oak = M.oak()
-    fv = K.Frame(XSP, 0.0, -1.0, 0.0)          # the stone's mesh plane: u = XSP - x, v = z
-    top = K.fbox(ctx, fv, 'A0 vanity top', -0.008, XSP - vx0, vz0, vz1, yb, yt, oak, C)
-    xf = XSP - M.stone_relief_ft(1.0)          # the proudest stones' faces
-    a, b, bd = 0.46, 0.62, 0.36                # basins 14.9 x 11in, 4.3in deep
-    xc = (vx0 + xf) / 2 - 0.05                 # basins a little forward of the middle: the taps stand behind them
+    b0, b1, b2, b3 = S.BATH_VANITY_BAYS_Z      # north sink bay b0..b1 | drawer bay b1..b2 | south sink bay b2..b3 | filler
+    if abs(b0 - vz0) > 1e-6 or not (b0 < b1 < b2 < b3 < min(vz1, Z1)):
+        raise RuntimeError('v15 vanity: BATH_VANITY_BAYS_Z does not fit BATH_VANITY')
     zb = S.BATH_BASINS_Z                       # 0: by the south wall, 1: by the free end
+    yt = VAN_TOP_Y
+    xf = XSP - M.stone_relief_ft(1.0)          # the proudest stones' faces
+    fw = K.Frame(X1, 0.0, -1.0, 0.0)           # the east wall's face: u = X1 - x (out of the wall), v = z
+    paint, marble = M.cabinet_paint(), M.marble()
+    t, g, e = VAN_T, VAN_GAP, VAN_EDGE
+    # --- planes (u, off the east wall's face) and levels
+    uF = X1 - vx0                              # the marble's front over the sink bays: 1.75 (x 7.975)
+    uB = X1 - XSP - 0.008                      # the back of everything: a hair behind the stone's mesh plane (as the slab's)
+    uS = X1 - xf                               # the proudest stones
+    uU = uS + VAN_UPSTAND[1]                   # the upstand's face
+    uD = uF - VAN_OVER                         # the sink bays' fronts (x 8.058)
+    uT2 = uF - S.BATH_VANITY_SETBACK           # the top's edge over the drawer bay (x 8.225)
+    uD2 = uT2 - VAN_OVER                       # the drawer bay's fronts (x 8.308)
+    zS = min(vz1, Z1) + 0.01                   # the south end: a hair inside the painted south wall
+    yA, yE = yt - VAN_APRON, yt - e            # underside of the aprons, underside of the top
+    yP = VAN_PLINTH_Y
+    cN0, cN1, cS0 = b0 + VAN_SIDE, b1 - VAN_SIDE, b2 + VAN_SIDE     # the cabinet's free end; the sink bays' inner sides
+    # --- the marble: ONE piece. The top (its edge stands back over the drawer bay), an apron before each sink bay
+    # with returns on the bay's sides (the north bay's north return is the free end; the south bay's apron runs
+    # into the south wall), the upstand at the back, before the proudest stones and let into the mortar bed
+    P = Q.Parts()
+    Q.slabs(P, fw, [(uB, uF, b0, b1, yE, yt), (uB, uT2, b1, b2, yE, yt), (uB, uF, b2, zS, yE, yt),
+                    (uF - e, uF, b0, b1, yA, yE), (uF - e, uF, b2, zS, yA, yE),
+                    (uB, uF, b0, b0 + e, yA, yE), (uB, uF, b1 - e, b1, yA, yE), (uB, uF, b2, b2 + e, yA, yE),
+                    (uB, uU, b0, zS, yt, yt + VAN_UPSTAND[0])])
+    top = P.build(ctx, 'A0 vanity top', [marble], C)
+    # --- basins: undermount, each in the middle of its sink bay; the cut-out's edge a little proud of the bowl's
+    # wall; the tap set behind it on the same centre line
+    ha, hb, bd, br = VAN_BASIN
+    uc = uF - VAN_BASIN_FRONT - ha             # the bowls' centre line (x 8.736)
+    ut = uc - ha - VAN_TAP_BACK                # the taps' line (x 9.382)
     for i, zz in enumerate(zb):
-        cut = K.sink_cutter(ctx, fv, C, f'A0 vanity cutter {i}', XSP - xc, zz, yt - bd, yt + 0.12, a, b, 9)
+        cut = Q.rrect_prism(ctx, fw, C, f'A0 vanity cutter {i}', uc, zz, yE - 0.06, yt + 0.06, ha - VAN_CUT_PROUD,
+                            hb - VAN_CUT_PROUD, br - VAN_CUT_PROUD)
         K.bool_cut(top, cut)
-        K.fcyl(ctx, fv, f'A0 basin {i} drain', XSP - xc, zz, yt - bd + 0.004, 0.065, 0.008, 'y', M.nickel(), C, verts=40)
-        Q.deck_tap(ctx, fv, C, f'A0 tap {i}', XSP - (xf - 0.13), zz, yt, lever=-1 if i else 1)      # levers on the outer sides
-    ctx.add_bevel(top, 0.012, 3)
+        Q.undermount_basin(ctx, fw, C, f'A0 vanity basin {i}', uc, zz, yE, ha, hb, bd, br)
+        Q.widespread_tap(ctx, fw, C, f'A0 tap {i}', ut, zz, yt, *VAN_TAP)
+    # v15 repair: no loop slide. With it the bevel narrowed the round-over of the top's edge over the drawer bay
+    # to 0.0033 ft on the top (0.01 asked) and left a creased quad at each inner corner of the break-front
+    ctx.add_bevel(top, 0.01, 3).loop_slide = False
+    # --- the cabinet: ONE piece in the cabinet's paint. Face frames of the three bays (the sink bays' in the plane
+    # uD, the drawer bay's uD2), the sink bays' sides in the break-front, the frame-and-panel end at the free north
+    # end, the filler to the south wall (one with the south bay's face frame) and a bottom under each bay. Their
+    # heads stand a hair inside the marble
+    hw = min(zb[1] - cN0, cN1 - zb[1], zb[0] - cS0, b3 - zb[0]) - VAN_STILE     # half an opening: the pair of fronts
+    #                                    stands on the basin's centre line (1.0525: fronts 12 7/16 in wide)
+    yO0, yO1 = yP + VAN_RAIL[0], yA - VAN_RAIL[1]           # the sink bays' openings (0.485 .. 2.313)
+    dv0, dv1 = cN1 + VAN_STILE, cS0 - VAN_STILE             # the drawer bay's openings (z 24.415 .. 25.725)
+    yF1 = yE - VAN_RAIL[3]                                  # the reeded front's opening: under the top, below its rail
+    yF0 = yF1 - VAN_FLUTED - 2 * g
+    hd = (yF0 - VAN_RAIL[2] - yO0 - VAN_RAIL[2]) / 2        # each of the two drawer openings below it
+    dy = [(yF0, yF1), (yO0 + hd + VAN_RAIL[2], yF0 - VAN_RAIL[2]), (yO0, yO0 + hd)]      # top to bottom
+    eu0, eu1 = uS + VAN_FRONT_STILE[0], uD - VAN_FRONT_STILE[0]        # the end's panel opening
+    ey0, ey1 = yP + VAN_FRONT_STILE[0], yA - VAN_FRONT_STILE[0]
+    big = 5.0
+    P = Q.Parts()
+    Q.slabs(P, fw,
+            [(uD - t, uD, cN0, cN1, yP, yA + 0.01), (uD2 - t, uD, cN1 - t, cN1, yP, yA + 0.01),           # north bay, its side
+             (uD2 - t, uD2, cN1, cS0, yP, yE + 0.01),                                                      # drawer bay
+             (uD2 - t, uD, cS0, cS0 + t, yP, yA + 0.01),                                                   # south bay's side
+             (uD - t, uD, cS0, zS, yP, yA + 0.01),                                                         # south bay + filler
+             (uB, uD, cN0, cN0 + t, yP, yA + 0.01),                                                        # the free end
+             (uB, uD, cN0, cN1, yP, yP + 0.02), (uB, uD2, cN1, cS0, yP, yP + 0.02), (uB, uD, cS0, zS, yP, yP + 0.02)],
+            holes=[(uD - big, uD + big, zb[1] - hw, zb[1] + hw, yO0, yO1), (uD - big, uD + big, zb[0] - hw, zb[0] + hw, yO0, yO1),
+                   (eu0, eu1, cN0 - big, cN0 + t, ey0, ey1)] +
+                  [(uD2 - big, uD2 + big, dv0, dv1, y0, y1) for y0, y1 in dy])
+    fN = K.Frame(0.0, cN0, 0.0, -1.0)          # the free end's face: u = cN0 - z (north), v = -x
+    Q.panel_inset(P, fN, 0.0, eu0 - X1, eu1 - X1, ey0, ey1)
+    P.build(ctx, 'A0 vanity cabinet', [paint], C, bevel=0.004)
+    # the plinth: 4 in high, 2 in behind the fronts and the free end, following the break-front; solid to the
+    # stone and into the south wall (nothing is seen through it), its head a hair inside the cabinet's bottom
+    pin = VAN_PLINTH_IN
+    P = Q.Parts()
+    Q.slabs(P, fw, [(uB, uD - pin, cN0 + pin, cN1 - pin, FL, yP + 0.01), (uB, uD2 - pin, cN0 + pin, zS, FL, yP + 0.01),
+                    (uB, uD - pin, cS0 + pin, zS, FL, yP + 0.01)])
+    P.build(ctx, 'A0 vanity plinth', [paint], C, bevel=0.004)
+    # the dark behind the fronts' gaps: a board just behind each bay's face frame
+    P = Q.Parts()
+    for v0, v1, y0, y1, uu in ((zb[1] - hw, zb[1] + hw, yO0, yO1, uD), (zb[0] - hw, zb[0] + hw, yO0, yO1, uD),
+                               (dv0, dv1, yO0, yF1, uD2)):
+        Q.slabs(P, fw, [(uu - t - 0.03, uu - t - 0.002, v0 - 0.04, v1 + 0.04, y0 - 0.04, y1 + 0.04)])
+    P.build(ctx, 'A0 vanity reveal', [M.reveal()], C, sharp_deg=30.0)
+    # the fronts, set in their face frames with a 1/8 in reveal all round, flush with them; the knobs (one piece)
+    KN = Q.Parts()
+    for i, zz in enumerate(zb):                # sink bays: a pair of frame-and-panel fronts, a knob on each by the meeting line
+        for k, (v0, v1) in enumerate(((zz - hw + g, zz - g / 2), (zz + g / 2, zz + hw - g))):
+            P = Q.Parts()
+            Q.panel_front(P, fw, uD, v0, v1, yO0 + g, yO1 - g, t, VAN_FRONT_STILE[0])
+            P.build(ctx, f'A0 vanity bay {i} front {k}', [paint], C, bevel=0.004)
+            Q.knob(KN, fw, uD, (v1 - VAN_FRONT_STILE[0] / 2) if k == 0 else (v0 + VAN_FRONT_STILE[0] / 2),
+                   yO1 - g - VAN_KNOB_DROP)
+    vm = (dv0 + dv1) / 2
+    for k, (y0, y1) in enumerate(dy):          # drawer bay: the reeded front, two framed fronts; a knob in the middle of each
+        P = Q.Parts()
+        if k == 0:
+            uk = Q.fluted_front(P, fw, uD2, dv0 + g, dv1 - g, y0 + g, y1 - g, t)
+        else:
+            Q.panel_front(P, fw, uD2, dv0 + g, dv1 - g, y0 + g, y1 - g, t, VAN_FRONT_STILE[1])
+            uk = uD2 - Q.PANEL_STEP - Q.PANEL_DROP
+        P.build(ctx, f'A0 vanity drawer front {k}', [paint], C, bevel=0.003)
+        Q.knob(KN, fw, uk, vm, (y0 + y1) / 2)
+    KN.build(ctx, 'A0 vanity knobs', [M.bronze()], C, sharp_deg=40.0)
     # mirrors, hung on the stone (their backs touch the proudest stones)
     fm = K.Frame(xf - 0.006, 0.0, -1.0, 0.0)
     for i, zz in enumerate(zb):
@@ -382,8 +525,11 @@ def _vanity(ctx, sz0):
     fl = K.Frame(xb - BEAM_D / 2 + 0.01, 0.0, -1.0, 0.0)
     for i, zz in enumerate(zb):
         Q.enamel_lamp(ctx, fl, C, f'A0 lamp {i}', zz, (BEAM_Y[0] + BEAM_Y[1]) / 2)
-    # on the slab, between the basins: a barrel cactus in a galvanised bucket, two folded striped hand towels, soap
+    # on the top, where they stood on the slab (their places are measured from the middle between the basins and
+    # from the south basin, as before): over the drawer bay a barrel cactus in a galvanised bucket, two folded
+    # striped hand towels, and the soap 0.22 ft north of the south basin's edge
     zm = (zb[0] + zb[1]) / 2
+    xc = (vx0 + xf) / 2 - 0.05                 # the line the slab's troughs stood on: the towels lie on it still
     Q.bucket(ctx, C, 'A0 cactus pot', xf - 0.36, yt, zm - 0.35, 0.25, 0.40, M.galvanised())
     Q.revolve(ctx, 'A0 cactus soil', [(0.225, 0.345), (0.02, 0.355)], xf - 0.36, yt, zm - 0.35, M.flat('soil', '#3a2e24', 0.95), C,
               seg=32, cap0=False, cap1=True)
@@ -393,27 +539,33 @@ def _vanity(ctx, sz0):
     st = M.striped('striped_hand_ns', base='#cfc4a8', stripe='#4a4a40', pitch_in=1.25, duty=0.3, axis='y')
     K.folded_towel(ctx, C, 'A0 hand towel 0', xc - 0.02, yt, zm + 0.5, 0.62, 0.5, 0.06, math.pi / 2, st)
     K.folded_towel(ctx, C, 'A0 hand towel 1', xc - 0.02, yt + 0.06, zm + 0.5, 0.6, 0.48, 0.06, math.pi / 2 + 0.04, st)
-    K.bottle(ctx, C, 'A0 soap', xf - 0.2, yt, zb[0] - b - 0.22, r=0.1, h=0.5, mat=M.flat('amber', '#3a1c08', 0.1))
+    K.bottle(ctx, C, 'A0 soap', xf - 0.2, yt, zb[0] - hb - 0.22, r=0.1, h=0.5, mat=M.flat('amber', '#3a1c08', 0.1))
     for nm in ('A0 soap pump', 'A0 soap pump head'):         # nickel pump to match the fittings
         ob = bpy.data.objects.get(nm)
         if ob is not None and len(ob.data.materials):
             ob.data.materials[0] = M.nickel()
-    # seagrass basket with rolled towels under the slab
-    bx, bz = xc + 0.05, zb[1] + 0.9
-    K.asset_prop(ctx, C, 'wicker_basket_01', bx, FL, bz, rot=math.pi / 2, height=0.5, name='A0 basket')
-    terry = K.towel_band_material('primary_towel_white', K.WHITE_TOWEL)
-    for i, (dz, dy) in enumerate(((0.315, 0.0), (0.0, 0.0), (-0.315, 0.0), (0.1575, 0.268), (-0.1575, 0.268))):
-        tw = ctx.cylinder(f'A0 basket towel {i}', (bx, FL + 0.216 + dy, bz + dz), 0.155, 0.66, None, C, verts=32, axis='X')
-        tw.data.materials.append(terry)
-        ctx.add_bevel(tw, 0.035, 2)
     # fringed woven mat in front of the vanity, its length along the wall
-    # v12 repair (review F2): the mat lies 0.30 ft further east, its east edge 0.15 ft under the floating slab's
-    # front, so 0.52 ft (6 1/4 in) of floor shows between it and the bath mat before the shower door (was 0.22 ft)
-    mz0, mz1, mx0, mx1 = zm - 1.7, zm + 1.7, vx0 - 1.75, vx0 + 0.15
+    # v12 repair (review F2): the mat lies 0.30 ft further east, its east edge 0.15 ft behind the vanity's front
+    # line, so 0.52 ft (6 1/4 in) of floor shows between it and the bath mat before the shower door (was 0.22 ft)
+    # v15 vanity: it lies where it lay, on the middle of the twelfth round's basins (BATH_BASINS_V12_Z); its east
+    # edge lies in the toe space under the sink bays' fronts, 0.10 ft before their plinth
+    zo = (S.BATH_BASINS_V12_Z[0] + S.BATH_BASINS_V12_Z[1]) / 2
+    mz0, mz1, mx0, mx1 = zo - 1.7, zo + 1.7, vx0 - 1.75, vx0 + 0.15
+    if mx1 > X1 - (uD - pin) - 0.02:
+        raise RuntimeError('v15 vanity: the mat would touch the plinth')
     K.box(ctx, 'A0 rug woven', mx0, mx1, FL, FL + 0.03, mz0, mz1, M.jute('z'), C, bevel=0.01)
     Q.fringe(ctx, C, 'A0 rug fringe N', mz0 + 0.01, mx0 + 0.02, mx1 - 0.02, FL + 0.012, -1, seed=4.0, axis='z')
     Q.fringe(ctx, C, 'A0 rug fringe S', mz1 - 0.01, mx0 + 0.02, mx1 - 0.02, FL + 0.012, 1, seed=1.0, axis='z')
     return xf
+
+
+def _vanity_front():
+    """v15 vanity. The westernmost x of the vanity's parts (cabinet, top, basins, taps) as built."""
+    from ..revisions import bbox
+    bpy.context.view_layer.update()            # (for a part that is placed by its object matrix)
+    xs = [bbox(ob)[0] for ob in bpy.data.collections[C].all_objects
+          if ob.type == 'MESH' and len(ob.data.vertices) and re.match(r'A0 (vanity|tap) ', ob.name)]
+    return round(float(min(xs)), 4)
 
 
 def _toilet(ctx):
@@ -563,6 +715,9 @@ def build_room(ctx):
     out['shower door z'] = tuple(round(v, 3) for v in _shower(ctx))
     out['tub bottom y'] = round(_tub(ctx), 3)
     xf = _vanity(ctx, sz0)
+    vf = _vanity_front()                                       # v15 vanity: nothing of it stands west of its front line
+    out['vanity front x'] = (vf if vf >= S.BATH_VANITY[0] - 0.0005 else
+                             f'FAILED: a vanity part stands at x {vf}, west of {S.BATH_VANITY[0]}')
     _toilet(ctx)
     _shelf(ctx)
     out['niche parts'] = _niche(ctx)

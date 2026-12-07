@@ -244,8 +244,21 @@ BATH_TOILET_CLEAR = (3.30, 6.30, 18.945, 23.02)       # v12 bath: its clear floo
 # front), x1 (the wall's face), z0 (its free north end, 3'-0" south of the door's wall), z1 (the south wall). Basins
 # centred at z (BATH_BASINS_Z: the first is the one by the wall end, as BATH_BASINS_X's first was).
 # BATH_BASINS_X is gone (only bl/zones/baths_primary.py read it); BATH_BASINS_V10_X keeps its numbers.
+# v15 vanity (fifteenth round, 2026-12-04), the owner's three photos styles/primarybathSink1..3.PNG: the vanity UNIT
+# is rebuilt in the same place and envelope (BATH_VANITY is unchanged; nothing of it stands west of its front,
+# x 7.975): a floor-standing painted break-front cabinet under a white marble top. Along the wall, from the free
+# north end (BATH_VANITY_BAYS_Z): a sink bay 28 1/2 in, a drawer bay 18 in that stands BATH_VANITY_SETBACK behind
+# the sink bays, a sink bay 28 1/2 in, and a 2 in filler to the south wall. Each basin sits in the middle of its
+# sink bay, so each basin stands about 2 3/4 in further out than the twelfth round's (the north one 0.2245 ft north,
+# the south one 0.2305 ft south): 3'-10 1/2" between their centres, 5 1/2 in more (it was 3'-5"); the mirrors and
+# the lamps follow them (bl/zones/baths_primary.py places them from BATH_BASINS_Z). BATH_BASINS_V12_Z keeps the
+# twelfth round's centres: the mat before the vanity still lies on their middle (it did not move); the web data's
+# change list can quote them.
 BATH_VANITY = (7.975, 9.725, 21.945, 28.362)          # v12 bath (tenth / eleventh round: 0.225, 6.642, 18.945, 20.695)
-BATH_BASINS_Z = (26.777, 23.357)                      # v12 bath: basin centres (z): by the south wall, by the free end
+BATH_BASINS_Z = (27.0075, 23.1325)                    # v15 vanity: basin centres (z): by the south wall, by the free end (twelfth round: 26.777, 23.357)
+BATH_BASINS_V12_Z = (26.777, 23.357)                  # v15 vanity: where the basins were from the twelfth to the fourteenth round
+BATH_VANITY_BAYS_Z = (21.945, 24.320, 25.820, 28.195) # v15 vanity: north sink bay | drawer bay | south sink bay | filler to the south wall (z 28.362)
+BATH_VANITY_SETBACK = 0.25                            # v15 vanity: the drawer bay (its top's edge and its fronts) stands this far behind the sink bays: 3 in
 BATH_VANITY_V10 = (0.225, 6.642, 18.945, 20.695)      # v12 bath: where it stood in the tenth and eleventh rounds (north wall)
 BATH_BASINS_V10_X = (1.81, 5.23)                      # v12 bath: its basin centres (x) then
 BATH_VANITY_OLD = (3.225, 9.725, 26.62, 28.362)       # v8 bath: where it was

@@ -28,6 +28,12 @@ shower's tile, mosaic and stone trims are white, so the room is white with one s
   striped       terry towel with woven stripes
   galvanised    dull zinc (plant pot);  cactus, sedum: plant greens;  stoneware, amber, green_glass: shelf
   botanical     small botanical drawing (framed print on the shelf), generated with numpy
+
+Fifteenth round (2026-12-04, "v15 vanity"; DESIGN_V15), the vanity after the owner's three photos:
+  marble        white marble with soft grey veins, honed-polished (the vanity's top, aprons and upstand)
+  cabinet_paint warm cream satin paint (the vanity's cabinet: face frames, fronts, end panel, filler, plinth)
+  bronze        dark aged bronze (the cabinet's knobs);  reveal: the dark behind the fronts' 1/8 in gaps
+(`oak` is still the mirror frames'; the oak slab is gone.)
 """
 import math
 
@@ -362,6 +368,73 @@ def galvanised():
         rough = g.add(0.48, g.mul(g.sub(n, 0.5), 0.2))
         return _out(g, g.bsdf(col, rough, 0.85, None))
     return _make('galvanised', build, (hexlin('#8f918f'), 0.5, 0.85))
+
+
+# ------------------------------------------------------------------------------- v15 vanity
+MARBLE_WHITE = '#efede9'
+MARBLE_SCALE = 3.0                 # the vein field is drawn this many times smaller than the library's quartz
+MARBLE_OFFSET = (3.1, 7.7, 1.9)    # which part of the block the top is cut from (looked at in renders)
+MARBLE_DIR = (0.62, 0.72, 0.42)    # the veins' flow normal (Blender axes): they cross the top on a diagonal
+MARBLE_SEED = 2.0
+CABINET_CREAM = '#e4dbc8'
+BRONZE = '#6e553a'
+
+
+def marble():
+    """v15 vanity. White marble with soft grey veins, honed-polished: the vanity's top, its aprons and its upstand.
+    The veins are the library's Calacatta field (materials_pbr._calacatta: level sets of warped flow fields in
+    WORLD space, three families: drifts with a darker core, thinner branches, hairlines), so one vein runs across
+    the top, over its edge and down the apron, as in one block of stone. The field is read at MARBLE_SCALE times
+    the world coordinate: a vanity top is 1 ft 9 in deep, and several veins must cross it (the kitchen's quartz
+    has one main vein every 2 ft 4 in; here about every 8 in), in cool soft greys without gold, over a faint
+    grey clouding of the white."""
+    white = hexlin(MARBLE_WHITE)
+
+    def build(g, P):
+        fr = g.frame()
+        Q = g.vm('MULTIPLY_ADD', fr['P'], (MARBLE_SCALE,) * 3, MARBLE_OFFSET)
+        cl, _ = g.noise(g.vadd(Q, (6.3, 1.1, 8.7)), 3.4, detail=4.0, rough=0.6, distortion=0.4)      # soft grey clouds
+        base = g.cmix(white, hexlin('#dddbd7'), g.mul(g.ss(cl, 0.48, 0.74), 0.55))
+        col, v = P._calacatta(g, Q, base, core=hexlin('#8f8e8b'), body=hexlin('#acaaa7'), halo=hexlin('#cbc9c5'),
+                              gold=hexlin('#ccc8c0'), contrast=0.9, spacing=0.6, width=0.0075, D=MARBLE_DIR,
+                              secondary=0.8, hair=0.5, cloud=0.04, seed=MARBLE_SEED)
+        sp, _ = g.noise(fr['P'], 900.0, detail=1.0)                               # the stone's fine crystal
+        col = g.vscale(col, g.remap(sp, 0.3, 0.7, 0.988, 1.008))
+        rough = g.add(0.16, g.mul(v, 0.04))
+        return _out(g, g.bsdf(col, rough, 0.0, None))
+    return _make('marble', build, (white, 0.18))
+
+
+def cabinet_paint():
+    """v15 vanity. The cabinet's paint: a warm cream with a little grey in it (not white, not yellow), sprayed
+    satin lacquer, with the faintest orange peel so a highlight on a flat panel is not a mirror's."""
+    cream = hexlin(CABINET_CREAM)
+
+    def build(g, P):
+        fr = g.frame()
+        n, _ = g.noise(fr['P'], 700.0, detail=2.0)
+        n2, _ = g.noise(fr['P'], 5.0, detail=2.0)
+        col = g.vscale(cream, g.remap(n2, 0.3, 0.7, 0.992, 1.008))
+        nrm = g.normal(height=n, dist=0.00012, bump=0.5)
+        return _out(g, g.bsdf(col, g.add(0.40, g.mul(g.sub(n2, 0.5), 0.06)), 0.0, nrm))
+    return _make('cabinet_paint', build, (cream, 0.4))
+
+
+def bronze():
+    """v15 vanity. Aged bronze (the cabinet's knobs): a dark brown metal with a soft, uneven sheen, a little
+    lighter where hands polish it."""
+    def build(g, P):
+        fr = g.frame()
+        n, _ = g.noise(fr['P'], 70.0, detail=3.0)
+        col = g.vscale(hexlin(BRONZE), g.remap(n, 0.3, 0.7, 0.8, 1.2))
+        rough = g.add(0.42, g.mul(g.sub(n, 0.5), 0.2))
+        return _out(g, g.bsdf(col, rough, 1.0, None))
+    return _make('bronze', build, (hexlin(BRONZE), 0.42, 1.0))
+
+
+def reveal():
+    """v15 vanity. The dark inside of the cabinet, seen through the 1/8 in gaps round its fronts."""
+    return flat('reveal', '#14110e', 0.9)
 
 
 # ----------------------------------------------------------------------------------- lamps

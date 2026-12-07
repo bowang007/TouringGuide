@@ -1,6 +1,6 @@
 {
  "eye": 5.0853,
- "generated_from": "house_v14.blend",
+ "generated_from": "house_v15.blend",
  "units": {
   "length": "ft",
   "angle": "deg",
@@ -164,16 +164,14 @@
    1.1,
    1.87
   ],
-  "reachable_sqft": 817.2
+  "reachable_sqft": 817.6
  },
  "notes": [
-  "keep C0: clearance 0.10 ft < 0.9 ft at (5.25, 14.75): the seed rule decides",
-  "walk-in closet: seed C0 at (5.25, 14.75), clearance 0.10 ft: no straight way through the door to the bedroom (ps closet tower drawer 0 at 0.5 ft); moved 1.03 ft to (4.25, 14.50), clearance 1.10 ft, 0.10 ft from the point 1.0 ft inside its door on the axis of the clear passage (4.30, 14.59)",
   "laundry closet: sweep LC at (19.45, 30.14), 4.00 ft in front of the door wall, clearance 2.39 ft",
-  "kept layout sweeps.json (house_v12.blend): 51 sweeps unchanged; moved C0 1.03 ft; new -; removed -"
+  "kept layout sweeps.json (house_v14.blend): 52 sweeps unchanged; moved -; new -; removed -"
  ],
  "keep": {
-  "from": "sweeps.json (house_v12.blend)",
+  "from": "sweeps.json (house_v14.blend)",
   "unchanged": [
    "E0",
    "H1",
@@ -188,6 +186,7 @@
    "L1",
    "P0",
    "S0",
+   "C0",
    "A0",
    "T2",
    "B2",
@@ -227,9 +226,7 @@
    "OD",
    "OP"
   ],
-  "moved": {
-   "C0": 1.03
-  },
+  "moved": {},
   "reaimed": [],
   "new": [],
   "removed": [],

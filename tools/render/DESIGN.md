@@ -22,9 +22,10 @@ it where they say so. How to run things is in `README.md`.
 | Ninth | 2026-11-28/29 | The owner asked for the model to follow the architect's new set, Option B (`sizes/optionB.pdf`, sheets SKA004 to SKA009), "pay more attention to the primary bathroom and the walkin closet next to it", and, asked how far, chose **"primary suite only"**; asked about the stone wall, the skylight and the windows: **"use the design in the optionB pdf"**. Built: the primary bedroom 13'-0" deep; an entry nook where the vestibule was; the walk-in closet 7'-6" × 5'-0", the only way into the bath, with two pocket doors; the primary bath 9'-6" × 9'-5" with a freestanding tub, a corner shower, vanity and stone on the east wall and the toilet in the south-east corner, a window over the tub and no skylight; a hinged suite door instead of the sliding panel; a small hall closet. Left open by the set and decided here: the stone on the east wall behind the vanity, brighter lamps in the bath's four cans, the closet's tower across the corner, how the doors are staged. Every other room, all furniture and the exterior are unchanged: Option B's other differences from the tour were deliberately not applied. The Netlify mirror was left on the seventh round's release on purpose. (The suite south of the bedroom was planned again in the tenth) | "Ninth round" below |
 | Tenth | 2026-11-30 | The owner marked changes by hand on the Option B plan (`sizes/newOptionB.jpg`): "update the floor plan based on that image entirely ... pay more attention to the primary bath and the walkin closet part. Also, you need to udpate the skylight part". Asked how much of the image, the owner chose **"What I drew by hand"**; asked where the closet's door is: **"east side of that new wall"**; shower and tub were left to the suggestion. Built: the walk-in closet 6'-1" × 5'-0" with one sliding door from a 4'-7" vestibule; the bath entered from the vestibule by a hinged door, with vanity and stone on its north wall, a linen niche where the hall closet was, the toilet on the east wall, a 5'-0" shower along the south wall, a compact tub, the window further south and a skylight; the suite door swinging out into the hall. Skylights: added over the primary bath, the dining area and the foyer; removed over the kitchen sink and both old foyer ones. Not done: Bedroom 3's front, the rest of the printed plan. Only the stops whose view visibly changes were rendered. The Netlify mirror is still on the seventh round's release | "Tenth round" below |
 | Eleventh | 2026-11-30 afternoon | The owner: "when we enter the primary bath, the left most one is shower, the right most one is bath tub, and in between we have toilet", shower and tub "vertically"; asked which side is left: **"left as I walk in"**. Built: the three fixtures in a row along the bath's south wall, the 3'-0" × 5'-0" shower in the south-east corner, the toilet in the middle, the full-size tub in the south-west corner by the window, shower and tub lengthwise. Nothing else changed. (The bath's fixtures were laid out again in the twelfth) | "Eleventh round" below |
-| Twelfth | 2026-12-01 | The owner's new design for the primary bath: the double vanity at "the wall shared with the shared bathroom", the toilet "on the right hand side", at the wall shared with the walk-in closet, the shower and the tub "next to the wall with the window". Built: the vanity with its stone and beam on the east wall, lengthwise; the toilet on the north wall west of the door; the full-size tub under the window; a 4'-0" × 3'-0" shower in the south-west corner. The same pieces, re-arranged; nothing else changed | "Twelfth round" below |
+| Twelfth | 2026-12-01 | The owner's new design for the primary bath: the double vanity at "the wall shared with the shared bathroom", the toilet "on the right hand side", at the wall shared with the walk-in closet, the shower and the tub "next to the wall with the window". Built: the vanity with its stone and beam on the east wall, lengthwise; the toilet on the north wall west of the door; the full-size tub under the window; a 4'-0" × 3'-0" shower in the south-west corner. The same pieces, re-arranged; nothing else changed. (The vanity unit was replaced in the fifteenth) | "Twelfth round" below |
 | Thirteenth | 2026-12-02 | **Reverted at the owner's request.** Two changes went live in one release: the primary bath laid out again on the plan the owner chose out of three drawn ones (the vanity on the far wall, a low wall hiding the toilet, a smaller tub), and the walk-in closet's door turned to the bedroom. The next day the owner: "can you revert to previous version?" and, asked which, chose "the whole previous version". The tour went back to the twelfth round's release (commit 658bfd1 reverts 81094c5). Nothing of that bath is in the model, the data or the page; the closet's door was turned to the bedroom again in the fourteenth round. In the Design sheet's change lists the round is one line | "Thirteenth round" below |
 | Fourteenth | 2026-12-03 | The owner: "can you update the layout of the walkin closet so that the walkin closet in primary bedroom is facing the bed?" It is the closet door of the withdrawn thirteenth round, without that round's bath. Built: the closet's one pocket door in its north wall, the bedroom's south wall, the leaf sliding west; the old doorway in the closet's east wall closed, plain on both faces; the drawer tower and a bay of open shelves on the east wall. Stop C0 moves one step inside the new door and links to P4 in the bedroom. Nothing else changes: the primary bath is as the twelfth round built it | "Fourteenth round" below |
+| Fifteenth | 2026-12-04 | The owner put three photos of a sink into `styles/` (`primarybathSink1.PNG` to `primarybathSink3.PNG`): "there are 3 images for the primary bath sink, you should update the 3D model based on that primary bath sink". Built: the primary bath's vanity unit as the three photos have it, a floor-standing break-front cabinet painted a warm off-white under a white marble top, with two undermount basins and deck taps, in the place and at the size of the floating oak slab it replaces; the basket under the slab is gone. The two mirrors and the two lamps moved about 2 3/4 in with the basins. Nothing else changes: the stone wall, its beam, the rest of the bath and every other room are as they were | "Fifteenth round" below |
 
 ## Design language (1077 W McKinley)
 
@@ -100,7 +101,8 @@ language above in four places:
   sconces and linen cafe curtains. A white-oak island with a honed quartzite top, brass pendants,
   a Persian runner, and a warm oak dining set under a brass lantern.
 - **Primary bath** (`baths_primary.py`): the floating solid-oak double vanity with two carved basins
-  (`styles/primary bathroom sink.jpg`). The rest of this round's bath was replaced in the sixth
+  (`styles/primary bathroom sink.jpg`), which stood until the fifteenth round. The rest of this
+  round's bath was replaced in the sixth
   round, which rebuilt the room after `styles/primary bathroom wall style.jpg`, and the seventh
   made its other walls white: see "Sixth round" and "Seventh round". The ninth round arranged
   the same pieces on Option B's plan (the vanity and the stone on the east wall) and added a
@@ -108,7 +110,9 @@ language above in four places:
   stone on the north wall, a compact tub): "Tenth round". The eleventh put the shower, the
   toilet and the tub, full size again, in a row on the south wall: "Eleventh round". The twelfth
   laid the fixtures out again (vanity and stone on the east wall, toilet on the north wall, tub
-  and shower along the window wall): "Twelfth round".
+  and shower along the window wall): "Twelfth round". The fifteenth replaced the vanity unit
+  with a painted cabinet under a marble top, after the owner's three photos
+  `styles/primarybathSink1.PNG` to `primarybathSink3.PNG`: "Fifteenth round".
 - **Shared bath** (`baths_shared.py`): a rustic-oak wood-look tile wall with a lit niche behind the WC,
   warm Spanish-cream stone-look porcelain, a light-oak vanity with a travertine trough basin and a
   limestone-look floor.
@@ -1687,6 +1691,8 @@ Numbers in `bl/revision_spec.py` ("v12 bath"), built by `bl/zones/baths_primary.
 - **Vanity** (`BATH_VANITY`, `BATH_BASINS_Z`): the same 6'-5" × 1'-9" floating oak slab on the
   east wall, x 7.975..9.725, z 21.945..28.362, from the south wall to 3'-0" short of the door's
   wall (a finished free end), basins at z 26.777 and 23.357, a mirror and a lamp over each.
+  (Since the fifteenth round, which replaced the unit in the same rectangle, those two centres
+  are `BATH_BASINS_V12_Z` and `BATH_BASINS_Z` holds the new ones.)
 - **Stone and beam** (`BATH_STONE_WALL = 'east'`): the east wall from the linen niche's south
   jamb to the south wall, floor to ceiling, with a white stop at the jamb. The north wall is
   plain white above a tile base.
@@ -1769,7 +1775,8 @@ of the twelfth round exactly (commit f5afb2f, release 2026-12-01a: its model, 52
 panoramas, stills and web model). The owner gave no reason.
 
 - **Nothing of the bath's plan C is in the model, the data or the page.** The primary bath is as
-  the twelfth round built it ("Twelfth round").
+  the twelfth round built it ("Twelfth round"); its vanity unit was replaced later, in the
+  fifteenth.
 - The round's code and documents are in commit 81094c5. Its builds and renders are kept in
   `tools/render/.cache`: `house_v13.blend`, `panos_r13/`, `heroes_r13/`, `web_r13/`.
 - The Design sheet's change lists carry it as one line (`owner_changes_13`, `ROUND_13` in
@@ -1821,7 +1828,8 @@ objects, none added, removed or changed).
 ### What stayed
 
 The closet's size (6'-1" × 5'-0"), the bedroom and all its furniture, the vestibule, the primary
-bath as the twelfth round built it and its door D08, the suite door, and every other room.
+bath as the twelfth round built it and its door D08, the suite door, and every other room. (The
+bath's vanity unit was replaced afterwards, in the fifteenth round.)
 
 ### Tour data
 
@@ -1838,7 +1846,8 @@ bath as the twelfth round built it and its door D08, the suite door, and every o
   `owner_changes_14` (three entries, `changes_14()`), the withdrawn thirteenth round's one line
   (`owner_changes_13`, `ROUND_13`), and a clause naming the fourteenth round on the tenth round's
   entries about the closet and the vestibule (`TENTH` holds what that round built). The note of
-  M03 and the bath's sentences of the Design view are the twelfth round's, word for word. In
+  M03 and the bath's sentences of the Design view are the twelfth round's, word for word (the
+  vanity's sentences were rewritten in the fifteenth round). In
   `scene.objects` wall 1836 ends at x 3.000, the three pieces 5367..5369 are the east wall, the
   door's header and the wall east of the door, and leaf 5370 lies in the north wall. The plan
   drawing shows D18 in the bedroom's south wall and the vestibule's west wall closed; the bath
@@ -1880,6 +1889,214 @@ bath as the twelfth round built it and its door D08, the suite door, and every o
   `.cache/panos_v14_raw/P2.png`.
 - **Tests:** 163 of 163 on the local site (12 min 44 s); after the repair of `P2` the data,
   smoke and budget tests were run again.
+
+## Fifteenth round (2026-12-04): the primary bath's vanity after the owner's three photos
+
+The owner: "pull the latest main branch, there are some new photos in styles folder, these are
+primarybathSink1.png and so on, there are 3 images for the primary bath sink, you should update
+the 3D model based on that primary bath sink". The photos are `styles/primarybathSink1.PNG`,
+`styles/primarybathSink2.PNG` and `styles/primarybathSink3.PNG` (`styles/primarybathSink.PNG` is
+a byte copy of the first): phone screenshots of other designers' rooms. They are reference
+only: no copy and no crop of them is in `assets/`, the site or a document, and the Design view
+`A0` lists no reference image (`refs` is empty). The three rooms differ in everything but the
+sink (mirrors, lamps, walls, floors, tubs), so the round is the sink, that is the vanity unit,
+and nothing else: a round that changed more than the owner meant was taken back ("Eighth
+round").
+
+### What the three photos have in common
+
+1. A floor-standing painted cabinet in a warm off-white, satin.
+2. A break-front: the two sink bays stand forward, the drawer bay between them a few inches back.
+3. Each sink bay has a pair of frame-and-panel doors with a small moulding step, set in a face
+   frame, and one round knob on each door near the meeting line.
+4. The drawer bay has a fluted (reeded) top drawer front with one knob and two framed drawer
+   fronts under it.
+5. Small round knobs in dark aged bronze (black in the second photo).
+6. A white marble top with soft grey veins: a thick front, about 5 in tall, with returns over
+   each sink bay; a thin edge, about 1 1/4 in, over the drawer bay; a low upstand at the back.
+7. Undermount rectangular white basins with rounded corners.
+8. Taps on the deck (in the wall in the second photo): a three-piece widespread set, a tall
+   curved spout between two lever handles, in nickel.
+9. A recessed plinth.
+
+### Built
+
+Numbers in `bl/revision_spec.py` ("v15 vanity") and in the `VAN_*` constants of
+`bl/zones/baths_primary.py`, whose `_vanity()` is rebuilt; new builders in
+`bl/zones/baths_primary_kit.py` (`slabs`, `panel_front`, `panel_inset`, `fluted_front`, `knob`,
+`rrect`, `rrect_prism`, `undermount_basin`, `drain_stopper`, `widespread_tap`), new materials
+in `bl/zones/baths_primary_mats.py`. No existing builder or material changed. The build is
+`house_v15.blend`.
+
+- **Place and size** (`BATH_VANITY`, unchanged): the east wall, x 7.975..9.725,
+  z 21.945..28.362, 6'-5" × 1'-9", from the south wall to 3'-0" short of the door's wall. Nothing
+  stands west of x 7.975, the old slab's front (the build checks it: `vanity front x` on the
+  `revisions:` line), so the floor in front and the walking lines are as they were. The top of
+  the marble is at y 2.830 (34 in), as the slab's was.
+- **Bays** (`BATH_VANITY_BAYS_Z` = 21.945, 24.320, 25.820, 28.195; `BATH_VANITY_SETBACK` 0.25),
+  from the free north end: a sink bay 28 1/2 in wide, a drawer bay 18 in wide that stands 3 in
+  back, a sink bay 28 1/2 in wide, and a 2 in filler to the south wall.
+- **Cabinet** (`A0 vanity cabinet`, `A0 vanity plinth`, `A0 vanity bay 0 / 1 front 0 / 1`,
+  `A0 vanity drawer front 0 / 1 / 2`, `A0 vanity knobs`, `A0 vanity reveal`): face frames with
+  1 3/8 in stiles; four hinged frame-and-panel fronts, 12.44 × 21.69 in, their faces at
+  x 8.058, 1 in behind the marble's front, meeting on the basins' centre lines; in the drawer
+  bay (faces at x 8.308) a reeded front, 15.47 × 6.50 in with 24 upright half-round ribs, over
+  two framed fronts, 15.47 × 8.86 in; a frame-and-panel end at the free north end; seven knobs,
+  1 1/4 in across; 1/8 in gaps with dark boards behind them; a plinth to y 0.360, 2 in behind
+  the fronts.
+- **Marble top** (`A0 vanity top`, one mesh over all three bays and the filler): 1 1/4 in thick
+  (y 2.726..2.830); over each sink bay a front 5 in tall (down to y 2.413) with returns at the
+  bay's sides (the south bay's front runs on over the filler to the wall); over the drawer bay
+  the plain edge at x 8.225; at the back an upstand 4 in tall (to y 3.163), its face 3/4 in in
+  front of the proudest stones.
+- **Basins** (`BATH_BASINS_Z` = 27.0075, 23.1325; `A0 vanity basin 0 / 1` and their drains):
+  undermount, white, rectangular with rounded corners, 19 × 12 1/2 in at the rim under the
+  stone and 5 1/2 in deep, the cut-out in the marble 18.64 × 12.14 in, a domed nickel stopper in
+  a ring. Each is centred in its sink bay: 3'-10 1/2" between the centres. It was 3'-5"
+  (`BATH_BASINS_V12_Z` = 26.777, 23.357), so they are 5 1/2 in further apart, each basin about
+  2 3/4 in further out (the north one 0.2245 ft, the south one 0.2305 ft).
+- **Taps** (`A0 tap 0 / 1`, one mesh each): a three-piece set on the marble at each basin, in the
+  bath's brushed nickel (`M.nickel()`, the shower set's metal): a curved spout 9 in tall on the
+  basin's centre line, a lever valve 4 in to each side, 3 1/4 in under the mirrors.
+- **Mirrors and lamps:** the same pieces, placed from `BATH_BASINS_Z` as before, so each moved
+  with its basin and nothing else about them changed: `A0 mirror 0` z 26.0075..28.0075,
+  `A0 mirror 1` z 22.1325..24.1325; the two lamp lights at z 27.0075 and 23.1325, 10 W each. The
+  south mirror ends 4 1/4 in from the south wall and clears the outlet.
+- **On the top:** the cactus in its bucket, the two hand towels and the soap bottle that stood
+  on the slab (the soap 11/16 in further south, clear of the wider bowl and of the tap).
+- **Materials:** `Z_baths_primary_marble` (white `#efede9`, grey veins, roughness 0.16),
+  `Z_baths_primary_cabinet_paint` (`#e4dbc8`, roughness 0.40), `Z_baths_primary_bronze`
+  (`#6e553a`, metal, roughness 0.42), `Z_baths_primary_reveal` (`#14110e`).
+
+### What went
+
+The floating oak slab with its two carved basins, its drains and its two deck taps; the seagrass
+basket with five rolled towels that stood under it (`A0 basket`, `wicker_basket_01`,
+`A0 basket towel 0` to `4`; the material `wicker_basket_01` and its three images are no longer
+in the file). The stone wall behind the cabinet is whole from the floor up.
+
+### What stayed
+
+The stone on the east wall and its timber beam (`A0 tile east stone`: the same mesh), the mat in
+front of the vanity (x 6.225..8.125, z 23.367..26.767; its east edge lies in the toe space,
+1.2 in before the sink bays' plinth), the outlet, the switch, the hooks, the toilet, the tub, the
+shower, the linen niche, the door, the window, the skylight, the ceiling, the floor, and every
+other room. The two mirrors and the two lamps are the same and moved as said above.
+
+### Worth knowing
+
+- **Paint:** `#e4dbc8`, not the `#e6e0d2` the design started from: beside the white walls the
+  lighter value read as a second white in the renders.
+- **Knobs:** `BRONZE = '#6e553a'`, a dark brown aged bronze. The first build's `#4a3829` read as
+  near black and was made lighter after the reviews. The knobs stand 15/16 in out, so that
+  nothing passes x 7.975.
+- **Filler:** the 2 in filler and the south bay's south stile are one flush painted strip,
+  3.68 in wide, without a joint line (a scored joint would read as another door gap).
+- **Face frame:** the hinged fronts are set in it, between a rail on the plinth and a rail under
+  the marble's front; the reeded front lies 0.55 in under the marble, below a 3/8 in rail.
+- **Marble material:** it calls the library's `materials_pbr._calacatta` (a private helper of
+  another module, called and not edited), read at three times the world scale, with a grey
+  clouding added in `baths_primary_mats.marble`.
+- **`slabs()`** (`baths_primary_kit.py`) calls `bm.normal_update()` before it dissolves coplanar
+  faces. Without that call the faces were not merged, an edge crossed the sink bays' tops at
+  x 8.225, and the bevel folded there: a black hairline along the front rim of both cut-outs.
+- **The top's Bevel modifier has loop slide off** (`_vanity()`), so every arris of the merged
+  mesh keeps the full 0.01 ft round-over.
+- **Taps:** brushed nickel, the bath's metal, where the photos show polished nickel; the levers
+  are plain bars.
+- **Left in place and unused by this room now:** `baths_primary_kit.deck_tap`,
+  `baths_kit.sink_cutter`; the material `oak` stays for the mirror frames.
+
+### Model check
+
+`house_v15.blend` against `house_v14.blend`, object by object (place, size, mesh and
+materials): 7337 objects where there were 7341; 23 removed (the basket and its mesh, five
+basket towels, the slab's two drains, the twelve parts of the two old taps, the two lamp lights
+under their old names), 19 added (the cabinet, the plinth, the reveal boards, four hinged
+fronts, three drawer fronts, the knobs, two basins and their drains, two taps, the two lamp
+lights under names that carry their new place), 37 changed (`A0 vanity top` and its two hidden
+cutters, the twelve pieces of the two mirrors and the fourteen of the two lamps, each moved
+along z and otherwise equal, and the eight pieces of the cactus, the towels and the soap on the
+top). All 79 are in the collection `zone_baths_primary` (263 objects, 267 before). Nothing
+outside it differs: no other room, no wall, no opening, no light. `check_holes.py` prints its
+one baseline line.
+
+### Tour data
+
+- **Stops:** no stop moved. 52 sweeps, 67 links, one graph; `place_sweeps.py --max-sweeps 50`
+  on `house_v15.blend`, keeping the fourteenth round's layout: 52 sweeps unchanged. The
+  vanity's plan rectangle did not change, so S1 (8.25, 20.5) and A0 (4.75, 23.0) have the
+  clearances they had. `sweeps.json` differs in `generated_from`, in its record of the kept
+  layout (all 52 unchanged; the fourteenth round's file recorded C0's move, with two notes) and
+  in one statistic (`reachable_sqft` 817.6, it was 817.2: six grid cells of floor in front of
+  the drawer bay, which stands 3 in back); every sweep is equal, leaf by leaf.
+- **Texts:** `owner_changes_15` (four entries, `changes_15()` in `apply_revisions_web.py`: the
+  cabinet with the owner's words, the top and the basins, what went, what stays); a clause
+  naming the fifteenth round on the entries of the third, sixth, seventh and twelfth rounds
+  that tell of the oak vanity; in the Design view `A0` the sentences about the vanity and the
+  one that names the style images. The lines of the thirteenth and fourteenth rounds that say
+  the bathroom is as the twelfth round built it keep those words, which are true of their
+  rounds, and end with a clause that the vanity unit was replaced in the fifteenth. The
+  schedule is unchanged (the note of M03 tells of the vanity's place and length, not of its
+  make), and so is the plan drawing, which draws no fixture.
+- **Web model:** every `A0 vanity ...` object is a built-in (`base`), the two taps are
+  `furniture`, as the old tap parts were; the two cutters stay hidden. The cabinet's built-in
+  surfaces are larger than the slab's were, so the group they share with the bath's floor
+  (`base__0_1`) grew from 46.4 m2 to 55.2 m2 on the same 1536 px atlas: about 9 % fewer texels
+  per foot there (measured in the bake). The model as a whole is unchanged in size: 7.5 MB,
+  66 atlases, 58.5 MP, 312 MB of texture memory.
+- **Which panoramas the change touches** (rays from every stop on `house_v14.blend` and on
+  `house_v15.blend`): A0 (4.29 % of the view), S1 (3.47 %), S0 (0.74 %), P0 (0.18 %),
+  P5 (0.11 %) and P2 (0.07 %) see it (0.05 % of the view or more); P3 glimpses it (0.024 %);
+  the other 45 see no changed surface, also at twice the resolution. T2, which was on the
+  twelfth round's list, sees the tub, the toilet and the west wall of the bath through the two
+  doors (1.1 % of its view) and not the vanity.
+  Followed through the mirrors, S1 and S0 also see it in the bath's own mirrors; no stop sees
+  it in the vestibule's or the bedroom's mirror. Of the hero stills only `A0` (8.8 % of the
+  frame). Of the 32 exterior frames `o16`, `o17` and `o18` see it through W13, each at most
+  0.014 % of the frame (an upper bound: the side yard's fence and evergreen are not in the
+  test).
+
+### Release
+
+- **Release:** `2026-12-05a` (GitHub Pages only).
+- **Rendered:** 8 panoramas at 8192 px and 192 samples on the final build: the six that see
+  the change, the one that glimpses it and `T2` (`A0 S1 S0 P0 P5 P2 P3 T2`). `T2` sees the
+  bath's west part and no changed surface; it was rendered before the ray list was known and
+  is used, so that its light is the new room's. The other 44 are the files of the earlier
+  releases. The new `A0` also shows the vestibule through the door as the fourteenth round
+  left it (a little darker low on the wall: the closet's lit doorway is gone from there); the
+  `A0` published until now was the twelfth round's render. The hero still `A0` is new
+  (2400 px, 1024 samples); the other stills and the 32
+  exterior frames are untouched (`o16`..`o18` see the vanity in at most 0.014 % of the frame).
+  The bake is new. Render time 44 min (panoramas 29, the still 2, bake 13).
+- **Two repairs in panoramas** (the unrepaired renders are kept in `.cache/panos_v15_raw/`):
+  `P2`, as in the fourteenth round: the new render drew the dark hairline down the garden
+  door's meeting stiles again (x 2751..2753). The same strip (x 2742..2764, y 1774..3165,
+  feathered) is copied from the fourteenth round's published `P2`, which carries the twelfth
+  round's render there: the same model, camera and exposure pin.
+  `S0`: the panorama's left / right edge (due south of the stop) runs down the vanity's top
+  and north basin, and the render steps by up to 4 levels across it there. Every panorama has
+  such a step and `publish_panos.py` removes its slowly varying part; on the oak slab the rest
+  was lost in the grain, on the white marble it showed as a faint line in a zoomed view (found
+  by the picture check). In rows 2384..2979, where both sides of the edge are smooth, half of
+  the step is taken off each side, ramped over 24 columns; at most 3 levels change. `S1` and
+  `P5` have the same line-up with a step of about 1 level on the marble and are left as
+  rendered.
+- **Pins:** unchanged. The probe on the new build moved the two bath stops by 0.10 EV or less
+  (`A0` +1.08 from +1.18, `S1` +1.66 from +1.73: the white marble is brighter than the oak
+  slab) and the other six by 0.015 EV or less. The fourteenth round's `pins.json` was kept, so
+  that every unchanged surface of the bath renders as it did; nothing burns out on the marble.
+- **Tests:** 163 of 163 browser tests pass on the published tree (2026-12-05, 12 min 45 s);
+  after the repair of `S0` the data, smoke and budget tests were run again (58 of 58).
+- **The Netlify mirror is still on the seventh round's release (2026-11-21c)**;
+  `tools/web/deploy_mirror.sh` was not run in this round either.
+- **Git.** On 2026-12-04 the owner's push of the photos replaced `main` with an older history
+  (be15e6f: the commit a433a55 of 2026-11-30, see "Tenth round", and two commits on it that add
+  the four photos). Its tree is the seventh round's release, so the site served 2026-11-21c for
+  some hours. On 2026-12-05 `main` was put back on the fourteenth round's release by merging
+  that history into the branch `modern-photoreal-tour` (45058b1, which adds only the four
+  photos to 89583dd); this round is built on that merge.
 
 ## How to build and review
 
