@@ -177,6 +177,34 @@ vanity's place and length, not of its make).
     are true of their rounds, and end with a clause that the vanity unit was replaced in the fifteenth.
   * design.json is hand-edited (view A0: the sentences about the vanity and the one that names the style images);
     SUPERSEDED reports words of the oak slab.
+
+Sixteenth round (2026-12-07): the Bedroom 3 bathroom re-arranged so that its open door shows the vanity and not the
+toilet. The owner chose the layout from three drawn ones ("A: the vanity faces the door"). bl/revision_spec.py "v16"
+(BED3_BATH_*); Blender side: bl/revisions.bedroom3_bath_door and bedroom3_bath_fit_out, bl/zones/baths_suite3.py. The
+vanity with its mirror and the black fluted tile are on the north wall, on the door's axis; the toilet hangs on the
+east wall in the corner beside the door; the sliding pocket door D05 is 2'-6" wide instead of 2'-11 1/4", and its
+east edge stands 6 7/8 in further west, so that the wall covers the toilet. The room's size, its shower, the window
+W11 and every other room are as they were.
+  * measurements.json: door D05's start, end and width (BED3_BATH_DOOR_X). Its line `c`, axis, head and type stay
+    and are checked against the spec. No room, window or other door is written differently (the note of M09 tells
+    of the room's size and of W11, which stay).
+  * scene.objects, IN PLACE and by index: the fourteen pieces of the door wall that bl/revisions.bedroom3_bath_door
+    reshapes. RV.bed3_bath_door_wall() lists them as they are afterwards (the Blender revision checks the built
+    model against the same list): the wall east of the door (3355), carried west over the stretch that is filled,
+    the pocket's two cavity faces (3357, 3358) and its header (3359), the leaf in its pocket (3360; it keeps its
+    concept name "Ensuite 32 inch pocket door open" and is a 2'-6" door's leaf now), the two jambs (3361, 3362), the
+    head casing (3363) and six skirtings (4024, 4025, 4028 to 4031). Only extents along the wall change; index,
+    name, group and look stay. The concept's fixtures of this bathroom (scene objects 3527 to 3542: toilet, vanity,
+    basin, tap, mirror) stay where the concept had them, like all the concept's furniture: an index may not shift
+    and nothing on the web side draws them.
+  * tour stops: no seed moves (NODE_MOVES). The stop Y1 in Bedroom 3 is place_sweeps.py's (a bridge stop, not a
+    seed): since this round it stands at (6.50, 44.00), 0.56 ft from where it stood, because its straight line to
+    the bathroom's stop A3 no longer cleared the door's east jamb. It was moved in the layout that is given to
+    `place_sweeps.py --keep` (tools/render/README.md, "Add or move sweeps").
+  * scene.json: the change list `owner_changes_16`. No entry of an earlier round describes what this round changed
+    (the sixth round's entry about the shower window W11 is still true), so none is reworded.
+  * design.json: no view shows this bathroom and none is edited (view B3 says "The bathroom and compact closet
+    remain on the opposite wall", which holds).
 """
 import argparse
 import os
@@ -357,6 +385,23 @@ ROUND_14_DATE = '2026-12-03'
 # owner's three photos of a sink (bl/revision_spec.py "v15 vanity"; changes_15()). Its place and size are the twelfth
 # round's (RV.BATH_VANITY), so the note of M03 and the checks on that rectangle hold as they are.
 ROUND_15_DATE = '2026-12-04'
+# Sixteenth round (2026-12-07, the day of the owner's request and choice): the Bedroom 3 bathroom re-arranged so that
+# its open door shows the vanity and not the toilet (bl/revision_spec.py "v16", BED3_BATH_*; changes_16()). The room
+# (M09), its window W11 and its stop A3 stay; the door D05 is narrower, and the pieces of its wall follow.
+ROUND_16_DATE = '2026-12-07'
+BED3_BATH_DOOR = 'D05'              # the bathroom's sliding pocket door, in the wall between it and Bedroom 3
+# The pieces of that wall in scene.objects that the round reshapes: RV.bed3_bath_door_wall() gives them by index, with
+# their names; here the group each is in (reshape() checks name and group at the index).
+BED3_BATH_DOOR_WALL = {3355: 'walls', 3357: 'walls', 3358: 'walls', 3359: 'walls', 3360: 'door', 3361: 'trim',
+                       3362: 'trim', 3363: 'trim', 4024: 'trim', 4025: 'trim', 4028: 'trim', 4029: 'trim',
+                       4030: 'trim', 4031: 'trim'}
+BED3_BATH_LEAF, BED3_BATH_SKIRTINGS = 3360, (4024, 4025, 4028, 4029, 4030, 4031)
+# How far a skirting's end stood, before the round, from where the round's rule would have put it at the old
+# opening: on the bedroom face the shell's runs stopped 0.03 ft short of the pocket jamb's outer face and ran 0.086 ft
+# past the strike jamb's, into the opening; the round ends each run on its jamb.
+BED3_BATH_SKIRT_TOL = 0.09
+# The wall-hung toilet (bl/zones/baths_kit.wall_hung_wc, as built): how far the pan reaches out from the tile.
+BED3_BATH_WC_OUT = 1.75
 # The thirteenth round (2026-12-02) did two things in one release: it laid out the primary bath again (the vanity on
 # the far wall, a low wall beside the door, a smaller tub) and turned the closet's door to the bedroom. The next day
 # the owner asked for the previous version back, the whole of it, and the round was taken back completely (the tour
@@ -1607,6 +1652,131 @@ def changes_15():
     ]
 
 
+# ------------------------------------------------------------------------------------------------ sixteenth round
+def bed3_bath_door(doors):
+    """Door D05, the Bedroom 3 bathroom's sliding pocket door (sixteenth round), in place: its opening along the
+    wall is RV.BED3_BATH_DOOR_X, 2'-6" wide; the relaid plan has RV.BED3_BATH_DOOR_OLD_X, 2'-11 1/4". Only start, end
+    and width are written. The door's line (`c`), axis, head and type are the schedule's and are checked against the
+    spec; a door that is neither where the relaid plan has it nor where this round puts it stops the tool. Returns
+    the row."""
+    d = next((x for x in doors if x['id'] == BED3_BATH_DOOR), None)
+    if d is None:
+        raise SystemExit('measurements.json has no door %s' % BED3_BATH_DOOR)
+    (d0, d1), (o0, o1) = RV.BED3_BATH_DOOR_X, RV.BED3_BATH_DOOR_OLD_X
+    relaid = abs(d['start'] - o0) <= HOST_TOL and abs(d['end'] - o1) <= HOST_TOL
+    done = abs(d['start'] - d0) < SAME and abs(d['end'] - d1) < SAME
+    if d['axis'] != RV.BED3_BATH_DOOR_AXIS or abs(d['c'] - RV.BED3_BATH_DOOR_C) > HOST_TOL \
+            or abs(d['head'] - RV.BED3_BATH_DOOR_HEAD) > HOST_TOL or 'pocket' not in d['type'].lower() \
+            or RV.BED3_BATH_DOOR_POCKET != 'west' or not (relaid or done):
+        raise SystemExit('sixteenth round: door %s is %s %.4f, %.4f..%.4f, head %.2f, %r in the schedule; '
+                         'bl/revision_spec.py expects a pocket door on %s %.4f, at %.4f..%.4f (the relaid plan) or '
+                         '%.4f..%.4f (this round), head %.2f'
+                         % (BED3_BATH_DOOR, d['axis'], d['c'], d['start'], d['end'], d['head'], d['type'],
+                            RV.BED3_BATH_DOOR_AXIS, RV.BED3_BATH_DOOR_C, o0, o1, d0, d1, RV.BED3_BATH_DOOR_HEAD))
+    d.update(start=r4(d0), end=r4(d1), width=r4(d1 - d0))
+    return d
+
+
+def bed3_bath_door_wall(objs):
+    """The door wall of the Bedroom 3 bathroom in scene.objects (sixteenth round), IN PLACE: each of the fourteen
+    pieces takes the faces RV.bed3_bath_door_wall() gives it (None there: the face stays as the scene has it), as
+    bl/revisions.bedroom3_bath_door reshapes the built pieces. Index, name, group and look stay; nothing is appended
+    and nothing removed. Before the first piece is touched every face that moves is checked: it stands where the
+    relaid plan has it, at the old opening RV.BED3_BATH_DOOR_OLD_X (a wall's end, a jamb, the casing and the leaf's
+    edge at the pocket jamb within HOST_TOL; the leaf's far end as much further as the leaf was wider; a skirting's
+    end within BED3_BATH_SKIRT_TOL), or where this round puts it (a re-run). Returns the indices."""
+    (d0, d1), (o0, o1) = RV.BED3_BATH_DOOR_X, RV.BED3_BATH_DOOR_OLD_X
+    rows = RV.bed3_bath_door_wall()
+    if set(rows) != set(BED3_BATH_DOOR_WALL):
+        raise SystemExit('sixteenth round: bl/revision_spec.py bed3_bath_door_wall() and BED3_BATH_DOOR_WALL do not '
+                         'list the same pieces: %s' % sorted(set(rows) ^ set(BED3_BATH_DOOR_WALL)))
+
+    def was(index, face, now):
+        """Where a face stood at the old opening: it keeps its distance from its edge of the opening."""
+        if index == BED3_BATH_LEAF and face == 'x0':
+            return now + (o0 - d0) - ((o1 - o0) - (d1 - d0))
+        return now + ((o0 - d0) if abs(now - d0) <= abs(now - d1) else (o1 - d1))
+    todo = []
+    for index, row in sorted(rows.items()):
+        name, group = row[0], BED3_BATH_DOOR_WALL[index]
+        if index >= len(objs) or index not in named(objs, name, group):
+            raise SystemExit('sixteenth round: scene object %d is not the %s box %r' % (index, group, name))
+        old = dict(zip(FACES, box_of(objs[index])))
+        faces = {f: v for f, v in zip(FACES, row[1:]) if v is not None}
+        tol = BED3_BATH_SKIRT_TOL if index in BED3_BATH_SKIRTINGS else HOST_TOL
+        off = ['%s %.4f (the relaid plan %.4f, this round %.4f)' % (f, old[f], was(index, f, v), v)
+               for f, v in faces.items()
+               if abs(old[f] - v) >= SAME and abs(old[f] - (was(index, f, v) if f[0] == 'x' else v)) > tol]
+        if off:
+            raise SystemExit('sixteenth round: %d %r is not where bl/revision_spec.py expects it: %s'
+                             % (index, name, ', '.join(off)))
+        todo.append((index, name, group, faces))
+    return [reshape(objs, name, group=group, index=index, **faces) for index, name, group, faces in todo]
+
+
+def changes_16(doors, rooms):
+    """The sixteenth round (2026-12-07) in the owner's terms: the Bedroom 3 bathroom re-arranged so that its open
+    door shows the vanity and not the toilet (the owner chose "A: the vanity faces the door" from three drawn
+    layouts). From bl/revision_spec.py ("v16", BED3_BATH_*) and the schedule's door D05 and room M09 (`doors`: the
+    schedule's doors by id; `rooms`: its rooms). The pan's reach is the kit's as built (BED3_BATH_WC_OUT). What is
+    seen of the toilet, and from where, is measured on the built model by rays (tools/render/DESIGN.md, "Sixteenth
+    round"): nothing from the bedroom's five stops, the bedroom door, the desk chair and from 3 ft and more in front
+    of the bathroom door; 35 % of the pan's width from the pillow nearer the bathroom (none before) and 18 % from the
+    other (38 % before), which the third entry tells in plain words. The last entry says what stays."""
+    d = doors[BED3_BATH_DOOR]
+    room = next(r for r in rooms if r['id'] == BEDROOM_3_BATH)
+    (d0, d1), (o0, o1) = RV.BED3_BATH_DOOR_X, RV.BED3_BATH_DOOR_OLD_X
+    bx0, bx1, bz0, bz1 = RV.BED3_BATH_CLEAR
+    vw = RV.BED3_BATH_VANITY[0]
+    east = bx1 - RV.BED3_BATH_TILE_EAST                     # the east wall's finished face
+    wc = RV.BED3_BATH_TILE_SOUTH_Z - RV.BED3_BATH_WC_Z      # the toilet's centre line from the door wall's tile
+    if abs(d['start'] - d0) > 1e-3 or abs(d['end'] - d1) > 1e-3 or RV.BED3_BATH_DOOR_POCKET != 'west' \
+            or not (o0 > d0 and o1 > d1 and o1 - o0 > d1 - d0) or abs(RV.BED3_BATH_VANITY_X - (d0 + d1) / 2) > 1e-6 \
+            or not RV.BED3_BATH_WET_X < RV.BED3_BATH_VANITY_X - vw / 2 < RV.BED3_BATH_VANITY_X + vw / 2 < d1 \
+            or not bz1 - 2.0 < RV.BED3_BATH_WC_Z < bz1 or not d1 < east - BED3_BATH_WC_OUT \
+            or abs(room['bounds_ft'][0] - bx0) > HOST_TOL or abs(room['bounds_ft'][1] - bx1) > HOST_TOL \
+            or abs(room['bounds_ft'][2] - bz0) > HOST_TOL or abs(room['bounds_ft'][3] - bz1) > HOST_TOL:
+        raise SystemExit('sixteenth round: changes_16() describes a narrower pocket door that slides west and stands '
+                         'further west, the vanity on the north wall on the door\'s axis, and the toilet on the east '
+                         'wall beside the door, behind the wall east of the door, in room %s as the schedule has it; '
+                         'bl/revision_spec.py or the schedule has it differently' % BEDROOM_3_BATH)
+    return [
+        'Bedroom 3 bathroom, re-arranged so that its open door shows the vanity and not the toilet: "I don\'t think '
+        'it\'s a good idea to view the front suite to see the toilet direct in that suite, I mean, bedroom 3, can you '
+        'redesign that part?" (the front suite is Bedroom 3 with its bathroom). The vanity now faces the door: the '
+        f'same floating vanity, {in8(vw)} in wide, with its walnut front, white top, one basin and black tap, hangs '
+        'on the far wall, the north wall (the wall shared with Bedroom 4), centred on the door and '
+        f'{in8(RV.BED3_BATH_VANITY_X - vw / 2 - RV.BED3_BATH_WET_X)} in clear of the shower glass, and the same '
+        'backlit pill-shaped mirror is centred above it. The black fluted tile is on that wall now, behind the '
+        'vanity and the mirror, from the shower to the east wall and from the floor to the ceiling. The two hand '
+        'towels and the soap bottle are on the top; the outlet and the towel bar with the bath towel are on the '
+        'same wall, east of the vanity. From the bedroom the open door frames the vanity and the lit mirror on the '
+        'black wall',
+        'Toilet, on the east wall beside the door: the same wall-hung toilet hangs on the east wall (the wall shared '
+        'with the closets of Bedroom 3 and Bedroom 4), in the corner beside the door, facing the shower. Its centre '
+        f'line is {in8(wc)} in from the door wall, the pan reaches {fi(BED3_BATH_WC_OUT)} out from the wall, and '
+        f'{fi(east - BED3_BATH_WC_OUT - RV.BED3_BATH_WET_X)} of floor lie between its front and the line of the '
+        'shower glass. Its black flush plate is on the wall above it, and the paper holder is on the door wall, '
+        'between the door and the toilet. The east wall, where the black fluted tile was, has the room\'s large '
+        'light porcelain tile over its whole length',
+        'Door: still a sliding pocket door that slides west into the wall and stands open, '
+        f'{fi(d1 - d0)} wide now (it was {fi(o1 - o0)}) and {fi(d["head"])} high as before. Its east edge, the '
+        f'right-hand edge seen from the bedroom, stands {in8(o1 - d1)} in further west, and its west edge '
+        f'{in8(o0 - d0)} in further west. The wall east of the door is {in8(o1 - d1)} in longer, a plain white wall '
+        'with its baseboard run through on the bedroom side and tiled on the bathroom side, and it covers the '
+        'toilet: with the door open, nothing of the toilet or its flush plate is seen from the bedroom\'s five '
+        'stops in the tour, from the bedroom door, from the chair at the desk, or from 3 ft and more straight in '
+        'front of the bathroom door. What the round does not achieve: from the bed the front of the toilet shows at '
+        'an angle past the door\'s edge, about a third of its width from the pillow nearer the bathroom, where none '
+        'of it showed before, and about a fifth from the other pillow, where more of it showed',
+        'What stays: the shower with its glass, niche, rain head, valve and drain, and the shower window; the '
+        'vanity, the mirror, the toilet and the fittings, which are the same pieces in new places; the floor, the '
+        'ceiling, the exhaust grille and every light; the room\'s four walls and its size, '
+        f'{fi(room["width_ft"])} x {fi(room["depth_ft"])}. Bedroom 3, its closet and every other room are as they '
+        'were',
+    ]
+
+
 def build_grids(log):
     """{window id: grid} as bl/revisions.white_windows printed it (`grids`) on the `revisions:` line of a build log.
     The sashes of a window the build lists in parts (the bay: W09a, W09b, W09c) are joined in that order."""
@@ -1743,6 +1913,7 @@ def main():
     # ninth and tenth round: the primary suite (rooms, doors; the windows follow the scene's panes)
     suite = suite_rooms(meas['rooms'])
     pocket = suite_doors(meas['doors'])
+    bath3_door = bed3_bath_door(meas['doors'])      # sixteenth round: the Bedroom 3 bathroom's door D05, 2'-6" wide
     scene = sitedata.load_scene()
     objs = scene['objects']
     host = cut_host_wall(objs)
@@ -1759,6 +1930,7 @@ def main():
     sill, head = RV.BED3_BATH_WIN_Y
     pane = bed3_bath_window(objs)
     w.update(sill=sill, head=head, height=round(head - sill, 4), panes=[{'width': pane[0], 'height': pane[1]}])
+    bath3_wall = bed3_bath_door_wall(objs)          # sixteenth round: ... and the fourteen pieces of its wall
     typed = window_types(meas)          # seventh round: white frames and grids, in every window's `type`
     fire = fireplace_objects(objs)      # ... and the concept's fireplace, which stays in the scene undrawn
     dr = scene.setdefault('design_revision', {})
@@ -1781,6 +1953,7 @@ def main():
     dr['owner_changes_13'] = {'date': ROUND_13['date'], 'changes': list(ROUND_13['changes'])}
     dr['owner_changes_14'] = {'date': ROUND_14_DATE, 'changes': changes_14(doors)}
     dr['owner_changes_15'] = {'date': ROUND_15_DATE, 'changes': changes_15()}
+    dr['owner_changes_16'] = {'date': ROUND_16_DATE, 'changes': changes_16(doors, meas['rooms'])}
     lr = scene.get('layout_revision', {})
     ids = lr.get('dimension_review', {}).get('room_ids')
     for rid in (LAUNDRY_ROOM, SUITE_VESTIBULE_ROOM):
@@ -1864,13 +2037,19 @@ def main():
              pane[0], pane[1]))
     print('               regions %s; stops %s; change lists owner_changes_8 (%d entry), owner_changes_9 (%d entries), '
           'owner_changes_10 (%d entries), owner_changes_11 (%d entries), owner_changes_12 (%d entries), '
-          'owner_changes_13 (%d entry), owner_changes_14 (%d entries), owner_changes_15 (%d entries)'
+          'owner_changes_13 (%d entry), owner_changes_14 (%d entries), owner_changes_15 (%d entries), '
+          'owner_changes_16 (%d entries)'
           % (', '.join('%s x %.3f..%.3f z %.3f..%.3f' % (k, *b) for k, b in regions.items()),
              ', '.join('%s (%.2f, %.2f)' % (k, *NODE_MOVES[k]) for k in (SUITE_VESTIBULE_NODE, 'A0')),
              len(dr['owner_changes_8']['changes']), len(dr['owner_changes_9']['changes']),
              len(dr['owner_changes_10']['changes']), len(dr['owner_changes_11']['changes']),
              len(dr['owner_changes_12']['changes']), len(dr['owner_changes_13']['changes']),
-             len(dr['owner_changes_14']['changes']), len(dr['owner_changes_15']['changes'])))
+             len(dr['owner_changes_14']['changes']), len(dr['owner_changes_15']['changes']),
+             len(dr['owner_changes_16']['changes'])))
+    print('sixteenth round: door %s %s %.3f..%.3f, %.3f wide (the relaid plan: %.4f..%.4f); scene objects %s '
+          'reshaped in place; change list owner_changes_16 (%d entries)'
+          % (bath3_door['id'], bath3_door['axis'], bath3_door['start'], bath3_door['end'], bath3_door['width'],
+             *RV.BED3_BATH_DOOR_OLD_X, bath3_wall, len(dr['owner_changes_16']['changes'])))
     print('seventh round: %d window and door texts with the white frame and the grid (%s .. %s, %s); note of room %s; '
           'change list owner_changes_7 (%d entries)'
           % (len(typed), typed[1], typed[-1], typed[0], PRIMARY_BATH, len(dr['owner_changes_7']['changes'])))

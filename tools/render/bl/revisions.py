@@ -113,6 +113,19 @@ heading, numbered 18 to 20 in the order apply() runs them.)
     Each new one: holes on the lining's outer outline, a white well, a metal-clad curb with its flashing, a black
     frame, the pane with its light portal on the glass. Each removed one is simply not cut.
 
+Sixteenth round (2026-12-07, "v16"), the owner: "I don't think it's a good idea to view the front suite to see the
+toilet direct in that suite, I mean, bedroom 3, can you redesign that part?" (chosen from three drawn layouts: "A: vanity
+faces the door"; scope: the Bedroom 3 bathroom and its door only; revision_spec.BED3_BATH_*):
+21. bedroom3_bath_door: the bathroom's sliding pocket door is 2'-6" wide (it was 2'-11 1/4") and stands further west,
+    opening x 3.630..6.130: the wall east of it is carried 0.576 ft west and covers the toilet, the pocket's faces end
+    0.1425 ft further west; header, head casing, jambs, leaf and the six skirtings of this wall follow. Every piece is
+    the shell's own, reshaped; nothing is added.
+22. bedroom3_bath_fit_out: the bathroom's re-arranged finishes and fixtures, built after the warp in plan feet by
+    bl/zones/baths_suite3.build_room: the black fluted tile, the vanity and its mirror on the north wall, on the
+    door's axis; the light tile and the toilet on the east wall, in the corner beside the door; the towel bar on the
+    north wall, the paper holder on the door wall. The shower and what else stayed are still built on the concept
+    plan (bl/zones/baths.build_suite3).
+
 Repairs to the conversion run first: ceiling_seam and floor_seam close seams the slab warp opened; floor_overlap
 and ceiling_overlap end two slabs on one line where they overlapped in one plane (coplanar faces of two objects
 shade each other: a dark stripe on the floor across Bedroom 4 and the foyer, a dark rectangle on the foyer's
@@ -662,6 +675,147 @@ def bedroom3_bath_window(ctx):
         raise RuntimeError(f'bath finish does not fit the opening: tile across it {across}, sill / returns off it {off}')
     out['finish'] = {n: [round(float(v), 3) for v in b] for n, b in fin.items() if n.startswith('A3 window')}
     return out
+
+
+def bedroom3_bath_door(ctx):
+    """Sixteenth round (2026-12-07, v16; DESIGN_V16), the owner: "I don't think it's a good idea to view the front
+    suite to see the toilet direct in that suite, I mean, bedroom 3, can you redesign that part?" (chosen: "A: vanity
+    faces the door"). The Bedroom 3 bathroom's sliding pocket door D05 is 2'-6" wide instead of 2'-11 1/4" and stands
+    further west (revision_spec.BED3_BATH_DOOR_X: opening x 3.630..6.130; the shell builds 3.7725..6.7058), so that
+    the wall east of it covers the toilet, which hangs in the corner beside the door now (bl/zones/baths_suite3.py).
+    Every piece is the shell's own, found by name, checked against the place the shell builds it at and reshaped;
+    nothing is added and nothing removed (revision_spec.bed3_bath_door_wall lists the pieces as they are afterwards):
+
+    * east side: the wall east of the door (3355) is carried west to the new strike edge. The 0.576 ft that are
+      filled are that wall itself: one piece from floor to ceiling, its two faces and its paint, no joint;
+    * west side: the two pocket cavity faces (3357, 3358) end on the new pocket edge, 0.1425 ft further west;
+    * the header (3359) ends on the new strike edge and the head casing (3363) spans the new opening;
+    * the two jambs (3361, 3362) keep their section and stand centred on the new edges, as they stood on the old;
+    * the leaf (3360) keeps its name, thickness, height and material and is 2.47 ft wide (the opening less 0.03, as
+      the shell's leaf); it stands in its pocket, its east edge 0.0275 west of the opening's west edge as before;
+    * skirtings: on the bedroom face the run east of the door (4025) is carried along the filled wall to the strike
+      jamb's outer face and the run west of it (4031) ends on the pocket jamb's outer face (the shell's runs stopped
+      0.03 short of the one jamb and stood 0.02 into the opening past the other); on the bath face (4024, 4028)
+      each run ends behind the bath's tile, 0.02 short of the tile's edge at the door; in the pocket (4029, 4030)
+      the two inner runs end 0.022 short of the cavity faces' end, as before.
+    The door's head (6.67), the wall's faces, the pocket's west end and the wall west of it (3354) stay. The bath's
+    tile on this wall, with its hole between the jambs, is the baths zone's (baths_suite3.build_room, called by
+    bedroom3_bath_fit_out). Every check of where the pieces stand runs before the first piece is touched; each
+    moved end is counted as it moves (the four corners of one face), and at the end the result is compared with
+    revision_spec.bed3_bath_door_wall()."""
+    from . import revision_spec as RS
+    d0, d1 = RS.BED3_BATH_DOOR_X
+    o0, o1 = RS.BED3_BATH_DOOR_OLD_X
+    w0, w1 = RS.BED3_BATH_DOOR_WALL_Z
+    j = RS.BED3_BATH_DOOR_JAMB / 2
+
+    def r4(v):
+        return [round(float(a), 4) for a in v]
+
+    def pieces(pat, coll, n):
+        obs = [o for o in find(pat, coll) if o.type == 'MESH' and len(o.data.vertices) == 8]
+        if len(obs) != n:
+            raise RuntimeError(f'{pat!r}: {len(obs)} pieces, expected {n}')
+        return sorted(obs, key=lambda o: (round(float(bbox(o)[4]), 3), round(float(bbox(o)[0]), 3)))
+
+    def need(ob, **at):
+        b = bbox(ob)
+        for k, want in at.items():
+            if abs(b['x0 x1 y0 y1 z0 z1'.split().index(k)] - want) > 0.01:
+                raise RuntimeError(f'{ob.name!r} is not where the spec expects it ({k} {want}): {r4(b)}')
+        return b
+
+    # ---- the pieces, each where the shell builds it
+    east = pieces(r'^\d+ Suite service wall middle$', COLL_SHELL, 1)[0]
+    face_n, face_s = pieces(r'^\d+ Ensuite pocket cavity face$', COLL_SHELL, 2)
+    header = pieces(r'^\d+ Ensuite pocket header$', COLL_SHELL, 1)[0]
+    jamb_w, jamb_e = sorted(pieces(r'^\d+ Ensuite pocket jamb$', COLL_OPEN, 2), key=lambda o: bbox(o)[0])
+    casing = pieces(r'^\d+ Ensuite head casing$', COLL_OPEN, 1)[0]
+    leaf = pieces(r'^\d+ Ensuite 32 inch pocket door open$', COLL_OPEN, 1)[0]
+    sk_bath_e, sk_bed_e = pieces(r'^\d+ Painted skirting — Suite service wall middle$', COLL_SHELL, 2)
+    sk_bath_w, sk_in_n, sk_in_s, sk_bed_w = pieces(r'^\d+ Painted skirting — Ensuite pocket cavity face$', COLL_SHELL, 4)
+    eb = need(east, x0=o1, z0=w0, z1=w1)
+    fb = [need(face_n, x1=o0, z0=w0), need(face_s, x1=o0, z1=w1)]
+    hb = need(header, x1=o1, y0=RS.BED3_BATH_DOOR_HEAD, z0=w0, z1=w1)
+    jb = [need(jamb_w, x0=o0 - j, x1=o0 + j), need(jamb_e, x0=o1 - j, x1=o1 + j)]
+    cb = need(casing, x0=o0, x1=o1, y0=RS.BED3_BATH_DOOR_CASING_Y[0], y1=RS.BED3_BATH_DOOR_CASING_Y[1])
+    lb = need(leaf, x1=o0 - 0.0275)
+    if abs((lb[1] - lb[0]) - (o1 - o0 - 0.03)) > 0.01 or lb[4] < w0 or lb[5] > w1:
+        raise RuntimeError(f'the leaf is not the one the spec expects: {r4(lb)}')
+    lx0, lx1 = RS.BED3_BATH_LEAF_X
+    if not (fb[0][0] < lx0 < lx1 < d0 and fb[0][0] < d0 < d1 < eb[1] - 1.0):
+        raise RuntimeError(f'the new opening {d0}..{d1} and leaf {lx0:.4f}..{lx1:.4f} do not fit the wall {fb[0][0]:.4f}..{eb[1]:.4f}')
+    sb = {}
+    for key, ob, face in (('4024', sk_bath_e, w0), ('4025', sk_bed_e, w1), ('4028', sk_bath_w, w0), ('4031', sk_bed_w, w1)):
+        b = bbox(ob)
+        if not (b[4] - 0.01 < face < b[5] + 0.01 and b[3] < 1.0):          # it stands on that wall face
+            raise RuntimeError(f'{ob.name!r} is not on the wall face z {face}: {r4(b)}')
+        sb[key] = b
+    for key, ob in (('4029', sk_in_n), ('4030', sk_in_s)):
+        b = bbox(ob)
+        if not (w0 < b[4] and b[5] < w1 and b[3] < 1.0):                   # inside the pocket
+            raise RuntimeError(f'{ob.name!r} is not inside the pocket: {r4(b)}')
+        sb[key] = b
+    if abs(sb['4024'][0] - o1) > 0.06 or abs(sb['4025'][0] - o1) > 0.06 or any(abs(sb[k][1] - o0) > 0.07 for k in ('4028', '4029', '4030', '4031')):
+        raise RuntimeError(f'the skirtings do not end at the old opening: { {k: r4(v[:2]) for k, v in sb.items()} }')
+
+    def end(ob, old, new):
+        if move_face(ob, 'x', old, new, tol=0.002) != 4:
+            raise RuntimeError(f'{ob.name!r}: its end at x {old:.4f} is not the four corners of one face')
+
+    # ---- walls: the fill east of the door, the pocket's faces, the header
+    end(east, eb[0], d1)
+    for ob, b in zip((face_n, face_s), fb):
+        end(ob, b[1], d0)
+    end(header, hb[1], d1)
+    # ---- jambs, head casing, leaf
+    for ob, b, edge in ((jamb_w, jb[0], d0), (jamb_e, jb[1], d1)):
+        _reshape(ob, edge - j, edge + j, b[2], b[3], b[4], b[5])
+    _reshape(casing, d0, d1, cb[2], cb[3], cb[4], cb[5])
+    _reshape(leaf, lx0, lx1, lb[2], lb[3], lb[4], lb[5])
+    # ---- skirtings
+    back, pocket = RS.BED3_BATH_SKIRT_BATH_BACK, RS.BED3_BATH_SKIRT_POCKET_BACK
+    end(sk_bed_e, sb['4025'][0], d1 + j)
+    end(sk_bed_w, sb['4031'][1], d0 - j)
+    end(sk_bath_e, sb['4024'][0], d1 + j + back)
+    end(sk_bath_w, sb['4028'][1], d0 - j - back)
+    for ob, key in ((sk_in_n, '4029'), (sk_in_s, '4030')):
+        end(ob, sb[key][1], d0 - pocket)
+    bpy.context.view_layer.update()
+    # ---- the result against the list the web data is written from
+    off = []
+    for sid, (name, *want) in RS.bed3_bath_door_wall().items():
+        ob = next((o for o in (east, face_n, face_s, header, jamb_w, jamb_e, casing, leaf, sk_bath_e, sk_bed_e, sk_bath_w,
+                               sk_in_n, sk_in_s, sk_bed_w) if o.name == f'{sid} {name}'[:63] and o.get('scene_index') == sid), None)
+        b = bbox(ob) if ob is not None else None
+        if b is None or any(w is not None and abs(b[k] - w) > 1e-3 for k, w in enumerate(want)):
+            off.append((sid, name, None if b is None else r4(b)))
+    if off:
+        raise RuntimeError(f'the door wall is not as revision_spec.bed3_bath_door_wall() lists it: {off}')
+    return {'opening x': (d0, d1), 'was': (o0, o1), 'head': RS.BED3_BATH_DOOR_HEAD,
+            'wall east of the door x': r4(bbox(east)[:2]), 'filled x': r4((d1, eb[0])),
+            'wall faces painted': all(p.material_index == 0 for p in east.data.polygons),
+            'pocket faces x': [r4(bbox(o)[:2]) for o in (face_n, face_s)], 'header x': r4(bbox(header)[:2]),
+            'jambs x': [r4(bbox(o)[:2]) for o in (jamb_w, jamb_e)], 'head casing x': r4(bbox(casing)[:2]),
+            'leaf': r4(bbox(leaf)), 'leaf was x': r4(lb[:2]),
+            'skirtings x': {k: r4(bbox(o)[:2]) for k, o in (('4024 bath', sk_bath_e), ('4025 bedroom', sk_bed_e),
+                                                           ('4028 bath', sk_bath_w), ('4029 pocket', sk_in_n),
+                                                           ('4030 pocket', sk_in_s), ('4031 bedroom', sk_bed_w))}}
+
+
+def bedroom3_bath_fit_out(ctx):
+    """Sixteenth round (2026-12-07, v16): the Bedroom 3 bathroom's re-arranged finishes and fixtures are built here,
+    after the warp and in plan feet, by the baths zone (bl/zones/baths_suite3.build_room): the black fluted tile, the
+    vanity and its mirror on the north wall, on the door's axis; the room's light tile and the wall-hung toilet on the
+    east wall, in the corner beside the door; the door wall's tile round the narrower door; the towel bar on the north
+    wall and the paper holder on the door wall. It runs after bedroom3_bath_door, whose jambs the door wall's tile
+    is cut to. The shower, the west wall's tile and the fan grille are the zone's own, built on the concept plan
+    (bl/zones/baths.build_suite3) and carried over by the warp as before. Without the baths zone (`--zones` without
+    it) nothing is built."""
+    if bpy.data.collections.get('zone_baths_suite3') is None:
+        return 'baths zone not built: skipped'
+    from .zones import baths_suite3
+    return baths_suite3.build_room(ctx)
 
 
 def _copy(ob, name):
@@ -1844,11 +1998,13 @@ def apply(ctx):
     res = {}
     for f in (ceiling_seam, ceiling_overlap, floor_seam, floor_overlap, foyer_corner, bedroom4_flat, bay_to_floor, primary_slider,
               bedroom2_tall_window, bedroom3_bath_window,
+              bedroom3_bath_door,                      # v16: the Bedroom 3 bathroom's door wall, before its fit-out
               suite_rooms, primary_bedroom_windows,    # v8 suite: the suite's walls, doors and bedroom windows first
               bath_window, kitchen_skylight, foyer_skylights, primary_bath_skylight, entry_vault_closure,
               laundry_closet,
               suite_fit_out,
               primary_bath_fit_out,
+              bedroom3_bath_fit_out,                   # v16
               floor_gaps, skirting_trim,
               white_windows):
         try:

@@ -1,5 +1,5 @@
 {
- "version":"2026-12-05a",
+ "version":"2026-12-07a",
  "title":"1095 W McKinley",
  "subtitle":"Proposed remodel · 4 bedrooms · 3 full bathrooms",
  "units":"ft",
@@ -72,7 +72,7 @@
   {"id":"S1","label":"Primary bathroom","room":"ensuite","p":[8.25,5.0853,20.5],"floor":0.028,"yaw":-146.0,"pitch":-10.0,"links":["S0","A0"],"visible":["P0","S0","A0","P2","P5"],"outdoor":false},
   {"id":"X0","label":"Bedroom 2","room":"bed2","p":[19.25,5.0853,11.25],"floor":0.0,"yaw":-15.0,"pitch":0.0,"links":["B2"],"visible":["B2"],"outdoor":false},
   {"id":"Y0","label":"Bedroom 3","room":"bed3","p":[15.25,5.0853,44.25],"floor":0.0,"yaw":35.0,"pitch":0.0,"links":["E0","B3","C3"],"visible":["E0","H1","B3","D0","L2","G0","C3","GA","H4","L7","LC","Y1"],"outdoor":false},
-  {"id":"Y1","label":"Bedroom 3","room":"bed3","p":[7.0,5.0853,43.75],"floor":0.0,"yaw":165.0,"pitch":0.0,"links":["B3","A3"],"visible":["E0","B3","A3","Y0","Y2","Y3"],"outdoor":false},
+  {"id":"Y1","label":"Bedroom 3","room":"bed3","p":[6.5,5.0853,44.0],"floor":0.0,"yaw":165.0,"pitch":0.0,"links":["B3","A3"],"visible":["E0","B3","A3","Y0","Y2","Y3"],"outdoor":false},
   {"id":"Y2","label":"Bedroom 3","room":"bed3","p":[10.25,5.0853,51.75],"floor":0.052,"yaw":-50.0,"pitch":0.0,"links":["B3","Y3"],"visible":["B3","A3","C3","Y1","Y3"],"outdoor":false},
   {"id":"Y3","label":"Bedroom 3","room":"bed3","p":[5.0,5.0853,53.25],"floor":0.008,"yaw":15.0,"pitch":0.0,"links":["Y2"],"visible":["B3","A3","C3","Y1","Y2"],"outdoor":false},
   {"id":"Z0","label":"Bedroom 4","room":"bed4","p":[15.25,5.0853,34.75],"floor":0.0,"yaw":40.0,"pitch":0.0,"links":["H1","B4","GA","LC"],"visible":["E0","H1","B4","D0","L2","L0","L1","G0","GA","D1","H0","K4","L3","L6","L7","L8","LC","OP"],"outdoor":false},
@@ -99,5 +99,5 @@
   {"id":"garage","label":"Garage","bounds":[21.574,31.417,39.1938,52.3328],"at":[30.3839,41.8749],"sweep":"G0","tag":null}
  ],
  "highlights":["E0","L8","D0","K0","P0","B2","B3","B4","LC","A0","A1","A3","S0","C0","C3","G0"],
- "files":{"model":"0272ec528660","plan":"3d1b348e3735","code":"905a770d1a61"}
+ "files":{"model":"c2fb98c50496","plan":"ac1787c5501f","code":"abbf7442eeee"}
 }

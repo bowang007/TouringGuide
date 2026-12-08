@@ -1,5 +1,5 @@
 {
- "version": "80147894e1e6",
+ "version": "5e09602c14c3",
  "convention": "Equirectangular 2:1, top row = up (+y). Centre column = world yaw `offset` (yaw 0 = SCENE -z, plan north); u increases clockwise seen from above. Paths are relative to this file. Each node lists the resolution levels that exist; widths are in `widths`.",
  "widths": {
   "8k": 8192,

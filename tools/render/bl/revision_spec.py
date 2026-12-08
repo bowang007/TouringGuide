@@ -286,6 +286,87 @@ BED3_BATH_WIN_Z = (38.089, 41.087)      # north jamb, south jamb
 BED3_BATH_WIN_Y = (3.0, 7.5)            # sill, head of the opening (the frame stands inside it)
 BED3_BATH_WIN_OLD_Y = (5.0, 7.0)        # the concept window the shell builds (bl/shell.py)
 
+# Sixteenth round (2026-12-07, "v16"; DESIGN_V16), the owner: "I don't think it's a good idea to view the front suite to
+# see the toilet direct in that suite, I mean, bedroom 3, can you redesign that part?" The owner was shown three drawn
+# layouts and chose "A: vanity faces the door". The Bedroom 3 bathroom (room M09, tour stop A3) keeps its walls, its
+# shower, the shower's window, floor, ceiling, fan grille and cans; these move:
+#   * the sliding pocket door (D05) is 2'-6" wide (it was 2'-11 1/4") and its east (strike) edge stands 0.576 ft
+#     further west, so that the wall covers the toilet; its west edge stands 0.1425 ft further west;
+#   * the vanity with its mirror, and the black fluted tile behind them, go to the NORTH wall, on the door's axis;
+#   * the toilet goes to the EAST wall, into the corner beside the door, facing the shower; the east wall gets the
+#     room's light tile;
+#   * the towel bar goes to the north wall beside the vanity, the paper holder to the door wall beside the toilet.
+# bl/revisions.bedroom3_bath_door changes the door wall, bl/revisions.bedroom3_bath_fit_out calls
+# bl/zones/baths_suite3.build_room for the finishes and fixtures, both after the warp, in plan feet; the web data
+# (apply_revisions_web.py) should read these numbers too.
+BED3_BATH_CLEAR = (0.225, 8.475, 37.0817, 42.0817)  # v16: x0, x1, z0, z1 between the wall faces, as built: 8'-3" x 5'-0"
+BED3_BATH_DOOR_WALL_Z = (42.0817, 42.4417)          # v16: the door wall's faces, as built: bath, Bedroom 3
+BED3_BATH_DOOR_X = (3.630, 6.130)                   # v16: the opening, west (pocket) edge, east (strike) edge: 2'-6"
+BED3_BATH_DOOR_OLD_X = (3.7725, 6.7058)             # v16: the opening until the fifteenth round (as the shell builds it): 2'-11 1/4"
+BED3_BATH_DOOR_HEAD = 6.67                          # v16: unchanged
+BED3_BATH_DOOR_AXIS = 'x'                           # v16: the opening runs along x in the wall z = BED3_BATH_DOOR_C
+BED3_BATH_DOOR_C = (BED3_BATH_DOOR_WALL_Z[0] + BED3_BATH_DOOR_WALL_Z[1]) / 2     # v16: the wall's centre line, z 42.2617 (D05's c in the data, unchanged)
+BED3_BATH_DOOR_POCKET = 'west'                      # v16: unchanged: the leaf slides west, into the wall x 0.7475..3.630
+BED3_BATH_DOOR_JAMB = 0.066                         # v16: the two jambs' width along the wall (the shell's section), each centred on its edge of the opening
+BED3_BATH_DOOR_CASING_Y = (6.60, 6.72)              # v16: the head casing (the shell's section); the south tile's hole ends on its top
+# the leaf, as the shell stands it: 0.03 narrower than the opening, its east edge 0.0275 west of the opening's west
+# edge (the whole leaf in its pocket, its edge in the pocket jamb)
+BED3_BATH_LEAF_W = BED3_BATH_DOOR_X[1] - BED3_BATH_DOOR_X[0] - 0.03                # v16: 2.47 (it was 2.904)
+BED3_BATH_LEAF_X = (BED3_BATH_DOOR_X[0] - 0.0275 - BED3_BATH_LEAF_W, BED3_BATH_DOOR_X[0] - 0.0275)     # v16: 1.1325..3.6025 (it was 0.841..3.745)
+# skirtings: on the bedroom face each run stops on its jamb's outer face; on the bath face each run stops this far
+# behind the tile's edge at the door (the tile covers it); in the pocket the two inner runs stop this far short of
+# the cavity faces' end, as the shell's did
+BED3_BATH_SKIRT_BATH_BACK = 0.02                    # v16
+BED3_BATH_SKIRT_POCKET_BACK = 0.022                 # v16
+# finishes. The east wall's tile is as thick as the west wall's (the plan's 0.0715); the door wall's tile keeps its
+# face. The fluted tile on the north wall has the section the east wall's had as built (bed, rib depth) and the
+# tile's own 0.10 ft rib pitch, which is also the mean of the east wall's built ribs (0.116 / 0.100 / 0.088 in three
+# stretches); its ribs are laid out in whole numbers between the wet wall's return and the east tile.
+BED3_BATH_WET_X = 3.5305                            # v16: the east end (return) of the shower's wet wall, on the glass line: the fluted tile starts here (unchanged)
+BED3_BATH_TILE_EAST = 0.0715                        # v16: thickness of the east wall's tile; its face is x 8.4035
+BED3_BATH_TILE_SOUTH_Z = 42.025                     # v16: the finished face of the door wall's tile (42.0246 as the warp left it until the fifteenth round)
+BED3_BATH_FLUTED = (0.0605, 0.0385, 0.10)           # v16: bed, rib depth, rib pitch; the rib crests are z 37.181
+# vanity: on the north wall, on the door's axis; width along the wall, depth from the fluted tile's rib crests
+BED3_BATH_VANITY_X = (BED3_BATH_DOOR_X[0] + BED3_BATH_DOOR_X[1]) / 2               # v16: 4.880, the axis of vanity, basin, tap and mirror
+BED3_BATH_VANITY = (2.125, 1.557)                   # v16: width, depth (25 1/2 x 18 11/16 in, as built before on the east wall)
+BED3_BATH_OUTLET_X = 6.12                           # v16: the outlet's centre on the north wall, east of the vanity
+# towel bar: the plan's bar is x 6.30..7.85; the kit's bar (posts 1.50 apart, the bar 0.03 past each) stands 0.036 ft
+# east of the plan's middle, inside the plan's 1/2 in. Centred on the plan's middle, the bath towel showed from tour
+# stop Y3 as a strip 0.04 ft wide along the door's strike jamb, a pale line on the black wall; here its west edge
+# stands behind the jamb from Y3 (but for 0.003 ft at the hem), and both posts stand on a rib's crest (x 6.3648, 7.8565)
+BED3_BATH_TOWEL_BAR_X = (6.361, 7.861)              # v16: the towel bar's two posts on the north wall; the bar is x 6.331..7.891
+# toilet: wall-hung on the east wall's tile; its centre line 1.2525 ft (15 in and 1/32) from the door wall's tile face.
+# 15 in is the least distance allowed, and every inch more shows more of the pan to the bed.
+BED3_BATH_WC_Z = BED3_BATH_TILE_SOUTH_Z - 1.2525    # v16: 40.7725
+# paper holder on the door wall east of the door: x of its rose; the arm, bar and roll reach 0.44 ft west of it, so
+# the whole holder is x 6.33..6.84, 0.167 ft clear of the strike jamb's face (x 6.163)
+BED3_BATH_PAPER_X = 6.77                            # v16
+
+
+def bed3_bath_door_wall():
+    """v16. The pieces of the Bedroom 3 bathroom's door wall that bl/revisions.bedroom3_bath_door reshapes, as they
+    are afterwards: {shell id: (name, x0, x1, y0, y1, z0, z1)}, None where the revision keeps what the piece has
+    (the shell's sections). Ids and names are the SCENE's; nothing is added and nothing removed. The revision checks
+    its result against this list, so the web data can be written from it."""
+    d0, d1 = BED3_BATH_DOOR_X
+    j = BED3_BATH_DOOR_JAMB / 2
+    cy0, cy1 = BED3_BATH_DOOR_CASING_Y
+    return {3355: ('Suite service wall middle', d1, None, None, None, None, None),          # the fill: the wall itself, carried west
+            3357: ('Ensuite pocket cavity face', None, d0, None, None, None, None),
+            3358: ('Ensuite pocket cavity face', None, d0, None, None, None, None),
+            3359: ('Ensuite pocket header', None, d1, None, None, None, None),
+            3360: ('Ensuite 32 inch pocket door open', BED3_BATH_LEAF_X[0], BED3_BATH_LEAF_X[1], None, None, None, None),
+            3361: ('Ensuite pocket jamb', d0 - j, d0 + j, None, None, None, None),
+            3362: ('Ensuite pocket jamb', d1 - j, d1 + j, None, None, None, None),
+            3363: ('Ensuite head casing', d0, d1, cy0, cy1, None, None),
+            4024: ('Painted skirting — Suite service wall middle', d1 + j + BED3_BATH_SKIRT_BATH_BACK, None, None, None, None, None),
+            4025: ('Painted skirting — Suite service wall middle', d1 + j, None, None, None, None, None),
+            4028: ('Painted skirting — Ensuite pocket cavity face', None, d0 - j - BED3_BATH_SKIRT_BATH_BACK, None, None, None, None),
+            4029: ('Painted skirting — Ensuite pocket cavity face', None, d0 - BED3_BATH_SKIRT_POCKET_BACK, None, None, None, None),
+            4030: ('Painted skirting — Ensuite pocket cavity face', None, d0 - BED3_BATH_SKIRT_POCKET_BACK, None, None, None, None),
+            4031: ('Painted skirting — Ensuite pocket cavity face', None, d0 - j, None, None, None, None)}
+
+
 # ---------------------------------------------------------------------------------------------------------------------
 # Fourth round, as corrected by the owner on 2026-11-20: the laundry closet. (The first attempt, 2026-11-19, built it in
 # the kitchen's south-west corner after the architect's sheet SKA002; the owner rejected that. Nothing of it is left.)

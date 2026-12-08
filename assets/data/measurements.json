@@ -1,5 +1,5 @@
 {
- "version":"2026-12-05a",
+ "version":"2026-12-07a",
  "rooms":[
   {"name":"Primary bedroom","width_ft":11.0827,"depth_ft":13.0,"area_sqft":144.08,"target_ft":[11.0827,13.0],"matches_design_target":true,"id":"M01","node":"P0","basis":"P","bounds_ft":[0.225,11.3077,0.225,13.225],"kind":"room","note":"Clear interior size; excludes walls. King bed with a low headboard on the west wall, between the two west windows (W15 and W14, one casement sash each), with a nightstand on each side; the rear sliding door W01 opens to the garden. Open to the vestibule at the south-east corner (D10, 4′7″ wide, up to the ceiling, no door). The walk-in closet's sliding pocket door D18 is in the south wall, west of that opening, facing the bed."},
   {"name":"Bedroom 2 · main bay","width_ft":10.5006,"depth_ft":12.25,"area_sqft":128.63,"target_ft":[10.5006,12.25],"matches_design_target":true,"id":"M02","node":"B2","basis":"R","bounds_ft":[11.6677,22.1683,0.225,12.475],"kind":"room","note":"Retained original main-room dimensions. Entry alcove and closet are separate."},
@@ -41,7 +41,7 @@
   {"id":"D02","name":"Garage pedestrian door","axis":"z","c":21.3978,"start":36.9367,"end":40.2288,"width":3.2921,"height":6.67,"sill":0,"head":6.67,"type":"Hinged","node":"G0","kind":"door","basis":"P"},
   {"id":"D03","name":"Bedroom 3 entry","axis":"z","c":15.2647,"start":42.7604,"end":45.6468,"width":2.8864,"height":6.67,"sill":0,"head":6.67,"type":"Hinged","node":"B3","kind":"door","basis":"P"},
   {"id":"D04","name":"Bedroom 4 entry","axis":"z","c":15.2647,"start":33.4317,"end":36.1549,"width":2.7232,"height":6.67,"sill":0,"head":6.67,"type":"Hinged","node":"B4","kind":"door","basis":"P"},
-  {"id":"D05","name":"Bedroom 3 bathroom","axis":"x","c":42.2617,"start":3.7725,"end":6.7058,"width":2.9333,"height":6.67,"sill":0,"head":6.67,"type":"Pocket","node":"B3","kind":"door","basis":"P"},
+  {"id":"D05","name":"Bedroom 3 bathroom","axis":"x","c":42.2617,"start":3.63,"end":6.13,"width":2.5,"height":6.67,"sill":0,"head":6.67,"type":"Pocket","node":"B3","kind":"door","basis":"P"},
   {"id":"D06","name":"Bedroom 3 closet","axis":"x","c":42.2617,"start":11.8647,"end":14.7348,"width":2.8701,"height":6.67,"sill":0,"head":6.67,"type":"Pocket","node":"B3","kind":"door","basis":"P"},
   {"id":"D07","name":"Shared bathroom entry","axis":"x","c":21.0153,"start":12.2367,"end":14.5878,"width":2.3511,"height":6.67,"sill":0,"head":6.67,"type":"Framed opening","node":"A1","kind":"door","basis":"P"},
   {"id":"D08","name":"Primary bathroom entry","axis":"x","c":18.765,"start":6.925,"end":9.425,"width":2.5,"height":6.67,"sill":0,"head":6.67,"type":"Hinged door between the vestibule and the bathroom, the bathroom's only door, on the west jamb, opening north into the vestibule; shown open 90 degrees, along the closet wall","node":"A0","kind":"door","basis":"P"},

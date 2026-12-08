@@ -26,6 +26,7 @@ it where they say so. How to run things is in `README.md`.
 | Thirteenth | 2026-12-02 | **Reverted at the owner's request.** Two changes went live in one release: the primary bath laid out again on the plan the owner chose out of three drawn ones (the vanity on the far wall, a low wall hiding the toilet, a smaller tub), and the walk-in closet's door turned to the bedroom. The next day the owner: "can you revert to previous version?" and, asked which, chose "the whole previous version". The tour went back to the twelfth round's release (commit 658bfd1 reverts 81094c5). Nothing of that bath is in the model, the data or the page; the closet's door was turned to the bedroom again in the fourteenth round. In the Design sheet's change lists the round is one line | "Thirteenth round" below |
 | Fourteenth | 2026-12-03 | The owner: "can you update the layout of the walkin closet so that the walkin closet in primary bedroom is facing the bed?" It is the closet door of the withdrawn thirteenth round, without that round's bath. Built: the closet's one pocket door in its north wall, the bedroom's south wall, the leaf sliding west; the old doorway in the closet's east wall closed, plain on both faces; the drawer tower and a bay of open shelves on the east wall. Stop C0 moves one step inside the new door and links to P4 in the bedroom. Nothing else changes: the primary bath is as the twelfth round built it | "Fourteenth round" below |
 | Fifteenth | 2026-12-04 | The owner put three photos of a sink into `styles/` (`primarybathSink1.PNG` to `primarybathSink3.PNG`): "there are 3 images for the primary bath sink, you should update the 3D model based on that primary bath sink". Built: the primary bath's vanity unit as the three photos have it, a floor-standing break-front cabinet painted a warm off-white under a white marble top, with two undermount basins and deck taps, in the place and at the size of the floating oak slab it replaces; the basket under the slab is gone. The two mirrors and the two lamps moved about 2 3/4 in with the basins. Nothing else changes: the stone wall, its beam, the rest of the bath and every other room are as they were | "Fifteenth round" below |
+| Sixteenth | 2026-12-07 | The owner: "I don't think it's a good idea to view the front suite to see the toilet direct in that suite, I mean, bedroom 3, can you redesign that part?" Shown three drawn layouts, the owner chose **"A: vanity faces the door"**. Built in the Bedroom 3 bathroom: the vanity with its mirror and the black fluted tile on the north wall, on the door's centre line; the toilet on the east wall in the corner beside the door, with light tile on that wall; the sliding pocket door 2'-6" wide (it was 2'-11 1/4"), its east edge 6 7/8 in further west, so that the wall covers the toilet. With the door open nothing of the toilet is seen from the bedroom's five stops, the bedroom door, the desk or 3 ft and more straight in front of the bathroom door; from the bed its front still shows at an angle. Stop Y1 moves 0.56 ft so that its line into the bathroom clears the door's jamb. Nothing else changes: the shower and its window, the room's size, the bedroom and every other room are as they were | "Sixteenth round" below |
 
 ## Design language (1077 W McKinley)
 
@@ -1153,6 +1154,10 @@ applied. A later round that takes one up starts here, and asks first where it co
 has one over the dining area and none over the sink) and "Foyer, skylights" (one, on the east
 slope). Every other row stands, Bedroom 3's front window among them.*
 
+*The sixteenth round re-arranged the Bedroom 3 bath on the owner's own request, not after this
+table: its vanity is on the north wall since then, where Option B draws it; its door is still
+the sliding pocket door D05, 2'-6" wide now, and the room's place is unchanged.*
+
 | Where | Option B draws | The tour keeps | Kind |
 |---|---|---|---|
 | Shared bath | a skylight 1'-10" × 2'-6" (plan only); a hinged 2'-4" door; a vanity 1'-10" × 1'-11" | no skylight; a framed opening without a leaf; the third round's vanity | plain |
@@ -1169,7 +1174,7 @@ slope). Every other row stands, Bedroom 3's front window among them.*
 | Kitchen, skylights | two, 3'-10" × 1'-10" each | one, W16, 3'-6" × 4'-0" over the sink run | **contradicts** round 1 |
 | Bedroom 4 (the set's office) | 6 in shallower; west window "5040 SLD", sill 3'-0"; one leaf on the laundry closet; the entry door hinged on the south jamb | 8'-0" deep; W12 4'-3" wide, sill 2'-6"; a pair of leaves; hinge north | plain (closet and door places agree with round 5) |
 | Bedroom 4, furniture | a desk in the middle of the room, no bed | the bed across the room, the desk in the niche | **contradicts** rounds 3 and 5 |
-| Bedroom 3 bath | vanity on the north wall, a hinged door at the east end of the south wall, the room 3 in further north | vanity on the east wall, the pocket door D05 | plain |
+| Bedroom 3 bath | vanity on the north wall, a hinged door at the east end of the south wall, the room 3 in further north | vanity on the north wall since the sixteenth round (on the east wall until then); the pocket door D05, 2'-6" wide since that round | plain |
 | Bedroom 3 bath, window | "4030 SLD": 4'-0" wide, sill 4'-0", head 7'-0" | W11, 3'-0" wide, sill 3'-0", head 7'-6" | **contradicts** round 6 |
 | Bedroom 3 | bypass closet doors; the room 3 in further north; no west window; another hinge side | a step-in closet behind the pocket door D06; W10 | plain |
 | Bedroom 3, front window | 8'-0" × 4'-0" in a square box projecting 1'-0" | the canted bay glazed to the floor | **contradicts** round 1 |
@@ -2098,6 +2103,278 @@ one baseline line.
   that history into the branch `modern-photoreal-tour` (45058b1, which adds only the four
   photos to 89583dd); this round is built on that merge.
 
+## Sixteenth round (2026-12-07): the Bedroom 3 bathroom's open door shows the vanity, not the toilet
+
+The owner: "I don't think it's a good idea to view the front suite to see the toilet direct in
+that suite, I mean, bedroom 3, can you redesign that part?" The front suite is Bedroom 3 with
+its bathroom (room M09, stop `A3`). Until this round the toilet hung on the bathroom's far wall,
+straight opposite the door, and the stop `Y3` at the south end of the bedroom opens on that
+door: the whole toilet stood in the middle of the doorway. The round is this bathroom's door,
+its vanity wall, its toilet wall and what hangs on them, and nothing else: a round that changed
+more than the owner meant was taken back ("Eighth round", "Thirteenth round").
+
+### The design study
+
+1. The room is 8'-3" × 5'-0" with the shower in its west end and the door in the long south
+   wall, so whatever hangs on the north wall is 5 ft behind the doorway and in its frame. With
+   the toilet on the north wall no place of the door hides it.
+2. Seven layouts were worked out on paper and measured with one checker: sight lines from the
+   five stops of the bedroom, from the two pillows and from a grid over the bedroom floor, and
+   twenty rules of use (clearances, door widths, the tour's walk). All seven hang the toilet on
+   the solid east wall.
+3. Three were drawn for the owner, each as a plan of the bathroom and a plan of the bedroom
+   with the floor shaded from which the toilet shows: **A**, the vanity faces the door (the
+   vanity and the toilet change places, the sliding door is 2'-6" wide and stands further
+   west); **B**, only the toilet moves, round the corner to the far end of the east wall
+   behind a thin panel, and the vanity and the door stay; **C**, the fixtures of A behind a
+   hinged door that opens into the bathroom and stands open in front of the toilet.
+4. A was recommended and the owner chose it ("A: vanity faces the door"). Its limit was told
+   with it: from the bed the front of the toilet shows at an angle past the door's edge, about
+   a third of its width from the pillow nearer the bathroom and a fifth from the other.
+5. B hides the toilet from the bed as well, but for a sliver from the nearer pillow; it stands
+   in a recess 2'-7" wide behind the panel, and the open door frames a towel. C hides it from
+   everywhere, but the door has to be shut before the toilet can be reached. The owner was
+   told both.
+
+### Built
+
+Numbers in `bl/revision_spec.py` ("v16", `BED3_BATH_*`). `bl/zones/baths_kit.py` is unchanged:
+every fixture is made by the helper that made it before, at the same size. The build is
+`house_v16.blend`. All numbers are plan feet on the built model.
+
+- **The door** D05, still a sliding pocket door that slides west into the wall and stands
+  open: wall opening x 3.630..6.130, 2'-6" (it was 3.7725..6.7058, 2'-11 1/4"), head 6.67 as
+  before. Its east edge stands 0.576 ft (6 7/8 in) further west, its west edge 0.1425 ft
+  (1 3/4 in). The two jambs keep the shell's section, 0.066 wide, centred on the edges
+  (x 3.597..3.663 and 6.097..6.163): 2.434 ft (29.2 in) clear between them. East of the door
+  the wall `3355 Suite service wall middle` is carried west to x 6.130: the stretch that is
+  filled is that wall itself, one piece from floor to ceiling with its two faces and its
+  paint, so the bedroom wall has no joint. The pocket's two faces (`3357`, `3358`) end at
+  x 3.630, the header (`3359`) at 6.130, the head casing (`3363`) spans the opening. The leaf
+  (`3360`) is 2.470 wide (it was 2.904), at x 1.1325..3.6025 in its pocket, 2.8825 ft of wall.
+- **Skirtings:** on the bedroom face the run east of the door (`4025`) starts on the strike
+  jamb's outer face and runs unbroken along the filled wall; the run west of it (`4031`) ends
+  on the pocket jamb's outer face. On the bath face (`4024`, `4028`) the runs end behind the
+  tile, 0.02 ft short of the tile's edge at the door; the two inside the pocket (`4029`,
+  `4030`) end 0.022 ft short of the faces' end, as before.
+- **North wall:** `A3 fluted north`, the black fluted porcelain (`Z_baths_fluted_black`), from
+  the shower's wet wall (x 3.5305) to the east tile (x 8.4035) and from the floor finish to
+  the ceiling: bed 0.0605, ribs 0.0385 deep, crests at z 37.181, 49 whole ribs with a valley
+  at each end. It replaces the plain `A3 tile north 0`.
+- **East wall:** `A3 tile east 0`, the room's large light porcelain (`Z_baths_porcelain`),
+  0.0715 thick like the west wall's, over the whole length; its face is x 8.4035. It replaces
+  `A3 fluted east`.
+- **Door wall:** `A3 tile south 0 / 1 / 2`, the same tile as before, face z 42.025, with its
+  hole between the jambs' outer faces (x 3.597..6.163) up to the casing's top (y 6.72).
+- **Vanity** on the north wall, centred on the door (x 4.880): the same floating vanity
+  (walnut front, white top, one basin, black tap), its top x 3.8175..5.9425 (2.125, 25 1/2 in)
+  and 1.557 deep from the rib crests, 0.289 ft (3 1/2 in) clear of the shower glass. The basin
+  is centred on the top now (the old one sat 0.26 ft off the middle, a leftover of the warp),
+  with the drain at (4.880, 37.981) and the tap at the wall on the same line. The pill mirror
+  is centred above it (frame x 4.080..5.680, y 3.675..6.325) with its backlight. On the top:
+  the two hand towels at the west end, the soap at the east end, its pump toward the basin.
+  The outlet is on the wall east of the vanity (centre x 6.120, y 3.45).
+- **Toilet** on the east wall's tile, in the corner beside the door, facing the shower: the
+  same wall-hung toilet, pan x 6.6535..8.4035 (1'-9" out from the tile), z 40.1725..41.3725.
+  Its centre line is z 40.7725: 1.2525 ft (15 in) from the door wall's tile, 43.1 in from the
+  fluted wall; 3'-1 1/2" from the pan's front to the line of the shower glass. The flush plate
+  is above it on the same line (y 3.18..3.72). The paper holder is on the door wall between
+  the door and the toilet (x 6.330..6.840 at y 2.25), 0.167 ft clear of the strike jamb.
+- **Towel bar** with the bath towel on the north wall east of the vanity: bar x 6.331..7.891
+  at y 3.95, its posts at x 6.361 and 7.861.
+
+### What it achieves and what it does not
+
+Measured on the built model by rays from each viewer to a dense set of points on the toilet's
+pan, seat and flush plate, through clear glass, on both builds; three independent checks (the
+engineer's, the same after the repair, the verifier's own) agree. Eye height 5.085 ft unless
+said; shares are of the pan's width as that viewer sees it.
+
+| Viewer | Until this round | Now |
+|---|---|---|
+| Stops `Y0` (15.25, 44.25) and `B3` (10.57, 44.21) | nothing | nothing |
+| Stop `Y1` | 70 %, and 58 % of the flush plate | nothing, from (7.00, 43.75) and from its new place (6.50, 44.00) |
+| Stop `Y2` (10.25, 51.75) | 30 % | nothing |
+| Stop `Y3` (5.00, 53.25) | all of it, in the middle of the doorway | nothing |
+| Square in front of the door, 3, 4, 8 and 11 ft from the wall | all of it | nothing |
+| The desk chair (12.5, 49.2), eye 4.0; the bedroom door (15.0, 44.2) | nothing | nothing |
+| Pillow nearer the bathroom (1.2, 47.5), eye 3.0 | nothing | **35 %**; nothing of the flush plate |
+| The other pillow (1.2, 49.8), eye 3.0 | 38 % | **18 %**; nothing of the flush plate |
+
+- **Achieved:** from the five stops, the bedroom door, the desk chair and from 3 ft and more
+  square in front of the bathroom door, the wall `3355` and the strike jamb are the first
+  thing on every line to the toilet. From `Y3` the doorway frames the black fluted wall (37 %
+  of the doorway), the bath's floor (21 %), the vanity (12 %, its middle at 51 % of the
+  doorway's width), the mirror (10 %, its middle at 52 %: `Y3` stands 0.12 ft east of the
+  door's centre line) and the shower's wet wall at the left (9 %).
+- **Not achieved, and told to the owner before the choice:** from the bed the front of the
+  toilet shows at an angle past the door's east edge: about a third of its width from the
+  pillow nearer the bathroom, where nothing of it showed before, and about a fifth from the
+  other pillow. From the strip of floor between the bed's head and the bathroom wall, west of
+  the door, it is in plain view: 63 % of the pan's width at (2.5, 44.5), 72 % by the west
+  nightstand at (1.0, 45.0). The change list says so in one sentence.
+- **Margins:** at 3 ft on the centre line the sight line clears the seat's front by about
+  1/2 in. At 3 ft and 3 in west of the centre line 4 % of the pan's width shows, 1 ft west
+  20 %; on the centre line nearer the door 3 % at 2'-6", 10 % at 2 ft, 36 % at 1 ft.
+
+### What stayed
+
+The shower with its glass, channel, clamps, niche, rain head, valve, drain and floor; the west
+wall's tile and the window W11 with its returns and sill; the floor, the ceiling, the exhaust
+grille, both recessed cans and every light (energy, colour, place); the room's four walls and
+its size; Bedroom 3 with its furniture, the closets, and every other room.
+
+### Worth knowing
+
+- **The doorway reads darker from `Y3`.** The black wall faces the door now, where the light
+  tile was: at `Y3`'s pinned look the median luminance of the doorway went from 61 to 21 of
+  255 (mean 60 to 36), with the bedroom wall beside the door at 119 in both pictures. No
+  light was touched: the round forbade it. What reads in the doorway is the lit mirror, the
+  white top with the basin and the walnut front.
+- **The mirror faces the door and the bedroom.** `A3` and `Y3` stand square in front of it
+  (the camera is not drawn): to `A3` it shows the bedroom through the open door (the bed, the
+  front wall, the bay), to `Y3` the bay behind the stop. `Y1` sees the door wall's tile in
+  it. No stop sees the toilet in it.
+- **Paper holder:** its east end is x 6.840, where the drawing's place ended at 6.78. The
+  kit's holder is 0.51 ft long and the place was 0.45; the west limit, clear of the jamb, was
+  kept. A shorter holder would have been a new fixture.
+- **Rib pitch 0.09945** over the whole north wall. The old east wall had no one rhythm: the
+  warp had left 20 ribs at 0.116, 3 at 0.100 and 26 at 0.088. The tile's own pitch, 0.10, is
+  also their mean; fitted to 49 whole ribs it is 0.09945.
+- **Towel bar:** 0.036 ft east of the drawing's place (x 6.30..7.85). Centred there, a strip
+  of the bath towel 0.04 ft wide showed from `Y3` along the strike jamb, a pale line on the
+  black wall in the view the tour opens on. Where it hangs now, 0.003 ft of the hem is still
+  in `Y3`'s line (0.3 px of an 8k panorama), and both posts stand on a rib's crest.
+- **Jambs:** the shell's 0.066 section, so their faces are 3.597 / 3.663 and 6.097 / 6.163,
+  and the door wall's tile is cut to those. That tile now runs east to the east tile's face
+  (8.4035; it ended on the fluted ribs at 8.376), and its face is z 42.025 (42.0246 as the
+  warp had left it).
+- **The toilet's centre line** is 1.2525 ft from the tile, not 1.250: 15 in with a margin
+  and not by a rounding. Every inch more would show more of it to the bed.
+- **The vanity's inner proportions** are the helper's for a 1.557 ft depth, not the warp's
+  leftovers: the carcass 1.477 deep (1.469), the front 0.060 thick (0.066), the toe glow 0.08
+  to 0.16 behind the front (the warp had left it 0.20 ft inside the door wall).
+- **The leaf's name** is still `3360 Ensuite 32 inch pocket door open`, on the leaf of a 2'-6"
+  door: the name is the SCENE's and bears the id. The leaf cannot be seen in its pocket: the
+  jamb closes the pocket's mouth, as it did.
+- **Dollhouse:** walls are cut at 7.45 ft and furniture is not; the fluted sheet is
+  `furniture` by its name, so it stands 0.55 ft above the cut on the north wall, as it did on
+  the east wall.
+
+### How it is built
+
+- `baths.build_suite3` (concept plan, before the warp) still builds what stayed: the west
+  tile, the wet wall with its niche, the window returns, the shower floor, drain, glass and
+  fittings, the exhaust grille. 45 objects, the same calls in the same order as before.
+- `revisions.bedroom3_bath_door` (right after `bedroom3_bath_window`): the door wall. Every
+  piece is the shell's own, found by name, checked against the place the shell builds it at
+  before the first one is touched, and reshaped; nothing is added or removed. At its end the
+  revision compares the model with `revision_spec.bed3_bath_door_wall()` and fails when they
+  differ; `apply_revisions_web.py` writes the web data from the same list.
+- `revisions.bedroom3_bath_fit_out` (after `primary_bath_fit_out`, before `floor_gaps` and
+  `skirting_trim`) calls the new `zones/baths_suite3.build_room`: the 47 pieces that changed,
+  in plan feet. It reads the room from the floor slab, the west tile's face and the wet wall's
+  return from the built pieces, and the tile's hole from the built jambs, and refuses to build
+  when one of them is not where the spec has it.
+- Why after the warp: in this room the warp reshapes fitted pieces 1.1 times along x and
+  unevenly along z, and moves loose ones rigidly, in clusters. A vanity written on the concept
+  plan would have its top stretched against a rigid basin, tap and mirror. In plan feet every
+  number above is written down as it is built.
+
+### Model check
+
+`house_v16.blend` against `house_v15.blend`, object by object (place, size, mesh and
+materials): 7337 objects in both. 2 removed (`A3 fluted east`, `A3 tile north 0`), 2 added
+(`A3 fluted north`, `A3 tile east 0`), 59 changed: the fourteen pieces of the door wall in
+`shell` and `openings`, each in its extent only, and 45 in `zone_baths_suite3` (the vanity
+with basin, tap, mirror and outlet, the towels and the soap, the towel bar, the toilet with
+its flush plate, the paper holder, the door wall's three tiles), moved or reshaped with the
+same names, counts and materials. 7276 are identical, among them the 45 kept pieces of this
+bathroom, both cans, all 118 lights, the floor, the ceiling and the 624 objects of the
+bedrooms. Nothing off the round's list differs. `check_holes.py` prints its one baseline line.
+
+### Tour data
+
+- **Schedule:** door D05 has start 3.63, end 6.13 and width 2.5 (`bed3_bath_door()` in
+  `apply_revisions_web.py`, from `BED3_BATH_DOOR_X`); its line, head and type stay. No other
+  row of `measurements.json` differs: the note of M09 tells of the room's size and of W11.
+- **Scene:** the fourteen pieces of the door wall take their new extent along x in place, by
+  index (`bed3_bath_door_wall()`: 3355, 3357 to 3363, 4024, 4025, 4028 to 4031). The concept's
+  fixtures of this bathroom (objects 3527 to 3542) stay where the concept had them, like all
+  the concept's furniture: nothing on the web side draws them and an index may not shift.
+- **Stops:** 52 sweeps, 67 links, one graph, with the same links and the same `visible` pairs
+  as before. **`Y1` moved 0.56 ft, from (7.00, 43.75) to (6.50, 44.00)**; no other stop moved,
+  none is new, none is gone. Why: with the door's east jamb 6 7/8 in further west, the
+  straight line from `A3` (4.5, 41.0) to `Y1` at its old place passes the jamb's corner at
+  0.19 ft, and `place_sweeps.py` asks 0.45 ft a side for a link. Left alone, the tool keeps
+  `Y1`, drops the link and joins the bathroom to the tour with a 53rd stop, `Y4` at
+  (4.00, 44.00), in the strip between the bed's head and the bathroom wall: 46 % of the
+  toilet's width is in plain view from there, which would have put the owner's complaint back
+  into the tour. That run was rejected. `Y1` is a bridge stop, not a seed (`NODE_MOVES` does
+  not reach it), so its place was set in the copy of `sweeps.json` given to `--keep`
+  (`README.md`, "Add or move sweeps"), and the tool kept it there. At the new place it has
+  1.56 ft of clearance (1.31 before), walks straight to `A3` (the widest body that passes is
+  0.50 ft a side; the jamb's corner is 0.51 ft off the line) and to `B3`, sees `Y2` and `Y3`,
+  and sees nothing of the toilet. Its opening view is the one it had (yaw 165°, level: across
+  the bedroom to the bay). `Y3`'s opening view is the one it had too (yaw 15°: the bathroom
+  door is in it, left of its middle), and so is `A3`'s (yaw −75°: the shower window).
+- **`sweeps.json`** differs in `Y1`'s place and clearance, in `generated_from`, in the name of
+  the kept layout and in one statistic (`reachable_sqft` 816.6, it was 817.6: 22 grid cells of
+  floor fewer east of the door's centre line, in the bathroom and in the doorway, and 7 more,
+  in the doorway west of them and in front of the vanity). Its `"keep"` block counts all 52 as
+  unchanged, `Y1` among them, because it compares with the copy it was given.
+- **Texts:** `owner_changes_16` (four entries, `changes_16()`: the vanity that faces the door,
+  with the owner's words; the toilet; the door, with what it hides and the one sentence about
+  the bed; what stays). No entry of an earlier round describes what this round changed (the
+  sixth round's entry about the shower window is still true), so none is reworded. No Design
+  view shows this bathroom: `design.json` is unchanged, and view `B3`'s "The bathroom and
+  compact closet remain on the opposite wall" holds.
+- **Plan drawing:** eight elements differ, all at D05: the wall east of the door, the pocket's
+  two faces, the leaf, the door's dashed line, its tag (box and text) and its hit rectangle.
+- **Web model:** by the bake's name rules (`bake_web.classify`, run on both builds) the
+  classes are what they were: `A3 fluted north` is `furniture` as `A3 fluted east` was,
+  `A3 tile east 0` is `wall` as `A3 tile north 0` was, the vanity's pieces are `base`, the
+  mirror's `decor_high`, the fourteen pieces of the door wall `wall`. Two things changed
+  region: the paper holder's rose (`0_3`, on the door wall) and the soap (`0_2`).
+- **Which panoramas the change touches** (rays from every stop on `house_v15.blend` and on
+  `house_v16.blend`, `Y1` at its new place): `A3` (24.3 % of the view), `Y1` (7.9 %), `B3`
+  (0.94 %), `Y3` (0.79 %), `Y2` (0.50 %), `Y0` (0.26 %) and the entrance `E0` (0.16 %: through
+  the bedroom's door it looks along the door wall at the bathroom door's jambs and the filled
+  wall). The other 45 see no changed surface, also at twice the resolution: `C3` and the hall
+  stops among them. Followed through the nine mirror panes of the house, no stop sees a
+  changed surface in a mirror only. Of the hero stills `front` (0.40 % of the frame: through
+  the bay window and the open bathroom door); `B3`'s looks away. Of the 32 exterior frames
+  `o16` to `o21`, each at most 0.028 % of the frame, most of it through the obscured glass of
+  W11.
+
+### Release
+
+- **Release:** `2026-12-07a` (GitHub Pages only).
+- **Rendered:** 7 panoramas at 8192 px and 192 samples on the final build, the seven that see
+  the change: `A3 Y1 B3 Y3 Y2 Y0 E0`, `Y1` from its new place. The other 45 are the files of
+  the earlier releases. The hero still `front` is new (2400 px, 1024 samples): through the
+  bay window it sees the bathroom door, darker now, with the mirror's edge in it. The other
+  stills and the 32 exterior frames are untouched (`o16`..`o21` see the change in at most
+  0.028 % of the frame). The bake is new. Render time 38 min (panoramas 23, the still 2,
+  bake 13). No panorama was repaired by hand: the step across each one's left / right edge is
+  what it was in the live file.
+- **What the new panoramas show besides the bathroom** (found by the picture check). The
+  live `A3 Y1 B3 Y2 Y3` were still the seventh round's renders (the model of 2026-11-21);
+  the live `Y0` and `E0` date from 2026-11-30. So the new `B3` and `Y1` show the entrance,
+  seen through the bedroom's own door, in the light `Y0` and `E0` have shown since then: its
+  wall is 6 to 14 levels darker and warmer than in the live `B3` (182/174/165 to 174/160/144
+  around the line drawing). `Y2` and `Y3` carry a trace of the same on the floor by the entry
+  door (at most 9 levels over 0.6 % of the view, not seen side by side). Nothing was changed
+  there; the pictures were published as rendered and the owner was told on the preview page.
+- **Pins:** unchanged. The render's own metering moved the bathroom's stop by 0.08 EV (`A3`
+  +1.79 from +1.70: the room's median is a little darker with the black wall facing the stop),
+  the moved `Y1` by 0.02 EV and the other five by 0.005 EV or less. The fifteenth round's
+  `pins.json` was kept, so that every unchanged surface renders as it did. From the bedroom
+  the doorway is darker than it was (it frames the black fluted wall); no light was changed.
+- **Tests:** 163 of 163 browser tests pass on the published tree (2026-12-07, 12 min 57 s).
+- **The Netlify mirror is still on the seventh round's release (2026-11-21c)**;
+  `tools/web/deploy_mirror.sh` was not run in this round either.
+
 ## How to build and review
 
 ```bash
@@ -2132,7 +2409,7 @@ graph in a production run), so a fixture that should read brighter needs a highe
 | `lighting.py` | core (exterior zone may tune the sun/sky constants) | Sky and sun, the sky check (`check_sky()`), window portals, `can()`, `point_light()`, `emitter()` |
 | `materials.py` | materials | `get(key)` library. KEYS are a stable contract. |
 | `assets.py` | core | CC0 Poly Haven fetch and cache: `model()`, `texture()`, `hdri()`, `write_manifest()` |
-| `zones/<zone>.py` | one zone agent each | `build(ctx) -> dict` that adds everything inside its zone (the primary suite and the primary bath: after the warp, see "Which plan") |
+| `zones/<zone>.py` | one zone agent each | `build(ctx) -> dict` that adds everything inside its zone (the primary suite, the primary bath and the re-arranged part of the Bedroom 3 bathroom: after the warp, see "Which plan") |
 | `warp.py` | core | Carries the built house from the concept plan onto the architect's plan |
 | `revision_spec.py`, `revisions.py`, `laundry.py`, `zones/primary_suite_rooms.py` | core | The owner's changes: numbers, geometry after the warp, the laundry closet's contents, the primary suite's walls and doors |
 
@@ -2166,6 +2443,12 @@ Rules:
     walls, then `suite_fit_out` and `primary_bath_fit_out`, all before `floor_gaps` and
     `skirting_trim` (the sixth round's `bath_door` is gone: the bath's door is the suite's);
   - keep `primary_suite.fit_out`'s audit empty, and check positions on the built model.
+
+  Since the sixteenth round part of a third room is built the same way: the re-arranged pieces
+  of the Bedroom 3 bathroom (`baths_suite3.build_room`, called by
+  `revisions.bedroom3_bath_fit_out`; numbers `BED3_BATH_*`; its door wall is
+  `revisions.bedroom3_bath_door`'s). The room's shower, west wall, window returns and exhaust
+  grille are still concept-plan code in `baths.build_suite3` ("Sixteenth round").
 
   Since the seventh round the living zone is in plan feet too, a third way: `living.build()`
   runs with the other zones before the warp, and every object hangs under the root Empty
