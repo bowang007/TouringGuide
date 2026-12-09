@@ -1,6 +1,6 @@
 {
  "eye": 5.0853,
- "generated_from": "house_v16.blend",
+ "generated_from": "house_v17.blend",
  "units": {
   "length": "ft",
   "angle": "deg",
@@ -142,7 +142,7 @@
   ],
   "link_ft_min_median_max": [
    2.9,
-   5.05,
+   5.07,
    10.44
   ],
   "nearest_sweep_ft_min_median_max": [
@@ -162,16 +162,17 @@
   ],
   "clearance_ft_min_median": [
    1.1,
-   1.87
+   1.83
   ],
-  "reachable_sqft": 816.6
+  "reachable_sqft": 819.2
  },
  "notes": [
+  "keep A0: the scene file has moved this seed 2.80 ft, from (4.75, 23.00) to (2.00, 23.50) (clearance at the old place now 0.59 ft): it follows the scene",
   "laundry closet: sweep LC at (19.45, 30.14), 4.00 ft in front of the door wall, clearance 2.39 ft",
-  "kept layout sweeps.json (house_v15.blend): 52 sweeps unchanged; moved -; new -; removed -"
+  "kept layout sweeps.json (house_v16.blend): 51 sweeps unchanged; moved A0 2.80 ft; new -; removed -"
  ],
  "keep": {
-  "from": "sweeps.json (house_v15.blend)",
+  "from": "sweeps.json (house_v16.blend)",
   "unchanged": [
    "E0",
    "H1",
@@ -187,7 +188,6 @@
    "P0",
    "S0",
    "C0",
-   "A0",
    "T2",
    "B2",
    "A1",
@@ -226,7 +226,9 @@
    "OD",
    "OP"
   ],
-  "moved": {},
+  "moved": {
+   "A0": 2.8
+  },
   "reaimed": [],
   "new": [],
   "removed": [],
@@ -725,7 +727,6 @@
     "K0",
     "D0",
     "P0",
-    "A0",
     "T2",
     "D1",
     "H0",
@@ -774,9 +775,9 @@
    "label": "Primary bathroom",
    "room": "ensuite",
    "p": [
-    4.75,
+    2.0,
     5.0853,
-    23.0
+    23.5
    ],
    "floor": 0.028,
    "yaw": -93.576334,
@@ -785,12 +786,11 @@
     "S1"
    ],
    "visible": [
-    "S0",
     "S1"
    ],
    "outdoor": false,
    "origin": "seed",
-   "clearance": 1.88
+   "clearance": 1.74
   },
   {
    "id": "T2",
@@ -1841,7 +1841,7 @@
    ],
    "outdoor": false,
    "origin": "door",
-   "clearance": 1.38
+   "clearance": 1.6
   },
   {
    "id": "X0",

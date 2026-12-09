@@ -834,9 +834,10 @@ test('windows of the primary suite: W15 and W14 are 2\'-6" x 4\'-0" casements ab
   assert.ok(Math.abs(w13.width - 4) < 0.02 && Math.abs(w13.end - w13.start - 4) < 0.02, '4\'-0" wide, got ' + w13.width + ' (' + w13.start + ' .. ' + w13.end + ')');
   assert.ok(Math.abs(w13.sill - 4) < 0.01 && Math.abs(w13.head - 7) < 0.01 && Math.abs(w13.height - 3) < 0.01, 'from a 4\'-0" sill to a 7\'-0" head, got ' + w13.sill + ' / ' + w13.head + ' (' + w13.height + ' tall)');
   assert.ok(Math.abs(w13.start - 20.85) < 0.05 && Math.abs(w13.end - 24.85) < 0.05, 'at z 20.85 .. 24.85, where the owner\'s plan has it (' + w13.start + ' .. ' + w13.end + ')');
-  assert.ok(w13.start - bz0 >= 1.75, '1\'-9" or more south of the north wall, where the owner\'s plan has it (' + (w13.start - bz0).toFixed(3) + ' ft); since the twelfth round the tub stands under it');
-  assert.ok(w13.end < bz1 - 3, 'and it ends 3 ft or more north of the south wall (' + (bz1 - w13.end).toFixed(3) + ' ft): since the twelfth round the shower stands in that corner, south of the window');
-  assert.match(bath.note, /tub[^.]*under the window/i, 'the schedule\'s note of the primary bathroom says that the tub stands under the window');
+  assert.ok(w13.start - bz0 >= 1.75, '1\'-9" or more south of the north wall, where the owner\'s plan has it (' + (w13.start - bz0).toFixed(3) + ' ft); since the seventeenth round the vanity stands on that wall again, and the window begins south of its front');
+  assert.ok(w13.end < bz1 - 3, 'and it ends 3 ft or more north of the south wall (' + (bz1 - w13.end).toFixed(3) + ' ft): since the seventeenth round the toilet stands in that corner, south of the window');
+  assert.match(bath.note, /window W13[^.]*over the open floor between the vanity and the toilet/i, 'the schedule\'s note of the primary bathroom says what lies under the window: open floor between the vanity and the toilet (seventeenth round)');
+  assert.doesNotMatch(bath.note, /over the tub|tub[^.]*under the window/i, 'and no longer that the tub stands under it');
   assert.match(w13.type, /fixed/i, 'a fixed lite');
   assert.doesNotMatch(w13.type + ' ' + w13.name, /tub/i, 'its entry describes the window alone (what stands under it is in the room\'s note)');
   assert.ok((w13.panes || []).every((p) => p.width <= w13.width && p.height <= w13.height), 'its panes fit the opening');
@@ -888,7 +889,7 @@ test('tenth round: exactly three skylights, over the primary bathroom (W20), the
   t.diagnostic(sky.map((w) => w.id + ' ' + w.name + ' ' + w.width + ' x ' + w.height + ' -> ' + w.node).join('; '));
 });
 
-test('design sheet: the primary bathroom\'s view tells of the owner\'s hand-marked plan and of the fixtures as the twelfth round lays them out; the tenth and eleventh rounds keep their words and say so; the thirteenth round is one withdrawn line; the fourteenth turns the closet\'s door to the bedroom; the fifteenth replaces the vanity unit; the sixteenth, the latest, turns the Bedroom 3 bathroom\'s vanity to its door, which is 2\'-6" wide', () => {
+test('design sheet: the primary bathroom\'s view tells of the owner\'s hand-marked plan and of the fixtures as the seventeenth round lays them out; the tenth, eleventh and twelfth rounds keep their words and say so; the thirteenth round is one withdrawn line; the fourteenth turns the closet\'s door to the bedroom; the fifteenth replaces the vanity unit; the sixteenth turns the Bedroom 3 bathroom\'s vanity to its door, which is 2\'-6" wide; the seventeenth, the latest, lays the primary bathroom out again: the vanity on the right, the toilet, the tub and a walk-in shower in a row on the far wall', () => {
   const key = design.order.find((k) => /^primary bathroom$/i.test(design.views[k].label));
   assert.ok(key, 'the Design sheet has a tab "Primary bathroom"');
   const v = design.views[key], text = v.title + ' ' + v.text;
@@ -900,15 +901,20 @@ test('design sheet: the primary bathroom\'s view tells of the owner\'s hand-mark
   assert.match(text, /closet is no longer (a|the) way/i, 'the closet is no longer a way through');
   assert.match(text, /closet[^.]*pocket door[^.]*bedroom's south wall[^.]*from the bedroom/i, 'the closet\'s pocket door is in the bedroom\'s south wall: one walks in from the bedroom (fourteenth round)');
   assert.doesNotMatch(text, /pocket door on the west|door on the west leads into the walk-in closet/i, 'no word of the closet\'s door in the vestibule\'s west wall');
-  // twelfth round: the vanity on the east wall (the wall shared with the shared bathroom) on the left walking in, the
-  // toilet on the north wall (the closet wall) on the right, the tub and the shower on the wall with the window
-  assert.match(text, /vanity[^.]*left[^.]*east wall[^.]*shared bathroom/i, 'walking in, the vanity is on the left, along the east wall, the wall shared with the shared bathroom');
-  assert.match(text, /east wall[^.]*stone|stone[^.]*east wall/i, 'the stone is on that wall with it');
-  assert.match(text, /toilet[^.]*right[^.]*walk-in closet/i, 'the toilet is on the right, on the wall shared with the walk-in closet');
-  assert.match(text, /tub and the shower[^.]*wall with the window/i, 'the tub and the shower are on the wall with the window');
-  assert.match(text, /tub[^.]*under the window/i, 'the tub under the window');
-  assert.match(text, /shower, 4′0″ × 3′0″[^.]*corner/i, 'the shower, 4′0″ × 3′0″, in the corner beyond it');
-  assert.doesNotMatch(text, /in a row|toilet in the middle|shower[^.]*south-east|vanity[^.]*north wall|north wall[^.]*vanity|3′0″ × 5′0″/i, 'no word of the eleventh round\'s row or of the vanity on the north wall');
+  // seventeenth round: the vanity on the wall shared with the walk-in closet, on the right walking in; on the opposite
+  // wall, the far wall, the toilet, the tub and a walk-in shower in a row, each lengthwise: the toilet at the window
+  // end, the tub in the middle, the shower, 3′0″ × 5′0″ and without a door, straight ahead of the door
+  assert.match(text, /vanity[^.]*on your right[^.]*wall shared with the walk-in closet/i, 'walking in, the vanity is on the right, along the wall shared with the walk-in closet');
+  assert.match(text, /walk-in closet[^.]*stone[^.]*vanity wall/i, 'the stone is on that wall with it');
+  assert.match(text, /opposite wall[^.]*toilet, the tub and the shower[^.]*in a row[^.]*lengthwise/i, 'the toilet, the tub and the shower stand in a row on the opposite wall, each lengthwise');
+  assert.match(text, /toilet at the window end[^.]*tub[^.]*in the middle[^.]*walk-in shower, 3′0″ × 5′0″[^.]*straight ahead of the door/i, 'the toilet at the window end, the tub in the middle, the walk-in shower, 3′0″ × 5′0″, straight ahead of the door');
+  assert.match(text, /shower has no door[^.]*open[^.]*one fixed panel of frameless glass/i, 'the shower has no door: its end is open, and one fixed glass panel stands between it and the tub');
+  assert.match(text, /floor[^.]*window[^.]*between the vanity and the toilet[^.]*open[^.]*skylight/i, 'the floor in front of the window, between the vanity and the toilet, is open under the skylight');
+  assert.doesNotMatch(text, /vanity[^.]*(on your left|east wall|shared bathroom)|(east wall|shared bathroom)[^.]*vanity/i, 'no word of the vanity on the east wall, the wall shared with the shared bathroom, on the left (twelfth round)');
+  assert.doesNotMatch(text, /toilet[^.]*(on your right|north wall)|toilet in the middle/i, 'no word of the toilet on the north wall, on the right (twelfth round), or of a toilet in the middle (eleventh)');
+  assert.doesNotMatch(text, /tub[^.]*under the window|tub and the shower[^.]*wall with the window/i, 'no word of the tub under the window');
+  assert.doesNotMatch(text, /shower[^.]*(south-west|beyond the window)|glass door|door opens toward|4′0″ × 3′0″/i, 'no word of a shower in the south-west corner, of a shower door or of a 4′0″ × 3′0″ shower');
+  assert.doesNotMatch(text, /toilet[^.]*(hidden|out of (sight|view)|not (seen|visible|in view)|cannot be seen|screened)|hides the toilet/i, 'and no word that the toilet is hidden: it is in view from the door');
   assert.doesNotMatch(text, /tub[^.]*south-east|toilet[^.]*east wall|compact/i, 'no word of the tenth round\'s places of the tub and the toilet');
   // fifteenth round: the vanity unit is a floor-standing painted cabinet under a marble top, in the same place and
   // at the same size; the floating oak slab with its carved basins and the basket under it are gone; the stone,
@@ -920,12 +926,13 @@ test('design sheet: the primary bathroom\'s view tells of the owner\'s hand-mark
   assert.match(text, /oak-framed mirrors[^.]*stone[^.]*lamp over each basin/i, 'the two oak-framed mirrors on the stone and a lamp over each basin stay');
   assert.match(text, /vanity follows your three photos/i, 'and the view says that the vanity follows the owner\'s three photos');
   const note = measurements.rooms.find((r) => /^primary bathroom$/i.test(r.name)).note;
-  assert.match(note, /vanity[^.]*east wall[^.]*shared bathroom/i, 'the schedule\'s note: the vanity along the east wall, the wall shared with the shared bathroom');
-  assert.match(note, /toilet[^.]*north wall[^.]*walk-in closet/i, 'the toilet on the north wall, the wall shared with the walk-in closet');
-  assert.match(note, /tub and the shower[^.]*west wall[^.]*window/i, 'the tub and the shower along the west wall, the wall with the window');
-  assert.match(note, /shower in the south-west corner/i, 'the shower in the south-west corner');
-  assert.match(note, /stone on the vanity wall \(east\)/i, 'the stone on the vanity wall, the east wall');
-  assert.doesNotMatch(note, /in a row|shower[^.]*south-east|toilet[^.]*south wall|vanity[^.]*north wall|compact|toilet is on the east wall/i, 'and no word of their places in the tenth and eleventh rounds');
+  assert.match(note, /as the owner laid them out \(seventeenth round\)/i, 'the schedule\'s note: the fixtures stand as the owner laid them out in the seventeenth round');
+  assert.match(note, /vanity[^.]*north wall[^.]*walk-in closet[^.]*on the right/i, 'the vanity along the north wall, the wall shared with the walk-in closet, on the right as one walks in');
+  assert.match(note, /toilet, the tub and the shower[^.]*in a row along the south wall[^.]*Bedroom 4[^.]*lengthwise/i, 'the toilet, the tub and the shower in a row along the south wall, the wall shared with Bedroom 4, each lengthwise');
+  assert.match(note, /toilet at the west end[^.]*tub[^.]*in the middle[^.]*3′0″ × 5′0″ walk-in shower in the south-east corner[^.]*no door/i, 'the toilet at the west end, the tub in the middle, the 3′0″ × 5′0″ walk-in shower in the south-east corner, with no door');
+  assert.match(note, /stone on the vanity wall \(north\)/i, 'the stone on the vanity wall, the north wall');
+  assert.doesNotMatch(note, /vanity[^.]*east wall|shared bathroom|toilet[^.]*north wall|tub[^.]*under the window|over the tub|shower[^.]*south-west|glass door|4′0″ × 3′0″|twelfth round/i, 'and no word of their places in the twelfth round: the vanity on the east wall, the toilet on the north wall, the tub under the window, a 4′0″ × 3′0″ shower in the south-west corner with a glass door');
+  assert.doesNotMatch(note, /compact|toilet is on the east wall|toilet in the middle|toilet[^.]*(hidden|out of (sight|view)|not (seen|visible))/i, 'no word of the tenth round\'s places or of a toilet in the middle, and none that the toilet is hidden');
   assert.match(text, /linen niche/i, 'the linen niche where the hall closet was');
   assert.match(text, /skylight/i, 'the room has a skylight');
   assert.doesNotMatch(text, /no skylight/i, 'no word of a room without a skylight');
@@ -955,7 +962,7 @@ test('design sheet: the primary bathroom\'s view tells of the owner\'s hand-mark
   // the owner's tenth round
   const tenth = rounds.find((r) => r.round === 10);
   assert.ok(tenth, 'design.json has the tenth round of the owner\'s changes (rounds: ' + rounds.map((r) => r.round).join(', ') + ')');
-  assert.equal(rounds[rounds.length - 7], tenth, 'and it is the last but six');
+  assert.equal(rounds[rounds.length - 8], tenth, 'and it is the last but seven');
   assert.match(String(tenth.date), /^\d{4}-\d{2}-\d{2}$/, 'with its date');
   assert.ok(tenth.changes.length >= 6, 'with its entries (' + tenth.changes.length + ')');
   assert.ok(/hand-marked/i.test(tenth.changes[0]) && /newOptionB\.jpg/.test(tenth.changes[0]), 'its first entry names the owner\'s hand-marked plan and its file');
@@ -968,25 +975,28 @@ test('design sheet: the primary bathroom\'s view tells of the owner\'s hand-mark
   assert.ok(says(tenth, /primary bathroom/i, /9'-6" x 9'-5"/, /from the vestibule/i, /hinged door/i), 'tenth round: the bathroom, 9\'-6" x 9\'-5", is entered from the vestibule through a hinged door');
   assert.ok(says(tenth, /vanity/i, /north wall/i, /stone/i), 'tenth round: the vanity and the stone are on the north wall');
   assert.ok(says(tenth, /shower/i, /south wall/i, /tub/i, /south-east/i, /toilet/i, /east wall/i), 'tenth round: the shower along the south wall, the tub in the south-east corner, the toilet on the east wall');
-  assert.deepEqual(tenth.changes.filter((c) => /toilet/i.test(c) && !(/eleventh round/i.test(c) && /twelfth/i.test(c))).map((c) => c.slice(0, 80)), [], 'entries of the tenth round about the vanity, the shower, the tub and the toilet that do not name the eleventh and the twelfth round');
+  assert.deepEqual(tenth.changes.filter((c) => /toilet/i.test(c) && !(/eleventh round/i.test(c) && /twelfth/i.test(c) && /seventeenth/i.test(c))).map((c) => c.slice(0, 80)), [], 'entries of the tenth round about the vanity, the shower, the tub and the toilet that do not name the eleventh, the twelfth and the seventeenth round');
+  assert.ok(says(tenth, /^primary bathroom/i, /seventeenth, which lays them out as they stand now/i, /north wall again, as in this round/i, /in a row along the south wall/i), 'tenth round: the bathroom\'s entry says what the seventeenth round made of it: the vanity on the north wall again, the toilet, the tub and a walk-in shower in a row along the south wall');
   assert.ok(says(tenth, /linen niche/i, /hall closet/i), 'tenth round: the hall closet is a linen niche of the bathroom');
   assert.ok(says(tenth, /window/i, /4'-0" x 3'-0"/, /further south/i), 'tenth round: the bathroom\'s window stands further south');
   assert.ok(says(tenth, /skylights?/i, /three/i), 'tenth round: the three skylights');
   // the owner's eleventh round: the bath's shower, toilet and tub in a row, and nothing else
   const eleventh = rounds.find((r) => r.round === 11);
   assert.ok(eleventh, 'design.json has the eleventh round of the owner\'s changes (rounds: ' + rounds.map((r) => r.round).join(', ') + ')');
-  assert.equal(rounds[rounds.length - 6], eleventh, 'and it is the last but five');
+  assert.equal(rounds[rounds.length - 7], eleventh, 'and it is the last but six');
   assert.match(String(eleventh.date), /^\d{4}-\d{2}-\d{2}$/, 'with its date');
   assert.ok(/left most one is shower/i.test(eleventh.changes[0]) && /right most one is bath tub/i.test(eleventh.changes[0]) && /in between we have toilet/i.test(eleventh.changes[0]), 'its first entry quotes the owner: shower left most, tub right most, toilet in between');
   assert.ok(/every other room/i.test(eleventh.changes[0]) && /as (they|it) (were|was)|unchanged/i.test(eleventh.changes[0]), 'and says that the rest of the room and every other room are as they were');
   assert.ok(says(eleventh, /^shower/i, /left/i, /south-east/i, /3'-0" x 5'-0"/, /door/i), 'eleventh round: the shower, 3\'-0" x 5\'-0", on the left in the south-east corner, with its glass door');
   assert.ok(says(eleventh, /^toilet/i, /middle/i, /south wall/i), 'eleventh round: the toilet in the middle, on the south wall');
   assert.ok(says(eleventh, /^tub/i, /right/i, /south-west/i, /2'-7" x 4'-10"/, /window/i), 'eleventh round: the tub, 2\'-7" x 4\'-10", on the right in the south-west corner by the window');
-  assert.deepEqual(eleventh.changes.filter((c) => !/twelfth round/i.test(c)).map((c) => c.slice(0, 80)), [], 'entries of the eleventh round that do not name the twelfth round, which overtook them all');
+  assert.deepEqual(eleventh.changes.filter((c) => !(/twelfth round/i.test(c) && /seventeenth round/i.test(c))).map((c) => c.slice(0, 80)), [], 'entries of the eleventh round that do not name the twelfth round, which overtook them all, and the seventeenth, which returned to a row on that wall');
+  assert.ok(/seventeenth round returned to a row on this wall, with the toilet and the tub changed over and the shower open toward the door/i.test(eleventh.changes[0]), 'its first entry says that the seventeenth round returned to a row on that wall, with the toilet and the tub changed over and the shower open');
+  assert.ok(says(eleventh, /^shower/i, /since the seventeenth round it stands in the south-east corner again, 3'-0" x 5'-0"/i, /walk-in shower/i, /glass door[^.]*gone/i) && says(eleventh, /^toilet/i, /since the seventeenth round[^.]*where this round had the tub/i) && says(eleventh, /^tub/i, /since the seventeenth round[^.]*where this round had the toilet/i), 'and its entries about the shower, the toilet and the tub say where the seventeenth round has each');
   // the owner's twelfth round: the bath's fixtures laid out again, and nothing else
   const twelfth = rounds.find((r) => r.round === 12);
   assert.ok(twelfth, 'design.json has the twelfth round of the owner\'s changes (rounds: ' + rounds.map((r) => r.round).join(', ') + ')');
-  assert.equal(rounds[rounds.length - 5], twelfth, 'and it is the last but four');
+  assert.equal(rounds[rounds.length - 6], twelfth, 'and it is the last but five');
   assert.match(String(twelfth.date), /^\d{4}-\d{2}-\d{2}$/, 'with its date');
   assert.ok(/wall shared with the shared bathroom/i.test(twelfth.changes[0]) && /On the right hand side, there is the toilet/.test(twelfth.changes[0]) && /The shower and the bathtub are next to the wall with the window/.test(twelfth.changes[0]), 'its first entry quotes the owner: the double sinks at the wall shared with the shared bathroom, the toilet on the right hand side, the shower and the bathtub at the wall with the window');
   assert.ok(/every other room/i.test(twelfth.changes[0]) && /as (they|it) (were|was)|unchanged/i.test(twelfth.changes[0]), 'and says that the room and every other room are as they were');
@@ -995,34 +1005,38 @@ test('design sheet: the primary bathroom\'s view tells of the owner\'s hand-mark
   assert.ok(says(twelfth, /^tub/i, /west wall/i, /2'-7" x 4'-10"/, /under the window/i), 'twelfth round: the tub, 2\'-7" x 4\'-10", along the west wall under the window');
   assert.ok(says(twelfth, /^shower/i, /south-west/i, /4'-0" x 3'-0"/, /door/i), 'twelfth round: the shower, 4\'-0" x 3\'-0", in the south-west corner, with its glass door');
   assert.ok(says(twelfth, /^double vanity/i, /floating oak vanity/i, /Superseded in part by the fifteenth round: the vanity unit is replaced/), 'twelfth round: the vanity\'s entry keeps its own words and says that the fifteenth round replaced the vanity unit');
-  assert.deepEqual(twelfth.changes.filter((c) => /superseded|thirteenth|fourteenth|fifteenth/i.test(c) && !(/^double vanity/i.test(c) && !/thirteenth|fourteenth/i.test(c))).map((c) => c.slice(0, 80)), [], 'entries of the twelfth round that name a later round: only the vanity\'s entry may, and only the fifteenth; the rest of the bathroom is as the twelfth round built it');
+  assert.deepEqual(twelfth.changes.filter((c) => !/Superseded by the seventeenth round/.test(c)).map((c) => c.slice(0, 80)), [], 'entries of the twelfth round that do not say "Superseded by the seventeenth round", which laid the bathroom out again');
+  assert.deepEqual(twelfth.changes.filter((c) => /thirteenth|fourteenth|sixteenth/i.test(c) || (/fifteenth/i.test(c) && !/^double vanity/i.test(c))).map((c) => c.slice(0, 80)), [], 'entries of the twelfth round that name another later round: only the vanity\'s entry may, and only the fifteenth');
+  assert.ok(says(twelfth, /^primary bathroom/i, /Superseded by the seventeenth round, which lays the bathroom's fixtures out again/, /vanity on the north wall/i, /in a row along the south wall/i) && says(twelfth, /^shower/i, /Superseded by the seventeenth round: a walk-in shower in the south-east corner, 3'-0" x 5'-0", without a door/), 'twelfth round: its entries say what the seventeenth round made of the layout and of the shower');
   // the thirteenth round (2026-12-02) was withdrawn at the owner's request, like the eighth: it keeps its number
   // and its date and is one line, which says what the round had done and what became of it
   const thirteenth = rounds.find((r) => r.round === 13);
   assert.ok(thirteenth, 'design.json has the thirteenth round of the owner\'s changes (rounds: ' + rounds.map((r) => r.round).join(', ') + ')');
-  assert.equal(rounds[rounds.length - 4], thirteenth, 'and it is the last but three');
+  assert.equal(rounds[rounds.length - 5], thirteenth, 'and it is the last but four');
   assert.match(String(thirteenth.date), /^\d{4}-\d{2}-\d{2}$/, 'with its date');
   assert.equal(thirteenth.changes.length, 1, 'the withdrawn thirteenth round is one line');
   assert.match(thirteenth.changes[0], /^Withdrawn at the owner's request/, 'which begins "Withdrawn at the owner\'s request"');
   assert.ok(/primary bathroom/i.test(thirteenth.changes[0]) && /walk-in closet's door/i.test(thirteenth.changes[0]), 'names what the round had done: the primary bathroom laid out again, the walk-in closet\'s door turned to the bedroom');
   assert.ok(/went back to the twelfth round/i.test(thirteenth.changes[0]) && /bathroom is as that round built it/i.test(thirteenth.changes[0]), 'says that the tour went back to the twelfth round and that the bathroom is as that round built it');
   assert.match(thirteenth.changes[0], /closet's door was turned to the bedroom again in the fourteenth round/i, 'and that the closet\'s door was turned to the bedroom again in the fourteenth round');
+  assert.match(thirteenth.changes[0], /bathroom's fixtures were laid out again in the seventeenth/i, 'and that the bathroom\'s fixtures were laid out again in the seventeenth');
   // the owner's fourteenth round: the walk-in closet's door faces the bed, and nothing else
   const fourteenth = rounds.find((r) => r.round === 14);
   assert.ok(fourteenth, 'design.json has the fourteenth round of the owner\'s changes (rounds: ' + rounds.map((r) => r.round).join(', ') + ')');
-  assert.equal(rounds[rounds.length - 3], fourteenth, 'and it is the last but two');
+  assert.equal(rounds[rounds.length - 4], fourteenth, 'and it is the last but three');
   assert.match(String(fourteenth.date), /^\d{4}-\d{2}-\d{2}$/, 'with its date');
   assert.equal(fourteenth.changes.length, 3, 'with its three entries: the door, the closed east wall, the closet\'s inside');
   assert.ok(/update the layout of the walkin closet/.test(fourteenth.changes[0]) && /walkin closet in primary bedroom is facing the bed/.test(fourteenth.changes[0]), 'its first entry quotes the owner: update the layout of the walkin closet so that the walkin closet in primary bedroom is facing the bed');
   assert.ok(/every other room/i.test(fourteenth.changes[0]) && /as (they|it) (were|was)|unchanged/i.test(fourteenth.changes[0]), 'and says that the closet\'s size, the bedroom and every other room are as they were');
   assert.match(fourteenth.changes[0], /primary bathroom is as the twelfth round built it/i, 'and that the primary bathroom is as the twelfth round built it');
+  assert.match(fourteenth.changes[0], /its fixtures were laid out again in the seventeenth/i, 'with the clause that its fixtures were laid out again in the seventeenth round');
   assert.ok(says(fourteenth, /pocket door/i, /north wall/i, /bedroom's south wall/i, /2'-4" x 6'-8"/, /garden/i), 'fourteenth round: the same 2\'-4" x 6\'-8" pocket door in the closet\'s north wall, the bedroom\'s south wall, facing the garden');
   assert.ok(says(fourteenth, /east wall/i, /closed/i, /vestibule side/i), 'fourteenth round: the old doorway in the east wall is closed, plain on the vestibule side too');
   assert.ok(says(fourteenth, /tower/i, /east wall/i, /open shelves/i, /north wall holds nothing but the door/i), 'fourteenth round: the tower and open shelves on the east wall, nothing on the north wall but the door');
   // the owner's fifteenth round: the primary bathroom's vanity unit after the owner's three photos, and nothing else
   const fifteenth = rounds.find((r) => r.round === 15);
   assert.ok(fifteenth, 'design.json has the fifteenth round of the owner\'s changes (rounds: ' + rounds.map((r) => r.round).join(', ') + ')');
-  assert.equal(rounds[rounds.length - 2], fifteenth, 'and it is the last but one');
+  assert.equal(rounds[rounds.length - 3], fifteenth, 'and it is the last but two');
   assert.match(String(fifteenth.date), /^\d{4}-\d{2}-\d{2}$/, 'with its date');
   assert.ok(/there are 3 images for the primary bath sink/.test(fifteenth.changes[0]) && /you should update the 3D model based on that primary bath sink/.test(fifteenth.changes[0]), 'its first entry quotes the owner: there are 3 images for the primary bath sink, you should update the 3D model based on that primary bath sink');
   assert.ok(/^primary bathroom, the vanity only/i.test(fifteenth.changes[0]) && /floor-standing cabinet/i.test(fifteenth.changes[0]) && /warm off-white/i.test(fifteenth.changes[0]) && /marble top/i.test(fifteenth.changes[0]), 'and names the vanity\'s make: a floor-standing cabinet painted a warm off-white, under a marble top');
@@ -1032,6 +1046,7 @@ test('design sheet: the primary bathroom\'s view tells of the owner\'s hand-mark
   assert.ok(says(fifteenth, /^gone/i, /floating oak slab/i, /carved into the wood/i, /basket/i), 'fifteenth round: what went, the floating oak slab with its carved basins and the basket under it');
   assert.ok(says(fifteenth, /stone wall/i, /timber beam/i, /mirrors/i, /lamps/i, /about 2 3\/4 in/, /every other room/i, /as (they|it) (were|was)|unchanged/i), 'fifteenth round: what stays, the stone wall, the timber beam, the mirrors and the lamps (moved about 2 3/4 in with the basins), and every other room is as it was');
   assert.deepEqual(fifteenth.changes.filter((c) => /cream|brass|subway|sage|compact|2\.7 in/i.test(c)).map((c) => c.slice(0, 80)), [], 'entries of the fifteenth round with a word that is not this vanity\'s: the paint is a warm off-white, the knobs bronze, each basin about 2 3/4 in further out');
+  assert.ok(says(fifteenth, /^primary bathroom, the vanity only/i, /Superseded in part by the seventeenth round: the same cabinet stands on the north wall/) && says(fifteenth, /^what stays/i, /Superseded in part by the seventeenth round, which lays the bathroom's fixtures out again/), 'fifteenth round: its first and its last entry say what the seventeenth round made of the vanity\'s place and of the rest of the bathroom');
   // entries of earlier rounds that tell of the oak vanity keep their words and say that the fifteenth round replaced it
   const oak = rounds.filter((r) => r.round < 15).flatMap((r) => r.changes.filter((c) => /oak (trough )?vanity/i.test(c)).map((c) => [r.round, c]));
   assert.deepEqual([...new Set(oak.map(([n]) => n))], [3, 6, 7, 12], 'the third, sixth, seventh and twelfth rounds tell of the oak vanity');
@@ -1041,7 +1056,7 @@ test('design sheet: the primary bathroom\'s view tells of the owner\'s hand-mark
   // round says in plain words what it does not achieve (from the bed the front of the toilet shows at an angle)
   const sixteenth = rounds.find((r) => r.round === 16);
   assert.ok(sixteenth, 'design.json has the sixteenth round of the owner\'s changes (rounds: ' + rounds.map((r) => r.round).join(', ') + ')');
-  assert.equal(rounds[rounds.length - 1], sixteenth, 'and it is the latest');
+  assert.equal(rounds[rounds.length - 2], sixteenth, 'and it is the last but one');
   assert.match(String(sixteenth.date), /^\d{4}-\d{2}-\d{2}$/, 'with its date');
   assert.equal(sixteenth.changes.length, 4, 'with its four entries: the vanity that faces the door, the toilet, the door, what stays');
   assert.ok(/I don't think it's a good idea to view the front suite to see the toilet direct in that suite, I mean, bedroom 3, can you redesign that part\?/.test(sixteenth.changes[0]), 'its first entry quotes the owner: I don\'t think it\'s a good idea to view the front suite to see the toilet direct in that suite, I mean, bedroom 3, can you redesign that part?');
@@ -1065,6 +1080,38 @@ test('design sheet: the primary bathroom\'s view tells of the owner\'s hand-mark
   const out3 = in3[0].links.map((id) => byId.get(id));
   assert.ok(out3.length >= 1 && out3.every((s) => holds(tBed3, s.p[0], s.p[2])), 'it links to Bedroom 3 and to nothing else (' + in3[0].links.join(', ') + ')');
   assert.deepEqual(out3.filter((s) => !through(in3[0], s, d05, 0.5).ok).map((s) => in3[0].id + '-' + s.id + ' crosses the door\'s line at x ' + through(in3[0], s, d05, 0.5).at.toFixed(2) + ' (opening ' + d05.start + '..' + d05.end + ')'), [], 'links from the bathroom that do not pass through D05 at least 0.5 ft clear of both edges of its opening');
+  // the owner's seventeenth round: the primary bathroom's fixtures laid out again to the owner's words, and nothing
+  // else. The vanity is on the right walking in; the toilet, the tub and a walk-in shower stand in a row on the far
+  // wall. The round says in plain words what the open doors show of the toilet, and no entry says that it is hidden
+  const seventeenth = rounds.find((r) => r.round === 17);
+  assert.ok(seventeenth, 'design.json has the seventeenth round of the owner\'s changes (rounds: ' + rounds.map((r) => r.round).join(', ') + ')');
+  assert.equal(rounds[rounds.length - 1], seventeenth, 'and it is the latest');
+  assert.match(String(seventeenth.date), /^\d{4}-\d{2}-\d{2}$/, 'with its date');
+  assert.equal(seventeenth.changes.length, 5, 'with its five entries: the request and the layout, the vanity, the row, what one sees, what stays');
+  assert.ok(seventeenth.changes[0].includes('"when we enter the primary bathroom, the right hand side we have sinks, and the on the opposite wall, we have tubs, walking shower and toilet, they are all placed vertically. The toilet is close to the window, the tub is in between, and we can see the shower directly from the door"'), 'its first entry quotes the owner word for word: when we enter the primary bathroom, the right hand side we have sinks, and the on the opposite wall, we have tubs, walking shower and toilet, they are all placed vertically. The toilet is close to the window, the tub is in between, and we can see the shower directly from the door');
+  assert.ok(/^primary bathroom, the fixtures only/i.test(seventeenth.changes[0]) && /toilet, the tub and a walk-in shower stand in a row/i.test(seventeenth.changes[0]) && /straight ahead of the door/i.test(seventeenth.changes[0]), 'names the room and the layout, and says "walk-in shower" outside the quote');
+  assert.ok(says(seventeenth, /^double vanity/i, /north wall/i, /walk-in closet/i, /on the right as one walks in/i, /6'-5"/, /3 in short of the door's frame/i, /stacked stone/i, /timber beam/i, /mirrors/i, /lamps/i), 'seventeenth round: the same 6\'-5" vanity on the north wall, the wall shared with the walk-in closet, on the right, to 3 in short of the door\'s frame, with the stone, the beam, the mirrors and the lamps');
+  assert.ok(says(seventeenth, /^the row/i, /south wall/i, /Bedroom 4/, /lengthwise/i, /toilet at the window end/i, /18 in from the window wall/, /5'-4" of floor before the bowl/, /paper stand stands against the window wall in front of the toilet/i, /tub in the middle/i, /2'-7" x 4'-10"/, /towel bar/i, /50 in above the floor/), 'seventeenth round: the row on the south wall, each piece lengthwise: the toilet at the window end, 18 in from the window wall with 5\'-4" of floor before the bowl, the tub, 2\'-7" x 4\'-10", in the middle, the towel bar at 50 in');
+  assert.ok(says(seventeenth, /^the row/i, /walk-in shower/i, /south-east corner/i, /straight ahead of the door/i, /3'-0" x 5'-0"/, /it was 4'-0" x 3'-0"/, /with no door/i, /open toward the room's door/i, /one fixed panel of frameless glass/i, /niche in the far wall/i), 'and the walk-in shower in the south-east corner, straight ahead of the door: 3\'-0" x 5\'-0" (it was 4\'-0" x 3\'-0"), with no door, its north end open, one fixed glass panel, the niche in the far wall');
+  assert.ok(says(seventeenth, /^what one sees/i, /9'-4"/, /3'-0" ahead of the door/, /toilet is in view from the bathroom's door/i, /far right corner beyond the tub/i, /top of its tank shows from the vestibule/i, /no longer shows from the hall/i), 'seventeenth round: what one sees, 9\'-4" of clear floor ahead where the vanity\'s end stood 3\'-0" ahead, and the plain sentence about the toilet: in view from the bathroom\'s door, the top of its tank from the vestibule, no longer from the hall');
+  assert.deepEqual(seventeenth.changes.filter((c) => /toilet[^.]*(hidden|out of (sight|view)|not (seen|visible|in view)|cannot be seen|screened)|hides the toilet/i.test(c)).map((c) => c.slice(0, 80)), [], 'entries of the seventeenth round that say or imply that the toilet is hidden');
+  assert.ok(says(seventeenth, /^what stays/i, /9'-6" x 9'-5"/, /linen niche/i, /window/i, /skylight/i, /ceiling beam/i, /exhaust grille/i, /only the shower's glass door/i, /every other room is as it was/i, /second stop stands by the window/i), 'seventeenth round: what stays, the room and its size 9\'-6" x 9\'-5", the door, the linen niche, the window, the skylight, the ceiling beam, the lights and the exhaust grille, every piece itself but the shower\'s glass door, every other room; and the tour\'s second stop in the room stands by the window');
+  assert.deepEqual(seventeenth.changes.filter((c) => /today's height|as before|cream|brass|compact|beside the (toilet|bowl)/i.test(c)).map((c) => c.slice(0, 80)), [], 'entries of the seventeenth round with a word that is not true of it: the towel bar hangs at 50 in, the paper stand stands in front of the toilet, not beside it');
+  // entries of earlier rounds that tell of this bathroom's layout keep their words and say what the seventeenth
+  // made of it (rounds ten to fifteen); no entry of another earlier round names the seventeenth
+  const names17 = rounds.filter((r) => r.round < 17).flatMap((r) => r.changes.filter((c) => /seventeenth/i.test(c)).map(() => r.round));
+  assert.deepEqual([...new Set(names17)], [10, 11, 12, 13, 14, 15], 'the rounds whose entries name the seventeenth round: the tenth to the fifteenth, which tell of this bathroom\'s layout');
+  // the tour follows: the room's own stop (the Design view's) stands by the window, between the vanity and the
+  // toilet, and looks at the vanity wall west of the door; the stop inside the door looks straight ahead, at the shower
+  const w13b = measurements.windows.find((w) => w.id === 'W13'), d08 = measurements.doors.find((d) => d.id === 'D08'), own = byId.get(v.node);
+  assert.ok(own.p[0] - bath.bounds[0] <= 3 && own.p[2] >= w13b.start && own.p[2] <= w13b.end, v.node + ' stands by the window: within 3 ft of the west wall and within the window\'s length (' + own.p[0] + ', ' + own.p[2] + '; W13 ' + w13b.start + ' .. ' + w13b.end + ')');
+  const ahead = leaves(bath, own);
+  assert.ok(ahead && ahead.side === 'north' && ahead.x < d08.start, v.node + ' opens on the vanity wall: its line of sight meets the north wall west of the door (' + (ahead && ahead.side + ' at x ' + ahead.x.toFixed(2)) + ', door from ' + d08.start + ')');
+  const inDoor = standing(bath).filter((s) => s.id !== v.node && Math.abs(s.p[2] - bath.bounds[1]) <= 3 && s.p[0] > d08.start && s.p[0] < d08.end);
+  assert.equal(inDoor.length, 1, 'one other stop stands just inside the bathroom\'s door (' + inDoor.map((s) => s.id).join(', ') + ')');
+  const far = leaves(bath, inDoor[0]);
+  assert.ok(far && far.side === 'south' && far.x > d08.start && far.x < d08.end, inDoor[0].id + ' opens straight ahead, on the shower: its line of sight meets the south wall within the door\'s width (' + (far && far.side + ' at x ' + far.x.toFixed(2)) + ', door ' + d08.start + ' .. ' + d08.end + ')');
+  assert.ok(own.links.includes(inDoor[0].id) && inDoor[0].links.includes(own.id), 'and the two are linked (' + own.id + ': ' + own.links.join(', ') + ')');
 });
 
 // ---- the owner's seventh round (2026-11-21) -------------------------------------------------------------

@@ -219,12 +219,13 @@ WALKIN = {'id': 'C0',
           'body': (-0.55, 0.0, 0.55)}               # ... and, 1.1 ft wide (the tool's links: 0.9), to a stop outside
 # primary bath of the tenth round (bl/revision_spec.py PRIMARY_BATH_CLEAR, SUITE_BATH_DOOR_*): 9'-6" x 9'-5", entered
 # from the vestibule through the hinged door in its north wall (west jamb hinge, the leaf stands open 90 degrees in
-# the vestibule, along the closet wall). Its seed A0 stands further in, between the vanity, the shower and the
-# toilet (apply_revisions_web.py NODE_MOVES). The second stop stands just inside the door, on the axis of the clear
-# passage: the first step into the room, facing the vanity on its stone wall and the linen niche. It keeps the id
-# S1, the id of the stop at the bath's door since the sixth round (its panorama, its exposure pin and the published
-# files keep one name). The clear passage is the opening less the jamb liners and, at the hinge jamb, the open
-# leaf's thickness.
+# the vestibule, along the closet wall). Its seed A0 stands further in (apply_revisions_web.py NODE_MOVES: since the
+# seventeenth round by the window, between the vanity and the toilet). The second stop stands just inside the door,
+# on the axis of the clear passage: the first step into the room, facing the open shower on the far wall since the
+# seventeenth round, with the vanity on its stone wall at the right hand and the linen niche at the left. It keeps
+# the id S1, the id of the stop at the bath's door since the sixth round (its panorama, its exposure pin and the
+# published files keep one name). The clear passage is the opening less the jamb liners and, at the hinge jamb, the
+# open leaf's thickness.
 BATH_DOOR = {'id': 'S1',
              'clear': RS.PRIMARY_BATH_CLEAR,        # x0, x1, z0, z1 inside the bath
              'pass_x': (RS.SUITE_BATH_DOOR_X[0] + RS.SUITE_BATH_DOOR_LINER

@@ -296,9 +296,14 @@ python3 tools/render/extract_scene.py && python3 tools/web/dimension_plan.py
 
 * Look at `sweeps_overlay.png` and the `[sweeps] note:` lines before installing. Exit status 2 means
   the graph is not connected and nothing was written.
-* Since the twelfth round add `--max-sweeps 50` to keep the tour at its 52 stops: the re-laid
-  primary bath has open floor before the shower door, 4.04 ft from `A0`, and the fill would put a
-  53rd stop there (`sweeps.json` records the option in `params`).
+* Add `--max-sweeps 50` to keep the tour at its 52 stops (`sweeps.json` records the option in
+  `params`). Since the seventeenth round the reason is the primary bath's walk-in shower: it has
+  no door, so its mosaic floor is floor a visitor can reach, 6.5 ft from `S1`, and without the
+  option the fill puts a 53rd stop, `A2` at (8.0, 27.0), inside the shower and links it to
+  `S1`. **Reject a run that reports `new A2`**, or `new A4`: with `A0` left where it stood the
+  fill added a second stop at (1.75, 24.25), in front of the toilet. From the twelfth round to
+  the sixteenth the option kept the fill off the open floor before the shower door of that
+  layout, 4.04 ft from `A0`.
 * **`--keep SWEEPS.json` keeps an installed layout** (normally the file the run overwrites), so that
   the panoramas of the untouched rooms stay valid after a change to part of the model. Every sweep
   of that file stays exactly where it is, with its id, yaw and pitch, while the new model
@@ -340,7 +345,13 @@ python3 tools/render/extract_scene.py && python3 tools/web/dimension_plan.py
   it there: clearance 1.56 ft, straight walks to `A3` and to `B3`, nothing of the toilet in
   view. The file's `"keep"` block therefore counts `Y1` among the 52 unchanged (it compares
   with the copy it was given). **Do not move `Y1` back, and reject a run that reports
-  `new Y4`.**
+  `new Y4`.** Seventeenth round (the primary bath laid out again, placed on `house_v17.blend`
+  against the sixteenth round's layout): 51 unchanged; **`A0` moved 2.80 ft, from (4.75, 23.0)
+  to (2.0, 23.5)**, as a seed the scene moved (`NODE_MOVES`, below); none new, none removed,
+  no link changed (`S0`-`S1` and `S1`-`A0` as before). One `visible` pair went, `A0`-`S0`:
+  from the window end `A0` does not see through the door. Where `A0` stood, the north end of
+  the tub is 0.59 ft away; left alone the tool moves it to (6.0, 22.25). `S1` stays, and its
+  clearance reads 1.60 ft (1.38 before: the vanity's end stood 1.5 ft south of it).
 * **The walk-in closet's stop `C0` stands one step inside the closet's door** (`WALKIN`,
   `walkin_point`, `walkin_in`, `walkin_off`, `place_walkin`). Since the tenth round the closet
   has one door and is no longer the way into the bath; since the fourteenth round that pocket
@@ -374,10 +385,13 @@ python3 tools/render/extract_scene.py && python3 tools/web/dimension_plan.py
   `D0` (across the dining table at the refrigerator and the microwave); since the ninth, with
   the tenth round's angles, `S0` (yaw −8°, pitch −4°: the bedroom through the vestibule's
   opening), `C0` (since the fourteenth round −150°, −8°: the hanging on the south and west
-  walls as one walks in from the bedroom, the door behind the camera), `S1` (since the twelfth round −146°, −10°: the room as one walks in, with
-  the vanity along the left, the shower ahead and the tub on the right under the window
-  and the skylight) and `A0` (since the twelfth round 108°, −13°: the vanity on its stone wall,
-  with the linen niche on the left and the floor and the south wall on the right). A card of the
+  walls as one walks in from the bedroom, the door behind the camera), `S1` (since the seventeenth
+  round −172°, −10°, which is yaw 188°: the open walk-in shower straight ahead, its back wall
+  on the middle third of the picture, the tub and the toilet to its right, the robe hooks on
+  the left wall; from the twelfth round to the sixteenth −146°) and `A0` (since the seventeenth
+  round 25°, −5°, from its place by the window: the vanity wall in perspective with both
+  mirrors, the lamps and the beam on the stacked stone, then the door and the linen niche;
+  from the twelfth round to the sixteenth 108°, −13°). A card of the
   highlight reel opens its sweep at this view and its thumbnail shows it, so `L8` and `D0` are
   also the reel's "Living room" and "Open living area" pictures (`HIGHLIGHTS` in
   `apply_revisions_web.py` names `L8` instead of `L0` since the seventh round), and `A0` is
@@ -397,9 +411,13 @@ python3 tools/render/extract_scene.py && python3 tools/web/dimension_plan.py
   the place in the vestibule from which straight lines lead to `T2` in the hall and through
   the bath's door (until the fourteenth round also through the closet's door; the ninth round's
   (9.75, 16.25) has the bath door's east
-  jamb in the line), and `A0` at (4.75, 23.0), the middle of the primary bath's open floor
-  between the vanity, the tub and the shower's glass (1.6 ft from the tub's filler since the
-  twelfth round, which moved no stop). `C0` and `S1` need no entry: their rules are above.
+  jamb in the line); and since the seventeenth round `A0` at (2.0, 23.5), the primary bath's
+  open floor in front of the window, between the vanity and the toilet: 1.74 ft from the tub,
+  1.78 ft from the window wall. Its straight line to `S1` (6.93 ft) passes 0.52 ft from the
+  corner of the vanity's top; the widest body that walks it both ways is 0.52 ft a side, where
+  the rule asks 0.45. From the tenth round to the sixteenth it stood at (4.75, 23.0), the
+  middle of the open floor of those layouts; the tub's north end is 0.59 ft from that place
+  now. `C0` and `S1` need no entry: their rules are above.
 * **By hand:** `data/sweeps.json` can be edited (degrees; links must be listed on both ends) and
   `apply_sweeps.py` refuses a broken graph, but the next `place_sweeps.py` run regenerates the file.
   A lasting rule belongs in `place_sweeps.py`.
@@ -566,6 +584,20 @@ it on the built model, `bl/revisions.white_windows`, from the block `WINDOW_*` a
        none. Of the hero stills `front` (0.40 % of the frame, through the bay window); of the
        32 exterior frames `o16` to `o21`, each under 0.03 % of the frame. What was rendered:
        `DESIGN.md`, "Sixteenth round", "Release".
+     * Seventeenth round (the primary bath laid out again), the same rays from the 52 eye
+       points, `A0` at its new place (the 44 stops with nothing again at 2880 × 1440). Eight
+       see a changed surface, each in 0.09 % of the view or more: `A0` (48.8 %; it also
+       moved), `S1` (38.3 %), `S0` (4.3 %), `P0` (0.98 %), `P5` (0.52 %), `T2` (0.44 %), `P2`
+       (0.32 %) and `P3` (0.09 %: a slot through the vestibule and the open bath door). The
+       other 44 see none. `B4`, `GA` and `Z0` look at Bedroom 4's face of the wall the shower
+       niche is cut into from the bath side: the same plane and the same finish, so no new
+       panorama. Followed through the nine mirror panes, `P2` alone sees a changed surface in
+       a mirror only (0.05 % of its view, in the arched mirror on the bedroom's east wall),
+       and it is one of the eight. The vanity's two mirrors face south into the room now: a
+       pane of them is in the view of `A0` and `S1` only (on the live build `S0` and `P3` saw
+       one too). Of the hero stills only the bath's own; of the 32 exterior frames nineteen
+       look in through W13 or through the skylight, each under 0.05 % of the frame. What was
+       rendered: `DESIGN.md`, "Seventeenth round", "Release".
   2. *Pins.* A sweep without an entry in `.cache/panos/pins.json` is rendered with its own
      automatic values (`render_panos.py` prints `NOT pinned`), which would show as a step in the
      cross-fade; and a room that was rebuilt no longer fits its old pins. So probe the render list
@@ -789,32 +821,46 @@ three skylights drawn there (`DESIGN.md`, "Tenth round").
   * **Primary bath** (ninth round, in Option B's walls; re-laid inside them in the tenth, on
     the owner's marked plan; shower, toilet and tub put in a row on the south wall in the
     eleventh; all fixtures laid out again in the twelfth; the vanity unit replaced in the fifteenth;
+    all fixtures laid out again in the seventeenth, to the owner's words: the vanity on the
+    north wall, the toilet, the tub and a walk-in shower in a row on the south wall;
     `bath_window`, `primary_bath_skylight`, `primary_bath_fit_out`;
     numbers `BATH_*`, `PRIMARY_BATH_*`; its walls and its door are the suite's revision). The
     room is 9'-6" × 9'-5" (x 0.225..9.725, z 18.945..28.362) and is entered from the
     vestibule, through the hinged door D08 at the east end of its north wall. The
-    double vanity (6'-5"), its two mirrors, the timber beam and the lamps are on the east
-    wall (twelfth round; `BATH_VANITY`, x 7.975..9.725, z 21.945..28.362), from the south wall
-    to 3'-0" short of the door's wall. Since the fifteenth round the vanity is a floor-standing
+    double vanity (6'-5"), its two mirrors, the timber beam and the lamps are on the north
+    wall, the wall shared with the walk-in closet (seventeenth round; `BATH_VANITY`,
+    x 0.225..6.642, z 18.945..20.695), from the west wall to 3 in short of the door's frame:
+    on the right as one walks in. Since the fifteenth round the vanity is a floor-standing
     break-front cabinet painted a warm off-white under one white marble top
-    (`baths_primary._vanity()`, after the owner's photos `styles/primarybathSink1.PNG` to
-    `primarybathSink3.PNG`): along the wall from its free north end a sink bay 28 1/2 in wide,
-    a drawer bay 18 in wide that stands 3 in back and a second sink bay, with a 2 in filler to
-    the south wall (`BATH_VANITY_BAYS_Z`, `BATH_VANITY_SETBACK`); an undermount basin in the
-    middle of each sink bay (`BATH_BASINS_Z`, z 27.0075 and 23.1325) with a three-piece deck
-    tap set, and a mirror and a lamp over each. Until then it was a floating oak slab with two
-    carved basins, their centres at `BATH_BASINS_V12_Z`, and a basket under it.
+    (`baths_primary._vanity()`, which takes its wall, after the owner's photos
+    `styles/primarybathSink1.PNG` to `primarybathSink3.PNG`): along the wall from the west
+    wall a 2 in filler, a sink bay 28 1/2 in wide, a drawer bay 18 in wide that stands 3 in
+    back and a second sink bay, whose frame-and-panel end is free at the door
+    (`BATH_VANITY_BAYS_X`, `BATH_VANITY_SETBACK`); an undermount basin in the middle of each
+    sink bay (`BATH_BASINS_X`, x 1.5795 and 5.4545) with a three-piece deck tap set, and a
+    mirror and a lamp over each. From the twelfth round to the sixteenth the vanity stood on
+    the east wall (`BATH_VANITY_V12`; the cabinet's bays and basins there:
+    `BATH_VANITY_BAYS_V15_Z`, `BATH_BASINS_V15_Z`); until the fifteenth it was a floating oak
+    slab with two carved basins, their centres at `BATH_BASINS_V12_Z`, and a basket under it.
     Beside the door, where the hall closet was, an open **linen
     niche** (x 9.725..11.308, z 18.945..20.835, head 6'-8", four shelves) opens the north end
-    of the east wall. The toilet is on the north wall west of the door, its tank on the wall,
-    facing south (twelfth round; centre line x 4.80, `BATH_TOILET_X`, `BATH_TOILET_WALL`). The
-    tub and the shower stand along the west wall: the freestanding oval tub (2'-7" × 4'-10",
-    long axis north-south, `BATH_TUB`, z 19.737..24.570) with a floor-standing filler on its
-    east side under the window and the skylight, and the 4'-0" × 3'-0" shower in the
-    south-west corner (`BATH_SHOWER`, x 0.225..4.225, z 25.362..28.362), behind frameless glass
-    on its north side and its east side (with the 2'-4" door, hinged at the south wall), with
-    the exposed set on the south wall, a tiled niche recessed into the west wall and a centre
-    drain. Window W13,
+    of the east wall. The toilet, the tub and the shower stand in a row along the south wall,
+    the wall shared with Bedroom 4, each lengthwise north to south (seventeenth round). The
+    toilet is at the west end, its tank on the south wall, facing north (centre line x 1.725,
+    18 in from the west wall and from the tub; `BATH_TOILET_X`, `BATH_TOILET_WALL`), with its
+    paper stand against the west wall in front of it. The freestanding oval tub (2'-7" ×
+    4'-10", `BATH_TUB`, x 3.225..5.802, z 23.445..28.278) is in the middle, with its
+    floor-standing filler on its east side (`BATH_TUB_FILLER`) and the towel bar on the south
+    wall over its south end, at 50 in. The walk-in shower, 3'-0" × 5'-0", is in the south-east
+    corner, straight ahead of the door (`BATH_SHOWER`, x 6.725..9.725, z 23.362..28.362): it
+    has no door, its whole north end is open toward the room's door, and one fixed panel of
+    frameless glass stands on its west side; the exposed set is on the east wall with the rain
+    head over the centre drain (`BATH_SHOWER_DRAIN`), and a tiled niche is recessed into the
+    south wall (`BATH_SHOWER_NICHE`, `BATH_SHOWER_NICHE_WALL`; `bath_window` leaves the west
+    wall whole, where the niche was until this round). Where the fixtures stood from the
+    twelfth round to the sixteenth (the toilet on the north wall, the tub under the window, a
+    4'-0" × 3'-0" shower with a glass door in the south-west corner) is kept in the spec as
+    the `*_V12` names, which the change lists of those rounds read. Window W13,
     4'-0" wide × 3'-0" high above a 4'-0" sill, stands at z 20.85..24.85, one fixed lite of
     clear glass without a shade; an evergreen screens it in the fenced side yard. Beside it
     in the ceiling is the **skylight** W20, 2'-0" × 3'-6" (`PRIMARY_BATH_SKY`,
@@ -824,8 +870,9 @@ three skylights drawn there (`DESIGN.md`, "Tenth round").
     `primary_bath_fit_out` carries the bath's floor slab 2'-3" north, opens the niche
     (`_bath_linen_niche`) and calls
     `bl/zones/baths_primary.build_room` for the room: white, with one stone wall (seventh
-    round). Stacked stone on the east wall, behind the vanity, from the linen niche to the
-    south wall (twelfth round), after the owner's
+    round). Stacked stone on the north wall, behind the vanity, from the west wall to a white
+    stop at the door's frame (seventeenth round; on the east wall from the twelfth round to
+    the sixteenth), after the owner's
     image `styles/primary bathroom wall style.jpg`; dark timber beams (one on the stone, one
     across the ceiling, north-south); a plain grey stone floor; matte white tile in the
     shower; every other wall is the shell's own white painted wall, floor to ceiling, above a
@@ -913,7 +960,7 @@ three skylights drawn there (`DESIGN.md`, "Tenth round").
   is the hall's H3 (its door is closed; H3 looks at it). D09 is a hinged door, D18 and D08 are
   pocket doors (D08, from the closet, is the bath's only door), D10 is the 3'-2" opening on the
   line z 13.225 with its head at the ceiling, D19 is the hall closet's door. W15 and W14 are
-  the sheet's "2640 CASE", W13 is the window over the tub, each with its one pane as built;
+  the sheet's "2640 CASE", W13 is the bath's window (over the tub in that round), each with its one pane as built;
   the skylight W20 is no longer in the schedule (it would come back by itself if
   `PRIMARY_BATH_SKY` held a rectangle again). Nothing in the schedule says any more that the
   suite entry stands off the sheet: it stands where Option B draws it. In `scene.objects` the
@@ -952,7 +999,16 @@ three skylights drawn there (`DESIGN.md`, "Tenth round").
   place on a scene that still has them), the
   bath's north wall east of its door, the stub of the bath's east wall south of the niche
   and the niche's head (5371 to 5373): 5374 objects; 3159 is the suite leaf on the hall
-  face, 4123 the bath's hinged leaf. `owner_changes_16` is the sixteenth round's: the
+  face, 4123 the bath's hinged leaf. `owner_changes_17` is the seventeenth round's: the
+  primary bath's fixtures laid out again to the owner's words (five entries, `changes_17()`:
+  the request and the layout, the vanity, the row on the south wall, what one sees, what
+  stays). That round rewrites the note of M03 (`suite_rooms()`) and moves the stop `A0`
+  (`NODE_MOVES`); it writes no room, door, window or scene object differently, because the web
+  scene never had the pieces of the two walls the shower niche is cut into. `changes_17()` and
+  the note check the spec's live `BATH_*` constants before they write, so a later change of
+  the spec stops the tool. The entries of the tenth to the fifteenth round that tell of this
+  bathroom read the spec's `*_V12` and `*_V15_Z` names now, keep their own words, and each
+  ends with what the seventeenth made of it. `owner_changes_16` is the sixteenth round's: the
   Bedroom 3 bathroom re-arranged so that its open door shows the vanity and not the toilet
   (four entries, `changes_16()`: the vanity that faces the door, the toilet, the door, what
   stays). That round writes the start, end and width of door D05 (`bed3_bath_door()`:
@@ -966,8 +1022,9 @@ three skylights drawn there (`DESIGN.md`, "Tenth round").
   like all the concept's furniture. `owner_changes_15` is the fifteenth round's: the
   primary bath's vanity unit (four entries, `changes_15()`: the cabinet, the top and the
   basins, what went, what stays). That round writes no room, door, window or scene object
-  differently (the note of M03 tells of the vanity's place and length, which stay), and the
-  entries of the third, sixth, seventh and twelfth rounds that tell of the oak vanity name it.
+  differently (the note of M03 tells of the vanity's place and length, which that round left
+  as they were), and the entries of the third, sixth, seventh and twelfth rounds that tell of
+  the oak vanity name it.
   `owner_changes_14` is the fourteenth round's: the
   closet's door (three entries, `changes_14()`). `owner_changes_13` is one line (`ROUND_13`):
   the thirteenth round, which had re-laid the primary bath and turned the closet's door, was

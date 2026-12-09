@@ -51,7 +51,7 @@ python3 tools/web/build_site_data.py [--version V] [--check] [--out DIR]
   Bedroom 4, whose entry stays a rectangle): a sweep belongs to the smallest room that contains
   it, and any other lookup by position has to choose the same way. There are 52 sweeps (since
   the seventh round; the ninth and the tenth each moved `S0`, `C0`, `S1` and `A0` and kept
-  every id; the fourteenth moved `C0`, the sixteenth `Y1`) and 17 rooms (since the tenth: the ninth round's `hall_closet` is gone, its place
+  every id; the fourteenth moved `C0`, the sixteenth `Y1`, the seventeenth `A0`) and 17 rooms (since the tenth: the ninth round's `hall_closet` is gone, its place
   is the primary bath's linen niche). In
   the primary suite the walk-in closet keeps the id `primary_dressing` (tag M05, sweep `C0`,
   linked to the bedroom's `P4` only since the fourteenth round, when its door moved to the

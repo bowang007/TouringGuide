@@ -149,12 +149,28 @@ BATH_SHOWER_OLD = (0.225, 5.225, 21.195, 24.21)       # v8 bath: where it was (s
 # again (in the eleventh round x0 was the west glass and x1 the east wall). Frameless glass on its north side (one
 # fixed panel from a channel on the west wall's tile) and on its east side (a short fixed strip at the glass corner
 # and the 2'-4" door, hinged on the south wall's tile, opening out east).
-BATH_SHOWER = (0.225, 4.225, 25.362, 28.362)          # v12 bath (eleventh round: 6.725, 9.725, 23.362, 28.362)
+# v17 bath (seventeenth round, 2026-12-08; DESIGN_V17), the owner: "when we enter the primary bathroom, the right hand
+# side we have sinks, and the on the opposite wall, we have tubs, walking shower and toilet, they are all placed
+# vertically. The toilet is close to the window, the tub is in between, and we can see the shower directly from the
+# door". The same pieces, re-arranged inside the same room: the double vanity (with stone, beam, mirrors, lamps) on
+# the NORTH wall (the closet wall) west of the door, as in the tenth and eleventh rounds; on the SOUTH wall a row,
+# each piece lengthwise north-south: the toilet at the west end by the window wall, the tub in the middle, a WALK-IN
+# shower in the south-east corner straight ahead of the door. This is the eleventh round's row with the toilet and
+# the tub changed over and the shower's north side open. The room, its door, the linen niche, the window, the
+# skylight and the ceiling lights stay.
+# shower 3'-0" x 5'-0" in the SOUTH-EAST corner, its long side on the east wall: x0 (centre line of the WEST glass),
+# x1 (east wall), z0 (the line of its OPEN north end: the middle of the threshold across it), z1 (south wall): the
+# eleventh round's meaning and numbers. ONE fixed frameless glass panel on its west side, from a channel on the
+# south wall's tile to z0, where its free polished edge stands; no door, no glass and no hardware across the north
+# end, which faces the room's door.
+BATH_SHOWER = (6.725, 9.725, 23.362, 28.362)          # v17 bath (twelfth to sixteenth round: 0.225, 4.225, 25.362, 28.362)
+BATH_SHOWER_V12 = (0.225, 4.225, 25.362, 28.362)      # v17 bath: where it stood from the twelfth to the sixteenth round (x0 = the west wall, x1 = its east glass)
 BATH_SHOWER_V10 = (6.725, 9.725, 23.362, 28.362)      # v12 bath: where it stood in the eleventh round (x0 = its west glass, x1 = the east wall)
 BATH_SHOWER_V9 = (0.225, 5.225, 25.362, 28.362)       # v10 bath: where it stood in the tenth round (x1 = its east glass)
 BATH_SHOWER_V8 = (0.225, 3.225, 24.362, 28.362)       # v9 bath: where it stood in the ninth round
-BATH_SHOWER_DOOR_W = 2.333                            # v12 bath: the glass door's width, 2'-4", from the SOUTH wall's tile, in the shower's EAST side (eleventh round: from the east wall's tile, in its north side)
-BATH_SHOWER_DRAIN = (2.225, 26.862)                   # v12 bath: centre drain (x, z), the middle of the 4 x 3 ft floor (eleventh round: 8.225, 25.862)
+BATH_SHOWER_DOOR_W = 2.333                            # v17 bath: NOT BUILT ANY MORE (the walk-in shower has no door; nothing under bl/ reads it). The glass door's width, 2'-4", of the eleventh round (in the north side) and of the twelfth to sixteenth rounds (in the east side), kept for their change-list texts
+BATH_SHOWER_DRAIN = (8.225, 26.50)                    # v17 bath: the drain (x, z), on the middle of the 3 ft width, under the rain head, 3.14 ft from the open end (twelfth to sixteenth round: 2.225, 26.862; eleventh round: 8.225, 25.862)
+BATH_SHOWER_DRAIN_V12 = (2.225, 26.862)               # v17 bath: where it was from the twelfth to the sixteenth round
 # recessed niche in the shower's WEST wall (the outer wall, 0.45 thick): z0, z1, y0, y1, depth into the wall from its
 # bath face; centred on the shower's 4 ft, its sill on a tile joint (two 24 in courses above the floor).
 # (BATH_NICHE below is the sixth round's niche in the old north wall; bl/revisions.bath_door, which read it, is gone.)   v8 integrate
@@ -164,8 +180,14 @@ BATH_SHOWER_DRAIN = (2.225, 26.862)                   # v12 bath: centre drain (
 # v12 bath: the niche is in the shower's WEST wall again (the outer wall), at the tenth round's place, centred on the
 # shower's 3 ft: z0, z1, y0, y1, depth (the tuple's first two numbers are z again; in the eleventh round they were x).
 # With 'west' bl/revisions.bath_window cuts the recess and the south wall stays whole.
-BATH_SHOWER_NICHE = (26.162, 27.562, 4.03, 5.23, 0.25)          # v12 bath (eleventh round, south wall: x 7.525..8.925)
-BATH_SHOWER_NICHE_WALL = 'west'                                 # v12 bath (eleventh round: 'south')
+# v17 bath: the niche is in the shower's SOUTH wall again (the wall to Bedroom 4), at the eleventh round's place,
+# centred on the shower's 3 ft and facing the room's door: x0, x1, y0, y1, depth (the tuple's first two numbers are x
+# again). With 'south' bl/revisions.bath_window leaves the west wall whole and
+# bl/zones/baths_primary._niche_recess cuts the recess.
+BATH_SHOWER_NICHE = (7.525, 8.925, 4.03, 5.23, 0.25)            # v17 bath (twelfth to sixteenth round, west wall: z 26.162..27.562)
+BATH_SHOWER_NICHE_WALL = 'south'                                # v17 bath (twelfth to sixteenth round: 'west'; eleventh: 'south')
+BATH_SHOWER_NICHE_V12 = (26.162, 27.562, 4.03, 5.23, 0.25)      # v17 bath: the twelfth to sixteenth rounds' niche in the west wall (z0, z1, ...)
+BATH_SHOWER_NICHE_V12_WALL = 'west'                             # v17 bath: ... and its wall then
 BATH_SHOWER_NICHE_V10 = (7.525, 8.925, 4.03, 5.23, 0.25)        # v12 bath: the eleventh round's niche in the south wall (x0, x1, ...)
 BATH_SHOWER_NICHE_V9 = (26.162, 27.562, 4.03, 5.23, 0.25)       # v10 bath: the tenth round's niche in the west wall (z0, z1, ...)
 # freestanding tub, a rounded oval 2'-7" x 4'-10" in the north-west corner, long axis north-south, 1 in off the west
@@ -178,20 +200,27 @@ BATH_SHOWER_NICHE_V9 = (26.162, 27.562, 4.03, 5.23, 0.25)       # v10 bath: the 
 # the window (the tenth round's compact 4'-0" x 2'-4" tub in the south-east corner is not built any more).
 # v12 bath: the same full-size tub along the WEST wall under the window and the skylight, long axis north-south,
 # 1 in off the west wall, centred between the north wall (18.945) and the shower's north glass (25.362).
-BATH_TUB = (0.302, 2.879, 19.737, 24.570)             # v12 bath (eleventh round: 0.302, 2.879, 23.445, 28.278)
+# v17 bath: the same full-size tub in the MIDDLE of the south wall's row, long axis north-south, 1 in off the south
+# wall, between the toilet (its centre line 18 in west of the tub's box) and the shower (10 7/8 in clear of its glass).
+BATH_TUB = (3.225, 5.802, 23.445, 28.278)             # v17 bath (twelfth to sixteenth round: 0.302, 2.879, 19.737, 24.570)
+BATH_TUB_V12 = (0.302, 2.879, 19.737, 24.570)         # v17 bath: where it stood from the twelfth to the sixteenth round (under the window)
 BATH_TUB_V10 = (0.302, 2.879, 23.445, 28.278)         # v12 bath: where it stood in the eleventh round
 BATH_TUB_V9 = (5.475, 9.475, 25.695, 28.028)          # v10 bath: where the tenth round's compact tub stood
 BATH_TUB_V8 = (0.302, 2.879, 19.062, 23.895)          # v9 bath: where the ninth round's tub stood
 BATH_TUB_AXIS = 'z'                                   # v10 bath: its long axis (tenth round: 'x')
 BATH_TUB_RIM_Y = 23.0 / 12.0                          # v10 bath: 23 in to the rim, the ninth round's tub (tenth round: 24 in)
-BATH_TUB_BASIN = (0.744, 2.436, 20.824, 23.483)       # v12 bath: the flat bottom's oval (drain at its centre), moved with the tub (eleventh round: z 24.532..27.191)
+BATH_TUB_BASIN = (3.667, 5.359, 24.532, 27.191)       # v17 bath: the flat bottom's oval (drain at its centre), moved with the tub (twelfth to sixteenth round: 0.744, 2.436, 20.824, 23.483)
 # floor-standing filler on the room (north) side of the tub, at mid-length: (x, z) of its column; the spout reaches
 # south over the rim. (Ninth round: east of the tub under the window, 3.11, 21.4785.)
 # v10 bath: on the tub's EAST (room) side, 0.23 ft off the rim, 0.86 ft north of mid-length: north of the toilet's
 # clear floor space, the spout reaching west over the rim.
 # v12 bath: on the tub's EAST (room) side, 0.23 ft off the rim, 0.85 ft SOUTH of mid-length: outside the toilet's
 # clear floor space (x 3.30..6.30, z to 23.02) and north of the way to the shower door; the spout reaches west.
-BATH_TUB_FILLER = (3.07, 23.0)                        # v12 bath (eleventh round: 3.07, 25.0)
+# v17 bath: on the tub's EAST side near its north end, in the space between the rim and the shower's glass, where it
+# is reached from the floor north of the tub: 0.23 ft off the rim (as it has stood since the eleventh round), 0.88 ft
+# from the glass; the spout reaches west over the rim.
+BATH_TUB_FILLER = (5.83, 24.25)                       # v17 bath (twelfth to sixteenth round: 3.07, 23.0)
+BATH_TUB_FILLER_V12 = (3.07, 23.0)                    # v17 bath: where it stood from the twelfth to the sixteenth round
 # v9 bath: the bath's door is a hinged door from the vestibule in the north wall, clear opening x 6.925..9.425, hinged
 # on the west jamb and swinging north into the vestibule. The door, its frame and the wall are the suite's revision
 # (their constants govern the door); this is the opening as DESIGN_V9 gives it, around which the bath's stone, tile
@@ -215,8 +244,11 @@ BATH_LIGHT_CLEAR = 1.0                                # v9 bath
 # v12 bath: the south-west can stood on the new shower's east glass line (x 4.225): it moves 0.93 ft west, into the
 # shower (east of the rain head); the fan grille moves from the east row (now over the floor before the vanity) to
 # the west row, between the toilet and the shower. The other three cans stay.
+# v17 bath: nothing on the ceiling moves. The third can stands over the floor between the toilet and the tub, the
+# fourth inside the walk-in shower 0.855 ft east of its glass line, the grille over the tub between the toilet and
+# the shower.
 BATH_CANS = ((4.18, 22.2), (7.58, 22.2), (3.25, 26.86), (7.58, 26.86))    # v12 bath: the four cans (x, z) (tenth / eleventh round: the third at 4.18, 26.86)
-BATH_EXHAUST = (4.18, 24.53)                          # v12 bath: the fan grille, between the toilet and the shower (tenth / eleventh round: 7.58, 24.53)
+BATH_EXHAUST = (4.18, 24.53)                          # v12 bath: the fan grille (tenth / eleventh round: 7.58, 24.53)
 # recessed niche in the shower's north wall (the wall between bath and walk-in closet, 0.36 thick):
 # x0, x1, y0, y1, depth into the wall from its bath face
 BATH_NICHE = (2.55, 3.95, 4.03, 5.23, 0.25)      # its sill on a tile joint (two 24 in courses above the floor)
@@ -232,10 +264,14 @@ BATH_NICHE = (2.55, 3.95, 4.03, 5.23, 0.25)      # its sill on a tile joint (two
 # BATH_TOILET_Z, the tenth round's centre line on the east wall, is gone (only bl/zones/baths_primary.py read it).
 # v12 bath (twelfth round): the toilet stands on the NORTH wall (the closet wall) west of the door, tank on the wall,
 # facing SOUTH; centre line x 4.80 as in the eleventh round, but on the opposite wall (BATH_TOILET_WALL).
-BATH_TOILET_X = 4.80                                  # v12 bath: centre line x, on the NORTH wall (eleventh round: the same x on the south wall)
-BATH_TOILET_WALL = 'north'                            # v12 bath (eleventh round: 'south'; tenth: 'east')
+# v17 bath (seventeenth round): the toilet stands on the SOUTH wall at the west end of the row, by the window wall,
+# tank on the wall, facing NORTH; centre line x 1.725: 18 in from the west wall's face and 18 in from the tub's box.
+BATH_TOILET_X = 1.725                                 # v17 bath: centre line x, on the SOUTH wall (twelfth to sixteenth round: 4.80 on the north wall; eleventh: 4.80 on the south wall)
+BATH_TOILET_WALL = 'south'                            # v17 bath (twelfth to sixteenth round: 'north'; eleventh: 'south'; tenth: 'east')
+BATH_TOILET_V12_X = 4.80                              # v17 bath: its centre line from the twelfth to the sixteenth round ...
+BATH_TOILET_V12_WALL = 'north'                        # v17 bath: ... and its wall then
 BATH_TOILET_V9_Z = 23.80                              # v10 bath: where it stood in the tenth round
-BATH_TOILET_CLEAR = (3.30, 6.30, 18.945, 23.02)       # v12 bath: its clear floor space, 3 ft wide on the centre line, from the north wall to 21 in in front of the bowl (eleventh round: z 24.287..28.362)
+BATH_TOILET_CLEAR = (0.225, 3.225, 24.287, 28.362)    # v17 bath: its clear floor space, 3 ft wide on the centre line (west wall to the tub's box), from the south wall to 21 in in front of the bowl (twelfth to sixteenth round: 3.30, 6.30, 18.945, 23.02)
 # v9 bath: double vanity on the NORTH wall from the west wall, 6'-5" x 1'-9" (x0, x1, z0 = the wall's face, z1), basins
 # centred at x. (Ninth round: east wall, x 7.975..9.725, z 18.945..25.362, basins at z 20.355 / 23.776: BATH_BASINS_Z,
 # removed. Sixth to eighth release: south wall, x 3.225..9.725, z 26.62..28.362, basins at x 4.57 / 8.40.)
@@ -243,7 +279,8 @@ BATH_TOILET_CLEAR = (3.30, 6.30, 18.945, 23.02)       # v12 bath: its clear floo
 # north-south from the SOUTH wall (the end that stood against the west wall stands against the south wall): x0 (its
 # front), x1 (the wall's face), z0 (its free north end, 3'-0" south of the door's wall), z1 (the south wall). Basins
 # centred at z (BATH_BASINS_Z: the first is the one by the wall end, as BATH_BASINS_X's first was).
-# BATH_BASINS_X is gone (only bl/zones/baths_primary.py read it); BATH_BASINS_V10_X keeps its numbers.
+# BATH_BASINS_X is gone (only bl/zones/baths_primary.py read it); BATH_BASINS_V10_X keeps its numbers. (The name
+# BATH_BASINS_X is used again since the seventeenth round, with other numbers: below.)
 # v15 vanity (fifteenth round, 2026-12-04), the owner's three photos styles/primarybathSink1..3.PNG: the vanity UNIT
 # is rebuilt in the same place and envelope (BATH_VANITY is unchanged; nothing of it stands west of its front,
 # x 7.975): a floor-standing painted break-front cabinet under a white marble top. Along the wall, from the free
@@ -254,10 +291,22 @@ BATH_TOILET_CLEAR = (3.30, 6.30, 18.945, 23.02)       # v12 bath: its clear floo
 # the lamps follow them (bl/zones/baths_primary.py places them from BATH_BASINS_Z). BATH_BASINS_V12_Z keeps the
 # twelfth round's centres: the mat before the vanity still lies on their middle (it did not move); the web data's
 # change list can quote them.
-BATH_VANITY = (7.975, 9.725, 21.945, 28.362)          # v12 bath (tenth / eleventh round: 0.225, 6.642, 18.945, 20.695)
-BATH_BASINS_Z = (27.0075, 23.1325)                    # v15 vanity: basin centres (z): by the south wall, by the free end (twelfth round: 26.777, 23.357)
+# v17 bath (seventeenth round): the SAME cabinet, turned onto the NORTH wall (the closet wall) in the tenth / eleventh
+# round's envelope: x0 (the west wall's face, where its 2 in filler stands), x1 (its free, finished east end, 3 in
+# west of the door's frame), z0 (the wall's face), z1 (its front; the fronts and the break-front face south). Along
+# the wall from the west wall (BATH_VANITY_BAYS_X): the filler, a sink bay 28 1/2 in, the drawer bay 18 in standing
+# BATH_VANITY_SETBACK back, a sink bay 28 1/2 in to the free end; a basin in the middle of each sink bay
+# (BATH_BASINS_X: the first is the one by the wall end, as BATH_BASINS_V15_Z's first was), the mirrors and the lamps
+# on the basins' centre lines. BATH_VANITY_BAYS_Z and BATH_BASINS_Z are gone (their axis is; only
+# bl/zones/baths_primary.py and the web data's texts read them): BATH_VANITY_BAYS_V15_Z, BATH_BASINS_V15_Z and
+# BATH_VANITY_V12 keep the numbers of the cabinet as it stood on the east wall.
+BATH_VANITY = (0.225, 6.642, 18.945, 20.695)          # v17 bath (twelfth to sixteenth round: 7.975, 9.725, 21.945, 28.362; tenth / eleventh round: the same as now)
+BATH_VANITY_V12 = (7.975, 9.725, 21.945, 28.362)      # v17 bath: where it stood from the twelfth to the sixteenth round (east wall: x0 = its front, z0 = its free north end)
+BATH_BASINS_X = (1.5795, 5.4545)                      # v17 bath: basin centres (x): by the west wall, by the free end
+BATH_VANITY_BAYS_X = (0.392, 2.767, 4.267, 6.642)     # v17 bath: filler from the west wall (x 0.225) | west sink bay | drawer bay | east sink bay, to the free east end
+BATH_BASINS_V15_Z = (27.0075, 23.1325)                # v17 bath: the basin centres (z) of the fifteenth and sixteenth rounds: by the south wall, by the free end (the live name BATH_BASINS_Z until this round)
 BATH_BASINS_V12_Z = (26.777, 23.357)                  # v15 vanity: where the basins were from the twelfth to the fourteenth round
-BATH_VANITY_BAYS_Z = (21.945, 24.320, 25.820, 28.195) # v15 vanity: north sink bay | drawer bay | south sink bay | filler to the south wall (z 28.362)
+BATH_VANITY_BAYS_V15_Z = (21.945, 24.320, 25.820, 28.195) # v17 bath: the bays (z) of the fifteenth and sixteenth rounds: north sink bay | drawer bay | south sink bay | filler to the south wall (z 28.362) (the live name BATH_VANITY_BAYS_Z until this round)
 BATH_VANITY_SETBACK = 0.25                            # v15 vanity: the drawer bay (its top's edge and its fronts) stands this far behind the sink bays: 3 in
 BATH_VANITY_V10 = (0.225, 6.642, 18.945, 20.695)      # v12 bath: where it stood in the tenth and eleventh rounds (north wall)
 BATH_BASINS_V10_X = (1.81, 5.23)                      # v12 bath: its basin centres (x) then
@@ -267,7 +316,10 @@ BATH_VANITY_V8 = (7.975, 9.725, 18.945, 25.362)       # v9 bath: where it stood 
 # wall, full height, from the west wall to the bath door's frame (BATH_FIT_DOOR_FRAME[0]); the east wall is white.
 # v12 bath: the vanity is on the EAST wall: the stone, full height, from a white stop at the linen niche's south jamb
 # (z 20.835) to the south wall, with the wall beam; the north wall is plain white.
-BATH_STONE_WALL = 'east'                              # v12 bath (tenth / eleventh round: 'north'; ninth round: 'east')
+# v17 bath: the vanity is on the NORTH wall again: the stone, full height, from the west wall to a white stop at the
+# bath door's frame, with the wall beam, as in the tenth and eleventh rounds; the east wall is plain white.
+BATH_STONE_WALL = 'north'                             # v17 bath: the vanity's wall (twelfth to sixteenth round: 'east'; tenth / eleventh round: 'north'; ninth round: 'east')
+BATH_STONE_WALL_V12 = 'east'                          # v17 bath: where the stone was from the twelfth to the sixteenth round
 BATH_STONE_WALL_V10 = 'north'                         # v12 bath: where the stone was in the tenth and eleventh rounds
 # Repair, not a design change: the garage's west wall (x 21.218..21.578) starts at z 31.238 and the kitchen / garage
 # wall (z 31.058..31.418) at x 21.398, each on the other's centre line, which leaves a 0.18 x 0.18 ft notch, floor to

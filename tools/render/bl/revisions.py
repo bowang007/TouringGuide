@@ -126,6 +126,18 @@ faces the door"; scope: the Bedroom 3 bathroom and its door only; revision_spec.
     north wall, the paper holder on the door wall. The shower and what else stayed are still built on the concept
     plan (bl/zones/baths.build_suite3).
 
+Seventeenth round (2026-12-08, "v17 bath"), the owner: "when we enter the primary bathroom, the right hand side we
+have sinks, and the on the opposite wall, we have tubs, walking shower and toilet, they are all placed vertically. The
+toilet is close to the window, the tub is in between, and we can see the shower directly from the door" (scope: the
+primary bath's fit-out only; revision_spec.BATH_*, the constants marked "v17 bath"; it replaces 19's layout, as the
+eleventh and the twelfth round did before it without an entry in this list):
+23. bath_window: W13 is built as before; the shower niche is not in the west wall (BATH_SHOWER_NICHE_WALL = 'south'),
+    so that wall's south solid stays one piece. primary_bath_fit_out: bl/zones/baths_primary.build_room cuts the
+    niche's recess into the south wall (the wall to Bedroom 4, shell piece `Old front wall below ensuite`; the
+    eleventh round's cut) and fits the room out: the vanity cabinet, the stone and the wall beam on the north wall;
+    on the south wall a row of toilet (by the window wall), tub and a walk-in shower in the south-east corner, open
+    toward the room's door; the linen niche's shelves.
+
 Repairs to the conversion run first: ceiling_seam and floor_seam close seams the slab warp opened; floor_overlap
 and ceiling_overlap end two slabs on one line where they overlapped in one plane (coplanar faces of two objects
 shade each other: a dark stripe on the floor across Bedroom 4 and the foyer, a dark rectangle on the foyer's
@@ -828,7 +840,14 @@ def _copy(ob, name):
 
 
 def bath_window(ctx):
-    """v9 bath. Tenth round (2026-11-30), the owner's hand-marked plan sizes/newOptionB.jpg: the window is the same
+    """v17 bath. Seventeenth round (2026-12-08): the window is as it was. The shower stands in the south-east corner
+    and its niche is in the SOUTH wall (revision_spec.BATH_SHOWER_NICHE_WALL = 'south', as in the eleventh round): no
+    recess is cut here, this wall's south solid stays one piece from the window's south jamb to the south wall, and
+    bl/zones/baths_primary._niche_recess cuts the recess into the south wall. What the paragraphs below say about a
+    niche in this wall holds when BATH_SHOWER_NICHE_WALL is 'west' (the ninth, the tenth and the twelfth to sixteenth
+    rounds).
+
+    v9 bath. Tenth round (2026-11-30), the owner's hand-marked plan sizes/newOptionB.jpg: the window is the same
     unit, moved 1'-4 1/2" south to z 20.85..24.85 (revision_spec.BATH_WIN_Z): clear of the vanity on the north wall,
     beside the new skylight, 6 in short of the shower's glass. Nothing else changes in what follows: the wall pieces
     are put on the new jambs (the wall is whole, painted inside and stuccoed outside, where the window stood), and
@@ -886,8 +905,9 @@ def bath_window(ctx):
     sb = bbox(south)
     out = {'removed': gone, 'opening z': (z0, z1), 'sill, head': (s, h), 'was': was}
     if getattr(S, 'BATH_SHOWER_NICHE_WALL', 'west') != 'west':
-        # v10 bath (eleventh round): the shower stands in the south-east corner and its niche is in the south wall
-        # (bl/zones/baths_primary._niche_recess cuts it); this wall's south solid stays whole
+        # v10 bath (eleventh round) and v17 bath (seventeenth round): the shower stands in the south-east corner and
+        # its niche is in the south wall (bl/zones/baths_primary._niche_recess cuts it); this wall's south solid
+        # stays whole
         out['niche'] = 'none in the west wall (the shower niche is in the %s wall)' % S.BATH_SHOWER_NICHE_WALL
     elif sb[4] < nz0 - 0.3 and sb[5] > nz1 + 0.3 and sb[1] - sb[0] > dep + 0.15:
         nm = 'Primary bathroom west wall — south solid'
@@ -1094,7 +1114,10 @@ def primary_bath_fit_out(ctx):
     door's leaf.
 
     v9 bath (tenth round, the owner's hand-marked plan): the floor finish changes under the hinged bath door in the
-    north wall now, and the former hall closet becomes the bath's open linen niche: _bath_linen_niche."""
+    north wall now, and the former hall closet becomes the bath's open linen niche: _bath_linen_niche.
+
+    v17 bath (seventeenth round): nothing changes here. build_room also cuts the shower niche's recess into the
+    bath's south wall (bl/zones/baths_primary._niche_recess, as in the eleventh round)."""
     from . import revision_spec as S
     out = {'old shower floor removed': remove(find(r'^\d+ Primary shower stone floor', COLL_SHELL))}
     zn = S.PRIMARY_BATH_CLEAR[2] - 0.18                  # the centre line of the 0.36 ft north wall

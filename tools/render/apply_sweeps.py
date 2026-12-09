@@ -90,6 +90,18 @@ SAME_FT, SAME_RAD = 1e-4, 1e-6
 #   S0  keeps its view north into the bedroom; the closet wall at its left edge is plain now (no door in it)
 #   P4  keeps the automatic view, north-north-east over the bed to the rear sliding door; the closet's door is
 #       behind it
+# Seventeenth round (the bath laid out again: the vanity on the north wall, the toilet, the tub and the walk-in
+# shower in a row on the south wall). A0 moves to (2.0, 23.5), by the window between the vanity and the toilet; S1
+# stays. Both views were checked by rays on the built model with the page's field of view (68 degrees high, a 16:9
+# screen); S1's was looked at in a test render:
+#   S1  just inside the bath's door, the owner's "we can see the shower directly from the door": the open shower
+#       straight ahead, its back wall with the niche on the middle third of the picture, the tub and the toilet to
+#       its right, the robe hooks on the left wall (yaw 188, 8 degrees west of south, so that the whole row lies in
+#       the picture's width; the twelfth round's view, yaw 214, looks at the middle of the tub now)
+#   A0  by the window, looking north-north-east along the vanity wall: both oak mirrors, the lamps and the beam on
+#       the stacked stone, then the door and the linen niche at the right; the tub, the toilet and the shower are
+#       behind the visitor (the twelfth round's view, yaw 108, looks over the tub into the shower now, with the
+#       plain east wall and the robe hooks at its left)
 # Seventh round (the living room: fireplace sealed, sofa on the east wall, television on the west wall). The two
 # new sweeps whose automatic view looked out of the living room, at the dining table and the hall:
 #   L7  between the media console and the coffee table: the sofa on the wall where the fireplace was, its two
@@ -102,7 +114,7 @@ SAME_FT, SAME_RAD = 1e-4, 1e-6
 OPENING = {'G0': (105.0, -3.0), 'H2': (40.0, -2.0),
            'P5': (-90.0, -3.0),
            'P2': (-124.0, -3.0),     # P2: toward the bed, not through the open bath door at the toilet (tenth round)
-           'S0': (-8.0, -4.0), 'C0': (-150.0, -8.0), 'S1': (-146.0, -10.0), 'A0': (108.0, -13.0),
+           'S0': (-8.0, -4.0), 'C0': (-150.0, -8.0), 'S1': (-172.0, -10.0), 'A0': (25.0, -5.0),
            'A3': (-75.0, -3.0),      # A3: face the taller shower window (sixth round)
            'L7': (85.0, -4.0), 'L8': (0.0, -4.0),
            'D0': (-172.0, -3.0)}     # D0: across the dining table at the refrigerator and microwave (seventh round)
