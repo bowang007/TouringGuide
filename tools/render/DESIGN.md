@@ -27,7 +27,8 @@ it where they say so. How to run things is in `README.md`.
 | Fourteenth | 2026-12-03 | The owner: "can you update the layout of the walkin closet so that the walkin closet in primary bedroom is facing the bed?" It is the closet door of the withdrawn thirteenth round, without that round's bath. Built: the closet's one pocket door in its north wall, the bedroom's south wall, the leaf sliding west; the old doorway in the closet's east wall closed, plain on both faces; the drawer tower and a bay of open shelves on the east wall. Stop C0 moves one step inside the new door and links to P4 in the bedroom. Nothing else changes: the primary bath is as the twelfth round built it (its fixtures were laid out again in the seventeenth) | "Fourteenth round" below |
 | Fifteenth | 2026-12-04 | The owner put three photos of a sink into `styles/` (`primarybathSink1.PNG` to `primarybathSink3.PNG`): "there are 3 images for the primary bath sink, you should update the 3D model based on that primary bath sink". Built: the primary bath's vanity unit as the three photos have it, a floor-standing break-front cabinet painted a warm off-white under a white marble top, with two undermount basins and deck taps, in the place and at the size of the floating oak slab it replaces; the basket under the slab is gone. The two mirrors and the two lamps moved about 2 3/4 in with the basins. Nothing else changes: the stone wall, its beam, the rest of the bath and every other room are as they were | "Fifteenth round" below |
 | Sixteenth | 2026-12-07 | The owner: "I don't think it's a good idea to view the front suite to see the toilet direct in that suite, I mean, bedroom 3, can you redesign that part?" Shown three drawn layouts, the owner chose **"A: vanity faces the door"**. Built in the Bedroom 3 bathroom: the vanity with its mirror and the black fluted tile on the north wall, on the door's centre line; the toilet on the east wall in the corner beside the door, with light tile on that wall; the sliding pocket door 2'-6" wide (it was 2'-11 1/4"), its east edge 6 7/8 in further west, so that the wall covers the toilet. With the door open nothing of the toilet is seen from the bedroom's five stops, the bedroom door, the desk or 3 ft and more straight in front of the bathroom door; from the bed its front still shows at an angle. Stop Y1 moves 0.56 ft so that its line into the bathroom clears the door's jamb. Nothing else changes: the shower and its window, the room's size, the bedroom and every other room are as they were | "Sixteenth round" below |
-| Seventeenth | 2026-12-08 | The owner: "when we enter the primary bathroom, the right hand side we have sinks, and the on the opposite wall, we have tubs, walking shower and toilet, they are all placed vertically. The toilet is close to the window, the tub is in between, and we can see the shower directly from the door". Built in the primary bath, with the same pieces: the double vanity with its stone and beam on the north wall, the wall shared with the walk-in closet, on the right as one walks in; on the south wall, each lengthwise, the toilet at the window end, the tub in the middle and a walk-in shower, 3'-0" × 5'-0" and without a door, in the south-east corner straight ahead of the door. From the door the floor is clear for 9'-4" to the shower's back wall, where the vanity's end stood 3'-0" ahead. The toilet has left the hall's view; it is in view from the bathroom's door, and through the open door the top of its tank shows from the vestibule, which the owner was told. Stop A0 moves to the open floor by the window. Nothing else changes: the room, its door, the linen niche, the window, the skylight, the lights and every other room are as they were | "Seventeenth round" below |
+| Seventeenth | 2026-12-08 | The owner: "when we enter the primary bathroom, the right hand side we have sinks, and the on the opposite wall, we have tubs, walking shower and toilet, they are all placed vertically. The toilet is close to the window, the tub is in between, and we can see the shower directly from the door". Built in the primary bath, with the same pieces: the double vanity with its stone and beam on the north wall, the wall shared with the walk-in closet, on the right as one walks in; on the south wall, each lengthwise, the toilet at the window end, the tub in the middle and a walk-in shower, 3'-0" × 5'-0" and without a door, in the south-east corner straight ahead of the door. From the door the floor is clear for 9'-4" to the shower's back wall, where the vanity's end stood 3'-0" ahead. The toilet has left the hall's view; it is in view from the bathroom's door, and through the open door the top of its tank shows from the vestibule, which the owner was told. Stop A0 moves to the open floor by the window. Nothing else changes: the room, its door, the linen niche, the window, the skylight, the lights and every other room are as they were. (The eighteenth round built nine small refinements into this layout; since then the toilet is a wall-hung bowl without a tank) | "Seventeenth round" below |
+| Eighteenth | 2026-12-09 | The owner asked "do you think there is any other good desgin suggestions?"; a paper review of the as-built primary bath found the layout right and gave a numbered list of seven small refinements plus builder's notes. The owner: "ok put these optimization into it" and, asked which, chose **"Seven + fan and outlet"** and, for the window, **"Frosted lower panes"**. Built in the primary bath, in the seventeenth round's layout, which does not move: a wall-hung toilet without a tank on a low white ledge that holds the cistern, in the toilet's place; the paper on a wall holder; a towel rail with two bath towels under the window; the window's three lower lites frosted; a nickel stay from the free top corner of the shower's glass panel to the ceiling; a tile-in slot drain along the foot of the shower's back wall; a warm light in the shower niche; the exhaust grille over the shower's entrance; a second outlet in the vanity's marble upstand. The toilet is still in view from the bathroom's door: without its tank 59 % less of it shows from the doorway and 88 % less from the vestibule, and the ledge that stands where the tank stood is larger than the tank was, white on a white wall. No stop and no opening view moves. Nothing else changes | "Eighteenth round" below |
 
 ## Design language (1077 W McKinley)
 
@@ -1414,7 +1415,10 @@ round re-laid the vanity, the stone and the rest of the fit-out ("Twelfth round"
 vanity and stone are kept as `BATH_VANITY_V10`, `BATH_BASINS_V10_X` and `BATH_STONE_WALL_V10`.
 The seventeenth round brought the vanity and the stone back to this round's wall, with the
 fifteenth round's cabinet, and laid the rest out again ("Seventeenth round"). The room, the
-door, the niche, the window and the skylight stand.*
+door, the niche, the window and the skylight stand. Of the constants the list below cites,
+`BATH_SHOWER_DRAIN` holds the eighteenth round's slot drain now, and `BATH_EXHAUST` is at
+this round's place again since the eighteenth, (7.58, 24.53); the window's lower lites are
+frosted since then ("Eighteenth round").*
 
 - **Vanity** (`BATH_VANITY_V10`, `BATH_BASINS_V10_X`): the 6'-5" × 1'-9" floating oak slab on the north
   wall from the west wall, x 0.225..6.642, z 18.945..20.695, basins at x 1.81 and 5.23, an
@@ -1631,7 +1635,10 @@ Numbers in `bl/revision_spec.py` ("v10 bath"), built by `bl/zones/baths_primary.
 *The twelfth round laid all of this out again ("Twelfth round"); the places below are this
 round's, kept in the spec as `BATH_SHOWER_V10`, `BATH_SHOWER_NICHE_V10` and `BATH_TUB_V10`.
 Since the seventeenth round the live `BATH_SHOWER` and `BATH_SHOWER_NICHE` hold this round's
-numbers again; the live `BATH_TUB` and `BATH_TOILET_X` are the seventeenth round's.*
+numbers again; the live `BATH_TUB` and `BATH_TOILET_X` are the seventeenth round's. The live
+`BATH_SHOWER_DRAIN` is the eighteenth round's slot drain along the back wall (this round's
+drain lay in the middle of the floor, at (8.225, 25.862)), and since the eighteenth the live
+`BATH_EXHAUST` is at this round's place again, (7.58, 24.53).*
 
 - **Shower** (`BATH_SHOWER`): 3'-0" × 5'-0", x 6.725..9.725, z 23.362..28.362, in the south-east
   corner, lengthwise. Frameless glass: a 5'-0" fixed panel on the west side; on the north side
@@ -1716,8 +1723,10 @@ round's, as it stood until 2026-12-08; its places are kept in the spec as the `*
 (`BATH_VANITY_V12`, `BATH_STONE_WALL_V12`, `BATH_TOILET_V12_X`, `BATH_TOILET_V12_WALL`,
 `BATH_TUB_V12`, `BATH_TUB_FILLER_V12`, `BATH_SHOWER_V12`, `BATH_SHOWER_DRAIN_V12`,
 `BATH_SHOWER_NICHE_V12`, `BATH_SHOWER_NICHE_V12_WALL`), and the live names it cites hold the
-seventeenth round's numbers. The ceiling lights and the exhaust grille are still where this
-round put them.*
+seventeenth round's numbers. The ceiling lights are still where this round put them. The
+exhaust grille stayed there until the eighteenth round: its place of this round is
+`BATH_EXHAUST_V12` now, and the live `BATH_EXHAUST` and `BATH_SHOWER_DRAIN` are the eighteenth
+round's (the grille over the shower's entrance, the slot drain).*
 
 ### Built
 
@@ -2465,6 +2474,16 @@ Numbers in `bl/revision_spec.py` ("v17 bath"), built by `bl/zones/baths_primary.
 unchanged: every piece is made by the helper that made it before. The build is
 `house_v17.blend`. All numbers are plan feet on the built model.
 
+*The eighteenth round built nine small refinements into this layout ("Eighteenth round"). Of
+the list below it replaced the toilet (a wall-hung bowl without a tank, on a low ledge; the
+bowl's front at z 26.097), the paper stand (a holder on the west wall) and the point drain (a
+slot drain along the shower's back wall: `BATH_SHOWER_DRAIN` holds its place now, and this
+round's is `BATH_SHOWER_DRAIN_V17`), moved the exhaust grille over the shower's entrance
+(`BATH_EXHAUST`; its place until then is `BATH_EXHAUST_V12`) and the cactus 3 in east, and
+added a stay on the glass panel, a light in the niche, a towel rail under the window, frosted
+glass in the window's lower lites and a second outlet in the vanity's upstand. What follows is
+this round's, as it stood until 2026-12-09.*
+
 - **Vanity** on the north wall (`BATH_VANITY`, `BATH_VANITY_BAYS_X`, `BATH_BASINS_X`): the
   fifteenth round's cabinet, turned. Envelope x 0.225..6.642 (6'-5"), z 18.945..20.695 (1'-9"),
   the marble's top at y 2.830. A 2 in filler closes it to the west wall; its frame-and-panel
@@ -2525,6 +2544,12 @@ by another method, by the verifier; the two agree within one point and 1 in. Eye
 5.085 ft, both doors open as built, clear glass passed, direct view; shares of the toilet are of
 its outline as that viewer sees it.
 
+*The rows of the toilet are of this round's toilet with its tank. The eighteenth round
+replaced it with a wall-hung bowl on a ledge and measured again, in picture area ("Eighteenth
+round", "What it achieves and what it costs"). Since then there are 65 in of floor before the
+bowl, the largest clear circle on the floor is 43 in, the open floor outside the shower
+47 sq ft, and the last step to the toilet 30 1/2 in between the paper roll and the tub.*
+
 | | New | Until this round |
 |---|---|---|
 | Straight ahead of the door, the first thing on the plan | 9.35 ft (9'-4") on the door's centre line: the shower's own back wall | 2.99 ft: the vanity's end, over more than half the door's width |
@@ -2571,6 +2596,10 @@ every other room. The shower's glass is the one exception among the pieces: the 
 narrow pane beside it and the 4'-0" fixed pane are gone, and the one fixed panel on the tub's
 side is a new, longer pane of the same frameless glass.
 
+*Of this list the eighteenth round changed the window's glass (its three lower lites are
+frosted), the exhaust grille's place, the toilet (a wall-hung bowl) and the paper stand (gone:
+a holder on the wall), and it added a second outlet.*
+
 ### Worth knowing
 
 - **Towel bar at 50 in (y 4.167), not at the 3.3 ft it had.** On the south wall at 3.3 ft the
@@ -2583,8 +2612,11 @@ side is a new, longer pane of the same frameless glass.
 - **Paper stand:** against the west wall just in front of the bowl's line, its arm turned
   south, toward the bowl, so that the roll hangs 1.76 ft from the middle of the bowl. It
   stands in the passage down to the toilet: 29 in are left between the roll and the tub
-  (2'-4" was wanted). Beside the bowl there are only 10 3/4 in.
+  (2'-4" was wanted). Beside the bowl there are only 10 3/4 in. (Gone in the eighteenth
+  round: the paper hangs on a wall holder, and 30 1/2 in are left.)
 - **Rain head** centred on x 8.18, 0.045 ft west of the drain: the set's reach is what it was.
+  (The drain of this round; the eighteenth round's slot drain lies along the back wall, and
+  the set's z is `BATH_SHOWER_SET_Z` now.)
 - **East wall tile:** its one joint is on z 26.50, behind the riser. It starts at z 23.23,
   0.12 ft north of the open end's line, with the white edge profile; without the hinge plates
   that covered it, the profile's north face reads as a thin warm line from the door (it faces
@@ -2620,7 +2652,8 @@ side is a new, longer pane of the same frameless glass.
   name). **Gone:** `BATH_BASINS_Z`, `BATH_VANITY_BAYS_Z` (their numbers are the two `*_V15_Z`
   names). **Unchanged:** `BATH_CANS`, `BATH_EXHAUST`, `BATH_VANITY_SETBACK`, the window, the
   skylight, the door, the linen niche. `BATH_SHOWER_DOOR_W` stays for the older rounds' texts;
-  nothing is built from it.
+  nothing is built from it. (Since the eighteenth round `BATH_SHOWER_DRAIN` and `BATH_EXHAUST`
+  hold that round's values; this round's are `BATH_SHOWER_DRAIN_V17` and `BATH_EXHAUST_V12`.)
 - **`baths_primary._vanity(ctx, wall, env, bays, basins, send)`** is one function that takes
   its wall, so that a later round can turn the cabinet again; `_vanity_front` returns a pair.
   The mat's rule is new (centred on the two basins, 0.135 ft before the front line).
@@ -2695,8 +2728,10 @@ its one baseline line.
   stop's own pin (the still's automatic balance, 7130 K, made the lamp-lit marble and cabinet
   warmer than the tour shows them). It stands by the east wall and looks at the
   vanity wall: both basins, both mirrors and both lamps on the stacked stone, the window and the
-  skylight, the door's casing at the right edge. No tub and no toilet are in the frame; the right
-  mirror shows the window and the paper stand. The eye is 0.76 ft north of the free edge of the
+  skylight, the door's casing at the right edge. No tub and no toilet are in the frame; in this
+  round's picture the right mirror shows the window and the paper stand (the stand is gone
+  since the eighteenth round, which renders the still again from the same camera). The eye is
+  0.76 ft north of the free edge of the
   shower's glass panel, so that the edge is out of the frame: from (9.0, 5.1, 23.2), tried
   first, the edge drew a hairline down the picture, across the window.
 - **`sweeps.json`** differs in `A0`'s place, clearance and `visible`, in `S0`'s `visible`, in
@@ -2720,7 +2755,8 @@ its one baseline line.
   and the niche's lining and the tile base are `wall` by `tg_class`, the vanity's pieces
   `base`, the mirrors and the lamps `decor_high`, the toilet, the tub and the shower's fittings
   `furniture`, the pieces of walls 1853 and 3166 `wall`. One pane is `glass` where three were.
-  66 pieces changed region with their place.
+  66 pieces changed region with their place. (Since the eighteenth round W13's glass is two
+  pieces, both `glass`.)
 - **Which panoramas the change touches** (rays from every stop on `house_v16.blend` and on
   `house_v17.blend`, `A0` at its new place): `A0` (48.8 % of the view), `S1` (38.3 %), `S0`
   (4.3 %), `P0` (0.98 %), `P5` (0.52 %), `T2` (0.44 %), `P2` (0.32 %) and `P3` (0.09 %). The
@@ -2765,6 +2801,410 @@ its one baseline line.
 - **Tests:** 163 of 163 browser tests pass on the published tree (2026-12-08, 12 min 42 s),
   run again after the two repairs, the still and the two corrected sentences of the change
   list (the eleventh round's shower entry; this round's "What stays").
+- **The Netlify mirror is still on the seventh round's release (2026-11-21c)**;
+  `tools/web/deploy_mirror.sh` was not run in this round either.
+
+## Eighteenth round (2026-12-09): nine small refinements of the primary bath
+
+On 2026-12-09 the owner asked "do you think there is any other good desgin suggestions?". A
+paper review of the as-built bathroom (four designers, three sceptics, nothing built, every
+number checked on the built model) found the layout right and gave a numbered list of seven
+small refinements plus builder's notes. The owner answered "ok put these optimization into it"
+and chose, when asked which, **"Seven + fan and outlet"** and, for the window, **"Frosted lower
+panes"**. The seven numbered refinements, the exhaust grille and the second outlet are the nine
+things this round builds. Each is a fitting or a fixture in the seventeenth round's layout,
+which does not move, and nothing else: a round that changed more than the owner meant was
+taken back ("Eighth round", "Thirteenth round").
+
+### The review's verdict
+
+- **The layout is right as built** (the seventeenth round's: the vanity on the right, the
+  toilet, the tub and the walk-in shower in a row on the far wall, the shower straight ahead
+  of the door). The owner's sentence of 2026-12-08 stays true in every clause.
+- **Seven refinements, numbered for the owner:** a stay for the shower's long glass panel, a
+  toilet without a visible tank, the paper on the wall, a towel rail under the window, privacy
+  glass in the window's lower lites, a slot drain along the shower's back wall, a light in the
+  shower niche. **Asked which to build, the owner chose the seven and two more:** the
+  exhaust grille over the shower's entrance and a second outlet at the vanity.
+- **Weighed and dropped:** marble on the shower's back wall, a darker shower floor, the tub
+  moved 3 in off the far wall, a foot rest in the shower, the ceiling beam moved over the
+  glass, a wet zone, a built-in tub, another door, a shorter vanity, a skylight over the
+  shower.
+- **Never to be built here** (parts of plans the owner withdrew or complained about): a
+  partition beside the toilet, a smaller tub, any glass toward the door, anything in or across
+  the shower's open north end.
+
+### Built
+
+Numbers in `bl/revision_spec.py` ("v18 bath"), built by `bl/zones/baths_primary.py`
+(`revisions.primary_bath_fit_out`) with seven new helpers in `baths_primary_kit.py`; the
+window's glass by `revisions.bath_window`. The build is `house_v18.blend`. All numbers are plan
+feet on the built model; heights are plan y, and the bath's floor tile lies at y 0.028.
+
+1. **Stay** (`A0 shower stay`, `A0 shower stay clamp`, `A0 shower stay rose`;
+   `BATH_GLASS_STAY`): one round rod in the room's brushed nickel, 0.0625 thick (3/4 in), on
+   the glass line x 6.725 at z 23.420, 0.058 ft inside the glass's free north edge, from the
+   glass's top edge (y 6.600, 6'-7") straight up to the ceiling (y 8.000); 16.4 in show
+   between the clamp and the rose. The clamp grips the top 0.9 in of the glass; the rose
+   (radius 0.060) lies on the ceiling. The rod stands 7.1 in east of the ceiling beam's east
+   face (x 6.1325). Nothing goes to a wall, and nothing stands in or across the shower's open
+   end. The glass panel, its two channels and the thresholds are the identical objects.
+2. **Wall-hung toilet on a ledge** (`A0 WC pan`, `A0 WC seat+lid`; `A0 ledge`, `A0 ledge cap`;
+   `A0 flush plate`, `A0 flush plate btn L`, `A0 flush plate btn R`; `A0 tile base ledge 0`,
+   `A0 tile base ledge return 0`; `BATH_WC_LEDGE`, `BATH_WC_LEDGE_Y`, `BATH_WC_LEDGE_CAP`,
+   `BATH_FLUSH_PLATE`, `BATH_WC_FRONT_Z`): the house's own wall-hung bowl
+   (`baths_kit.wall_hung_wc`, as in the hall bathroom and the Bedroom 3 bathroom), white, on
+   the same centre line x 1.725, facing north: 18.0 in to the west wall and 18.0 in to the tub.
+   Pan x 1.125..2.325, z 26.112..27.862; seat and lid reach z 26.097, the bowl's front; the
+   seat's top is at y 1.398, 16.4 in above the floor tile. 64.8 in of floor lie before the
+   bowl, to the vanity's front (z 20.695). The ledge holds the cistern: x 0.225..3.000
+   (2'-9 1/4" from the window wall), z 27.862..28.362 (6 in), painted like the walls, under a
+   cap of the window sill's white stone (`quartz_white`), 3/4 in thick with a 1/4 in nose, its
+   top at y 2.830 (34 in), level with the vanity's marble. The flush plate (8 × 5 1/2 in, matt
+   white, two buttons) lies on the cap, centred on x 1.725. The room's white tile base goes
+   round the ledge's face and its east return; the south wall's base (`A0 tile base south 0`)
+   starts at the return now (x 3.000). The timber shelf with its still life is where it was,
+   its brackets' feet 17.8 in above the cap. 6.7 in lie between the ledge and the tub. Gone:
+   the floor-standing toilet with its tank and flush button (`A0 WC body`, `A0 WC tank`,
+   `A0 WC flush button`).
+3. **Paper holder** (`A0 paper rose`, `A0 paper arm`, `A0 paper bar`, `A0 paper roll`,
+   `A0 paper roll core`; `BATH_PAPER`): on the west wall, the roll's middle at z 25.200,
+   y 2.170 (26 in), 10.8 in in front of the bowl's front and 4.2 in south of the window's
+   south jamb; the rose and the arm are on the roll's north side. The floor under it is clear.
+   Gone: the floor stand (`A0 paper stand base`, `post`, `collar`, `A0 paper bar end`).
+4. **Towel rail** (`A0 towel rail bar`, two posts, two roses; `A0 rail towel 0`,
+   `A0 rail towel 1`; `BATH_TOWEL_RAIL`): on the west wall under the window, z 21.750..24.250
+   (2'-6"), its axis at y 3.330 (40 in), 3 in off the wall; 7.3 in under the sill's underside
+   (y 3.936), its north end 12.7 in south of the vanity's front, its south end 7.2 in short of
+   the window's south jamb. Two bath towels in the linen niche's off-white terry, each folded
+   in half lengthwise, hang side by side over it: 13.2 in wide, their hems 12.8 and 13.3 in
+   above the floor, their fronts 4.6 in into the room. The bar on the far wall behind the tub,
+   its striped towel and the two robe hooks are the identical objects.
+5. **Window W13** (`W13 glass upper`, `W13 glass lower`; `BATH_WIN_GLASS`,
+   `WINDOW_PANE_PARTS`): the glass is two pieces in the one sash, each 3.706 × 1.325: the
+   upper (y 5.500..6.825) clear, the lower (y 4.175..5.500) in the house's frosted glass
+   (`M_glass_frosted`, as in the Bedroom 3 bathroom's window). They meet at y 5.500, behind
+   the middle grid bar. So the three lower lites are obscure from both sides and the three
+   upper lites clear. The frame, the sash, the grid bars, the liners and the stone sill are
+   the identical objects, in the same place at the same size; the window is still fixed.
+6. **Slot drain** (`A0 shower drain`, `A0 shower drain slot N`, `A0 shower drain slot S`,
+   `A0 shower drain insert`; `BATH_SHOWER_DRAIN`, `BATH_SHOWER_DRAIN_SIZE`): along the foot of
+   the south (niche) wall, x 6.8915..9.5585 (2'-8"), z 27.9325..28.1615 (2 3/4 in), its centre
+   line 3.0 in off that wall's tile face (z 28.297). The cover is tile-in: a strip of the
+   floor's own mosaic between two dark slots of 1/4 in, in a nickel frame whose rim shows
+   1/16 in, flush with the floor. Gone: the square point drain at (8.225, 26.50) with its
+   grate (twelve objects). The mosaic floor (`A0 shower floor`) is the identical object: one
+   flat box, whole where the grate lay. The floor was modelled flat and stays flat.
+7. **Niche light** (`A0 niche light`; `BATH_NICHE_LIGHT`): one area lamp, 1.333 × 0.042 ft
+   (1'-4" long), under the head of the shower niche and centred on it (x 8.225), 0.5 W,
+   3500 K (the house's LED accents), leaning 40° toward the niche's back; it is not seen by
+   the camera and not in reflections. There is no strip mesh.
+8. **Exhaust grille** (`A0 exhaust` and its seven slots; `BATH_EXHAUST`): centre
+   (7.580, 24.530), plate x 7.190..7.970, z 24.140..24.920: 0.465 ft (5 1/2 in) east of the
+   glass line, on the shower's side of the ceiling beam, midway between the two east cans,
+   0.405 ft from the stay's rose. It was at (4.18, 24.53), above the tub. The four cans are
+   the identical objects; the ceiling at the old place is the shell's plain ceiling.
+9. **Second outlet** (`A0 outlet upstand plate`, `A0 outlet upstand face`,
+   `A0 outlet upstand btn 0`, `A0 outlet upstand btn 1`; `BATH_VANITY_OUTLET_X`): a duplex
+   outlet lying on its side in the marble upstand between the two basins: its plate
+   x 3.330..3.710 (centre 3.520), y 2.882..3.112, flat on the upstand's face; its middle is
+   13.8 and 13.7 in from the two basins' 19 in openings (14 in to the nearest inch). The
+   cactus (pot x 3.860..4.370) stands 0.248 ft (3 in) further east, 0.150 ft clear of the
+   plate. The soap, the hand towels and the outlet on the west wall are the identical objects.
+
+### What it achieves and what it costs
+
+Measured on `house_v18.blend` and on the live `house_v17.blend` by the repair engineer and
+again, by another method, by the verifier; the two agree within 1.5 %. Eye height 5.085 ft,
+both doors open as built, clear glass passed, frosted glass not, direct view. Picture area in
+square degrees (true solid angle), live → new.
+
+| Eye | Toilet (bowl, seat, lid; live: with its tank) | Of it the tank, live | Ledge, cap and flush plate (new) | Toilet and ledge together |
+|---|---|---|---|---|
+| The doorway's middle (8.175, 18.945) | 57.7 → 23.6 (59 % less) | 31.9 | 96.5 | 57.7 → 120.0 |
+| `S1` (8.25, 20.5) | 68.5 → 29.2 (57 % less) | 38.5 | 114.2 | 68.5 → 143.3 |
+| The vestibule's stop `S0` (9.0, 15.75) | 16.5 → 1.9 (88 % less: a sliver of the seat) | 14.9 | 36.6 | 16.5 → 38.6 |
+| The hall's stop `T2`, the bedroom's `P0` and `P4` | none → none | | none | |
+| The bath's own stop `A0` (2.0, 23.5) | 344.5 → 182.0 (47 % less) | 140.0 | 542.3 | |
+
+| Eye | Drain's cover (nickel and dark) | Stay | Grille | Towels | Frosted glass | Paper | Outlet |
+|---|---|---|---|---|---|---|---|
+| The doorway's middle | 3.91 → 2.10 (46 % less) | 11.2 | 14.8 → 23.8 | 182 | 161 | 11.3 → 5.9 | none (the door's west jamb) |
+| `S1` | 6.07 → 3.13 (48 % less) | 18.5 | 22.9 → 47.3 | 212 | 191 | 13.4 → 6.9 | none (the cactus) |
+| `S0` | 1.74 → 1.02 (41 % less) | 4.6 | 5.5 → 7.5 | none | none | none | none |
+| `T2` | none | none | none | 52 | 35 | none | none |
+| `P0` | 0.62 → 0.35 (44 % less) | 1.0 | none | none | none | none | none |
+| `A0` | 4.67 → 1.56 | 10.2 | 109.2 → 23.3 | 970 | 2430 | 69.7 → 45.2 | 9.9 (all of it) |
+
+| The owner's numbers | New | Until this round |
+|---|---|---|
+| Floor before the bowl, to the vanity's front | 65 in (64.8) | 64 in |
+| Toilet's centre line to the window wall and to the tub | 18 in each | 18 in each |
+| The last step to the toilet, between the paper roll and the tub | 30 1/2 in, the floor under the roll clear | 29 in, beside the stand |
+| Largest clear circle on the floor | 43 in, between the vanity, the tub and the rail's towels | 45 in, between the vanity, the window's sill and the tub |
+| Open floor outside the shower | 47 sq ft | 48 sq ft |
+| The way from the door to the bowl's front, at the narrowest | 32 in, between the vanity's free corner and the edge of the shower glass, as before | 32 in |
+
+- **Achieved:** the toilet has no tank: 59 % less of it is in the picture from the doorway,
+  57 % less from `S1` and 88 % less from the vestibule's stop, where a sliver of the seat
+  remains. The long glass panel has a holder that leaves the shower's open end open. The
+  drain's cover, its nickel and its dark slots, takes about half of the old grate's picture
+  area from the door, and the mosaic runs through where the grate lay. The niche's back, until
+  now the darkest patch of the shower's back wall, reads brighter than the tile round it (in
+  the doorway picture, display values at the same exposure: its upper part 0.49 → 0.64, the
+  tile round it unchanged): a glow, no source to be seen. The exhaust grille is over the
+  shower's entrance, on the shower's side of the ceiling beam. Two bath towels have a rail,
+  the paper has left the floor, the second basin has an outlet, and the lower half of the
+  window is obscure.
+- **What it costs, and what no text may claim:** the toilet is still in view from the
+  bathroom's door, in the far right corner beyond the tub. The low white ledge stands where
+  the tank stood and is LARGER than the tank was: toilet and ledge together take about twice
+  the picture area the toilet with its tank took, from all three places (the first table's
+  last column). It is white on a white wall and reads as wall, not as a fixture. So no text
+  says that the toilet is hidden, that less white shows in that corner, or that nothing shows
+  from the vestibule; the change list says it in plain words. The largest clear circle on the
+  floor is 2 in smaller and the open floor 1 sq ft smaller, by the rail and its towels. The
+  window's lower half no longer shows the side yard.
+- **Ways:** by the verifier's measure no way from the door is narrower (31.9 in to both
+  basins, to the tub's north end and to the toilet, at the vanity's free corner). By the
+  engineers' disc measure the way to the window-side basin is 31.5 in (32.1), by the north
+  towel, and the disc that touches the bowl's front is 31.6 in (32.1), because the roll hangs
+  4.6 in further north than the stand's roll did: one grid step of that measure each.
+
+### What stayed
+
+The layout and every fixture's place: the room's four walls and its size; the door D08 with
+its frame, leaf and swing; the linen niche; the skylight W20 and its well; the ceiling beam;
+the four cans and their lights; the vanity cabinet with its top, basins, taps, mirrors and
+lamps; the stone wall and its beam; the tub and its filler; the towel bar behind the tub with
+its towel; the two robe hooks; both mats; the shelf with its still life; the shower's glass
+panel itself, its tile, niche recess and lining, mosaic, thresholds and exposed set; the
+switch; the outlet on the west wall; every finish; the window's frame, sash, grid bars,
+liners, sill, size and place; the vestibule, the closet, the bedroom and every other room;
+every stop of the tour and every opening view.
+
+### Worth knowing
+
+- **The bowl's front is at z 26.097**, 0.057 ft south of the 26.04 first drawn: the house's
+  bowl reaches 1.765 ft from the ledge's face. So the roll's middle is 10.8 in in front of it
+  (10 3/4 in in the texts) and 64.8 in of floor lie before the bowl.
+- **The paper holder is hung mirrored** (`Q.mirrored`): its rose and arm are on the roll's
+  north side, toward the room, where they are seen; as the helper hangs it, they stood behind
+  the roll and the roll looked stuck to the wall. `BATH_PAPER` is the ROLL's middle.
+- **`A0 tile base west 0` is still one piece:** its last 0.435 ft lie inside the ledge's body,
+  out of sight, and the ledge's own base butts on its face.
+- **The cap's nose** stands 0.02 ft beyond the ledge's face and its east return, and the ledge
+  and the cap run 0.01 ft into the west and south walls, so that no slit shows at the wall.
+- **The ledge's face base has a tile material of its own**
+  (`Z_baths_primary_shower_tile_ledge`): the shower tile with its joints on the ledge's
+  outside corner, so that the face is one tile without a joint. With the south wall's tile a
+  joint stood on the face 4 in from the corner.
+- **The niche light is a lamp, not an emissive strip** as in the hall bathroom's and the
+  Bedroom 3 bathroom's niches: light only, no mesh and no material, out of the camera's sight
+  and out of reflections. No part of it stands in the head's tile.
+- **The towels** are hung by `K.draped` and then rebuilt by `Q.doubled_towel`, each as one
+  closed mesh of 5,468 triangles: the fold round and full at the south edge, the two layers
+  showing at the north edge (the one seen from the door), a woven border in relief 3 to
+  5 1/2 in above the hem. As `K.draped` leaves them, plain white, they read as two boards.
+- **The outlet has no slots**, like the room's other one; white on white marble, it reads
+  quietly.
+- **The outlet is hidden by the cactus from `S1` and from the hero still's camera;** from `A0`
+  all of it shows. The cactus stands east of the plate as specified.
+- **Reflections in the clear glass panel:** a second, warm rectangle beside the lit niche and
+  the drain's dark line seeming to run on west of the glass's foot are their mirror images
+  (the live pictures have the niche's image in grey). The drain ends inside the glass.
+- **The stay's rose** reaches 1/2 in east of the glass's east face at the ceiling; nothing of
+  it is in the open end.
+- **Heights:** 26 in, 34 in and 40 in are plan y (the paper, the cap, the rail), as the
+  seventeenth round's 50 in of the towel bar is; the seat's 16 1/2 in is from the floor tile,
+  which lies 1/3 in higher.
+
+### How it is built
+
+- **Constants whose value changed:** `BATH_EXHAUST`, (4.18, 24.53) → (7.58, 24.53);
+  `BATH_SHOWER_DRAIN`, (8.225, 26.50) → (8.225, 28.047), still (x, z), now the middle of the
+  linear drain. **Kept for the older rounds' texts:** `BATH_EXHAUST_V12` (the file names a
+  kept value after the round that set it; it stood from the twelfth round to the seventeenth)
+  and `BATH_SHOWER_DRAIN_V17`. **New:** `BATH_SHOWER_DRAIN_SIZE`, `BATH_SHOWER_SET_Z` (the z
+  of the exposed set and of the east tile's joint, which the zone had read from the old
+  drain), `BATH_GLASS_STAY`, `BATH_NICHE_LIGHT`, `BATH_WC_LEDGE`, `BATH_WC_LEDGE_Y`,
+  `BATH_WC_LEDGE_CAP`, `BATH_FLUSH_PLATE`, `BATH_WC_FRONT_Z`, `BATH_PAPER`, `BATH_TOWEL_RAIL`,
+  `BATH_VANITY_OUTLET_X`, `BATH_WIN_GLASS`, `WINDOW_PANE_PARTS`. **Unchanged:**
+  `BATH_TOILET_X`, `BATH_TOILET_WALL`, `BATH_TOILET_CLEAR`, `BATH_CANS`, `BATH_SHOWER`,
+  `BATH_SHOWER_NICHE`, `BATH_TUB`, the vanity's constants, `BATH_WIN_Z`, `BATH_WIN_Y` and
+  every `WINDOW_*` number.
+- **Seven helpers added to `baths_primary_kit.py`** (the helpers that were there are
+  untouched): `glass_stay`, `top_flush_plate`, `tile_in_drain`, `niche_light`, `mirrored`,
+  `outlet_sideways` and `doubled_towel`. In `baths_primary.py`: `_floor`, `_walls`, `_shower`,
+  `_toilet` (rewritten), `_walls_fittings`, `build_room`, `_vanity` (a new argument
+  `outlet=None`: without it the cabinet is the fifteenth round's, piece for piece) and a new
+  `_fit_check`, which reads the paper roll, the rail and the cactus' pot off the built model
+  and puts `FAILED` on the `revisions:` line when one is not where its constant says.
+- **The window:** `revisions.bath_window` builds the pane as two boxes.
+  `revisions.white_windows` lays the pieces named in `WINDOW_PANE_PARTS` out as the ONE pane
+  they make (after checking that they lie in one plane, have one width and meet), so that
+  `W13 window grid bars` is the identical object and the build log's grid is
+  `'W13': '3x2 lites 14.8x15.8 in'` as before; read apart, the two pieces would be two rows
+  of one lite each and the window would lose its middle bar. A pane of which only one piece
+  is found stops the build. The build reports 21 pieces of glass in 19 windows (20 before).
+- **`apply_revisions_web.py` stops on a changed spec:** `changes_18()`, the note of M03 and
+  the text of W13 check the live constants before they write. `changes_17()` reads
+  `BATH_SHOWER_DRAIN_V17` and `BATH_EXHAUST_V12` now (with the live names it stopped), and the
+  entries of the eleventh, twelfth and fifteenth rounds check what their closing clause says
+  of the eighteenth.
+
+### Model check
+
+`house_v18.blend` against `house_v17.blend`, object by object (place, size, mesh and
+materials): 7324 objects before, 7336 now. 20 removed, 32 added, 17 changed, 7287 identical.
+In `zone_baths_primary` (250 → 260 objects) 18 removed (the toilet's body, tank and button,
+four pieces of the paper stand, the point drain's grate and its ten slots), 28 added, 17
+changed (`A0 WC seat+lid`; `A0 paper bar`, `roll`, `roll core`; `A0 shower drain`;
+`A0 tile base south 0`; `A0 exhaust` and its seven slots; the cactus, its pot and its soil),
+215 identical. Outside the zone six objects differ, all W13's glass: `W13 glass` and
+`portal W13 glass` are gone, `W13 glass upper`, `W13 glass lower`, `portal W13 glass upper`
+and `portal W13 glass lower` are new; none changed. Every other window with its bars and its
+portal, the four cans, the suite's and the closet's collections and every other room are
+identical.
+
+- **The window's two light portals.** `portal W13 glass` is replaced by
+  `portal W13 glass upper` and `portal W13 glass lower` (collection `portals`), one for each
+  piece of glass, made by the unedited `lighting.add_window_portals`; each is 3.706 × 1.325 ft
+  and stands upright on the window's middle, as that function turns every west-wall pane's
+  portal (the live one: 3.706 × 2.65 ft upright); energy and flags as before; measured on the
+  build: brightness and noise of the bath's pictures are the same with the two, with the live
+  one, with an exact one and with none. The quarter turn is older than this round and outside
+  its scope. Accepted as built.
+- **Lights** 118 → 120: the niche lamp and the two portals for the one portal; no other light
+  differs in any property. **Materials** 509 → 511: `Z_baths_primary_flush_plate_white` and
+  `Z_baths_primary_shower_tile_ledge`, both the bath's own; no shared material differs (the
+  frosted glass, the nickel, the white stone and the paint are used, not edited).
+- No new object has "door", "leaf", "jamb" or "baseboard" in its name; the ledge, its cap and
+  its two base pieces carry `tg_class = 'wall'`. `check_holes.py` prints its one baseline
+  line.
+
+### Tour data
+
+- **Schedule:** the note of M03 tells of the wall-hung bowl on its low white ledge, of the
+  window's three frosted lower lites and of the towel rail on the wall under it
+  (`suite_rooms()` in `apply_revisions_web.py`, after a check of the spec); "(seventeenth
+  round)" stays with the layout. The `type` of W13 reads "Fixed glazing, one sash, from a
+  4'-0" sill to a 7'-0" head, the three upper lites clear, the three lower lites frosted;
+  white frame, white grid bars, 3 lites wide × 2 high" (`window_types()`). **W13's `panes` row
+  stays ONE glazed opening, 3.706 × 2.65:** the schedule gives the glazed opening of the sash;
+  the model's glass is two pieces of 3.706 × 1.325 that meet on the middle grid bar. No other
+  row of `measurements.json` differs.
+- **Scene:** no object differs. The web scene has the concept's furniture only, and its pane
+  of W13 is one box (3178).
+- **Stops: nothing moves.** 52 sweeps, 67 links, one graph; no stop moved, none is new, none
+  is gone; every link, every `visible` pair and every opening view is what it was. `A0` stays
+  at (2.0, 23.5): by the tool's rule its clearance is 1.41 ft (1.74 before), to the south
+  towel on the rail, above the 0.9 ft a kept stop needs; `S1` keeps 1.60 ft.
+- **`--max-sweeps 50` stays.** Without it the fill still puts a 53rd stop, `A2` at
+  (8.0, 27.0), on the mosaic inside the walk-in shower and links it to `S1` (run once in
+  scratch on this build and rejected).
+- **`sweeps.json`** differs in `generated_from` (`house_v18.blend`), in its record of the kept
+  layout (`sweeps.json (house_v17.blend)`, 52 unchanged, none moved), in `A0`'s clearance, in
+  `stats.reachable_sqft` (818.7, it was 819.2) and in `notes` (the note about `A0`'s move of
+  the last round is gone).
+- **Texts:** `owner_changes_18` (six entries, `changes_18()`: the request with the owner's
+  word and that the layout stays; the toilet; the window and the towel rail; the shower; the
+  vanity; what one sees and what stays). Entries of earlier rounds that tell of the pieces
+  this round replaced keep their words and say what the eighteenth made of them: the
+  eleventh round's third and last entry (the toilet; the exhaust fan), the twelfth's third and
+  last (the same), the fifteenth's third and last (the cactus; the outlet and the toilet), the
+  seventeenth's third, fourth and fifth. The Design view `A0` has three sentences and one clause
+  more (`design.json`, hand-edited): the second outlet, the wall-hung bowl on its ledge, the
+  stay with the slot drain and the lit niche; the clause, on the window's sentence: the
+  frosted lower lites with the towel rail.
+  `SUPERSEDED` gained four phrases of the seventeenth round ('its tank on the south wall',
+  'top of its tank', 'paper stand', 'the drain under the rain head').
+- **Plan drawing:** byte for byte what it was. It draws no fixture.
+- **Web model** (the dollhouse and the walk-through model): the frosted piece is exported as
+  an ordinary transparent pane, like the clear one, because the bake takes a material with
+  "glass" in its name as glass (as for the Bedroom 3 bathroom's window, the web model shows no
+  frost). The niche light is a lamp, not a mesh: the web model has no light fitting in the
+  niche, and no light is exported; what its tile shows of the glow is what the bake's own
+  lighting records there. By the bake's name rules (`bake_web.classify`, called read-only by
+  the craft review on the first build; names and `tg_class` are the same on the final one)
+  the two pieces of glass are `glass`, the ledge, its cap and its two base pieces `wall`, the
+  stay and its clamp `decor_high`, the stay's rose and the grille `ceiling`, the rest
+  `furniture`. The zone has 102,095 vertices and 198,320 triangles (96,495 and 187,156
+  before); the two towels are 10,936 of the triangles.
+- **Which panoramas the change touches** (rays from every stop, at the places they keep, on
+  `house_v17.blend` and on `house_v18.blend`; the frosted piece counted as an opaque changed
+  surface, which the ray tool's own glass rule would have passed): `A0` (10.7 % of the view),
+  `S1` (1.76 %), `T2` (0.21 %: through both doors it sees the two towels and the frosted
+  lites) and `S0` (0.14 %) see a changed surface in 0.05 % of the view or more. `P0`, `P5` and
+  `P2` see a few pixels of the stay over the glass (0.002 %, 0.001 % and 0.0002 %), under the
+  threshold; all three look at the niche's back, which is lit now, and `P0` and `P5` at the
+  drain in the plane of the floor. `P3`, one of the eight of the seventeenth round, sees no
+  changed surface (0 pixels at 1440 × 720 and at 2880 × 1440) and not the niche. The other 44
+  see none. Followed through the nine mirror panes, `A0` and `S1` see more of the change in
+  the vanity's own two mirrors (0.24 % and 0.44 % of the view); no stop outside the bathroom
+  sees a changed surface in a mirror (`P2` sees the bathroom in the bedroom's arched mirror,
+  nothing changed in it). Of the hero stills only `A0`'s own sees the change (9.9 % of the
+  frame). Of the 32 exterior frames fourteen (`h00 h01 h05 h06 h07`, `o14` to `o22`) see the
+  frosted piece or a changed surface behind the clear upper lites or the skylight, at most
+  0.026 % of the frame (an upper bound: the side yard's fence and evergreen are not in the
+  test).
+- **Hero still `A0`:** the still keeps its camera (`data/hero_cameras.json`) and is rendered
+  again.
+
+### Builder's notes (not built)
+
+From the review, for the real room. None of them is in the model, and the visitor texts do
+not mention them.
+
+- **A quiet wall to Bedroom 4:** the headboard of that room's bed is behind the wall the
+  toilet and the tub stand at.
+- **A curbless shower floor sloped to the slot drain,** with the waterproofing that needs. The
+  model's shower floor is flat.
+- **The window:** safety glass in W13, and whether one sash should open. The frosted lites are
+  the tour's picture of privacy glass; whether the real window gets obscure glass, a film or a
+  shade is the builder's to settle.
+- **Blocking** in the ceiling for the stay, and in the wall for the towel rail, the paper
+  holder and the carrier frame inside the ledge (a low carrier, 34 in).
+- **Electrical and comfort:** a dimmer; an outlet by the toilet; a warm floor.
+- **Tile on the wall behind the tub.**
+- **The glass panel's thickness with the stay:** the panel is 59 in long and 3/8 in thick in
+  the model.
+
+### Release
+
+- **Release:** `2026-12-09a` (GitHub Pages only).
+- **Rendered:** 7 panoramas at 8192 px and 192 samples on the final build: the four that see
+  the change (`A0 S1 T2 S0`) and the three bedroom stops that look through both open doors at
+  the shower (`P0 P5 P2`). By the ray test those three only glimpse the stay (14, 9 and 1
+  pixels of a changed surface), but their pictures show the niche's glow and the shower floor
+  without the square grate, so they are published new with the rest. `P3` sees no changed
+  surface and keeps its file; the other 44 are the files of the earlier releases too. The hero
+  still `A0` is new (2400 px, 1024 samples), from its unchanged camera; the new outlet is
+  behind the cactus in it. The other stills and the 32 exterior frames are untouched (fourteen
+  frames see the frosted piece or a changed surface in at most 0.026 % of the frame). The bake
+  is new. Render time 38 min (panoramas 23, the still 2, bake 13).
+- **One repair in a panorama** (the unrepaired render is kept in `.cache/panos_v18_raw/`).
+  `A0`, as in the seventeenth round: the near-black triangle under the low end of the west
+  neighbour's eave, seen through an upper lite of W13 (inside x 2664..2712, y 1735..1778;
+  1207 px changed), is filled with the wall face that lies under and beside it; the fill
+  agrees with the live file's to 8 levels. `P2` needed none this time: the new render has no
+  hairline on the garden door's meeting stiles (it agrees with the live, repaired file to
+  10 levels at most there) and is published as rendered.
+- **Pins:** unchanged; `pins.json` is the file the sixteenth round used. The render's own
+  metering moved `A0` by 0.08 EV (+0.94 from +1.02: the white towels beside the stop), `S1` by
+  0.02 EV and the other five by 0.01 EV or less, all under the 0.3 EV at which the pins are
+  solved again. So every unchanged surface renders as it did: outside the bathroom's doorway
+  the five outside stops equal the live pictures to render noise (mean difference 0.34 to
+  0.41 of a level).
+- **Picture check** (independent reviewers, read-only): the seven panoramas against the live
+  ones, no defect. Things a visitor may notice, all physically right and left as they are:
+  the clear glass panel mirrors the lit niche (a second pale warm rectangle beside it) and
+  the drain's line; the stay's small clamp mirrors the warm stone wall and reads tan from the
+  vestibule and the bedroom (it is the bath's nickel, like the rod); from the hall the
+  vanity's polished top is a little darker, because it mirrored the bright view through the
+  lower lites and mirrors the frosted glass now; from `S1` the soap bottle shows beside the
+  cactus, which hid it before it moved 3 in.
+- **Tests:** 163 of 163 browser tests pass on the published tree (2026-12-09, 12 min 46 s).
 - **The Netlify mirror is still on the seventh round's release (2026-11-21c)**;
   `tools/web/deploy_mirror.sh` was not run in this round either.
 

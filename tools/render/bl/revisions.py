@@ -138,6 +138,16 @@ eleventh and the twelfth round did before it without an entry in this list):
     on the south wall a row of toilet (by the window wall), tub and a walk-in shower in the south-east corner, open
     toward the room's door; the linen niche's shelves.
 
+Eighteenth round (2026-12-09, "v18 bath"), the owner, of nine small refinements of the primary bath offered on paper:
+"ok put these optimization into it" (scope: nine fittings and fixtures in the seventeenth round's layout;
+revision_spec.BATH_*, the constants marked "v18 bath"):
+24. bath_window: W13's pane is built in two pieces that meet on the middle grid bar, the three upper lites clear and
+    the three lower lites frosted (BATH_WIN_GLASS); frame, sash, liners and stone sill are built as before.
+    white_windows lays the two pieces out as the one pane they make (WINDOW_PANE_PARTS), so the window's grid bars
+    come out as they were. primary_bath_fit_out: bl/zones/baths_primary.build_room builds the other eight: the stay
+    on the shower glass, the wall-hung toilet on its ledge, the paper holder, the towel rail under the window, the
+    slot drain, the niche's light, the fan grille over the shower's entrance, the outlet in the vanity's upstand.
+
 Repairs to the conversion run first: ceiling_seam and floor_seam close seams the slab warp opened; floor_overlap
 and ceiling_overlap end two slabs on one line where they overlapped in one plane (coplanar faces of two objects
 shade each other: a dark stripe on the floor across Bedroom 4 and the foyer, a dark rectangle on the foyer's
@@ -840,7 +850,14 @@ def _copy(ob, name):
 
 
 def bath_window(ctx):
-    """v17 bath. Seventeenth round (2026-12-08): the window is as it was. The shower stands in the south-east corner
+    """v18 bath. Eighteenth round (2026-12-09): the window's three LOWER lites are frosted, the three upper ones stay
+    clear (revision_spec.BATH_WIN_GLASS). The pane is built as two pieces of glass in the one sash, `W13 glass
+    upper` and `W13 glass lower`, that meet on the middle of the sash's height, where white_windows lays the
+    middle grid bar (it reads the two as one pane: revision_spec.WINDOW_PANE_PARTS); the bar covers their joint on
+    both faces. Size, place, liners, stone sill and sash are built as before. "One fixed lite of clear glass" in
+    the paragraphs below is the pane until the seventeenth round.
+
+    v17 bath. Seventeenth round (2026-12-08): the window is as it was. The shower stands in the south-east corner
     and its niche is in the SOUTH wall (revision_spec.BATH_SHOWER_NICHE_WALL = 'south', as in the eleventh round): no
     recess is cut here, this wall's south solid stays one piece from the window's south jamb to the south wall, and
     bl/zones/baths_primary._niche_recess cuts the recess into the south wall. What the paragraphs below say about a
@@ -940,10 +957,19 @@ def bath_window(ctx):
     box(ctx, 'Primary bath window sash S', sx0, sx1, ya, yb, zb - sw, zb, 'black_aluminum', c)
     box(ctx, 'Primary bath window sash bottom', sx0, sx1, ya, ya + 0.075, za + sw, zb - sw, 'black_aluminum', c)
     box(ctx, 'Primary bath window sash top', sx0, sx1, yb - 0.075, yb, za + sw, zb - sw, 'black_aluminum', c)
-    g = box(ctx, 'W13 glass', -0.042, -0.007, ya + 0.07, yb - 0.07, za + sw - 0.005, zb - sw + 0.005, 'glass_clear', c)
-    g.visible_shadow = True
+    # v18 bath: the pane in two pieces, clear above and frosted below the middle of the sash (the middle grid bar)
+    gy0, gy1, gz0, gz1 = ya + 0.07, yb - 0.07, za + sw - 0.005, zb - sw + 0.005
+    gm = (gy0 + gy1) / 2
+    upper, lower = S.BATH_WIN_GLASS
+    g = box(ctx, 'W13 glass upper', -0.042, -0.007, gm, gy1, gz0, gz1, upper, c)
+    g2 = box(ctx, 'W13 glass lower', -0.042, -0.007, gy0, gm, gz0, gz1, lower, c)
+    g.visible_shadow = g2.visible_shadow = True
     bpy.context.view_layer.update()
-    out['glass'] = [round(float(v), 3) for v in bbox(g)]
+    bu, bw = bbox(g), bbox(g2)
+    out['glass'] = [round(float(v), 3) for v in (min(bu[0], bw[0]), max(bu[1], bw[1]), bw[2], bu[3], min(bu[4], bw[4]),
+                                                  max(bu[5], bw[5]))]
+    out['glass pieces'] = {'upper': (upper, round(float(bu[2]), 3), round(float(bu[3]), 3)),
+                           'lower': (lower, round(float(bw[2]), 3), round(float(bw[3]), 3))}
     return out
 
 
@@ -1117,7 +1143,12 @@ def primary_bath_fit_out(ctx):
     north wall now, and the former hall closet becomes the bath's open linen niche: _bath_linen_niche.
 
     v17 bath (seventeenth round): nothing changes here. build_room also cuts the shower niche's recess into the
-    bath's south wall (bl/zones/baths_primary._niche_recess, as in the eleventh round)."""
+    bath's south wall (bl/zones/baths_primary._niche_recess, as in the eleventh round).
+
+    v18 bath (eighteenth round): nothing changes here. build_room builds that round's fittings into the same
+    layout: the stay on the shower glass, the wall-hung toilet on its ledge with the tile base carried round it,
+    the paper holder and the towel rail on the west wall, the slot drain, the niche's light, the fan grille over
+    the shower's entrance and the outlet in the vanity's upstand (the window's frosted lower lites: bath_window)."""
     from . import revision_spec as S
     out = {'old shower floor removed': remove(find(r'^\d+ Primary shower stone floor', COLL_SHELL))}
     zn = S.PRIMARY_BATH_CLEAR[2] - 0.18                  # the centre line of the 0.36 ft north wall
@@ -1778,6 +1809,10 @@ def white_windows(ctx):
       back to the middle of their windows first: with a grid the two sashes would show lites of two widths.
     * Shades stay in front of the grid: a roller shade that stands in or beyond its window's bars (the bay's three
       stood outside the glass) is turned square to its pane and set 0.01 ft on the room side of the bars.
+    * v18 bath (eighteenth round): a pane made of two pieces of glass in one sash (revision_spec.WINDOW_PANE_PARTS:
+      the primary bath's W13, clear above its middle grid bar and frosted below it) is laid out as the ONE pane it
+      is, the rectangle of its pieces together. Read apart, the two pieces would each be one row of lites and the
+      window would lose the bar between them. The pieces must lie in one plane, have one width and meet.
 
     The glass is not touched: every pane stays the light portal lighting.add_window_portals makes of it (the bars
     are not glass and are skipped there)."""
@@ -1826,10 +1861,33 @@ def white_windows(ctx):
         centred[re.sub(r'^\d+ ', '', ob.name)] = round(d, 3)
     bpy.context.view_layer.update()
 
+    # v18 bath: the pieces of one pane (WINDOW_PANE_PARTS) are read as that pane: the first piece leads and carries
+    # the rectangle of all of them, the others follow it
+    whole, lead_rect, follows = {}, {}, {}
+    for ob, u in panes:
+        for pat in RS.WINDOW_PANE_PARTS:
+            m = re.match(pat, ob.name)
+            if m:
+                whole.setdefault(m.group(1), []).append((ob, u))
+    for stem, pcs in whole.items():
+        if len(pcs) < 2:                                 # one piece without the other would be read as a pane of its own
+            raise RuntimeError(f'{stem!r}: {pcs[0][0].name!r} is one piece of a pane (WINDOW_PANE_PARTS), the other is missing')
+        u = pcs[0][1]
+        rs = sorted((_ww_rect(ob, u) for ob, _ in pcs), key=lambda r: r[2])
+        if any(abs(r[k] - rs[0][k]) > 0.002 for r in rs for k in (0, 1, 4, 5)) \
+                or any(abs(b[2] - a[3]) > 0.002 for a, b in zip(rs, rs[1:])):
+            raise RuntimeError(f'{stem!r}: its pieces do not make one pane: {[[round(v, 3) for v in r] for r in rs]}')
+        lead_rect[pcs[0][0].name] = (min(r[0] for r in rs), max(r[1] for r in rs), rs[0][2], rs[-1][3],
+                                     min(r[4] for r in rs), max(r[5] for r in rs))
+        for ob, _ in pcs[1:]:
+            follows[ob.name] = pcs[0][0].name
+
     # daylight openings of every pane
     lights, depth = [], {}
     for ob, u in panes:
-        pr = _ww_rect(ob, u)
+        if ob.name in follows:                           # v18 bath: laid out with the piece that leads its pane
+            continue
+        pr = lead_rect.get(ob.name) or _ww_rect(ob, u)
         mem = in_plane(pr, u)
         depth[ob.name] = [pr[4] - RS.WINDOW_BAR_PROUD, pr[5] + RS.WINDOW_BAR_PROUD]
         for o in _ww_daylight(pr[:4], [m[:4] for m in mem]):
@@ -1842,6 +1900,8 @@ def white_windows(ctx):
                 n1 = hi
             lights.append({'ob': ob, 'u': u, 'r': o, 'n': (n0, n1), 'nm': (pr[4] + pr[5]) / 2})
             depth[ob.name] = [n0, n1]
+    for nm, lead in follows.items():                     # v18 bath: a following piece has its pane's bars
+        depth[nm] = depth[lead]
 
     # openings of one window: side by side or one above the other in one plane
     group = list(range(len(lights)))

@@ -52,8 +52,11 @@ SLIDER_HEAD = 7.0
 #    v9 bath (tenth round, 2026-11-30, the owner's hand-marked plan sizes/newOptionB.jpg): the same 4'-0" x 3'-0" unit
 #    (sill 4'-0", head 7'-0", one fixed lite, white with grid bars) stands 1'-4 1/2" further south, z 20.85..24.85: clear
 #    of the vanity, which is on the north wall now, and beside the new skylight. The wall is whole where it stood.
+#    v18 bath (eighteenth round, 2026-12-09): the same unit in the same place. Its glass is two pieces in the one sash,
+#    meeting on the middle grid bar: the three upper lites clear, the three lower lites frosted (BATH_WIN_GLASS).
 BATH_WIN_Z = (20.85, 24.85)               # v9 bath (ninth round: 19.478, 23.478; sixth round: 22.89, 25.89)
 BATH_WIN_Y = (4.0, 7.0)                   # v8 bath: sill, head of the opening
+BATH_WIN_GLASS = ('glass_clear', 'glass_frosted')     # v18 bath: the glass of the upper lites, of the lower lites (bl/materials.py keys; until the seventeenth round ONE pane of clear glass)
 BATH_WIN_OLD_Z = (22.89, 25.89)           # v8 bath: the sixth round's opening, for the web data (W13 as it was)
 BATH_WIN_V8_Z = (19.478, 23.478)          # v9 bath: the ninth round's opening (W13 as it stood until this round)
 # owner's change 2026-11-19 (third round): Bedroom 2's rear window and the primary bath window no longer run to the
@@ -163,14 +166,29 @@ BATH_SHOWER_OLD = (0.225, 5.225, 21.195, 24.21)       # v8 bath: where it was (s
 # eleventh round's meaning and numbers. ONE fixed frameless glass panel on its west side, from a channel on the
 # south wall's tile to z0, where its free polished edge stands; no door, no glass and no hardware across the north
 # end, which faces the room's door.
+# v18 bath (eighteenth round, 2026-12-09; DESIGN_V18), the owner, of the refinements offered on paper: "ok put these
+# optimization into it" (seven, the fan and the outlet; for the window "Frosted lower panes"). NINE fittings and
+# fixtures in the seventeenth round's layout, which does not move: a stay from the shower glass's free top corner to
+# the ceiling (BATH_GLASS_STAY); a wall-hung toilet on a low ledge that holds the cistern, in place of the toilet with
+# a tank (BATH_WC_LEDGE, BATH_WC_LEDGE_Y, BATH_WC_LEDGE_CAP, BATH_FLUSH_PLATE, BATH_WC_FRONT_Z); the paper on a wall
+# holder in place of the floor stand (BATH_PAPER); a towel rail with two folded towels under the window
+# (BATH_TOWEL_RAIL); the window's three lower lites in frosted glass (BATH_WIN_GLASS above); a tile-in slot drain along
+# the foot of the shower's back wall in place of the square grate (BATH_SHOWER_DRAIN, BATH_SHOWER_DRAIN_SIZE); a warm
+# light under the head of the shower niche (BATH_NICHE_LIGHT); the fan grille over the shower's entrance
+# (BATH_EXHAUST); a second outlet in the vanity's marble upstand (BATH_VANITY_OUTLET_X). Each constant stands below
+# with its piece. The glass panel, the set, the tile, the niche, the mosaic and the thresholds are as they were.
 BATH_SHOWER = (6.725, 9.725, 23.362, 28.362)          # v17 bath (twelfth to sixteenth round: 0.225, 4.225, 25.362, 28.362)
 BATH_SHOWER_V12 = (0.225, 4.225, 25.362, 28.362)      # v17 bath: where it stood from the twelfth to the sixteenth round (x0 = the west wall, x1 = its east glass)
 BATH_SHOWER_V10 = (6.725, 9.725, 23.362, 28.362)      # v12 bath: where it stood in the eleventh round (x0 = its west glass, x1 = the east wall)
 BATH_SHOWER_V9 = (0.225, 5.225, 25.362, 28.362)       # v10 bath: where it stood in the tenth round (x1 = its east glass)
 BATH_SHOWER_V8 = (0.225, 3.225, 24.362, 28.362)       # v9 bath: where it stood in the ninth round
 BATH_SHOWER_DOOR_W = 2.333                            # v17 bath: NOT BUILT ANY MORE (the walk-in shower has no door; nothing under bl/ reads it). The glass door's width, 2'-4", of the eleventh round (in the north side) and of the twelfth to sixteenth rounds (in the east side), kept for their change-list texts
-BATH_SHOWER_DRAIN = (8.225, 26.50)                    # v17 bath: the drain (x, z), on the middle of the 3 ft width, under the rain head, 3.14 ft from the open end (twelfth to sixteenth round: 2.225, 26.862; eleventh round: 8.225, 25.862)
+BATH_SHOWER_DRAIN = (8.225, 28.047)                   # v18 bath: the drain (x, z): the middle of the LINEAR drain along the foot of the south (niche) wall, on the middle of the 3 ft width, its centre line 3 in off that wall's tile face (z 28.297), 4.69 ft from the open end (seventeenth round: a square point drain at 8.225, 26.50, under the rain head; twelfth to sixteenth round: 2.225, 26.862; eleventh round: 8.225, 25.862)
+BATH_SHOWER_DRAIN_SIZE = (2.667, 0.229)               # v18 bath: the linear drain's length along the wall, 2'-8" (x 6.892..9.558), and its width over all, 2 3/4 in. Its cover is tile-in: a strip of the floor's mosaic between two thin dark slots in a slim nickel frame, flush with the floor
+BATH_SHOWER_DRAIN_V17 = (8.225, 26.50)                # v18 bath: where the seventeenth round's square point drain was (x, z), under the rain head
 BATH_SHOWER_DRAIN_V12 = (2.225, 26.862)               # v17 bath: where it was from the twelfth to the sixteenth round
+BATH_SHOWER_SET_Z = 26.50                             # v18 bath: the z of the exposed set on the east wall (its riser and the rain head) and of that wall's one tile joint, 3.14 ft from the open end. Until the seventeenth round bl/zones/baths_primary.py took it from the point drain under the rain head (BATH_SHOWER_DRAIN[1]); the set and the tile did not move
+BATH_GLASS_STAY = (0.058, 0.0625)                     # v18 bath: the round nickel stay that holds the west glass at its free top corner, from the glass's top edge (y 6.60) straight up to the ceiling: how far its axis stands from the glass's free north edge (z 23.362 + 0.058 = 23.42, on the glass line x 6.725), its thickness (3/4 in). A small clamp on the glass, a small rose at the ceiling; nothing to a wall, nothing across the open end
 # recessed niche in the shower's WEST wall (the outer wall, 0.45 thick): z0, z1, y0, y1, depth into the wall from its
 # bath face; centred on the shower's 4 ft, its sill on a tile joint (two 24 in courses above the floor).
 # (BATH_NICHE below is the sixth round's niche in the old north wall; bl/revisions.bath_door, which read it, is gone.)   v8 integrate
@@ -186,6 +204,7 @@ BATH_SHOWER_DRAIN_V12 = (2.225, 26.862)               # v17 bath: where it was f
 # bl/zones/baths_primary._niche_recess cuts the recess.
 BATH_SHOWER_NICHE = (7.525, 8.925, 4.03, 5.23, 0.25)            # v17 bath (twelfth to sixteenth round, west wall: z 26.162..27.562)
 BATH_SHOWER_NICHE_WALL = 'south'                                # v17 bath (twelfth to sixteenth round: 'west'; eleventh: 'south')
+BATH_NICHE_LIGHT = (1.333, 3500, 0.5)                           # v18 bath: the warm LED strip tucked under the niche's head: its length (1'-4", centred on the niche), its colour in kelvin (the house's LED accents), the watts of the one area lamp that stands for it (light only: no tape is modelled, the lamp shows neither to the camera nor in reflections)
 BATH_SHOWER_NICHE_V12 = (26.162, 27.562, 4.03, 5.23, 0.25)      # v17 bath: the twelfth to sixteenth rounds' niche in the west wall (z0, z1, ...)
 BATH_SHOWER_NICHE_V12_WALL = 'west'                             # v17 bath: ... and its wall then
 BATH_SHOWER_NICHE_V10 = (7.525, 8.925, 4.03, 5.23, 0.25)        # v12 bath: the eleventh round's niche in the south wall (x0, x1, ...)
@@ -247,8 +266,12 @@ BATH_LIGHT_CLEAR = 1.0                                # v9 bath
 # v17 bath: nothing on the ceiling moves. The third can stands over the floor between the toilet and the tub, the
 # fourth inside the walk-in shower 0.855 ft east of its glass line, the grille over the tub between the toilet and
 # the shower.
+# v18 bath: the fan grille goes back over the shower's entrance: on the shower's side of the ceiling beam (x 5.631..
+# 6.132), in line with the two east cans and midway between them, 0.465 ft east of the glass line (the tenth and
+# eleventh rounds' place). The four cans stay.
 BATH_CANS = ((4.18, 22.2), (7.58, 22.2), (3.25, 26.86), (7.58, 26.86))    # v12 bath: the four cans (x, z) (tenth / eleventh round: the third at 4.18, 26.86)
-BATH_EXHAUST = (4.18, 24.53)                          # v12 bath: the fan grille (tenth / eleventh round: 7.58, 24.53)
+BATH_EXHAUST = (7.58, 24.53)                          # v18 bath: the fan grille (twelfth to seventeenth round: 4.18, 24.53, over the tub; tenth / eleventh round: 7.58, 24.53)
+BATH_EXHAUST_V12 = (4.18, 24.53)                      # v18 bath: where it was from the twelfth to the seventeenth round
 # recessed niche in the shower's north wall (the wall between bath and walk-in closet, 0.36 thick):
 # x0, x1, y0, y1, depth into the wall from its bath face
 BATH_NICHE = (2.55, 3.95, 4.03, 5.23, 0.25)      # its sill on a tile joint (two 24 in courses above the floor)
@@ -271,7 +294,21 @@ BATH_TOILET_WALL = 'south'                            # v17 bath (twelfth to six
 BATH_TOILET_V12_X = 4.80                              # v17 bath: its centre line from the twelfth to the sixteenth round ...
 BATH_TOILET_V12_WALL = 'north'                        # v17 bath: ... and its wall then
 BATH_TOILET_V9_Z = 23.80                              # v10 bath: where it stood in the tenth round
-BATH_TOILET_CLEAR = (0.225, 3.225, 24.287, 28.362)    # v17 bath: its clear floor space, 3 ft wide on the centre line (west wall to the tub's box), from the south wall to 21 in in front of the bowl (twelfth to sixteenth round: 3.30, 6.30, 18.945, 23.02)
+BATH_TOILET_CLEAR = (0.225, 3.225, 24.287, 28.362)    # v17 bath: its clear floor space, 3 ft wide on the centre line (west wall to the tub's box), from the south wall to 21 in in front of the bowl (twelfth to sixteenth round: 3.30, 6.30, 18.945, 23.02). v18 bath: unchanged; the wall-hung bowl's front stands 0.06 ft further south (BATH_WC_FRONT_Z), so the box ends 21 3/4 in in front of it
+# v18 bath (eighteenth round): the toilet with a tank is replaced by a WALL-HUNG bowl (the house's own,
+# bl/zones/baths_kit.wall_hung_wc) on the same centre line, facing north, hung on the face of a low LEDGE that holds
+# the cistern: against the south wall behind the bowl, from the west wall to 2'-9 1/4" (x0, x1), 6 in deep (z0 = its
+# face, z1 = the south wall), to 34 in (BATH_WC_LEDGE_Y: the top of its stone cap, level with the vanity's marble).
+# Painted like the walls, the white tile base carried round its face and its east return, a thin cap of the window
+# sill's white stone, the flush plate lying on the cap. It stands behind the bowl, beside nothing. The paper hangs on
+# the west wall, and a towel rail hangs under the window on the same wall.
+BATH_WC_LEDGE = (0.225, 3.0, 27.862, 28.362)          # v18 bath: x0 (the west wall), x1 (its east return, 2.7 in short of the tub's box), z0 (its face), z1 (the south wall)
+BATH_WC_LEDGE_Y = 2.83                                # v18 bath: the top of the ledge's cap: 34 in
+BATH_WC_LEDGE_CAP = (0.0625, 0.02)                    # v18 bath: the cap: its thickness (3/4 in), its nose beyond the ledge's face and east return (1/4 in)
+BATH_FLUSH_PLATE = (8.0 / 12, 5.5 / 12)               # v18 bath: the matt white flush plate with two buttons, lying on the cap, centred on BATH_TOILET_X: along the wall (8 in), front to back (5 1/2 in)
+BATH_WC_FRONT_Z = 26.097                              # v18 bath: the front edge of the wall-hung bowl as built: the ledge's face less the bowl's 1.765 ft (the seventeenth round's toilet: 26.037)
+BATH_PAPER = (25.20, 2.17)                            # v18 bath: the paper on a wall holder on the WEST wall: z of the roll's middle (10 3/4 in in front of the bowl, 4 in south of the window's jamb), height of its axis (26 in); the holder's rose is 0.24 ft north of the roll's middle (z 24.96). (Seventeenth round: a floor stand at x 0.60, z 25.30)
+BATH_TOWEL_RAIL = (21.75, 24.25, 3.33, 0.25)          # v18 bath: the towel rail on the WEST wall under the window: the bar's two ends (z; 2'-6"), its axis' height (40 in), its axis' distance from the wall (3 in). Two bath towels, each folded in half lengthwise, hang on it side by side
 # v9 bath: double vanity on the NORTH wall from the west wall, 6'-5" x 1'-9" (x0, x1, z0 = the wall's face, z1), basins
 # centred at x. (Ninth round: east wall, x 7.975..9.725, z 18.945..25.362, basins at z 20.355 / 23.776: BATH_BASINS_Z,
 # removed. Sixth to eighth release: south wall, x 3.225..9.725, z 26.62..28.362, basins at x 4.57 / 8.40.)
@@ -303,6 +340,7 @@ BATH_TOILET_CLEAR = (0.225, 3.225, 24.287, 28.362)    # v17 bath: its clear floo
 BATH_VANITY = (0.225, 6.642, 18.945, 20.695)          # v17 bath (twelfth to sixteenth round: 7.975, 9.725, 21.945, 28.362; tenth / eleventh round: the same as now)
 BATH_VANITY_V12 = (7.975, 9.725, 21.945, 28.362)      # v17 bath: where it stood from the twelfth to the sixteenth round (east wall: x0 = its front, z0 = its free north end)
 BATH_BASINS_X = (1.5795, 5.4545)                      # v17 bath: basin centres (x): by the west wall, by the free end
+BATH_VANITY_OUTLET_X = 3.52                           # v18 bath: the second outlet, a duplex lying on its side in the marble upstand between the two basins: its centre (x); the plate is centred in the upstand's height. (The outlet on the west wall stays.)
 BATH_VANITY_BAYS_X = (0.392, 2.767, 4.267, 6.642)     # v17 bath: filler from the west wall (x 0.225) | west sink bay | drawer bay | east sink bay, to the free east end
 BATH_BASINS_V15_Z = (27.0075, 23.1325)                # v17 bath: the basin centres (z) of the fifteenth and sixteenth rounds: by the south wall, by the free end (the live name BATH_BASINS_Z until this round)
 BATH_BASINS_V12_Z = (26.777, 23.357)                  # v15 vanity: where the basins were from the twelfth to the fourteenth round
@@ -919,6 +957,10 @@ def suite_bath_leaf(open_deg=None):
 WINDOW_WHITE = 'window_white'             # bl/materials.py: satin white frames, sashes and grid bars
 WINDOW_FRAME_WAS = 'black_aluminum'       # the frame material until the sixth round (the skylights keep it)
 WINDOW_GLASS = ('M_glass_clear', 'M_glass_frosted')      # a window pane: an upright piece of this glass in `openings`
+# v18 bath (eighteenth round): a pane made of two pieces of glass in ONE sash, one above the other with no frame member
+# between them (the primary bath's W13: clear above the middle grid bar, frosted below it). The pieces are laid out
+# as the one pane they make, so that the grid is the whole sash's. Pane names; group 1 names the pane.
+WINDOW_PANE_PARTS = (r'^(W13 glass) (upper|lower)$',)
 WINDOW_SKIP = r'skylight'                 # objects of `openings` that are no window (names)
 # Grid bars (simulated divided lites): 7/8 in wide, on both faces of the glass and 0.03 ft proud of each (less where
 # a sash is shallower than that, e.g. the slider's panels), with a small chamfer.

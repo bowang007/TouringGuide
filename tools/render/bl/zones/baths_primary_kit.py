@@ -1,7 +1,8 @@
 """Fixtures of the primary bath (stop A0): brushed-nickel exposed shower set, low-iron shower glass, deck taps,
 oak-framed mirrors, enamel wall lamps, towel bar, iron shelf brackets, hewn beams, stone wall mesh, the shelf's
 still life and the plants; since the ninth round (Option B) the freestanding tub with its floor-standing filler
-and the shower's centre drain.
+and the shower's centre drain (a square grate until the seventeenth round; since the eighteenth the slot drain
+with a tile-in cover, `tile_in_drain`).
 
 Same conventions as baths_kit (SCENE feet; a wall Frame has u = distance out of the wall face,
 v = along the wall, y = height). The room is built after the warp, in plan feet (baths_primary.py),
@@ -12,6 +13,15 @@ section of this file): `Parts` gathers several pieces into ONE mesh object (the 
 `slabs` (a union of boxes as one skin: marble top with aprons, face frames, plinth), `panel_front` (frame-and-panel
 front), `panel_inset`, `fluted_front` (reeded drawer front), `knob`, `rrect_prism` (the top's cut-out),
 `undermount_basin`, `drain_stopper`, `widespread_tap`. The older builders are as they were.
+
+Eighteenth round (2026-12-09, "v18 bath"; DESIGN_V18): small builders for that round's fittings (the last
+section of this file): `glass_stay` (the stay from the shower glass's free top corner to the ceiling),
+`top_flush_plate` (the flush plate lying on the toilet's ledge), `tile_in_drain` (the slot drain with a tile-in
+cover), `niche_light` (the light of the strip under the shower niche's head: one lamp, no tape),
+`outlet_sideways` (the outlet in the vanity's upstand), `mirrored` (a wall frame turned round, for the paper
+holder) and `doubled_towel` (it makes a towel that baths_kit.draped has hung over the rail read as one folded in
+half lengthwise: the two towels on the rail under the window). The older builders are as they were; `point_drain`
+and `tp_stand` are no longer called (the square grate and the paper stand are not built any more).
 """
 import math
 
@@ -1084,3 +1094,250 @@ def widespread_tap(ctx, f, coll, name, u, v, y_deck, spread=1.0 / 3, height=0.75
         _pipe(P, f, lv, [0.022, 0.019, 0.015, 0.0135, 0.019, 0.012], seg=14)
     return P.build(ctx, name, [M.nickel(), K.matte_material('primary_aerator', (0.08, 0.08, 0.08), 0.6)], coll,
                    sharp_deg=40.0)
+
+
+# ------------------------------------------------------------------- eighteenth round (v18 bath)
+def glass_stay(ctx, coll, name, x, z, y_glass, ceil, d=0.0625, along='z'):
+    """v18 bath. A slim round stay in the room's brushed nickel that holds a fixed glass panel at its free top
+    corner: a small clamp gripping the glass's top edge (y_glass) at plan (x, z), a rod of diameter d straight up to
+    the ceiling and a small round rose under the ceiling. `along` is the plan axis the glass runs along. (The hall
+    bath's and Bedroom 3's stays are made the same way, in those rooms' own places and finishes.)"""
+    ni = M.nickel()
+    ch = 0.085                                 # the clamp's height: it grips the top 0.075 ft of the glass and stands 0.01 over its edge
+    cl = clamp(ctx, coll, name + ' clamp', x, y_glass + 0.01 - ch / 2, z, along, size=(0.11, ch, 0.075))
+    y0 = y_glass + 0.004                       # the rod starts inside the clamp
+    rod = ctx.cylinder(name, (x, (y0 + ceil) / 2, z), d / 2, ceil - y0, ni, coll, verts=24)
+    rose = ctx.cylinder(name + ' rose', (x, ceil - 0.011, z), 0.06, 0.022, ni, coll, verts=40)
+    return [cl, rod, rose]
+
+
+def top_flush_plate(ctx, coll, name, x, z, y, w, d):
+    """v18 bath. A dual flush plate that lies on TOP of a cistern ledge (top y), centred at plan (x, z): a matt white
+    plate w along x and d front to back (z), 1/4 in thick, with two push buttons side by side, the large one and
+    the small one, a hair proud of it."""
+    white = M.flat('flush_plate_white', '#ecebe7', 0.55)
+    pl = K.box(ctx, name, x - w / 2, x + w / 2, y, y + 0.02, z - d / 2, z + d / 2, white, coll, bevel=0.006)
+    m, g, h = 0.04, 0.02, 0.012                # the buttons' margin inside the plate, the gap between them, their height
+    xs = x - w / 2 + m + (w - 2 * m) * 0.6     # the large button takes 0.6 of the width
+    K.box(ctx, name + ' btn L', x - w / 2 + m, xs - g / 2, y + 0.02, y + 0.02 + h, z - d / 2 + m, z + d / 2 - m, white, coll, bevel=0.005)
+    K.box(ctx, name + ' btn R', xs + g / 2, x + w / 2 - m, y + 0.02, y + 0.02 + h, z - d / 2 + m, z + d / 2 - m, white, coll, bevel=0.005)
+    return pl
+
+
+def tile_in_drain(ctx, coll, name, x0, x1, zc, y, w, insert):
+    """v18 bath. Linear drain with a TILE-IN cover, flush with the shower floor (the floor's top is y), running
+    x0..x1 with its centre line at zc, w wide over all: a slim brushed-nickel frame (a 1/16 in rim shows), inside
+    it along each long side a thin dark slot (1/4 in: where the water goes), and between the slots a strip of the
+    floor's own tile (`insert`: the floor's material; the mosaic's pattern is laid in plan, so it runs on through
+    the strip). The frame's rim stands 0.002 ft over the floor and the strip 0.003: no two faces in one plane."""
+    br = M.nickel()
+    slot = K.matte_material('primary_drain_slot', (0.03, 0.03, 0.03), 0.8)
+    rim, sw = 0.006, 0.02
+    z0, z1 = zc - w / 2, zc + w / 2
+    fr = K.box(ctx, name, x0, x1, y - 0.01, y + 0.002, z0, z1, br, coll, bevel=0.002)
+    for tag, za, zb in (('N', z0 + rim, z0 + rim + sw), ('S', z1 - rim - sw, z1 - rim)):
+        K.box(ctx, f'{name} slot {tag}', x0 + rim, x1 - rim, y + 0.002, y + 0.0025, za, zb, slot, coll)
+    K.box(ctx, f'{name} insert', x0 + rim, x1 - rim, y - 0.006, y + 0.003, z0 + rim + sw, z1 - rim - sw, insert, coll)
+    return fr
+
+
+def niche_light(ctx, coll, name, x0, x1, y, z, tilt_deg, watts, kelvin, width=0.042):
+    """v18 bath. The light of an LED strip tucked under the head of a wall niche in a wall that faces north: ONE
+    area lamp, a rectangle x0..x1 long and `width` (1/2 in) wide at height y and plan z, shining down and turned
+    tilt_deg toward +z, the niche's back. Light only, as the house's other tucked-away strips: no tape is
+    modelled, and the lamp shows neither to the camera nor in reflections."""
+    ld = bpy.data.lights.new(name, 'AREA')
+    ld.shape = 'RECTANGLE'
+    ld.size = (x1 - x0) * FT
+    ld.size_y = width * FT
+    ld.energy = watts
+    ld.color = lighting.kelvin_rgb(kelvin)
+    lo = bpy.data.objects.new(name, ld)
+    lo.location = ft2bl((x0 + x1) / 2, y, z)
+    # an area lamp shines along its local -Z (straight down as it is made); a turn of -t about its long (X) axis
+    # leans the beam toward Blender -Y, which is plan +z
+    lo.rotation_euler = (-math.radians(tilt_deg), 0.0, 0.0)
+    lo.visible_camera = False
+    lo.visible_glossy = False
+    ctx.coll(coll).objects.link(lo)
+    return lo
+
+
+def mirrored(f):
+    """v18 bath. The wall frame f with its v axis turned round (v then grows to the LEFT of someone who faces the
+    wall), for a handed fitting made of round parts that should point the other way along the wall: the paper
+    holder, whose roll hangs on one side of its rose. For K.fcyl only: a box would be turned inside out."""
+    m = K.Frame(f.ox, f.oz, f.dx, f.dz)
+    m.lx, m.lz = -f.lx, -f.lz
+    return m
+
+
+def outlet_sideways(ctx, f, coll, name, v, y):
+    """v18 bath. The kit's white GFCI duplex outlet (baths_kit.outlet: a Decora plate 2 3/4 x 4 1/2 in) lying on
+    its side, for a low upstand: the plate 4 1/2 in along the wall and 2 3/4 in high, centred at (v, y) on the face
+    of frame f. Returns half the plate's length along the wall."""
+    K.fbox(ctx, f, name + ' plate', 0.0, 0.018, v - 0.19, v + 0.19, y - 0.115, y + 0.115, 'paint_trim', coll, bevel=0.006)
+    K.fbox(ctx, f, name + ' face', 0.018, 0.026, v - 0.11, v + 0.11, y - 0.056, y + 0.056, K.CERAMIC, coll, bevel=0.004)
+    for i, dv in enumerate((-0.012, 0.012)):
+        K.fbox(ctx, f, f'{name} btn {i}', 0.026, 0.03, v + dv - 0.008, v + dv + 0.008, y - 0.03, y + 0.03, 'paint_trim', coll)
+    return 0.19
+
+
+def doubled_towel(ob, f, u, y_top, rc, th, open_end=1.0, waves=((2.2, 0.1, 1.0),), fold=0.025, stagger=(0.02, 0.008, 0.0),
+                  skew=0.0, band=None, layer=0.03, mouth=0.021, slit=0.14, soft=0.016, cols=16):
+    """v18 bath. Makes a towel that baths_kit.draped has hung over a round rail read as a bath towel FOLDED IN HALF
+    LENGTHWISE and hung by hand (as draped leaves it, a plain white towel is a smooth board with ruler-straight
+    sides). `ob` is draped's object, hung over a ROUND rail (draped's u0 == u1): its sheet of points is taken as
+    the middle of the doubled towel; f, u, y_top, rc and th are what draped was given (the wall frame, the rail's
+    axis off the wall, the rail's top, its radius, the doubled thickness). The object's mesh is built again round
+    that sheet as ONE closed piece without modifiers (draped's three go), a little lighter than draped's own:
+      * the section across the towel shows the two layers. One long edge is the FOLD, round and full. At the other
+        (open_end: +1 = the edge toward greater v, -1 = toward lesser v) the two layers part over the last `slit`
+        of the width, each `layer` thick with a rounded edge, `mouth` apart at their edges; the outer layer is
+        narrower by `stagger` (mean, swing, phase along the towel), so the inner layer's edge shows beside it and
+        the towel keeps the width draped gave it;
+      * shallow vertical folds, `waves` = ((cycles across the width, phase, weight), ...): they grow from nothing
+        under the rail to `fold` (crest to valley) at the hems and go toward the wall only, both hanging halves
+        alike, so nothing stands further into the room than draped's sheet and the two halves keep their distance;
+      * `skew`: the hems hang out of level by this much from one long edge to the other (the front half one way,
+        the back half the other);
+      * draped's cloud relief is kept at about six tenths of its depth (`soft` either way at the texture's
+        extremes; draped's own: 0.0275), read from the same texture and worked into the points: as a modifier it
+        would push the two layers through each other; over the rail it goes outward only, never into the rail;
+      * band = (lo, hi, depth, ribs): a woven border across the FRONT half's room face between lo and hi above its
+        hem: the pile stands `depth` back there, with `ribs` raised ribs across it (relief only: the material is
+        not touched);
+      * the hems are eased (the layers thin toward them), as draped's bevel eased them.
+    Returns ob."""
+    me = ob.data
+    m = me.polygons[0].vertices[3]             # draped's sheet: m points down each column (the profile over the rail) ...
+    nj = len(me.vertices) // m                 # ... and nj columns across the width
+    if m < 30 or nj < 3 or len(me.vertices) != m * nj:
+        raise RuntimeError(f'{ob.name}: not the sheet baths_kit.draped makes ({len(me.vertices)} points, {m} a column)')
+
+    def uvy(co):                               # Blender metres -> (u, v, y) in the wall's frame
+        x, z, y = co.x / FT, -co.y / FT, co.z / FT
+        return ((x - f.ox) * f.dx + (z - f.oz) * f.dz, (x - f.ox) * f.lx + (z - f.oz) * f.lz, y)
+
+    G = [[uvy(me.vertices[j * m + i].co) for i in range(m)] for j in range(nj)]
+    tex = bpy.data.textures['Z_baths_towel_clouds']          # draped's
+    yb = y_top - rc                            # the rail's axis
+    Lb, Lf = yb - G[nj // 2][0][2], yb - G[nj // 2][m - 1][2]      # how far the back and the front half hang below it
+    wsum = sum(w for _, _, w in waves) or 1.0
+    H, tl = th / 2, layer
+
+    def sheet(p, t):
+        """draped's sheet at p (0 = the back hem .. m - 1 = the front hem) and t (0..1 across the width)"""
+        p, t = min(max(p, 0.0), m - 1.0), min(max(t, 0.0), 1.0)
+        i = min(int(p), m - 2)
+        j = min(int(t * (nj - 1)), nj - 2)
+        a, b = p - i, t * (nj - 1) - j
+        return [(G[j][i][k] * (1 - a) + G[j][i + 1][k] * a) * (1 - b) + (G[j + 1][i][k] * (1 - a) + G[j + 1][i + 1][k] * a) * b
+                for k in range(3)]
+
+    def out(q):                                # unit (u, y) away from the rail's axis; on the hanging halves: off the middle plane
+        du, dy = q[0] - u, max(q[2] - yb, 0.0)
+        ln = math.hypot(du, dy) or 1.0
+        return du / ln, dy / ln
+
+    def cloth(p, t):
+        """the middle of the doubled towel: draped's sheet with the cloud relief, the vertical folds and the skew"""
+        q = sheet(p, t)
+        ou, oy = out(q)
+        below = yb - q[2]
+        x, z = f.w(q[0], q[1])
+        s = (tex.evaluate(ft2bl(x, q[2], z))[3] - 0.5) * 2 * soft
+        k = min(1.0, max(0.0, below) / 0.15)   # over the rail the relief goes outward only (never into the rail);
+        s = (abs(s) * 0.5 + 0.004) * (1 - k) + s * k         # it becomes the hanging halves' within 0.15 ft below it
+        if below <= 0.0:
+            return [q[0] + ou * s, q[1], q[2] + oy * s]
+        front = q[0] > u
+        d = min(1.0, below / (Lf if front else Lb))
+        wv = 0.5 + 0.5 * sum(w * math.sin(2 * math.pi * (c * t + ph)) for c, ph, w in waves) / wsum
+        return [q[0] + ou * s - fold * d ** 1.5 * wv, q[1], q[2] + (1.0 if front else -1.0) * skew * (0.5 - t) * d * d]
+
+    def at(p, t):
+        """a point of the cloth's middle and the unit normal there, pointing away from the rail"""
+        q = cloth(p, t)
+        a, b = cloth(min(p + 0.05, m - 1.0), t), cloth(max(p - 0.05, 0.0), t)
+        c, d = cloth(p, min(t + 0.01, 1.0)), cloth(p, max(t - 0.01, 0.0))
+        tp, tt = [a[k] - b[k] for k in range(3)], [c[k] - d[k] for k in range(3)]
+        n = [tp[1] * tt[2] - tp[2] * tt[1], tp[2] * tt[0] - tp[0] * tt[2], tp[0] * tt[1] - tp[1] * tt[0]]
+        ln = math.sqrt(sum(v * v for v in n)) or 1.0
+        ou, oy = out(q)
+        sg = 1.0 if n[0] * ou + n[2] * oy >= 0.0 else -1.0
+        return q, [sg * v / ln for v in n]
+
+    def section(W, st, rec):
+        """The towel's section at one place along it, as (w, n, wm, nm): w across the width from the fold's edge (0)
+        to the open edge (W), n off the cloth's middle (+ = the outer layer), and the point (wm, nm) in the middle
+        of its layer that it is drawn toward where the hem is eased. Round: the outer layer's face from the fold
+        to its edge, round that edge, down the slit between the layers and up again, round the inner layer's edge,
+        its face back to the fold, round the fold."""
+        gm = mouth / 2
+        wA, wB, w0 = W - st - tl / 2, W - tl / 2, W - slit
+
+        def ho(w):                             # the faces: th apart, a little more where the layers part
+            k = min(1.0, max(0.0, (w - w0) / slit))
+            return H + max(0.0, tl + gm - H) * k * k
+        pts = []
+        for c in range(cols + 1):
+            w = H + (wA - H) * c / cols
+            pts.append((w, ho(w) - rec, w, ho(w) - tl / 2))
+        o, i_ = ho(wA) - rec, ho(wA) - tl
+        for a in (45.0, 0.0, -45.0, -90.0):
+            r, ar = (o - i_) / 2, math.radians(a)
+            pts.append((wA + r * math.cos(ar), (o + i_) / 2 + r * math.sin(ar), wA, (o + i_) / 2))
+        pts.append((w0, 0.0, w0, 0.0))
+        o, i_ = ho(wB), ho(wB) - tl
+        for a in (90.0, 45.0, 0.0, -45.0, -90.0):
+            r, ar = (o - i_) / 2, math.radians(a)
+            pts.append((wB + r * math.cos(ar), -(o + i_) / 2 + r * math.sin(ar), wB, -(o + i_) / 2))
+        for c in range(1, cols + 1):
+            w = wB + (H - wB) * c / cols
+            pts.append((w, -ho(w), w, -(ho(w) - tl / 2)))
+        for k in range(1, 6):
+            ar = math.radians(-90.0 + 30.0 * k)
+            r2 = H - tl / 2
+            pts.append((H - H * math.cos(ar), (H - rec * max(0.0, math.sin(ar))) * math.sin(ar), H - r2 * math.cos(ar), r2 * math.sin(ar)))
+        return pts
+
+    # the places along the towel: draped's own points, an eased hem at each end, and the band's steps on the front
+    eb, ef = 0.012 * 14 / Lb, 0.012 * 14 / Lf
+    stations = [(0.0, 0.5, 0.0), (eb, 1.0, 0.0)] + [(float(i), 1.0, 0.0) for i in range(1, m - 1)] + \
+               [(m - 1 - ef, 1.0, 0.0), (m - 1.0, 0.5, 0.0)]
+    if band:
+        lo, hi, dep, ribs = band
+        hs = [(lo - 0.008, 0.0), (lo + 0.004, dep)]
+        for r in range(1, ribs + 1):
+            hr = lo + (hi - lo) * r / (ribs + 1)
+            hs += [(hr - 0.012, dep), (hr - 0.003, 0.0), (hr + 0.003, 0.0), (hr + 0.012, dep)]
+        hs += [(hi - 0.004, dep), (hi + 0.008, 0.0)]
+        p0, p1 = m - 1 - (hi + 0.03) * 14 / Lf, m - 1 - (lo - 0.03) * 14 / Lf
+        stations = [s for s in stations if not p0 < s[0] < p1] + [(m - 1 - h * 14 / Lf, 1.0, d) for h, d in hs]
+        stations.sort()
+    verts = []
+    for p, k, rec in stations:
+        W = abs(sheet(p, 1.0)[1] - sheet(p, 0.0)[1])
+        st = stagger[0] + stagger[1] * math.sin(2 * math.pi * (0.8 * p / (m - 1) + stagger[2]))
+        for w, n, wm, nm in section(W, st, rec):
+            w, n = wm + k * (w - wm), nm + k * (n - nm)
+            q, nn = at(p, w / W if open_end > 0 else 1.0 - w / W)
+            x, z = f.w(q[0] + nn[0] * n, q[1] + nn[1] * n)
+            verts.append(tuple(ft2bl(x, q[2] + nn[2] * n, z)))
+    ns, nk = len(stations), len(verts) // len(stations)
+    faces = [(s * nk + c, s * nk + (c + 1) % nk, (s + 1) * nk + (c + 1) % nk, (s + 1) * nk + c) for s in range(ns - 1) for c in range(nk)]
+    faces += [tuple(range(nk)), tuple(range((ns - 1) * nk, ns * nk))[::-1]]
+    for md in list(ob.modifiers):
+        ob.modifiers.remove(md)
+    me.clear_geometry()
+    me.from_pydata(verts, [], faces)
+    me.validate()
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me)
+    bm.free()
+    me.shade_smooth()
+    me.set_sharp_from_angle(angle=math.radians(50))
+    return ob
