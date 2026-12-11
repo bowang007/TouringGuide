@@ -1,22 +1,25 @@
-"""Zone: kitchen + dining/open area (kitchen x 22.5-40.61, z 20.8-31.41; open area x 23.28-40.61,
-z 14.5-20.8). Camera stops K0, D0, H2 (also seen from L2, H3).
+"""Zone: kitchen + dining (the south half of the great room, x 22.528-39.195 on the architect's plan; the
+kitchen z 21.06-31.058, the dining table north of the island). Camera stops K0-K4, D0, D1 (also seen from
+H2, L2, L3).
 
-Warm vintage-American kitchen from the owner's style images (styles/kitchen *.jpg): soft layered
-neutrals, no heavy dark masses. Cream painted shaker base and glass-front upper cabinets with
-unlacquered-brass cup pulls and knobs and crown moulding; the tall wall as a greige "pantry wall"
-holding a stainless-steel French-door refrigerator in its bay beside a built-in microwave over a wall
-oven (owner's seventh round: the panelled fridge read as a pantry); a walnut open-shelf bay with brass
-gallery rails on whitewashed brick; honed grey-veined marble worktops and a scalloped marble slab
-with a brass pot filler behind the gas cooktop; a cream plaster hood with a dentil band; a fireclay
-apron sink and brass bridge faucet under the white grid-glazed window W08 with a white casing, brass
-gooseneck sconces and cafe curtains; a white-oak drawer island with a thick quartzite top under two
-brass-and-glass bell pendants; a madder-red Persian runner in the work aisle; the dining table in
-line with the island at its west end (the shared-bathroom / hall side; owner's correction of 2026-11-20: it
-stood north of the island before and crowded the family room) in warm oak with six striped-linen
-oak chairs and a brass lantern; the indoor olive tree by W07 in a cream crock. The floor between
-the island and the living room is open.
+Warm vintage-American kitchen from the owner's style images (styles/kitchen *.jpg), laid out as sheet A2.1 of
+sizes/latestDesign.pdf draws it (nineteenth round): from the wall stub at the hall, a stainless-steel
+French-door refrigerator in its bay, a tall unit with a built-in microwave, 3'-6" of counter, a 36in range
+under a cream plaster hood, 3'-6" of counter; on the east wall a drawer base, the dishwasher, a fireclay apron
+sink and brass bridge faucet under the arched kitchen window W08 (white casing, brass gooseneck sconces, cafe
+curtains); cream painted shaker cabinets with unlacquered-brass pulls, glass-front uppers, walnut open shelves
+on whitewashed brick tile, honed marble worktops 2'-0" deep; a white-oak island under an 8'-0" x 4'-0"
+quartzite top with a 1'-0" seating overhang and four leather stools on its dining side, two brass-and-glass
+bell pendants over it; a madder-red Persian runner in the work aisle. The dining table with its chairs and
+lantern stands between the island and the living room (kitchen_dining_dining).
 
-build(ctx) -> dict of counts / notes. Helpers live in kitchen_dining_*.py.
+Two kinds of files build this zone. The kitchen's (kitchen_dining_kitchen, _window, _kitchen_decor, and the
+lights, runner and cans below) are written in feet on the ARCHITECT'S plan; build() carries what they built
+back onto the concept plan (kitchen_dining_geo.plan_to_concept) so that bl/warp.py returns every piece to its
+number. The dining set's and the table centrepiece's (kitchen_dining_dining, _decor) are written in concept
+feet and are built after that.
+
+build(ctx) -> dict of counts / notes.
 """
 import math
 import time
@@ -24,47 +27,31 @@ import time
 import bpy
 
 from .. import lighting
-from . import kitchen_dining_console as console
 from . import kitchen_dining_decor as decor
 from . import kitchen_dining_dining as dining
 from . import kitchen_dining_kitchen as kitchen
+from . import kitchen_dining_kitchen_decor as kitchen_decor
 from . import kitchen_dining_lights as kd_lights
 from . import kitchen_dining_mats as kd_mats
-from . import kitchen_dining_olive as olive
 from . import kitchen_dining_window as window
-from .kitchen_dining_geo import ZONE, Geo
+from .kitchen_dining_geo import ZONE, Geo, plan_to_concept
 
-# Recessed 4in cans (x, z): tidy grid aligned to the room, clear of the skylight shaft
-# (x 29.24-33.56, z 25.39-28.71), the tall units (x<28.16, z>29.21) and the pendant line. The dining
-# table at the island's west end (concept x 22.26-28.26, z 22.1-24.9) is lit by its lantern: no can over
-# it; two cans light the walkway between its south chairs and the pantry wall.
+# Recessed 4in cans (x, z), feet on the architect's plan. A can is named after these numbers.
 CANS_KITCHEN = [
-    (24.14, 27.5), (26.89, 27.5),          # walkway hall -> kitchen: centred on the fridge and on the ovens
-    (36.4, 22.6), (36.4, 26.4),            # east aisle (island <-> sink run)
-    (30.0, 29.55), (32.8, 29.55),          # south counter, aligned with the pendant ends
-    (38.6, 29.55),                         # south-east counter / shelves
-    (39.45, 24.1), (39.45, 28.6),          # over the sink run, flanking the window centre
+    (23.357, 27.191), (26.001, 27.191),    # walkway hall -> kitchen, in front of the refrigerator and the tall unit
+    (35.145, 22.347), (35.145, 26.104),    # east aisle (island <-> sink run)
+    (28.991, 29.218),                      # south counter under the uppers
+    (35.445, 29.218),                      # south counter east of the range, on its middle
+    (37.260, 29.218),                      # south-east counter / shelves
+    (38.078, 23.830), (38.078, 28.279),    # over the sink run, flanking the window
 ]
-CANS_DINING = [(26.2, 17.6), (30.2, 17.6)]   # x matches the living zone's can columns
-# Open strip without a dining set: the living zone's can columns (x 26.2 / 30.2 / 34.2) carried one
-# row south, plus a can on the living zone's wall-wash column (x 38.45) that accents the olive tree.
-CANS_OPEN = [(26.2, 17.6), (30.2, 17.6), (34.2, 17.6), (38.45, 19.8)]
+# Open strip between the dining table and the island: one row, the two middle cans 9in clear of the dining
+# skylight's well (x 29.111-32.611, z 16.392-19.892) on either side of it.
+CANS_OPEN = [(25.338, 17.403), (28.195, 19.571), (33.528, 19.571), (37.035, 19.571)]
+CAN_R = 2.0 / 12.0                         # a can's trim
 
-CAMERAS = ('K0', 'D0', 'H2', 'L2', 'H3')
-
-# The open strip (z 14.5-20.8) is only ~6.3 ft deep: a dining set there leaves ~1.1 ft between its
-# chairs and the island stools (the brief requires >= 36in, and layout_revision.kitchen_island keeps
-# the island's north side open). Default: no dining set; a low walnut sideboard under W07 instead
-# (kitchen_dining_console.py). Set INCLUDE_DINING = True to build the 42in round set + chandelier.
-# Default styling is a single olive tree by the window (the sideboard read as a stray cabinet beside
-# the run end and crowded the east wall).
-INCLUDE_DINING = False
-INCLUDE_CONSOLE = False
-# A rectangular table in line with the island and no stools at the island (architect's plan). The
-# plan draws it running toward the living room; the owner moved it to the island's west end
-# (2026-11-20): kitchen_dining_dining.build_rect().
+# The rectangular dining table with eight chairs and its lantern: kitchen_dining_dining.build_rect().
 DINING_RECT = True
-INCLUDE_OLIVE = not INCLUDE_DINING
 
 
 def _tri_count(coll):
@@ -82,66 +69,12 @@ def _tri_count(coll):
     return tris
 
 
-def _console_clearances(ctx):
-    """Plan clearance report (feet) for the W07 sideboard vs stools, kitchen run end, cameras."""
-    x0, x1, z0, z1 = console.footprint()
-
-    def rect_dist(x, z):
-        dx = max(x0 - x, 0, x - x1)
-        dz = max(z0 - z, 0, z - z1)
-        return math.hypot(dx, dz)
-    out = {'sideboard_xz': [round(v, 2) for v in (x0, x1, z0, z1)]}
-    out['stool3_to_sideboard_ft'] = round(rect_dist(33.4, 21.7) - 0.70, 2)
-    out['sideboard_to_east_run_end_ft'] = round(21.84 - z1, 2)
-    out['sideboard_to_living_ledge_ft'] = round(z0 - 16.9, 2)
-    out['east_aisle_open_width_ft'] = round(x0 - 34.4, 2)
-    out['camera_to_sideboard_ft'] = {nid: round(rect_dist(ctx.nodes[nid]['p'][0], ctx.nodes[nid]['p'][2]), 2)
-                                     for nid in CAMERAS if nid in ctx.nodes}
-    return out
-
-
-def _olive_clearances(ctx):
-    """Plan clearance report (feet) for the olive planter vs kitchen run end, east aisle, cameras."""
-    x0, x1, z0, z1 = olive.footprint()
-    cx, cz = olive.CENTER
-    r = (x1 - x0) / 2
-    out = {'planter_xz': [round(v, 2) for v in (x0, x1, z0, z1)]}
-    out['planter_to_east_run_end_ft'] = round(21.84 - z1, 2)
-    out['planter_to_living_ledge_end_ft'] = round(z0 - 16.4, 2)
-    out['planter_west_of_counter_front_ft'] = round(38.405 - x0, 2)   # >0: pokes into the aisle line
-    out['camera_to_planter_ft'] = {nid: round(math.hypot(ctx.nodes[nid]['p'][0] - cx, ctx.nodes[nid]['p'][2] - cz) - r, 2)
-                                   for nid in CAMERAS if nid in ctx.nodes}
-    return out
-
-
-def _clearances(ctx):
-    """Plan clearance report (feet) for the dining set vs stools, cameras and zone edges."""
-    out = {}
-    fp = dining.footprint()
-    stools = [(29.4, 21.7, 0.70), (31.4, 21.7, 0.70), (33.4, 21.7, 0.70)]
-    d = min(math.hypot(a[0] - b[0], a[1] - b[1]) - a[2] - b[2] for a in fp[1:] for b in stools)
-    out['dining_chairs_to_stools_ft'] = round(d, 2)
-    out['dining_north_edge_z'] = round(min(c[1] - c[2] for c in fp), 2)
-    out['dining_south_edge_z'] = round(max(c[1] + c[2] for c in fp), 2)
-    out['dining_east_edge_x'] = round(max(c[0] + c[2] for c in fp), 2)
-    tx, tz = dining.TABLE_C
-    out['table_edge_to_east_wall_ft'] = round(40.61 - (tx + dining.TABLE_R), 2)
-    cams = {}
-    for nid in CAMERAS:
-        n = ctx.nodes.get(nid)
-        if not n:
-            continue
-        x, _, z = n['p']
-        cams[nid] = round(min(math.hypot(x - c[0], z - c[1]) - c[2] for c in fp), 2)
-    out['camera_to_dining_set_ft'] = cams
-    return out
-
-
-# Island pendants (x, z) over the island centre line, glass rim 3'-2" above the 36in worktop.
-PENDANTS = ((30.0, 23.5), (32.8, 23.5))
+# Island pendants (x, z) over the island's long centre line, 2'-8 3/8" apart about its middle; glass rim
+# 3'-2" above the 36in worktop.
+PENDANTS = ((28.346, 23.058), (31.044, 23.058))
 PENDANT_BOTTOM = 6.15
-# Persian runner in the work aisle between the island and the cooktop run (8 ft x 2'-6").
-RUNNER = (28.5, 36.5, 25.85, 28.35)
+# Persian runner in the work aisle, centred between the island and the south counter and on the island's length.
+RUNNER = (25.849, 33.541, 25.822, 28.294)
 
 
 def _pendants_and_runner(ctx, g):
@@ -155,44 +88,101 @@ def _pendants_and_runner(ctx, g):
     g.bevel_mod(rug, 0.01, 2)
 
 
+def _clearances(ctx, objs):
+    """Clearances of the kitchen in feet on the architect's plan, from the constants and from the pieces just
+    built (called before plan_to_concept, while they stand in plan feet). Returns (report, notes); `notes`
+    lists what does not hold."""
+    from .. import revision_spec as RS
+    from ..common import FT
+    K = kitchen
+    notes, out = [], {}
+    ix0, ix1, iz0, iz1 = K.ISLAND_TOP
+    out['aisle_island_to_east_counter_ft'] = round(K.CT_FRONT_E - ix1, 3)
+    out['aisle_island_to_south_counter_ft'] = round(K.CT_FRONT_S - iz1, 3)
+    out['aisle_island_to_range_handle_ft'] = round(K.RANGE_HANDLE_Z - iz1, 3)
+    out['aisle_island_to_refrigerator_handles_ft'] = round(K.TALL_FRONT - K.RF_PROUD - sum(K.RF_GRIP) - iz1, 3)
+    out['island_west_end_to_hall_line_ft'] = round(ix0 - RS.V19_ROOMS['great_room']['x'][0], 3)
+    body_n = iz0 + K.ISLAND_LIP_N
+    out['stool_seats_to_island_body_ft'] = round(min(body_n - (z + K.STOOL_R) for _, z in K.STOOLS), 3)
+    gaps = [b[0] - a[0] - 2 * K.STOOL_R for a, b in zip(K.STOOLS, K.STOOLS[1:])]
+    out['stool_seats_apart_ft'] = [round(v, 3) for v in gaps]
+    out['runner_to_island_ft'] = round(RUNNER[2] - iz1, 3)
+    out['runner_to_south_counter_ft'] = round(K.CT_FRONT_S - RUNNER[3], 3)
+    wx0, wx1, wz0, wz1 = RS.V19_SKYLIGHTS['W21']['well']
+    hood_z = K.HOOD_FRONT - 0.13                                       # the hood moulding's front
+    for x, z in CANS_KITCHEN + CANS_OPEN:
+        d = math.hypot(max(wx0 - x, 0.0, x - wx1), max(wz0 - z, 0.0, z - wz1)) - CAN_R
+        if d < 0.5:
+            notes.append(f'can ({x}, {z}): its trim is {d:.2f} ft from the dining skylight well')
+        if K.HOOD_X[0] - 0.13 - CAN_R < x < K.HOOD_X[1] + 0.13 + CAN_R and z > hood_z - CAN_R:
+            notes.append(f'can ({x}, {z}) stands in the hood')
+    for i, (x, z) in enumerate(PENDANTS):
+        if not (ix0 + 1.0 < x < ix1 - 1.0 and abs(z - (iz0 + iz1) / 2) < 0.01):
+            notes.append(f'pendant {i} at ({x}, {z}) is not over the island\'s centre line')
+    out['pendants_about_island_middle_ft'] = [round(x - (ix0 + ix1) / 2, 3) for x, _ in PENDANTS]
+    for key, want in (('aisle_island_to_east_counter_ft', 3.5), ('aisle_island_to_south_counter_ft', 4.0)):
+        if abs(out[key] - want) > 0.005:
+            notes.append(f'{key} is {out[key]}, the sheet has {want}')
+    if out['aisle_island_to_range_handle_ft'] < 3.0 or out['aisle_island_to_refrigerator_handles_ft'] < 3.0:
+        notes.append('less than 3 ft between the island and an appliance handle')
+    if out['stool_seats_to_island_body_ft'] < 0.2 or min(gaps) < 0.25:
+        notes.append('the stools touch the island body or each other')
+    # nothing of the kitchen leaves the room: west of the wall stub's face, into the south wall, into the east
+    # wall (the kitchen window's casing and the worktop reach the unit's frame in the reveal) or above the ceiling
+    x_lo, z_hi = K.STUB_E - 0.002, K.WALL_S + 0.002
+    for ob in objs:
+        if ob.type != 'MESH' or not len(ob.data.vertices):
+            continue
+        mw = ob.matrix_world
+        step = max(1, len(ob.data.vertices) // 400)
+        pts = [mw @ ob.data.vertices[i].co for i in range(0, len(ob.data.vertices), step)]
+        xs = [p.x / FT for p in pts]
+        zs = [-p.y / FT for p in pts]
+        ys = [p.z / FT for p in pts]
+        x_hi = window.FRAME_X + 0.002 if ob.name in ('kd W08 casing panel', 'kd worktop') else K.WALL_E + 0.002
+        if min(xs) < x_lo or max(xs) > x_hi or max(zs) > z_hi or max(ys) > K.CEIL + 0.002 or min(ys) < -0.002:
+            notes.append(f'{ob.name} leaves the kitchen: x {min(xs):.3f}..{max(xs):.3f}, y {min(ys):.3f}..{max(ys):.3f}, '
+                         f'z {min(zs):.3f}..{max(zs):.3f}')
+    return out, notes
+
+
 def build(ctx):
     t0 = time.time()
     g = Geo(ctx)
     res = {}
-    kitchen.STOOLS = not DINING_RECT
+    # ------------------------------------------------ the kitchen's pieces, feet on the architect's plan
+    before = {o.as_pointer() for o in bpy.data.objects}
     res['kitchen'] = kitchen.build(ctx, g)
     res['window'] = window.build(ctx, g)
     _pendants_and_runner(ctx, g)
-    if DINING_RECT:
-        res['dining'] = dining.build_rect(ctx, g)
-    if INCLUDE_DINING:
-        res['dining'] = dining.build(ctx, g)
-    if INCLUDE_CONSOLE:
-        res['console'] = console.build(ctx, g)
-    if INCLUDE_OLIVE:
-        res['olive'] = olive.build(ctx, g)
     try:
-        res['decor'] = decor.build(ctx, g, dining=INCLUDE_DINING, herb=not INCLUDE_OLIVE)
+        res['kitchen_decor'] = kitchen_decor.build(ctx, g)
     except Exception as e:                      # styling must never break the build
         import traceback
         traceback.print_exc()
-        res['decor_error'] = repr(e)
-    # recessed downlights
+        res['kitchen_decor_error'] = repr(e)
     lc = g.sub('kd_lights')
-    cans = CANS_KITCHEN + (CANS_DINING if INCLUDE_DINING else CANS_OPEN)
+    cans = CANS_KITCHEN + CANS_OPEN
     for x, z in cans:
         lighting.can(ctx, x, z, coll=lc)
     res['cans'] = len(cans)
     bpy.context.view_layer.update()
+    mine = [o for o in bpy.data.objects if o.as_pointer() not in before]
+    res['clearance'], res['notes'] = _clearances(ctx, mine)
+    res['to_concept'] = plan_to_concept(mine)
+    # ------------------------------------------------ the dining set and its centrepiece, concept feet
+    if DINING_RECT:
+        res['dining'] = dining.build_rect(ctx, g)
+    try:
+        res['decor'] = decor.build(ctx, g, dining=False, herb=False)
+    except Exception as e:                      # styling must never break the build
+        import traceback
+        traceback.print_exc()
+        res['decor_error'] = repr(e)
+    bpy.context.view_layer.update()
     root = ctx.coll(ZONE)
     res['objects'] = len([o for o in root.all_objects])
     res['triangles'] = _tri_count(root)
-    if INCLUDE_DINING:
-        res['clearance'] = _clearances(ctx)
-    elif INCLUDE_CONSOLE:
-        res['clearance'] = _console_clearances(ctx)
-    elif INCLUDE_OLIVE:
-        res['clearance'] = _olive_clearances(ctx)
     try:                                        # CC0 attribution list (tools/render/ASSETS.md)
         from .. import assets
         assets.write_manifest()

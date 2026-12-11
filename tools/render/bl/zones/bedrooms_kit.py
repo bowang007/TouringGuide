@@ -83,10 +83,14 @@ def pillow_geo(w, d, t, n=18, pinch=0.07, puff=2.6):
     return _merge(verts, faces, 1e-5)
 
 
-def drape_geo(W, L, top_y, r, hem_y, sides='lrf', step=0.09, folds=0.0, corner_drop=0.25, seed=1, z0=0.0):
+def drape_geo(W, L, top_y, r, hem_y, sides='lrf', step=0.09, folds=0.0, corner_drop=0.25, seed=1, z0=0.0, tuck=None):
     """Cloth sheet lying on the rectangle x in [-W/2, W/2], z in [z0, z0+L] at height top_y and
     hanging over the listed sides ('l' = -x, 'r' = +x, 'f' = +z foot, 'h' = -z head) around a
-    rounded edge of radius r down to hem_y. Returns the OUTER surface (normals up/out)."""
+    rounded edge of radius r down to hem_y. Returns the OUTER surface (normals up/out).
+    `tuck` = (reach, ramp, r_t, hem_t): over the first `reach` from the head end (z0) the cloth does not hang
+    over the two long sides: it turns down round the radius r_t and ends at hem_t (tucked in beside the mattress,
+    where a nightstand stands against the bed); over the next `ramp` it eases out into the full drape. None (the
+    default): the sides hang over their whole length."""
     rng = random.Random(seed)
     arc = math.pi * r / 2
     D = arc + max(0.0, (top_y - hem_y) - r)
@@ -113,17 +117,26 @@ def drape_geo(W, L, top_y, r, hem_y, sides='lrf', step=0.09, folds=0.0, corner_d
             nxx, nzz = dx / d, dz / d
             if d > D:
                 d = D + (d - D) * corner_drop
-            if d <= arc:
-                th = d / r
-                off, drop = r * math.sin(th), r * (1 - math.cos(th))
+            rv, arcv, fv = r, arc, folds                 # this vertex's edge radius, arc length and fold depth
+            if tuck and dz == 0.0:                       # on a long side, beside the top (not round the foot's corners)
+                t = min(1.0, max(0.0, (cz - z0 - tuck[0]) / tuck[1])) if tuck[1] > 0 else float(cz - z0 > tuck[0])
+                w = 1.0 - t * t * (3.0 - 2.0 * t)        # 1 in the tuck, 0 where the side hangs in full
+                if w > 0.0:
+                    rv = r + (tuck[2] - r) * w
+                    arcv = math.pi * rv / 2
+                    d *= (arcv + max(0.0, (top_y - (hem_y + (tuck[3] - hem_y) * w)) - rv)) / D
+                    fv = folds * (1.0 - w)
+            if d <= arcv:
+                th = d / rv
+                off, drop = rv * math.sin(th), rv * (1 - math.cos(th))
             else:
-                off, drop = r, r + (d - arc)
-                if folds > 0:
-                    k = min(1.0, (d - arc) / 0.45)
+                off, drop = rv, rv + (d - arcv)
+                if fv > 0:
+                    k = min(1.0, (d - arcv) / 0.45)
                     tang = cz if abs(nxx) > abs(nzz) else cx
                     side_i = (0 if nxx < -0.5 else 1 if nxx > 0.5 else 2 if nzz > 0 else 3)
-                    off += folds * k * (0.6 * math.sin(TAU * tang / lam[side_i] + ph[side_i])
-                                        + 0.4 * math.sin(TAU * tang / (lam[side_i] * 0.43) + 2 * ph[side_i]))
+                    off += fv * k * (0.6 * math.sin(TAU * tang / lam[side_i] + ph[side_i])
+                                     + 0.4 * math.sin(TAU * tang / (lam[side_i] * 0.43) + 2 * ph[side_i]))
             verts.append((cx + nxx * off, top_y - drop, cz + nzz * off))
     faces = []
     m = nz + 1
@@ -1008,8 +1021,8 @@ class Kit:
         return ob
 
     def drape(self, name, fr, c, W, L, top_y, r, hem_y, mat, sides='lrf', thick=0.1, folds=0.03, seed=1,
-              wrinkle=0.005, step=0.09, corner_drop=0.25):
-        v, f = drape_geo(W, L, top_y, r, hem_y, sides, step, folds, corner_drop, seed)
+              wrinkle=0.005, step=0.09, corner_drop=0.25, tuck=None):
+        v, f = drape_geo(W, L, top_y, r, hem_y, sides, step, folds, corner_drop, seed, tuck=tuck)
         ob = self.mesh(name, v, f, mat, fr.p(*c), fr.r(), smooth=True)
         if wrinkle:
             self.wrinkle(ob, wrinkle)

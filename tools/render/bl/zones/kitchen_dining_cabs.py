@@ -1,4 +1,5 @@
-"""Cabinetry helpers for the vintage kitchen (runs inside Blender; SCENE feet).
+"""Cabinetry helpers for the vintage kitchen (runs inside Blender; feet in the frame the caller builds in:
+the kitchen's files build in feet on the architect's plan, see kitchen_dining_kitchen.py).
 
 * Face frames map a cabinet front's local (u along the face, v up, w out of the face) to SCENE:
   'mz' faces -z (south-wall runs), 'pz' faces +z, 'mx' faces -x (east-wall run), 'px' faces +x.
@@ -7,15 +8,13 @@
   recalculated per piece, then a small angle-limited bevel softens every edge.
 * sweep() runs a moulding profile along a plan polyline with true mitres (crown mouldings).
 * Hardware (knobs, cup pulls, appliance pulls) is built once at the origin and instanced.
-* PlanFace is a face frame in feet on the ARCHITECT'S plan (for fitted pieces that must be true to size
-  there, e.g. the refrigerator); tube_handle() is an appliance handle whose part names the caller chooses.
+* tube_handle() is an appliance handle whose part names the caller chooses.
 
 Warp classes (bl/warp.py): run meshes are named '... panel ...' / '... cove ...' (fitted: reshaped with
 the room). Knobs and cup pulls on the fitted fronts are named '... hardware panel' (fitted too), so
 each one follows the exact point of the front it is mounted on: as loose pieces they were clustered
-with whatever their plan box touched (the olive canopy over the east run end carried one drawer pull
-1in off its drawer). The ~3.5% x/z scale this gives a 1in knob is invisible. Long appliance pulls stay
-loose ('... pull').
+with whatever their plan box touched (an olive tree's canopy over the east run end once carried a
+drawer pull 1in off its drawer). Long appliance pulls stay loose ('... pull').
 """
 import math
 
@@ -46,22 +45,6 @@ class Face:
         """Blender Euler that turns a +Z-axis (Blender up) hardware model to face out of this face."""
         return {'mz': (-math.pi / 2, 0, 0), 'pz': (math.pi / 2, 0, 0),
                 'mx': (0, -math.pi / 2, 0), 'px': (0, math.pi / 2, 0)}[self.facing]
-
-
-class PlanFace(Face):
-    """A Face whose plane, u and w are feet on the ARCHITECT'S plan instead of the concept plan. xinv / zinv
-    carry a built x / z back to the concept plan the zone is built on (the inverses of the relayout maps that
-    bl/warp.py applies to the zone), so a FITTED piece built in this frame has exactly these numbers after the
-    warp. Used where a piece has to be true to size and symmetric on the built plan although a breakpoint of
-    the map runs through it (the refrigerator: the map's slope changes at concept x 23.278, inside its bay)."""
-
-    def __init__(self, facing, plane, xinv, zinv):
-        super().__init__(facing, plane)
-        self.xinv, self.zinv = xinv, zinv
-
-    def __call__(self, u, v, w):
-        x, y, z = super().__call__(u, v, w)
-        return (self.xinv(x), y, self.zinv(z))
 
 
 class Acc:

@@ -1,27 +1,44 @@
-"""Old concept plan -> architect's plan (sizes/sizes.pdf, sheet SKA002 "(N) FLOOR PLAN", Option A).
+"""Old concept plan -> architect's plan.
 
 The tour model was drawn from an earlier concept with the same rooms in the same arrangement as the
 architect's plan but different sizes. This module maps every old SCENE coordinate (feet; x west->east,
 z rear(north)->street(south)) onto the architect's dimensions, region by region, with 1-D piecewise
-linear maps whose breakpoints are wall faces. Walls keep their thickness (exterior 0.45 ft, interior
-0.36 ft), rooms take the PDF's clear sizes:
+linear maps whose breakpoints are wall faces.
 
-  rear row      primary 11'-1" x 12'-3", bedroom 2 (PDF "Bedroom #1") 10'-6" x 12'-3", living 16'-8" wide
-  left column   walk-in closet 8'-0", primary bath 9'-6" x 7'-2", office (tour "Bedroom 4") 8'-0",
-                front bath 5'-0" (8'-3" wide) + two closets, front bedroom (tour "Bedroom 3",
-                PDF "Bedroom #2") 11'-0" deep
-  middle        shared bath 5'-0" x 7'-2", foyer 18'-6" long, covered porch 7'-4" deep
+Two sheets give the numbers. The rooms that stayed are on sizes/sizes.pdf, sheet SKA002 "(N) FLOOR PLAN",
+Option A: there walls keep the concept's thickness (exterior 0.45 ft, interior 0.36 ft) and rooms take
+that sheet's clear sizes. Since the nineteenth round (2026-12-10) the south-west wing's chain of rooms
+and the entry wall are on sizes/latestDesign.pdf, sheet A2.1 "(N) FLOOR PLAN" (08 DEC 2026): the
+partitions that moved are 5 in (0.4167 ft) as that sheet draws them, the entry wall is an outer wall
+(0.45 ft), and the rooms between them take that sheet's dimension strings (bl/revision_spec.py,
+V19_ROOM_TABLE, rows with means 'map').
+
+  rear row      primary 11'-1" x 12'-3", bedroom 2 (the sheets' "Bedroom #1") 10'-6" x 12'-3", living
+                16'-8" wide
+  left column   walk-in closet 8'-0", primary bath 9'-6" x 7'-2" (both as SKA002 has them: the primary
+                suite is laid out after the warp, bl/revisions.suite_rooms); then, on A2.1: office (tour
+                "Bedroom 4") 7'-6", a 5 in partition, front bath 5'-0" (8'-3" wide) beside two closets
+                2'-3 1/2" each with a 5 in divider, a 5 in partition, front bedroom (tour "Bedroom 3")
+                10'-0" deep, the wing's street wall z 52.055 .. 52.505
+  middle        shared bath 5'-0" x 7'-2", foyer 17'-6" long to the entry wall z 46.222 .. 46.672 (A2.1),
+                the open entry recess to the wing's street face z 52.570
   owner's change (2026-11-19): the foyer-side wall of the office and the front bedroom lines up with
-                the shared bath's east wall (x 15.085..15.445) instead of the PDF's 1'-2 3/4" jog, so
-                both rooms (and the closets between them) are 1'-2 3/4" wider and the foyer and porch
-                5'-9 1/4" instead of 7'-0". The front door keeps its 3'-0" and stays centred.
+                the shared bath's east wall (x 15.085..15.445) instead of SKA002's 1'-2 3/4" jog, so
+                both rooms (and the closets between them) are 14'-10 3/8" wide and the foyer 5'-9 1/4".
+                The nineteenth round keeps these x faces (DESIGN_V19, 0.3: a wall that stays keeps its place).
   right         living + kitchen & dining 30'-10" deep, garage 17'-7" x 20'-11"
+
+Everything else of A2.1 (Bedroom 2's south wall and closet wall, the hall leg, the shared bath's
+thicker north wall, the stub and the chimney breast, the laundry closet, the bay, the foyer's raised
+walls, every door and window opening) is built after the warp, in plan feet (bl/rev19/): a map moves
+a wall only where a whole room moves with it.
 
 Outer size: 39.87 ft wide (the site plan's 52 ft lot less 5'-7" + 6'-6" side yards).
 
 remap_xz(x, z) maps a point; remap_box(...) maps an axis-aligned box (its two corners, by the region
 of its centre); remap_mesh(...) maps mesh vertices one by one (a vertex always maps the same way,
-so shared edges stay closed).
+so shared edges stay closed). inv(f, v) and to_concept(x, z, region) go the other way: the concept
+coordinate that lands on a plan number.
 """
 import bisect
 import re
@@ -76,13 +93,20 @@ X_GARAGE = _pl([(13.892, FOYER_WALL[0]), (14.252, FOYER_WALL[1]), (20.465, 21.21
 X_GARAGE_RUN = _pl([(20.465, 21.218), (20.915, 21.578), (21.1, 21.763), (40.50, 39.085), (40.612, 39.195),
                     (41.062, 39.645)])
 
+# The wing's chain south of the old front wall (z 28.362 .. 28.722) is sheet A2.1's since the nineteenth round:
+# Bedroom 4 7'-6" to 36.222; a 5 in partition to 36.639; the bath / closet band 5'-0" with the closets' 5 in
+# divider 38.930 .. 39.347; a 5 in partition 41.639 .. 42.055; Bedroom 3 10'-0" to 52.055; the street wall (0.45)
+# to 52.505. (Until then: 36.722 / 37.082, 39.402 / 39.762, 42.082 / 42.442, 53.442 / 53.892.)
 Z_LEFT = _pl([(-0.225, -0.225), (0.225, 0.225), (15.142, 12.475), (15.502, 12.835), (20.918, 20.835),
-              (21.278, 21.195), (29.278, 28.362), (29.638, 28.722), (37.472, 36.722), (37.832, 37.082),
-              (39.832, 39.402), (40.192, 39.762), (42.832, 42.082), (43.192, 42.442), (53.832, 53.442),
-              (54.282, 53.892)])
+              (21.278, 21.195), (29.278, 28.362), (29.638, 28.722), (37.472, 36.222), (37.832, 36.639),
+              (39.832, 38.930), (40.192, 39.347), (42.832, 41.639), (43.192, 42.055), (53.832, 52.055),
+              (54.282, 52.505)])
+# The entry wall is A2.1's since the nineteenth round: the foyer 17'-6" to 46.222, the wall an outer wall (0.45) to
+# 46.672 (until then 47.222 / 47.582, 0.36 thick). South of it the concept's porch (to z 51.30) is carried onto the
+# open entry recess, whose slab ends on the wing's street face, z 52.570 (until then a covered porch to 54.915).
 Z_MID = _pl([(-0.225, -0.225), (0.225, 0.225), (12.725, 12.475), (13.085, 12.835), (15.142, 14.75),
              (15.502, 15.11), (20.918, 20.835), (21.278, 21.195), (29.278, 28.362), (29.638, 28.722),
-             (46.722, 47.222), (47.082, 47.582), (51.30, 54.915)])   # foyer 18'-6", porch 7'-4"
+             (46.722, 46.222), (47.082, 46.672), (51.30, 52.570)])   # foyer 17'-6", entry recess 5'-10 3/4"
 Z_RIGHT = _pl([(-0.225, -0.225), (0.225, 0.225), (31.411, 31.058), (31.771, 31.418), (50.832, 52.335),
                (51.282, 52.785)])
 
@@ -105,10 +129,12 @@ REGIONS = [
 
 
 # Roofs: the entry gable's front line (old z 47.45) is shared by the entry gable, the bedroom-3 gable
-# behind its front gable and the garage gable. The three columns map it differently (Z_LEFT 46.85,
-# Z_MID 48.22, Z_RIGHT 48.63) because the rooms under them took different plan sizes, which folded the
+# behind its front gable and the garage gable. The three columns map it differently (Z_LEFT 46.06,
+# Z_MID 47.19, Z_RIGHT 48.62) because the rooms under them took different plan sizes, which folded the
 # roof planes where they meet. Roof vertices beside the foyer follow the foyer's map on that line; there
 # is no wall under it in bedroom 3 or the garage, so nothing else moves.
+# (These bands carry the CONCEPT's roof. The nineteenth round's roof is built new after the warp by the
+# step bl/revisions.outside_v19, which takes the concept's roof pieces away first.)
 ROOF_LINE = 47.45
 _BAND = [(v, Z_MID(v)) for v in (47.082, ROOF_LINE, 47.562)]   # gable cheek .. bargeboards: one flat front
 Z_LEFT_ROOF = _pl(Z_LEFT.pairs + _BAND)
@@ -192,10 +218,48 @@ def shift_box(x0, x1, z0, z1):
     return _anchored(r[4], x0, x1), _anchored(r[5], z0, z1)
 
 
-# Old -> new outer faces used by the site / exterior modules
+# Old -> new outer faces (wall boxes, without the stucco skin): check_holes.py takes its front line from them.
+# front_bed = the wing's street wall, front_wall = the entry wall, porch_front = the recess slab's street edge
+# (nineteenth round: 52.505, 46.672, 52.570; until then 53.892, 47.582, 54.915).
 OUTER = dict(west=-0.225, east_old=41.062, east=39.645, rear=-0.225,
-             front_bed_old=54.282, front_bed=53.892, garage_front_old=51.282, garage_front=52.785,
-             porch_front=54.915, front_wall=47.582, foyer_wall=FOYER_WALL[1])
+             front_bed_old=54.282, front_bed=Z_LEFT(54.282), garage_front_old=51.282, garage_front=52.785,
+             porch_front=Z_MID(51.30), front_wall=Z_MID(47.082), foyer_wall=FOYER_WALL[1])
+
+
+# ---------------------------------------------------------------------------------- plan -> concept
+# A zone written in concept feet (kitchen_dining*, bedrooms*, baths.py, hall_entry_garage*) that has to
+# put a piece on a PLAN number carries the number back through the inverse of its region's maps:
+#   x_c, z_c = to_concept(12.2, 34.0, 'office + front bedroom')     # a point of Bedroom 4
+#   z_c = inv(Z_LEFT, 36.222)                                        # Bedroom 4's south face: 37.472
+# The warp then lands a FITTED piece exactly there. A LOOSE piece or cluster is moved rigidly by
+# shift_box (its centre's shift, or a wall-side edge's): give it the concept place whose shift lands it.
+
+
+def inv(f, v):
+    """Concept coordinate that the piecewise-linear map `f` (X_* or Z_* above) carries to the plan value v.
+    Outside the end breakpoints the maps are plain translations, and so is this."""
+    ps = f.pairs
+    if v <= ps[0][1]:
+        return ps[0][0] + (v - ps[0][1])
+    if v >= ps[-1][1]:
+        return ps[-1][0] + (v - ps[-1][1])
+    for (a0, b0), (a1, b1) in zip(ps, ps[1:]):
+        if b0 <= v <= b1:
+            return a0 + (v - b0) / (b1 - b0) * (a1 - a0) if b1 > b0 else a0
+    raise ValueError(f'{v} is not in the range of the map')
+
+
+def region_named(name):
+    """The region tuple (x0, x1, z0, z1, X map, Z map, name) with this name (REGIONS)."""
+    return next(r for r in REGIONS if r[6] == name)
+
+
+def to_concept(x, z, name):
+    """Concept (x, z) that the maps of the region `name` carry to the plan point (x, z). The region is
+    named, not looked up: a plan point does not tell which band's maps a zone's pieces are warped with
+    (bl/warp.py takes the region of each piece's own concept centre)."""
+    r = region_named(name)
+    return inv(r[4], x), inv(r[5], z)
 
 if __name__ == '__main__':
     for name, (x, z) in {'primary SE': (11.892, 15.142), 'bed2 NE': (22.918, 0.225),

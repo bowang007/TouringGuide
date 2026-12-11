@@ -261,8 +261,35 @@ which changes_17() reads now. Nothing else changes: no room, door, wall box, reg
   * design.json is hand-edited (view A0: a sentence each for the toilet, the shower and the vanity, a clause for
     the window);
     SUPERSEDED reports words of the seventeenth round's toilet with a tank, its paper stand and the point drain.
+
+Nineteenth round (2026-12-10): the whole house on the architect's set of 08 DEC 2026 (sizes/latestDesign.pdf, sheets
+A2.0, A2.1, A3.0; the owner: "update the model and the design based on that design layout exactly", and, asked what
+wins over earlier requests, "The PDF everywhere"). bl/revision_spec.py holds the round as data (the V19_* block) and
+the build is frozen as tools/render/.cache/house_v19.blend. From this round on the tool works in two parts, and
+tools/render/revisions_web_v19.py is the second:
+  * history(): the change lists of rounds 1 to 18, each in its own words and numbers. The lists that quote sizes of
+    the schedule read the eighteenth round's rows, frozen in tools/render/data/round18/measurements.json (the file
+    release 2026-12-09a published); every other number is a constant of bl/revision_spec.py that no round changed
+    (the spec keeps all its earlier names). The functions above this paragraph that wrote schedule rows and scene
+    boxes for rounds 4 to 18 (laundry_*, suite_*, bath_floor, bed3_bath_*, window_types, ...) are no longer called:
+    relayout.py puts the wing's rooms on the new sheet, so the scene they checked themselves against is gone. They
+    stay as the record of what those rounds wrote, next to the changes_N() that still run.
+  * revisions_web_v19.apply(): the schedule of the round (13 rooms, 18 doors, 15 windows, 4 skylights, `spaces`,
+    `overall`, `retired`) from the V19 tables; the scene's wall boxes, door leaves, vehicle door and foundations
+    from the built model through tools/render/data/shell.json (tools/render/dump_shell.py; in place by index,
+    removed pieces marked, new pieces appended; checked against the V19 schedules first); the room regions; the
+    audit rows; `owner_changes_19`; and a closing sentence on every earlier entry the round overrides
+    (revisions_web_v19.AFTER).
+  * here: the seeds of the tour (NODE_MOVES), the reel (HIGHLIGHTS: L7 for L8, no C3), the captions (size_labels),
+    WINDOW_GRIDS (bars only in W08's two sashes and the bay's centre unit) and SKYLIGHTS (the four of the round).
+    design.json is no longer written by this tool; it only reports words of superseded layouts (SUPERSEDED).
+  The sequence: [build] -> dump_shell.py (in Blender, on the build) -> apply_relayout.py -> apply_revisions_web.py
+  -> place_sweeps.py --keep -> apply_sweeps.py -> extract_scene.py -> tools/web/dimension_plan.py ->
+  tools/web/build_site_data.py.
 """
 import argparse
+import copy
+import json
 import os
 import re
 import sys
@@ -272,10 +299,18 @@ sys.dont_write_bytecode = True      # keep tools/web free of __pycache__
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, '..', 'web'))
 import sitedata  # noqa: E402
+import revisions_web_v19 as V19  # noqa: E402  (the nineteenth round: schedule, scene boxes, regions, change list)
 from bl import revision_spec as RV  # noqa: E402
 
-# the dining table's size is the kitchen zone's (bl/zones/kitchen_dining_dining.py RECT_LEN x RECT_W, six chairs)
-DINING_TABLE = '6\'-0" x 2\'-9"'
+CONCEPT_SCENE = os.path.join(HERE, 'data', 'concept', 'scene.json')
+# The dimension schedule as the eighteenth round published it (release 2026-12-09a), frozen: the change lists of the
+# rounds before the nineteenth quote sizes from its rows (history()).
+ROUND18_ROWS = os.path.join(HERE, 'data', 'round18', 'measurements.json')
+
+# the dining table's size from the fifth round to the eighteenth, which the lists of those rounds quote (six chairs).
+# Since the nineteenth round the table is the sheet's, 7'-0" x 3'-6" for eight, between the living room and the island
+# (bl/zones/kitchen_dining_dining.py RECT_LEN x RECT_W).
+DINING_TABLE_V5 = '6\'-0" x 2\'-9"'
 CHANGES = [
     'Bedroom 4 (plan: office): flat 8 ft ceiling instead of the vault',
     'Front bedroom bay (tour: Bedroom 3, plan: Bedroom #2): glazed down to the floor; window seat removed',
@@ -292,7 +327,7 @@ CHANGES = [
     '(the concept unit straddled the garage-gable ridge); removed in the tenth round: the owner\'s hand-marked plan '
     'draws a skylight over the dining area and none over the sink',
     'Dining: table in line with the island, no island stools (warm oak under a brass lantern since the third round; '
-    f'moved to the island\'s west end, {DINING_TABLE} for six, in the fifth round)',
+    f'moved to the island\'s west end, {DINING_TABLE_V5} for six, in the fifth round)',
 ]
 CHANGES_2 = [
     'Primary bathroom: a 2\'-0" x 2\'-6" skylight over the shower (in the sixth round it moves with the shower to the '
@@ -320,8 +355,9 @@ CHANGES_4 = [
     'Kitchen south wall re-planned around that closet (closet, refrigerator, wall ovens, a short counter, the '
     'cooktop): superseded by the fifth round, the wall is back to its third-round layout',
 ]
-LIVING_W = 39.195 - 22.528      # relayout.X_REAR: living room clear width, the plan's 16'-8"
-GARAGE_W, GARAGE_D = 39.195 - 21.578, 52.335 - 31.418   # relayout.X_GARAGE / Z_RIGHT: the plan's 17'-7" x 20'-11"
+_GREAT, _GARAGE = RV.V19_ROOMS['great_room'], RV.V19_ROOMS['garage']
+LIVING_W = _GREAT['x'][1] - _GREAT['x'][0]      # the great room's clear width, the sheet's 16'-8"
+GARAGE_W, GARAGE_D = _GARAGE['x'][1] - _GARAGE['x'][0], _GARAGE['z'][1] - _GARAGE['z'][0]   # 17'-7 3/8" x 20'-11"
 
 
 # H1 stands in the plan's foyer (z 28.7 .. 47.2); H2, north of it between the shared bath and the kitchen,
@@ -391,11 +427,39 @@ HOST_TOL = 0.01                 # ft: how far the scene's host wall may be from 
 #       0.52 ft from the corner of the vanity's top, and a body 0.45 ft to either side walks it both ways. A place
 #       in the passage between the vanity and the tub, (4.5, 22.2), passes the rules too, but stands 1.5 ft from
 #       the vanity's front, too close to see the vanity wall. S1 keeps its place inside the door.
-NODE_MOVES = {'K0': (27.6, 26.9), 'S0': (9.0, 15.75), 'A0': (2.0, 23.5)}
+# Nineteenth round (the whole house on the architect's set; DESIGN_V19 Part 6 section 9 and the hand-over notes of the
+# teams that built the model, each place measured on the built model by its team):
+#   A0  (5.50, 24.50): the seventeenth round's (2.0, 23.5) is inside the tub, which stands in the north-west corner.
+#       2.28 ft to the shower's glass, 2.48 ft to the vanity's front, outside the glass door's swing
+#   L2  (23.97, 14.14): it stood inside the dining table; 1.44 ft to the west wall, 1.45 ft to the west chair's back
+#   L1  (31.0, 4.4): it stood 3 1/2 in from the armchair; 1.59 ft to the armchair's seat now
+#   E0  (18.25, 44.25): inside the front door in the shorter foyer, 1.97 ft from the entry wall (first (18.331,
+#       44.25), on the foyer's centre line; see the note under this list)
+#   H1  (17.70, 34.4) and H2 (17.65, 27.04): the straight walk between them passes the laundry closet's leaf, which
+#       stands open 45 degrees into the foyer, with 0.59 ft to spare
+#   B4  (12.2, 34.0): it stood inside the office's desk; 1.79 ft to the door's leaf, 2.24 ft to the desk
+#   A3  (5.9, 40.2): clear of the towel on the south wall (the first proposal, (5.6, 40.3), is 1.09 ft from it)
+#   G0  (24.38, 33.3): on the garage floor, on the axis of the door from the foyer (its height is apply_sweeps.py's)
+#   B3  (10.571, 44.208) and GA (19.021, 38.102): where they stand in the eighteenth round's tour. The teams measured
+#       these places free on the new model (B3 2.31 ft clear; GA 2.27 ft from the console, 2.03 ft from the art); the
+#       relaid plan would carry both about half a foot north with Bedroom 3 and the foyer's old middle
+#   K0 and S0 keep their places. C3 is no seed any more: Bedroom 3's closet is a reach-in closet seen from B3.
+# The stops that are not seeds (S1, C0, LC, Z0, Y0 to Y3, L3, L4, OP, OD and the rest) are place_sweeps.py's.
+# After the round's check of the tour (a stop stands 2 ft or more square in front of the face of a leaf staged
+# open beside it): E0 (18.25, 44.25), 1 in west of the foyer's centre line (18.331), 2.02 ft from the front door's
+# leaf, and B2 (14.25, 10.30), 2.09 ft from Bedroom 2's leaf (the relaid plan has it at (13.748, 10.294), 1.59 ft
+# from it). place_sweeps.py PLACED holds the same two places; here the look point travels with the seed.
+NODE_MOVES = {'K0': (27.6, 26.9), 'S0': (9.0, 15.75), 'A0': (5.5, 24.5), 'L2': (23.97, 14.14), 'L1': (31.0, 4.4),
+              'E0': (18.25, 44.25), 'H1': (17.7, 34.4), 'H2': (17.65, 27.04), 'B4': (12.2, 34.0), 'A3': (5.9, 40.2),
+              'G0': (24.38, 33.3), 'B3': (10.571, 44.208), 'GA': (19.021, 38.102), 'B2': (14.25, 10.3)}
 # the highlight reel: the old page's room stops (tools/web/build_site_data.py HIGHLIGHTS) plus the laundry sweep,
 # after Bedroom 4, which the closet stands next to
-HIGHLIGHTS = ['E0', 'L8', 'D0', 'K0', 'P0', 'B2', 'B3', 'B4', LAUNDRY_NODE, 'A0', 'A1', 'A3', 'S0', 'C0', 'C3', 'G0']
-# L8 (seventh round): the living room card opens on the television wall, the rear glass and the sofa in one view
+# (nineteenth round: L7 in place of L8, which stood where the dining table stands now; C3 is gone with the walk-in
+# closet of Bedroom 3)
+# Seeds the rebuilt model has no place for: they leave the scene's tour with their edges (the technique of the
+# withdrawn eighth round). C3 stood in Bedroom 3's walk-in closet, which is a reach-in closet behind sliding panels.
+NODES_GONE = ('C3',)
+HIGHLIGHTS = ['E0', 'L7', 'D0', 'K0', 'P0', 'B2', 'B3', 'B4', LAUNDRY_NODE, 'A0', 'A1', 'A3', 'S0', 'C0', 'G0']
 # design.json is edited by hand: words of a layout the owner has replaced, reported when a view still has them
 # (the kitchen-corner laundry closet and the small dining table of the fourth round; the primary bath and the open
 # dressing area as they were until the fifth; black window frames without grids, the panelled refrigerator beside two
@@ -423,19 +487,25 @@ SUPERSEDED = ('kitchen\'s south-west corner', 'behind one door', 'table for four
               'wainscot', 'cream plaster above', 'cream tile', 'cream ceiling', 'fireplace', 'hearth',
               'entry nook', 'under the 2′0″ × 2′6″ skylight',
               'below its transom', 'roman shade',
-              'way into the bathroom', 'second pocket door', 'corner under the window', 'now the east wall',
+              'way into the bathroom', 'second pocket door',
+              # (nineteenth round: 'corner under the window', 'now the east wall' and 'fills the south-west corner',
+              # words of the ninth and tenth rounds, are true of the architect's set again and are no longer listed)
               'draws no skylight', '3′6″ × 4′ skylight', 'over the sink and dishwasher', 'two foyer skylights',
-              'fills the south-west corner', 'compact freestanding', 'toilet is on the east wall',
+              'compact freestanding', 'toilet is on the east wall',
               'toilet in the middle',
               'back to the far wall',
               'pocket door on the west',           # fourteenth round: the closet's door is in the bedroom's south wall
               'floating solid-oak', 'carved into the wood',    # fifteenth round: the vanity is a painted cabinet
-              # seventeenth round: the twelfth round's places of the vanity, the toilet, the tub and the shower
-              'vanity is on your left', 'along the east wall', 'toilet is on your right',
-              'tub and the shower are on the wall with the window', 'lengthwise under the window',
-              'far corner beyond the window', 'door opens toward the vanity',
-              # eighteenth round: the seventeenth round's toilet with a tank, its paper stand and the point drain
-              'its tank on the south wall', 'top of its tank', 'paper stand', 'the drain under the rain head')
+              # (seventeenth round: the twelfth round's places of the vanity, the toilet, the tub and the shower were
+              # reported from then on. The nineteenth round returns to that arrangement, so those phrases are no
+              # longer in the list.)
+              # eighteenth round: the seventeenth round's toilet with a tank on the south wall, its paper stand
+              'its tank on the south wall', 'paper stand',
+              # nineteenth round: what the architect's set replaced (only words a text about the new house cannot
+              # use: "the cooktop is gone" is a true sentence, so 'cooktop' is not listed)
+              'glazed to the floor', 'pair of narrow doors', 'wall-hung bowl', 'low white ledge', 'slot drain',
+              'lower lites', 'walk-in shower', 'standing-seam', 'three skylights', 'covered porch',
+              'bed is turned', 'open linen niche', 'grid bars on every')
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Sixth round (2026-11-20): the primary suite as the architect's sheet divides it, and the taller shower window of the
@@ -545,15 +615,19 @@ SAME = 1e-4                         # ft: a face this near its new place has bee
 # the wall, the lower tier before the transom). It repeats what white_windows lays out on the built model and prints
 # as `grids` on the build log's `revisions:` line, where the bay's three sashes are W09a, W09b, W09c;
 # `--check-grids BUILD_LOG` compares the two.
-WINDOW_GRIDS = {
+WINDOW_GRIDS_V7 = {
     'W01': ((3, 5), (3, 5)), 'W02': ((2, 4), (2, 4)), 'W03': ((4, 5),), 'W04': ((4, 5),),
     'W05': ((1, 3), (1, 3)), 'W06': ((1, 3), (1, 3)), 'W07': ((2, 3), (2, 3)), 'W08': ((2, 4), (2, 4), (2, 4)),
     'W09': ((2, 5), (3, 5), (2, 5)), 'W10': ((2, 3), (2, 3)), 'W11': ((1, 3), (1, 3)), 'W12': ((2, 3), (2, 3)),
     'W13': ((3, 2),), 'W14': ((2, 3),), 'W15': ((2, 3),), 'W17': ((3, 2),),
     'D14': ((2, 5),),
 }       # W13, W14, W15: the ninth round's windows (one sash each; until then two sashes each, W13 under a transom)
-GARDEN_DOOR = 'D14'                 # the living room's glazed door to the deck: white with a grid, like the windows.
-#                                     Its `type` keeps the word "Glazed": white_windows finds the door by it.
+GARDEN_DOOR = 'D14'                 # the living room's glazed door to the deck: white with a grid, like the windows
+#                                     (until the nineteenth round, which makes it a blank white leaf: no glass, no grid)
+# Nineteenth round: grid bars only where sheet A3.0 draws them. (lites wide, lites high) of each pane with bars, from
+# bl/revision_spec.py V19_WINDOWS: the kitchen window W08 (2 x 3 in each of its two sashes) and the bay's centre unit
+# (W09, 3 x 3; the build log calls it W09b). `--check-grids BUILD_LOG` compares this table with a build.
+WINDOW_GRIDS = V19.WINDOW_GRIDS
 WINDOW_FINISH = 'white frame, white grid bars'
 # The primary bath's walls (a sentence of the room's note): the board wainscot, its cap rail and the plaster are gone.
 # The stone is on the wall the vanity stands on: the south wall until the ninth round, the east wall in the ninth,
@@ -598,7 +672,7 @@ NINTH = {'closet': (7.5, 5.0), 'nook': 3.166}       # (the ninth round's entries
 # mouth: A0 20 of 49 and S1 5; D1 8, straight ahead in its opening view; H1 10, the foyer's own stop). `{off}`: how
 # far the bath's well is from the west wall.
 BATH_SKYLIGHT = 'W20'
-SKYLIGHTS = {
+SKYLIGHTS_V10 = {
     BATH_SKYLIGHT: ('Primary bathroom skylight', RV.PRIMARY_BATH_SKY, 9.37, 'A0',
                     'Roof glazing on the west roof plane, {size}, in a white well through the ceiling beside the west '
                     'window W13, {off} in off the west wall'),
@@ -610,6 +684,11 @@ SKYLIGHTS = {
             'along the foyer'),
 }
 SKYLIGHTS_GONE = ('W16', 'W18', 'W19')
+# Nineteenth round: the house's four skylights are the rows of bl/revision_spec.py V19_SKYLIGHTS (W20 primary bath,
+# W21 dining, W22 and W23 foyer; the schedule quotes the roof unit's size and states the well in the text), written
+# by revisions_web_v19.skylights(). The windows W06 and W10 are gone and their tags stay retired, like the three above.
+SKYLIGHTS = RV.V19_SKYLIGHTS
+WINDOWS_GONE = tuple(RV.V19_WINDOWS_RETIRED)
 # What the sixth round built and the ninth replaces, as the change lists quote it (ft). bl/revision_spec.py held these
 # numbers until the ninth round; its SUITE_* / BATH_* / PRIMARY_BATH_SKY constants are Option B's now.
 SIXTH = {'closet': (6.083, 8.0), 'vestibule': (4.583, 8.0), 'closet door': (2.5, 6.67, 'south'), 'entry': 2.667,
@@ -667,14 +746,15 @@ def size_labels(meas):
         r = rooms[mid]
         return f"{ft(r['width_ft'])} × {ft(r['depth_ft'])}{extra} · {r.get('basis', 'P')}"
     f = rooms['M11']
+    door = RV.V19_DOORS['D01']['leaf'][0]
     return {
         'P0': wd('M01'), 'B2': wd('M02'),
-        'A0': wd('M03') + (' · skylight beside the window' if RV.PRIMARY_BATH_SKY else ''), 'A1': wd('M04'),
+        'A0': wd('M03') + ' · skylight over the tub', 'A1': wd('M04'),
         SUITE_CLOSET_NODE: wd(SUITE_CLOSET_ROOM), SUITE_VESTIBULE_NODE: wd(SUITE_VESTIBULE_ROOM),
-        'B4': wd(BEDROOM_4, ' overall, L-shaped + separate reach-in closet'), 'B3': wd('M08'),
-        'A3': wd('M09'), 'C3': wd('M10'), 'L0': f'{ft(LIVING_W)} living-room width · R',
-        'E0': f"3′0″ entrance · {ft(f['width_ft'])} × {ft(f['depth_ft'])} foyer · P",
-        'K0': ('3′6″ × 4′ skylight · ' if RV.KITCHEN_SKY else '') + 'dining table at the island\'s west end',
+        'B4': wd(BEDROOM_4, ' overall, L-shaped + separate reach-in closet'), 'B3': wd('M08', ' + bay'),
+        'A3': wd('M09'), 'L0': f'{ft(LIVING_W)} living-room width · R',
+        'E0': f"{ft(door)} entrance · {ft(f['width_ft'])} × {ft(f['depth_ft'])} foyer · P",
+        'K0': 'island with four stools · dining table toward the living room',
         'G0': f'{ft(GARAGE_W)} × {ft(GARAGE_D)} · R',
     }
 
@@ -790,7 +870,7 @@ def changes_5(bed4, cut):
         f'{fi(cut[0])} x {fi(cut[1])} for the closet and its two walls ({bed4["area_sqft"]:.1f} sq ft); the desk stands '
         'in the niche between the nightstand and the closet\'s back wall',
         'Dining table moved from the family-room side of the island to the island\'s west end, the shared-bathroom '
-        f'side, in line with the island: {DINING_TABLE}, three chairs on each long side, none at the ends, no rug; the '
+        f'side, in line with the island: {DINING_TABLE_V5}, three chairs on each long side, none at the ends, no rug; the '
         'floor between the island and the family room is open',
         'Kitchen south wall back to its third-round layout: refrigerator and oven tower at the west (hall) end, then '
         'the counter under three glass-front uppers and the cooktop under the hood (until the seventh round the '
@@ -1111,7 +1191,7 @@ def suite_rooms(rooms):
                          'bl/revision_spec.py has it differently' % PRIMARY_BATH)
     if abs(lx0 - rx0) > 0.01 or abs(lz1 - rz1) > 0.01 or not lx0 < RV.BATH_TOILET_X < lx1 <= tx0 \
             or not lz0 - 2.0 < bowl < lz0 or RV.BATH_WC_LEDGE_Y >= 3.0 \
-            or tuple(RV.BATH_WIN_GLASS) != ('glass_clear', 'glass_frosted') or WINDOW_GRIDS['W13'] != ((3, 2),) \
+            or tuple(RV.BATH_WIN_GLASS) != ('glass_clear', 'glass_frosted') or WINDOW_GRIDS_V7['W13'] != ((3, 2),) \
             or not (RV.BATH_WIN_Z[0] <= kz0 < kz1 <= RV.BATH_WIN_Z[1] and ky < RV.BATH_WIN_Y[0]):
         raise SystemExit('eighteenth round: the note of room %s describes a wall-hung bowl on a low ledge against the '
                          'south wall, from the west wall to short of the tub, the three lower lites of the west '
@@ -1364,9 +1444,9 @@ def lites(cell):
 
 
 def grid_words(wid, unit='sash'):
-    """The grid of a window or glazed door in words, from WINDOW_GRIDS: one sash, equal sashes, the bay (a centre
+    """The grid of a window or glazed door in words, from WINDOW_GRIDS_V7: one sash, equal sashes, the bay (a centre
     sash between two equal side sashes) or equal sashes under undivided transom lites."""
-    g = WINDOW_GRIDS[wid]
+    g = WINDOW_GRIDS_V7[wid]
     if len(set(g)) == 1:
         return lites(g[0]) + (f' in each {unit}' if len(g) > 1 else '')
     if len(g) == 3 and g[0] == g[2]:
@@ -1374,7 +1454,7 @@ def grid_words(wid, unit='sash'):
     half = len(g) // 2
     if len(g) % 2 == 0 and len(set(g[:half])) == 1 and set(g[half:]) == {(1, 1)}:
         return f'{lites(g[0])} in each {unit} below the transom, one lite in each above it'
-    raise SystemExit('seventh round: WINDOW_GRIDS[%r] = %r has no wording in grid_words()' % (wid, g))
+    raise SystemExit('seventh round: WINDOW_GRIDS_V7[%r] = %r has no wording in grid_words()' % (wid, g))
 
 
 def window_types(meas):
@@ -1387,12 +1467,12 @@ def window_types(meas):
         return f'{WINDOW_FINISH}, {grid_words(wid, unit)}'
     two = 'Clear glazing, two sashes; '
     one = 'Clear glazing, one casement sash; '
-    if tuple(RV.BATH_WIN_GLASS) != ('glass_clear', 'glass_frosted') or len(WINDOW_GRIDS['W13']) != 1 \
-            or WINDOW_GRIDS['W13'][0][1] != 2 or WINDOW_GRIDS['W13'][0][0] not in (2, 3, 4):
+    if tuple(RV.BATH_WIN_GLASS) != ('glass_clear', 'glass_frosted') or len(WINDOW_GRIDS_V7['W13']) != 1 \
+            or WINDOW_GRIDS_V7['W13'][0][1] != 2 or WINDOW_GRIDS_V7['W13'][0][0] not in (2, 3, 4):
         raise SystemExit('eighteenth round: the text of W13 describes one sash with two rows of lites, the upper row '
-                         'clear and the lower row frosted; bl/revision_spec.py BATH_WIN_GLASS or WINDOW_GRIDS has it '
+                         'clear and the lower row frosted; bl/revision_spec.py BATH_WIN_GLASS or WINDOW_GRIDS_V7 has it '
                          'differently')
-    w13_row = {2: 'two', 3: 'three', 4: 'four'}[WINDOW_GRIDS['W13'][0][0]]      # the lites in each of its two rows
+    w13_row = {2: 'two', 3: 'three', 4: 'four'}[WINDOW_GRIDS_V7['W13'][0][0]]      # the lites in each of its two rows
     text = {
         'W01': f'Two-panel sliding glass door to the garden (one fixed, one sliding); {fin("W01", "panel")}; landing '
                'outside',
@@ -1422,10 +1502,10 @@ def window_types(meas):
     }
     rows = {w['id']: w for w in meas['windows'] if w.get('kind') != 'skylight'}
     rows.update({d['id']: d for d in meas['doors'] if d['id'] == GARDEN_DOOR})
-    if set(rows) != set(text) or set(text) != set(WINDOW_GRIDS):
-        odd = sorted((set(rows) ^ set(text)) | (set(text) ^ set(WINDOW_GRIDS)))
+    if set(rows) != set(text) or set(text) != set(WINDOW_GRIDS_V7):
+        odd = sorted((set(rows) ^ set(text)) | (set(text) ^ set(WINDOW_GRIDS_V7)))
         raise SystemExit('seventh round: every window and the garden door %s get a white frame and a grid, but the '
-                         'schedule, window_types() and WINDOW_GRIDS do not list the same ones: %s'
+                         'schedule, window_types() and WINDOW_GRIDS_V7 do not list the same ones: %s'
                          % (GARDEN_DOOR, ', '.join(odd)))
     for wid, words in text.items():
         rows[wid]['type'] = words
@@ -1460,7 +1540,7 @@ def changes_7():
         'across sashes and transoms. That includes the primary bedroom\'s sliding door, the living room\'s rear '
         'glazing and garden door, the bay, the tall windows of Bedroom 2 and the primary bathroom, the obscured '
         'bathroom window, the window above the front door and the kitchen window, which was a black steel grid '
-        f'window and keeps its {" x ".join(str(v) for v in WINDOW_GRIDS["W08"][0])} lites per sash, now white. The '
+        f'window and keeps its {" x ".join(str(v) for v in WINDOW_GRIDS_V7["W08"][0])} lites per sash, now white. The '
         'skylights, the shower glass, the garage door and the front door are as they were, shades and curtains stay '
         'in front of the grids, and no window opening changes its place or size',
         'Primary bathroom walls coherent and white: the grey-green board wainscot, its cap rail and the cream plaster '
@@ -1562,7 +1642,7 @@ def changes_10(rows, doors, win):
     kx0, kx1, kz0, kz1 = RV.KITCHEN_SKY_OLD
     w13 = win['W13']
     cw, cd = NINTH['closet']
-    missing = [wid for wid in SKYLIGHTS if wid not in win]
+    missing = [wid for wid in SKYLIGHTS_V10 if wid not in win]
     if missing or RV.KITCHEN_SKY is not None:
         raise SystemExit('tenth round: changes_10() describes the three skylights of the owner\'s plan and no kitchen '
                          'skylight; bl/revision_spec.py has it differently (%s)' % (', '.join(missing) or 'KITCHEN_SKY'))
@@ -2064,7 +2144,7 @@ def changes_18(rows):
             or abs(RV.BATH_WC_LEDGE_Y - BATH_VANITY_TOP) > 0.005 \
             or not (wz1 < pz < bowl and py < RV.BATH_WC_LEDGE_Y) \
             or not (vz1 < wz0 <= kz0 < kz1 <= wz1 < pz and ky < BATH_WIN_SILL_UNDER < wsill) \
-            or tuple(RV.BATH_WIN_GLASS) != ('glass_clear', 'glass_frosted') or WINDOW_GRIDS['W13'] != ((3, 2),) \
+            or tuple(RV.BATH_WIN_GLASS) != ('glass_clear', 'glass_frosted') or WINDOW_GRIDS_V7['W13'] != ((3, 2),) \
             or abs(dx - (sx0 + sx1) / 2) > 0.01 or not 0.1 < tile - dz < 0.5 or not dlen < sx1 - sx0 \
             or abs(ox - dx) > 0.01 or not sz0 + 3.0 < oz < dz - 1.0 \
             or not (0.0 < stay_in < 0.2 and 0.0 < stay_d < 0.1) or abs(RV.SUITE_CEILING - 8.0) > 1e-6 \
@@ -2317,21 +2397,49 @@ def laundry_view():
 
 
 def update_design(design):
-    """Add the laundry view when it is absent (after Bedroom 4 in the tab order); returns notes about views that
-    still carry words of a superseded layout or finish. Nothing a person wrote in design.json is changed."""
+    """Notes about Design views that still carry words of a superseded layout or finish. Nothing in design.json is
+    changed and the tool does not write the file (since the nineteenth round the Design sheet's texts are edited by
+    hand for every view; the fifth round's laundry_view() is kept above as that round's text)."""
     notes = []
-    views = design.setdefault('views', {})
-    if LAUNDRY_VIEW not in views:
-        views[LAUNDRY_VIEW] = laundry_view()
-    order = design.setdefault('order', list(views))
-    if LAUNDRY_VIEW not in order:
-        order.insert(order.index('B4') + 1 if 'B4' in order else len(order), LAUNDRY_VIEW)
-    for key, v in views.items():
+    for key, v in design.get('views', {}).items():
         for words in SUPERSEDED:
             if words in '%s %s' % (v.get('title', ''), v.get('text', '')):
                 notes.append('design view %s still says "%s" (a layout or finish the owner replaced): edit '
                              'tools/render/data/design.json' % (key, words))
     return notes
+
+
+def installed(tour):
+    """True when the scene's tour is the sweeps apply_sweeps.py installed (they carry `floor` and `outdoor`), not the
+    concept's stops as apply_relayout.py leaves them. Installed sweeps stand where place_sweeps.py put them and
+    their panoramas are rendered there: NODE_MOVES and NODES_GONE are for the seeds only."""
+    return any('floor' in n or 'outdoor' in n for n in tour.get('nodes', []))
+
+
+def history():
+    """The change lists of rounds 1 to 18, {key: {'date', 'changes'}}, each entry in its own words and numbers as the
+    eighteenth round published it. The lists that quote sizes of the schedule read the eighteenth round's rows, which
+    are frozen in ROUND18_ROWS; every other number is a constant of bl/revision_spec.py that no round has changed
+    since (each changes_N() checks the constants it quotes). The nineteenth round adds its closing sentences
+    afterwards (revisions_web_v19.AFTER)."""
+    with open(ROUND18_ROWS, encoding='utf-8') as f:
+        meas = json.load(f)
+    rooms = {r['id']: r for r in meas['rooms']}
+    doors = {d['id']: d for d in meas['doors']}
+    win = {w['id']: w for w in meas['windows']}
+    bed4 = copy.deepcopy(rooms[BEDROOM_4])
+    cut = bedroom_4(bed4)
+    suite = {i: rooms[i] for i in (SUITE_CLOSET_ROOM, SUITE_VESTIBULE_ROOM, PRIMARY_BEDROOM, PRIMARY_BATH,
+                                   BEDROOM_3_BATH)}
+    rows = (('2026-11-18', CHANGES), ('2026-11-19', CHANGES_2), ('2026-11-19', CHANGES_3), ('2026-11-19', CHANGES_4),
+            ('2026-11-20', changes_5(bed4, cut)), ('2026-11-20', changes_6(suite)), ('2026-11-21', changes_7()),
+            (ROUND_8['date'], ROUND_8['changes']), ('2026-11-29', changes_9(suite, doors, win)),
+            ('2026-11-30', changes_10(suite, doors, win)), ('2026-11-30', changes_11()), ('2026-12-01', changes_12()),
+            (ROUND_13['date'], ROUND_13['changes']), (ROUND_14_DATE, changes_14(doors)),
+            (ROUND_15_DATE, changes_15()), (ROUND_16_DATE, changes_16(doors, meas['rooms'])),
+            (ROUND_17_DATE, changes_17(suite)), (ROUND_18_DATE, changes_18(suite)))
+    return {'owner_changes' if k == 0 else 'owner_changes_%d' % (k + 1): {'date': date, 'changes': list(changes)}
+            for k, (date, changes) in enumerate(rows)}
 
 
 def main():
@@ -2346,216 +2454,72 @@ def main():
     if a.check_grids:
         raise SystemExit(check_grids(a.check_grids))
     meas = sitedata.load_measurements()
-    win = {w['id']: w for w in meas['windows']}
-
-    # (the `type` texts of the windows are written further down, by window_types)
-    w = win['W01']
-    w.update(name='Primary bedroom / rear sliding door', sill=0, head=RV.SLIDER_HEAD, height=RV.SLIDER_HEAD,
-             start=RV.SLIDER_X[0], end=RV.SLIDER_X[1], width=round(RV.SLIDER_X[1] - RV.SLIDER_X[0], 4))
-    w = win['W02']
-    w.update(sill=RV.TALL_SILL, head=8.0, height=round(8.0 - RV.TALL_SILL, 4))
-    w = win['W09']
-    w.update(sill=0, height=w.get('head', 7.5))
-    # (W13, W14 and W15, the primary suite's west windows, are written further down, with their panes: suite_windows)
-    # tenth round: the skylights of the house are SKYLIGHTS (bath, dining, foyer); every other skylight row goes
-    meas['windows'] = [w for w in meas['windows'] if not (
-        w['id'] in SKYLIGHTS_GONE or (w.get('kind') == 'skylight' and w['id'] not in SKYLIGHTS)
-        or (w['id'] in SKYLIGHTS and SKYLIGHTS[w['id']][1] is None))]
-    win = {w['id']: w for w in meas['windows']}
-    if RV.FOYER_SKY and len(RV.FOYER_SKY) != 1:
-        raise SystemExit('tenth round: the foyer has one skylight (W22); bl/revision_spec.py FOYER_SKY lists %d'
-                         % len(RV.FOYER_SKY))
-    for wid, (name, well, y, node, words) in SKYLIGHTS.items():
-        if well is None:
-            continue
-        sx0, sx1, sz0, sz1 = well
-        entry = win.get(wid) or {'id': wid}
-        entry.update(name=name, axis='roof', c=y, start=sx0, end=sx1, width=round(sx1 - sx0, 4),
-                     height=round(sz1 - sz0, 4), sill=None, head=None,
-                     type=words.format(size=f'{fi(sx1 - sx0)} x {fi(sz1 - sz0)}',
-                                       off=in8(sx0 - RV.PRIMARY_BATH_CLEAR[0])), node=node, kind='skylight',
-                     basis='P', p=[round((sx0 + sx1) / 2, 3), y, round((sz0 + sz1) / 2, 3)])
-        if wid not in win:
-            meas['windows'].append(entry)
-            win[wid] = entry
-    bed4 = cut = None
-    for r in meas['rooms']:
-        if r['id'] == BEDROOM_4:
-            bed4, cut = r, bedroom_4(r)
-        if r['id'] == 'M08':
-            r['note'] = 'Clear interior size; excludes walls and the bay, which is glazed to the floor.'
-        if r['id'] == 'M11':
-            r['name'] = 'Foyer'
-            r['note'] = ('Clear interior size, from the shared bath\'s south wall to the front wall. The west wall '
-                         'lines up with the shared bath\'s east wall.')
-        if r['id'] == BEDROOM_4_CLOSET:     # the concept's note still gave the closet the vault Bedroom 4 lost
-            r['note'] = r['note'].replace(' Cathedral ceiling: 8 ft eaves / 11 ft 6 in ridge, proposed.',
-                                          ' Flat 8 ft ceiling.')
-    if bed4 is None:
-        raise SystemExit('measurements.json has no room %s (Bedroom 4)' % BEDROOM_4)
-    room = laundry_room()
-    upsert(meas['rooms'], room)
-    upsert(meas['doors'], laundry_door())
-    # ninth and tenth round: the primary suite (rooms, doors; the windows follow the scene's panes)
-    suite = suite_rooms(meas['rooms'])
-    pocket = suite_doors(meas['doors'])
-    bath3_door = bed3_bath_door(meas['doors'])      # sixteenth round: the Bedroom 3 bathroom's door D05, 2'-6" wide
     scene = sitedata.load_scene()
+    cls = sitedata.load_classification()
+    with open(CONCEPT_SCENE, encoding='utf-8') as f:
+        concept_names = [o['name'] for o in json.load(f)['objects']]
+    # rounds 1 to 18: their change lists, in their own words; then the nineteenth round writes the schedule, the
+    # scene's boxes, the regions and its own list, and closes the earlier entries it overrides
+    lists = history()
+    rep = V19.apply(meas, scene, cls, concept_names, lists)
     objs = scene['objects']
-    host = cut_host_wall(objs)
-    for obj in laundry_objects():       # appended on a freshly relaid scene, updated in place on a re-run
-        upsert(objs, obj, key='name')
-    walls, new_walls = suite_walls(objs)
-    leaves, new_leaf = suite_leaves(objs)
-    added = suite_additions(objs)
-    west = suite_west_wall(objs)
-    floor = bath_floor(objs)
-    panes = suite_panes(objs)
-    suite_windows(win, panes)
-    w = win['W11']                      # the Bedroom 3 bathroom's shower window: taller, same width
-    sill, head = RV.BED3_BATH_WIN_Y
-    pane = bed3_bath_window(objs)
-    w.update(sill=sill, head=head, height=round(head - sill, 4), panes=[{'width': pane[0], 'height': pane[1]}])
-    bath3_wall = bed3_bath_door_wall(objs)          # sixteenth round: ... and the fourteen pieces of its wall
-    typed = window_types(meas)          # seventh round: white frames and grids, in every window's `type`
-    fire = fireplace_objects(objs)      # ... and the concept's fireplace, which stays in the scene undrawn
-    dr = scene.setdefault('design_revision', {})
-    vaults = dr.get('vaults', {})
-    if 'bedrooms_3_4' in vaults:
-        vaults['bedroom_3'] = vaults.pop('bedrooms_3_4')
-    dr['owner_changes'] = {'date': '2026-11-18', 'changes': CHANGES}
-    dr['owner_changes_2'] = {'date': '2026-11-19', 'changes': CHANGES_2}
-    dr['owner_changes_3'] = {'date': '2026-11-19', 'changes': CHANGES_3}
-    dr['owner_changes_4'] = {'date': '2026-11-19', 'changes': CHANGES_4}
-    dr['owner_changes_5'] = {'date': '2026-11-20', 'changes': changes_5(bed4, cut)}
-    dr['owner_changes_6'] = {'date': '2026-11-20', 'changes': changes_6(suite)}
-    dr['owner_changes_7'] = {'date': '2026-11-21', 'changes': changes_7()}
-    dr['owner_changes_8'] = {'date': ROUND_8['date'], 'changes': list(ROUND_8['changes'])}
-    doors = {d['id']: d for d in meas['doors']}
-    dr['owner_changes_9'] = {'date': '2026-11-29', 'changes': changes_9(suite, doors, win)}
-    dr['owner_changes_10'] = {'date': '2026-11-30', 'changes': changes_10(suite, doors, win)}
-    dr['owner_changes_11'] = {'date': '2026-11-30', 'changes': changes_11()}
-    dr['owner_changes_12'] = {'date': '2026-12-01', 'changes': changes_12()}
-    dr['owner_changes_13'] = {'date': ROUND_13['date'], 'changes': list(ROUND_13['changes'])}
-    dr['owner_changes_14'] = {'date': ROUND_14_DATE, 'changes': changes_14(doors)}
-    dr['owner_changes_15'] = {'date': ROUND_15_DATE, 'changes': changes_15()}
-    dr['owner_changes_16'] = {'date': ROUND_16_DATE, 'changes': changes_16(doors, meas['rooms'])}
-    dr['owner_changes_17'] = {'date': ROUND_17_DATE, 'changes': changes_17(suite)}
-    dr['owner_changes_18'] = {'date': ROUND_18_DATE, 'changes': changes_18(suite)}
-    lr = scene.get('layout_revision', {})
-    ids = lr.get('dimension_review', {}).get('room_ids')
-    for rid in (LAUNDRY_ROOM, SUITE_VESTIBULE_ROOM):
-        if isinstance(ids, list) and rid not in ids:
-            ids.append(rid)
-    # the concept's own records of the suite: the two layouts (sixth round) and the added west window (ninth)
-    for key in ('primary_suite_internal_layout', 'primary_bathroom', 'primary_bedroom_additional_west_window'):
-        if isinstance(lr.get(key), dict):
-            lr[key]['superseded'] = ('Sixth round (2026-11-20): the suite follows the architect\'s sheet; ninth round '
-                                     '(2026-11-29): it follows the architect\'s Option B; tenth round '
-                                     '(2026-11-30): the owner\'s hand-marked plan; see design_revision.'
-                                     'owner_changes_6, owner_changes_9, owner_changes_10 and the dimension schedule')
-    if isinstance(lr.get('architect_plan'), dict):      # apply_relayout.py names the sheet the house is laid out on
-        lr['architect_plan']['primary_suite'] = (
-            f'{OPTION_B} (N) FLOOR PLAN, Option B (Nov 24 2026), with the owner\'s hand marks of the tenth round '
-            '(sizes/newOptionB.jpg): the primary bedroom, the vestibule, the walk-in closet and the primary '
-            'bathroom (bl/revision_spec.py)')
-    scene.setdefault('tour', {})['highlights'] = list(HIGHLIGHTS)
+    fire = fireplace_objects(objs)      # the concept's fireplace stays in the scene undrawn (seventh round)
+    tour = scene.setdefault('tour', {})
+    tour['highlights'] = list(HIGHLIGHTS)
+    seeds = not installed(tour)         # (never a sweep apply_sweeps.py installed: a re-run leaves the tour alone)
+    if seeds:
+        gone = set(NODES_GONE)
+        tour['nodes'] = [n for n in tour.get('nodes', []) if n.get('id') not in gone]
+        tour['edges'] = [e for e in tour.get('edges', []) if not (set(e) & gone)]
+        scene['rooms'] = [n for n in scene.get('rooms', []) if n.get('id') not in gone]
+        for n in tour['nodes'] + scene['rooms']:
+            for key in ('neighbors', 'visible'):
+                if isinstance(n.get(key), list):
+                    n[key] = [i for i in n[key] if i not in gone]
     labels = size_labels(meas)
     for n in scene['tour']['nodes'] + scene.get('rooms', []):
         if n.get('id') in labels:
             n['size'] = labels[n['id']]
         if n.get('id') in NODE_NAMES:
             n['label'] = n['name'] = NODE_NAMES[n['id']]
-        if n.get('id') in NODE_MOVES:
+        if n.get('id') in NODE_MOVES and seeds:
             x, z = NODE_MOVES[n['id']]
             dx, dz = x - n['p'][0], z - n['p'][2]
             if abs(dx) > 1e-4 or abs(dz) > 1e-4:     # the look point travels with the stop: same yaw and pitch
                 n['p'] = [x, n['p'][1], z]
                 if len(n.get('look') or []) == 3:
                     n['look'] = [n['look'][0] + dx, n['look'][1], n['look'][2] + dz]
-    for au in scene.get('audit', []):
-        if au.get('id') == 'M11':
-            au['name'] = 'Foyer'
-            au['note'] = next(r['note'] for r in meas['rooms'] if r['id'] == 'M11')
-        if au.get('id') == BEDROOM_4:       # the About sheet's room table: Bedroom 4's reduced area
-            au['area_sqft'], au['note'] = bed4['area_sqft'], bed4['note']
-        if au.get('id') in (PRIMARY_BEDROOM, PRIMARY_BATH, BEDROOM_3_BATH):
-            au['note'] = suite[au['id']]['note']
-        if au.get('id') in (PRIMARY_BEDROOM, PRIMARY_BATH):     # ninth round: the two rooms' sizes changed too
-            for key in ('bounds_ft', 'width_ft', 'depth_ft', 'area_sqft', 'target_ft'):
-                if key in au:
-                    au[key] = list(suite[au['id']][key]) if isinstance(au[key], list) else suite[au['id']][key]
-    upsert(scene.setdefault('audit', []), dict(room))
-    for rid in (SUITE_CLOSET_ROOM, SUITE_VESTIBULE_ROOM):
-        upsert(scene['audit'], dict(suite[rid]))
-    scene['audit'] = [au for au in scene['audit'] if au.get('id') != HALL_CLOSET_ROOM]     # tenth round: gone
-    cls = sitedata.load_classification()
-    regions = suite_regions(cls)        # ninth round: the room regions of the suite
-    design = sitedata.load_design()
-    notes = update_design(design)
+    notes = update_design(sitedata.load_design())
     for name, changed in (('measurements', sitedata.save_measurements(meas)), ('scene', sitedata.save_scene(scene)),
-                          ('classification', sitedata.save_classification(cls)),
-                          ('design', sitedata.save_design(design))):
+                          ('classification', sitedata.save_classification(cls))):
         print('updated' if changed else 'unchanged', sitedata.rel(sitedata.path(name)))
-    print('windows:', [w['id'] for w in meas['windows']])
-    own = [i for i, o in enumerate(objs) if o['name'].startswith('Laundry closet')]
-    print('laundry closet: room %s %s x %s clear, doors %s, scene objects %d..%d (%d) appended and wall %d cut, '
-          'design view %s, sweep %s%s'
-          % (room['id'], ft(room['width_ft']), ft(room['depth_ft']), LAUNDRY_DOOR, own[0], own[-1], len(own), host,
-             LAUNDRY_VIEW, LAUNDRY_NODE,
-             '' if any(n.get('id') == LAUNDRY_NODE for n in scene['tour']['nodes'])
-             else ' (not in the tour yet: run apply_sweeps.py)'))
-    print('bedroom 4: room %s %s x %s overall, %.2f sq ft without the closet corner %s x %s'
-          % (bed4['id'], ft(bed4['width_ft']), ft(bed4['depth_ft']), bed4['area_sqft'], ft(cut[0]), ft(cut[1])))
-    print('primary suite (tenth round): ' + ', '.join(
-        'room %s %s %s x %s' % (r['id'], r['name'], ft(r['width_ft']), ft(r['depth_ft']))
-        for r in (suite[i] for i in (PRIMARY_BEDROOM, SUITE_VESTIBULE_ROOM, SUITE_CLOSET_ROOM, PRIMARY_BATH))))
-    print('               scene walls %s reshaped and %s appended, leaves %s moved and %d appended; added %s; west '
-          'wall %s; bath floor %d' % (walls, new_walls, leaves, new_leaf, added, west, floor))
-    print('               %s' % ', '.join('%s %s %.3f..%.3f' % (i, doors[i]['axis'], doors[i]['start'], doors[i]['end'])
-                                         for i in (SUITE_ENTRY, BED_OPENING, pocket['id'], BATH_DOOR)))
-    print('               %s; skylights %s; W11 sill %.3f head %.3f (pane %.3f x %.3f)'
-          % (', '.join('%s z %.3f..%.3f y %.3f..%.3f (pane %.3f x %.3f)'
-                       % (i, win[i]['start'], win[i]['end'], win[i]['sill'], win[i]['head'], *panes[i])
-                       for i in ('W15', 'W14', 'W13')),
-             ', '.join('%s %s x %.3f..%.3f z %.3f..%.3f' % (i, win[i]['name'], win[i]['start'], win[i]['end'],
-                                                           win[i]['p'][2] - win[i]['height'] / 2,
-                                                           win[i]['p'][2] + win[i]['height'] / 2)
-                       for i in SKYLIGHTS if i in win) or 'none', sill, head,
-             pane[0], pane[1]))
-    print('               regions %s; stops %s; change lists owner_changes_8 (%d entry), owner_changes_9 (%d entries), '
-          'owner_changes_10 (%d entries), owner_changes_11 (%d entries), owner_changes_12 (%d entries), '
-          'owner_changes_13 (%d entry), owner_changes_14 (%d entries), owner_changes_15 (%d entries), '
-          'owner_changes_16 (%d entries), owner_changes_17 (%d entries), owner_changes_18 (%d entries)'
-          % (', '.join('%s x %.3f..%.3f z %.3f..%.3f' % (k, *b) for k, b in regions.items()),
-             ', '.join('%s (%.2f, %.2f)' % (k, *NODE_MOVES[k]) for k in (SUITE_VESTIBULE_NODE, 'A0')),
-             len(dr['owner_changes_8']['changes']), len(dr['owner_changes_9']['changes']),
-             len(dr['owner_changes_10']['changes']), len(dr['owner_changes_11']['changes']),
-             len(dr['owner_changes_12']['changes']), len(dr['owner_changes_13']['changes']),
-             len(dr['owner_changes_14']['changes']), len(dr['owner_changes_15']['changes']),
-             len(dr['owner_changes_16']['changes']), len(dr['owner_changes_17']['changes']),
-             len(dr['owner_changes_18']['changes'])))
-    print('sixteenth round: door %s %s %.3f..%.3f, %.3f wide (the relaid plan: %.4f..%.4f); scene objects %s '
-          'reshaped in place; change list owner_changes_16 (%d entries)'
-          % (bath3_door['id'], bath3_door['axis'], bath3_door['start'], bath3_door['end'], bath3_door['width'],
-             *RV.BED3_BATH_DOOR_OLD_X, bath3_wall, len(dr['owner_changes_16']['changes'])))
-    print('seventeenth round: note of room %s for the bath laid out again (vanity on the %s wall, x %.3f..%.3f; '
-          'toilet on the %s wall, x %.3f; tub x %.3f..%.3f; walk-in shower x %.3f..%.3f, z %.3f..%.3f, niche in the '
-          '%s wall); stop A0 (%.2f, %.2f); change list owner_changes_17 (%d entries)'
-          % (PRIMARY_BATH, RV.BATH_STONE_WALL, RV.BATH_VANITY[0], RV.BATH_VANITY[1], RV.BATH_TOILET_WALL,
-             RV.BATH_TOILET_X, RV.BATH_TUB[0], RV.BATH_TUB[1], *RV.BATH_SHOWER, RV.BATH_SHOWER_NICHE_WALL,
-             *NODE_MOVES['A0'], len(dr['owner_changes_17']['changes'])))
-    print('eighteenth round: note of room %s and type of W13 for the nine refinements (wall-hung bowl x %.3f, front '
-          'z %.3f, on the ledge x %.3f..%.3f, z %.3f..%.3f, top %.2f; paper z %.2f, y %.2f; towel rail z %.2f..%.2f, '
-          'y %.2f; W13 glass %s / %s; slot drain (%.3f, %.3f), %.3f x %.3f; stay %.4f thick; niche light %.3f long, '
-          '%d K; exhaust (%.2f, %.2f); outlet x %.2f); no stop moves; change list owner_changes_18 (%d entries)'
-          % (PRIMARY_BATH, RV.BATH_TOILET_X, RV.BATH_WC_FRONT_Z, *RV.BATH_WC_LEDGE, RV.BATH_WC_LEDGE_Y, *RV.BATH_PAPER,
-             *RV.BATH_TOWEL_RAIL[:3], *RV.BATH_WIN_GLASS, *RV.BATH_SHOWER_DRAIN, *RV.BATH_SHOWER_DRAIN_SIZE,
-             RV.BATH_GLASS_STAY[1], RV.BATH_NICHE_LIGHT[0], RV.BATH_NICHE_LIGHT[1], *RV.BATH_EXHAUST,
-             RV.BATH_VANITY_OUTLET_X, len(dr['owner_changes_18']['changes'])))
-    print('seventh round: %d window and door texts with the white frame and the grid (%s .. %s, %s); note of room %s; '
-          'change list owner_changes_7 (%d entries)'
-          % (len(typed), typed[1], typed[-1], typed[0], PRIMARY_BATH, len(dr['owner_changes_7']['changes'])))
+    dr = scene['design_revision']
+    o = rep['objects']
+    print('nineteenth round: schedule %d rooms, %d doors, %d windows and skylights (%s), %d spaces; retired %s'
+          % (len(meas['rooms']), len(meas['doors']), len(meas['windows']),
+             ' '.join(w['id'] for w in meas['windows']), len(meas['spaces']),
+             ' '.join(t for group in meas['retired'].values() for t in sorted(group))))
+    print('               built shell %s (%d objects): %d wall pieces, %d leaves and panels; %d points of the '
+          'schedules of bl/revision_spec.py tested on it' % (rep['shell']['blend'], rep['shell']['objects'],
+                                                           len(rep['shell']['walls']), len(rep['shell']['leaves']),
+                                                           rep['points']))
+    print('               scene objects: %d in place, %d marked removed, %d door leaves with the vehicle door, '
+          '%d floor and ceiling slabs, %d appended (%d..%d), %d prism meshes, %d meshes of built pieces that are '
+          'not prisms (%s); %d leaves renamed in place (%s); %d objects'
+          % (len(o['in place']), len(o['removed']), len(o['leaves']), len(o['slabs']), len(o['appended']),
+             o['appended'][0], o['appended'][-1], len(o['mesh']), len(o['built mesh']),
+             ' '.join(str(i) for i in o['built mesh']), len(o['renamed']), ' '.join(str(i) for i in o['renamed']),
+             len(objs)))
+    print('               removed: %s' % ' '.join(str(i) for i in o['removed']))
+    print('               written to the wall\'s full height, below a recess: %s' % '; '.join(o['recess']))
+    print('               regions: %s' % ', '.join('%s x %.3f..%.3f z %.3f..%.3f' % (k, *b)
+                                                   for k, b in rep['regions'].items()))
+    print('               seeds %s; gone %s; reel %s%s'
+          % (', '.join('%s (%.3f, %.3f)' % (k, *NODE_MOVES[k]) for k in NODE_MOVES), ' '.join(NODES_GONE),
+             ' '.join(HIGHLIGHTS), '' if seeds else ' (the tour is installed: its stops are left where they stand)'))
+    print('               change lists: %s' % ', '.join(
+        'round %s (%d)' % (k.replace('owner_changes', '').lstrip('_') or '1', len(v['changes']))
+        for k, v in dr.items() if k.startswith('owner_changes')))
     print('               the concept\'s fireplace, scene objects %s (%d), stays in the scene: groups %s, which the '
           'plan drawing and the site data do not read'
           % ('%d..%d' % (fire[0], fire[-1]) if fire else 'none', len(fire),

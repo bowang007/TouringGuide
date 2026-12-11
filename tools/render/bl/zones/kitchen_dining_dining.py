@@ -1,10 +1,12 @@
 """Dining set of the kitchen / open area.
 
-Default (kitchen_dining.DINING_RECT): build_rect() puts a warm white-oak farmhouse table with turned
-legs in line with the island at its WEST end (the shared-bathroom / hall side, owner's correction of 2026-11-20),
-six oak chairs with cream pin-striped linen seats and backs on its two long sides and a brass lantern
-over it (owner's vintage-kitchen references). The floor between the island and the family room, where
-the table stood before, is open.
+Default (kitchen_dining.DINING_RECT): build_rect() puts the dining set where the architect's sheet A2.1 of
+08 DEC 2026 draws it ("(N) DINING ROOM", nineteenth round, V19-GREAT-23): a warm white-oak farmhouse table with
+turned legs, 7'-0" x 3'-6", between the living room and the island, its long axis east-west and its centre on the
+island's centre line and the chimney breast's axis (plan 29.695, 14.142); eight oak chairs with cream pin-striped
+linen seats and backs, three on each long side and one at each end, each to its drawn outline (seat 1'-8" x 1'-5"
+pushed 10 in under the table, the back 2 3/8 in beyond the seat); and the brass lantern over the table's centre.
+The floor at the island's west end, where the table stood from 2026-11-20 until this round, is open.
 
 build() is the older alternative (off): a 42in round walnut pedestal table beside window W07 with
 four boucle barrel chairs and a double-ring LED chandelier.
@@ -130,30 +132,38 @@ def _chandelier(g, cx, cz, col, lights):
     g.point_light('chandelier glow 1', cx, 5.96, cz, 14.0, 3000, 0.7, lights)
 
 
-# --------------------------------------------------------- rectangular set at the island's west end
-# Owner's correction of 2026-11-20: the table stood north of the island, between the island and the family
-# room, and crowded it. It now continues the island's WEST end (the shared-bathroom / hall side), long axis
-# east-west on the island's centre line, three chairs on each long side and none at the ends (the west end
-# faces the hall, the east end is the island). No rug: the set stands on the oak floor like the island, so
-# nothing runs into the hall or the kitchen aisle. The floor north of the island stays open.
+# --------------------------------------------- rectangular set between the living room and the island
+# Nineteenth round (2026-12-10, V19-GREAT-23): the set stands where sheet A2.1 draws it. Plan feet:
+#   table top    x 26.195 .. 33.195, z 12.392 .. 15.892 (7'-0" x 3'-6"), top at 2'-6"; centre (29.695, 14.142)
+#   chairs       eight; seat boxes 1'-8" wide x 1'-5" deep, 10 in of each under the table, the back 2 3/8 in
+#                beyond the seat on the side away from the table:
+#                north row  seats z 11.808 .. 13.225, x 26.528 .. 28.195 / 28.862 .. 30.528 / 31.195 .. 32.862,
+#                           backs to z 11.612;   south row  seats z 15.058 .. 16.475, backs to z 16.672
+#                west end   seat x 25.612 .. 27.028, z 13.308 .. 14.975, back to x 25.415
+#                east end   seat x 32.362 .. 33.778, back to x 33.976
+#   lantern      over the table's centre, its underside 2.80 ft above the top
+# Round it: 2.89 ft of floor between the west chair's back and the west wall, 4.89 ft between the east chair's
+# back and the chimney breast, 3.6 ft between the south chairs' backs and the island's stools. No rug.
 #
 # The set is loose furniture: bl/warp.py moves the whole cluster (table, chairs, lantern, centrepiece) by the
-# shift of its plan centre and keeps its size. The plan numbers are therefore given on the ARCHITECT'S plan
-# and the cluster centre is carried back to the concept plan with the inverse of the kitchen's maps
-# (relayout.X_HALL / Z_RIGHT, region 'kitchen + dining'). Built (new-plan feet): island worktop x 27.453..33.222,
-# z 21.754..24.720; table x 21.433..27.433, z 21.862..24.612; chairs x 21.838..27.028, their backs at z 20.80
-# (north) and 25.67 (south); pantry-wall fronts z 28.882 (3.21 ft south of the chair backs; refrigerator doors
-# 3.01, its handles 2.81, oven handle 3.01); hall line x 21.2 (0.23 ft west of the table's end).
-RECT_LEN = 6.0                # 72in: three chairs a side between the legs
-RECT_W = 2.75                 # 33in, a little narrower than the island's worktop (2.97 ft built)
+# shift of the centre of its plan box and keeps its size. The set is symmetric about the table's centre, so that
+# centre is the cluster's; it is given on the ARCHITECT'S plan (PLAN_C) and carried back to the concept plan with
+# the inverse of the maps the warp uses here (relayout.X_HALL / Z_RIGHT; the living room's X_REAR is the same map
+# east of x 23.278). Everything else is a plain offset from that centre, in true feet. Nothing of the set may
+# come within 0.12 ft (plan) of another loose piece of the zone, or the warp makes one cluster of both and the
+# centre moves: the nearest are the open strip's cans (0.6 ft south of the south chairs' backs).
+PLAN_C = (29.695, 14.142)     # the table's centre on the plan (V19-GREAT-23)
+RECT_LEN = 7.0                # 7'-0"
+RECT_W = 3.5                  # 3'-6"
 RECT_TOP = 2.5                # 30in
-RECT_GAP = 0.02               # between the table's east end and the island worktop's west edge (built feet)
-RECT_CHAIR_OUT = 0.20         # chair centre beyond the table's long edge: seats pushed well in, which keeps
-                              # 3 ft and more between the south chairs' backs and the oven handles
-RECT_CHAIR_DX = 1.82          # chair centres along the table: 0 and +- this (chairs are 1.55 wide)
-RECT_CHAIR_BACK = 0.86        # the raked back's top rail behind the chair centre
-RECT_LANTERN = 2.80           # lantern's underside above the table top (34in: standing in the hall one
-                              # looks along the table under it; it was 2.55 north of the island)
+CHAIR_W = 1.667               # 1'-8" over all (the drawn seat's width)
+CHAIR_D = 1.417               # 1'-5": the seat, front edge to the face of the back
+CHAIR_BACK = 0.196            # 2 3/8 in: the back posts' depth behind the seat, at their raked tops
+CHAIR_UNDER = 0.833           # 10 in of the seat under the table top
+RECT_CHAIR_DX = 2.3335        # chair centres along a long side: 0 and +- this (1'-8" chairs, 8 in between)
+RECT_CHAIR_OUT = CHAIR_D / 2 - CHAIR_UNDER      # seat centre beyond the table's edge (negative: under the top)
+RECT_CHAIR_BACK = CHAIR_D / 2 + CHAIR_BACK      # the back's rear face behind the seat centre
+RECT_LANTERN = 2.80           # lantern's underside above the table top (34in)
 
 
 def _concept(f, v):
@@ -169,30 +179,32 @@ def _concept(f, v):
 
 
 def _rect_centre():
-    """Concept (x, z) of the table's centre: its east end RECT_GAP short of the island worktop's west edge
-    on the built plan, its long axis on the island's centre line."""
-    from . import kitchen_dining_kitchen as K
-    ix0, _, iz0, iz1 = K.ISLAND
-    east_new = R.X_HALL(ix0) - RECT_GAP
-    return _concept(R.X_HALL, east_new - RECT_LEN / 2), (iz0 + iz1) / 2
+    """Concept (x, z) of the table's centre: the point the warp carries to PLAN_C."""
+    return _concept(R.X_HALL, PLAN_C[0]), _concept(R.Z_RIGHT, PLAN_C[1])
 
 
 RECT_CX, RECT_CZ = _rect_centre()
 
 
 def rect_seats():
-    """Concept (x, z, rot) of the six chairs: three north of the table facing south, three south facing north."""
+    """Concept (x, z, rot) of the eight chairs' seat centres: three north of the table facing south, three
+    south facing north, one at the west end facing east, one at the east end facing west. The chair's front is
+    its local +z; rot turns it about the vertical (0 faces south, pi north, +pi/2 east, -pi/2 west)."""
     out = []
-    for sz, rot in ((-1, 0.0), (1, math.pi)):          # chair front is local +z: rot 0 faces south
+    for sz, rot in ((-1, 0.0), (1, math.pi)):
         for dx in (-RECT_CHAIR_DX, 0.0, RECT_CHAIR_DX):
             out.append((RECT_CX + dx, RECT_CZ + sz * (RECT_W / 2 + RECT_CHAIR_OUT), rot))
+    for sx, rot in ((-1, math.pi / 2), (1, -math.pi / 2)):
+        out.append((RECT_CX + sx * (RECT_LEN / 2 + RECT_CHAIR_OUT), RECT_CZ, rot))
     return out
 
 
 def rect_footprint():
-    """Concept (x0, x1, z0, z1) of the table plus chairs (the cluster bl/warp.py moves as one)."""
-    half = RECT_W / 2 + RECT_CHAIR_OUT + RECT_CHAIR_BACK
-    return RECT_CX - RECT_LEN / 2, RECT_CX + RECT_LEN / 2, RECT_CZ - half, RECT_CZ + half
+    """Concept (x0, x1, z0, z1) of the table plus chairs (the cluster bl/warp.py moves as one): out to the
+    chairs' backs on all four sides."""
+    hx = RECT_LEN / 2 + RECT_CHAIR_OUT + RECT_CHAIR_BACK
+    hz = RECT_W / 2 + RECT_CHAIR_OUT + RECT_CHAIR_BACK
+    return RECT_CX - hx, RECT_CX + hx, RECT_CZ - hz, RECT_CZ + hz
 
 
 def rect_plan():
@@ -201,18 +213,19 @@ def rect_plan():
     dx = R.X_HALL(RECT_CX) - RECT_CX
     dz = R.Z_RIGHT(RECT_CZ) - RECT_CZ
     r = lambda v: round(v, 3)                                            # noqa: E731
-    return {'table_x': [r(x0 + dx), r(x1 + dx)],
+    return {'table_x': [r(RECT_CX - RECT_LEN / 2 + dx), r(RECT_CX + RECT_LEN / 2 + dx)],
             'table_z': [r(RECT_CZ - RECT_W / 2 + dz), r(RECT_CZ + RECT_W / 2 + dz)],
+            'chair_backs_x': [r(x0 + dx), r(x1 + dx)],
             'chair_backs_z': [r(z0 + dz), r(z1 + dz)],
-            'chairs_x': [r(RECT_CX - RECT_CHAIR_DX - 0.775 + dx), r(RECT_CX + RECT_CHAIR_DX + 0.775 + dx)],
+            'seats': [[r(x + dx), r(z + dz)] for x, z, _ in rect_seats()],
             'lantern_xz': [r(RECT_CX + dx), r(RECT_CZ + dz)],
             'lantern_y': [RECT_TOP + RECT_LANTERN, CEIL]}
 
 
 def build_rect(ctx, g: Geo):
-    """Warm white-oak farmhouse table (6'-0" x 2'-9", turned legs, apron) continuing the island's west end,
-    six oak chairs with cream pin-striped upholstery and a brass lantern over the middle of the table
-    (vintage restyle; owner's 'kitchen cloest style' reference)."""
+    """Warm white-oak farmhouse table (7'-0" x 3'-6", turned legs, apron) at the drawn place between the living
+    room and the island, eight oak chairs with cream pin-striped upholstery at their drawn outlines and the
+    brass lantern over the middle of the table (V19-GREAT-23, -29)."""
     from . import kitchen_dining_lights as KL
     from . import kitchen_dining_mats as KM
     col = g.sub('kd dining')
@@ -223,8 +236,10 @@ def build_rect(ctx, g: Geo):
     z0, z1 = cz - RECT_W / 2, cz + RECT_W / 2
     # 1.5in oak top with an eased edge, grain along the table (east-west: the wood maps' default)
     g.box('kd dining table top', x0, x1, RECT_TOP - 0.125, RECT_TOP, z0, z1, oak, 0.025, coll=col)
-    # apron (inset 2in) and four turned legs standing on the floor
-    ins = 0.17
+    # apron (inset 1 1/2 in) and four turned legs standing on the floor. The legs stand 0.165 ft in from the
+    # top's edges: the corner chairs of the long sides (their sides 0.333 ft in from the table's ends) pass
+    # 0.07 ft inside them
+    ins = 0.13
     ay0 = RECT_TOP - 0.125 - 0.33
     for (ax0, ax1, az0, az1) in ((x0 + ins, x0 + ins + 0.07, z0 + ins, z1 - ins), (x1 - ins - 0.07, x1 - ins, z0 + ins, z1 - ins),
                                  (x0 + ins, x1 - ins, z0 + ins, z0 + ins + 0.07), (x0 + ins, x1 - ins, z1 - ins - 0.07, z1 - ins)):
@@ -239,7 +254,7 @@ def build_rect(ctx, g: Geo):
             g.lathe('kd dining table leg', leg, lx, lz, oak, 40, col, sharp_deg=55)
             g.box('kd dining table leg block', lx - 0.13, lx + 0.13, ay0, RECT_TOP - 0.125, lz - 0.13, lz + 0.13, oak, 0.008,
                   coll=col)
-    # chairs: three along each long side, facing the table, on the floor
+    # chairs: three along each long side and one at each end, facing the table, on the floor
     parts = _oak_chair(g, col, oak, KM.fabric_stripe(), y0=0.0)
     seats = rect_seats()
     for i, (x, z, rot) in enumerate(seats):
@@ -256,51 +271,57 @@ def build_rect(ctx, g: Geo):
 
 
 def _oak_chair(g, col, oak, fabric, y0=RUG_T):
-    """Oak dining chair (seat 18.5in, back 33in) at the local origin, front toward local +z:
-    square tapered legs, side and front stretchers, an upholstered seat cushion and a rounded
-    upholstered back panel between two slightly raked back posts."""
+    """Oak dining chair (seat 18.5in high, back 33in) to the outline sheet A2.1 draws, front toward local +z:
+    square tapered legs, side and front stretchers, an upholstered seat cushion and a rounded upholstered back
+    panel between two slightly raked back posts.
+
+    The local origin is the centre of the drawn SEAT box, CHAIR_W wide (x) and CHAIR_D deep (z): the frame's
+    front legs, rails and the cushion fill that box; the back posts stand behind it and their raked tops end
+    CHAIR_BACK behind the seat. So the chair over all is x -W/2 .. W/2, z -(D/2 + CHAIR_BACK) .. D/2."""
     parts = []
-    W, D = 1.55, 1.5                      # outer width (x) and depth (z)
+    W, D = CHAIR_W, CHAIR_D                # the seat box: width (x) and depth (z)
     seat = 1.38                            # top of the seat frame
     hx, hz = W / 2, D / 2
     lw = 0.12
+    zp = -hz - lw / 2                      # the back posts' centre line at seat height: they stand behind the seat
+    rake = CHAIR_BACK - lw / 2 - 0.05      # the posts' tops (0.10 square) end CHAIR_BACK behind the seat
     for sx in (-1, 1):
         lx = sx * (hx - lw / 2)
         # front legs (taper to 0.09 at the floor)
         parts.append(_tapered(g, 'kd dining chair leg', lx, hz - lw / 2, 0.0, seat, lw, 0.09, oak, col))
-        # back posts: rear leg continuing up, raked back 0.12 at the top
-        parts.append(_post(g, 'kd dining chair back post', lx, -hz + lw / 2, seat, oak, col, lw))
+        # back posts: rear leg continuing up, raked back at the top
+        parts.append(_post(g, 'kd dining chair back post', lx, zp, seat, oak, col, lw, rake))
     # seat rails (aprons) and stretchers
     for (a0, a1, b0, b1, y0, y1, grain) in ((-hx + lw, hx - lw, hz - 0.075, hz - 0.02, seat - 0.26, seat, 0),
-                                            (-hx + lw, hx - lw, -hz + 0.02, -hz + 0.075, seat - 0.26, seat, 0),
-                                            (-hx + 0.02, -hx + 0.075, -hz + lw, hz - lw, seat - 0.26, seat, 1),
-                                            (hx - 0.075, hx - 0.02, -hz + lw, hz - lw, seat - 0.26, seat, 1),
-                                            (-hx + 0.03, -hx + 0.075, -hz + lw, hz - lw, 0.42, 0.48, 1),
-                                            (hx - 0.075, hx - 0.03, -hz + lw, hz - lw, 0.42, 0.48, 1),
+                                            (-hx + lw, hx - lw, zp - 0.0275, zp + 0.0275, seat - 0.26, seat, 0),
+                                            (-hx + 0.02, -hx + 0.075, -hz, hz - lw, seat - 0.26, seat, 1),
+                                            (hx - 0.075, hx - 0.02, -hz, hz - lw, seat - 0.26, seat, 1),
+                                            (-hx + 0.03, -hx + 0.075, -hz, hz - lw, 0.42, 0.48, 1),
+                                            (hx - 0.075, hx - 0.03, -hz, hz - lw, 0.42, 0.48, 1),
                                             (-hx + lw, hx - lw, hz - 0.08, hz - 0.035, 0.5, 0.56, 0)):
         ob = g.box('kd dining chair rail', a0, a1, y0, y1, b0, b1, oak, 0.006, coll=col)
         if grain:
             ob['tg_grain'] = 1
         parts.append(ob)
-    # upholstered seat cushion (soft rounded box on the frame)
-    cu = g.box('kd dining chair cushion', -hx + 0.03, hx - 0.03, seat, seat + 0.17, -hz + lw + 0.005, hz + 0.02, fabric, coll=col)
+    # upholstered seat cushion (soft rounded box on the frame): the drawn seat, up to the posts' faces
+    cu = g.box('kd dining chair cushion', -hx + 0.03, hx - 0.03, seat, seat + 0.17, -hz + 0.005, hz, fabric, coll=col)
     g.bevel_mod(cu, 0.06, 4)
     g.subsurf(cu, 1)
     parts.append(cu)
     # upholstered back panel between the posts (raked like the posts)
     bp = g.box('kd dining chair back cushion', -hx + lw + 0.01, hx - lw - 0.01, seat + 0.42, seat + 1.22,
-               -hz + 0.02, -hz + 0.15, fabric, coll=col)
+               zp - 0.04, zp + 0.09, fabric, coll=col)
     g.bevel_mod(bp, 0.045, 4)
     g.subsurf(bp, 1)
     parts.append(bp)
     parts.append(g.box('kd dining chair back rail', -hx + lw - 0.01, hx - lw + 0.01, seat + 1.27, seat + 1.39,
-                       -hz + lw / 2 - 0.055, -hz + lw / 2 + 0.055, oak, 0.01, coll=col))
+                       zp - 0.05, zp + 0.05, oak, 0.01, coll=col))
     for p in parts:
         _bake(p)
     # rake the back cushion and top rail with the posts (pivot at the back of the seat)
     import mathutils
-    pivot = mathutils.Vector((0.0, -(-hz + 0.08) * 0.3048, seat * 0.3048))
-    R = mathutils.Matrix.Rotation(-math.atan2(0.12, 1.42), 4, 'X')
+    pivot = mathutils.Vector((0.0, -(zp + 0.02) * 0.3048, seat * 0.3048))
+    R = mathutils.Matrix.Rotation(-math.atan2(rake, 1.42), 4, 'X')
     for p in parts[-2:]:
         for v in p.data.vertices:
             v.co = R @ (v.co - pivot) + pivot
@@ -338,12 +359,12 @@ def _tapered(g, name, x, z, y0, y1, w0, w1, mat, col):
     return ob
 
 
-def _post(g, name, x, z, seat, mat, col, w):
-    """Rear leg + back post: straight to the seat, then raked back 0.12 ft over 1.4 ft."""
+def _post(g, name, x, z, seat, mat, col, w, rake=0.12):
+    """Rear leg + back post: straight to the seat, then raked back `rake` ft over 1.4 ft."""
     import bmesh
     from .kitchen_dining_geo import P
     bm = bmesh.new()
-    pts = [(0.0, z, 0.095), (seat, z, w), (seat + 1.42, z - 0.12, 0.1)]
+    pts = [(0.0, z, 0.095), (seat, z, w), (seat + 1.42, z - rake, 0.1)]
     rings = []
     for y, zz, ww in pts:
         h = ww / 2

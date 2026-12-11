@@ -168,17 +168,18 @@ test('floor plan: straight down, north up, room names; a click on a name or on t
   s.note('click on the floor of ' + c.room.label + ' -> inside on ' + st.sweep);
 });
 
-// A room that has a card of its own name in the reel is entered where the card goes: the name on the floor
+// A room that has a card of its own in the reel is entered where the card goes: the name on the floor
 // plan and the picture in the strip mean the same view. Since the owner's seventh round the living room's
-// card is the stop at the room's south edge that shows the television wall, the rear glass and the sofa
-// wall in one picture, not the stop in front of the sofa.
+// card is a stop that shows the room at a glance, not the stop in front of the sofa. Since the nineteenth
+// round the dining table stands in the same open space, which is named "Living + dining" on the plan; its
+// card in the reel is still "Living room".
 test('floor plan: a click on the name of the living room opens the view its reel card shows', async (s) => {
   await s.open();
   const tour = await s.tour(), all = byId(tour.sweeps);
-  const room = tour.rooms.find((r) => /^living room$/i.test(r.label));
-  assert.ok(room, 'tour.json has the room "Living room"');
-  const cards = tour.highlights.filter((id) => all.get(id).label === room.label);
-  assert.equal(cards.length, 1, 'one card "' + room.label + '" in the reel');
+  const room = tour.rooms.find((r) => /^living \+ dining$/i.test(r.label));
+  assert.ok(room, 'tour.json has the room "Living + dining"');
+  const cards = tour.highlights.filter((id) => /^living room$/i.test(all.get(id).label));
+  assert.equal(cards.length, 1, 'one card "Living room" in the reel');
   const card = all.get(cards[0]);
   assert.equal(card.room, room.id, 'the card\'s sweep ' + card.id + ' is one of the room\'s');
   assert.equal(room.sweep, card.id, 'the room is entered on its card\'s sweep');
@@ -286,8 +287,10 @@ test('a click on a room nobody can stand in enters on the sweep in front of it, 
 
 // A measured room (one with a tag) is bounded by its own walls, so a click on its floor enters one of
 // its own sweeps. That holds right beside the dot of a sweep that stands in the room next door: the
-// floor of Bedroom 3 in front of its compact closet is a foot from the closet's sweep, which used to
-// catch the click (as the vestibule's sweep did beside the primary bathroom's door of the sixth round).
+// floor of Bedroom 3 in front of its compact closet was a foot from the closet's sweep, which used to
+// catch the click (as the vestibule's sweep did beside the primary bathroom's door of the sixth round;
+// since the nineteenth round that closet is a reach-in closet without a sweep, and the rule still holds
+// wherever a sweep stands just beyond a room's wall).
 // The walk-in closet (M05) and the vestibule (M14) of the primary suite stand side by side, the bathroom
 // south of both, entered from the vestibule (the owner's hand-marked plan, tenth round): a click in each
 // of the three enters that room.
@@ -707,3 +710,64 @@ test('inside <-> exterior: the two pictures dissolve into each other, like every
   }
 });
 
+
+// A floor below the house floor (the garage, 11 in down since the nineteenth round, as the architect's set draws
+// it; the test is the withdrawn eighth round's, brought back with the levels) is a floor like any other in the
+// dollhouse and on the floor plan: the model shows it at the level the data gives its sweeps, their dots lie on
+// it, the cursor marks a sweep of the room over it and a click enters there. (A bake that takes that slab for a
+// foundation top under a floor leaves a hole: the dots float and no click arrives.)
+test('a room whose floor lies below the house floor: its floor is in the model, its sweeps are marked on it, a click enters it', { timeout: 240000 }, async (s) => {
+  await s.open();
+  const tour = await s.tour();
+  const holds = (r, x, z, tol = 0) => x >= r.bounds[0] - tol && x <= r.bounds[2] + tol && z >= r.bounds[1] - tol && z <= r.bounds[3] + tol;
+  // the room with the lowest floor: every indoor sweep that stands in it
+  const rooms = tour.rooms.map((r) => ({ r, sweeps: tour.sweeps.filter((x) => !x.outdoor && x.room === r.id && holds(r, x.p[0], x.p[2])) })).filter((x) => x.sweeps.length);
+  const low = rooms.sort((a, b) => Math.min(...a.sweeps.map((x) => x.floor)) - Math.min(...b.sweeps.map((x) => x.floor)))[0];
+  const room = low.r, own = low.sweeps.map((x) => x.id), floor = Math.min(...low.sweeps.map((x) => x.floor));
+  if (floor > -0.25) s.note('no room of this data lies below the house floor; the lowest is the ' + room.label + ' at ' + floor + ' ft');
+  await s.inside(tour.start);
+  const done = [];
+  for (const m of ['floorplan', 'dollhouse']) {
+    await s.press(s.testid('btn-' + m));
+    await mode(s, m);
+    await s.waitFor((m) => { const x = window.TOUR.getState()[m]; return !!x && !x.flight; }, { what: 'the ' + m + ' view to stand still' }, m);
+    await s.settle(8000);
+    // level surfaces of the room that the page's own ray cast reports; the dollhouse may hide the room behind
+    // its own walls from some sides: turn it a quarter at a time
+    // (a floor is more than a stray point at that height: a tenth of the room's grid on the plan, where nothing
+    // hides it, and a handful of points in the dollhouse, where the near wall and what stands in the room do)
+    let found = await levelSpots(s, room);
+    const onFloor = (f) => f.spots.filter((p) => Math.abs(p.point[1] - floor) < 0.08);
+    const enough = m === 'floorplan' ? 22 : 6;
+    for (let turn = 0; m === 'dollhouse' && onFloor(found).length < enough && turn < 3; turn++) {
+      const { width: W, height: H } = s.viewport;
+      await s.drag([W * 0.3, H * 0.3], [W * 0.3 + 286, H * 0.3], { steps: 12, hold: 200 });
+      await s.settle(8000);
+      found = await levelSpots(s, room);
+    }
+    const spots = onFloor(found);
+    assert.ok(spots.length >= enough, m + ': the model shows the floor of the ' + room.label + ' at ' + floor + ' ft, where the data has it (' + spots.length + ' of ' + found.spots.length + ' level points of the room are at that height, ' + enough + ' wanted; the others: ' + ([...new Set(found.spots.filter((p) => !spots.includes(p)).map((p) => 'y ' + p.point[1].toFixed(1)))].slice(0, 8).join(', ') || 'none') + ')');
+    // the dots of its sweeps lie on that floor: seen from above, each one is on the plan
+    if (m === 'floorplan') {
+      const dots = await s.page.evaluate((ids) => ids.filter((id) => !window.TOUR.project(id)), own);
+      assert.deepEqual(dots, [], 'floor plan: sweeps of the ' + room.label + ' whose dot does not show');
+    }
+    // a floor point away from every dot: the cursor marks a sweep of the room, the click enters it
+    const far = spots.filter((p) => !tour.sweeps.some((x) => Math.hypot(x.p[0] - p.point[0], x.p[2] - p.point[2]) < 1.6))[0] || spots[0];
+    await s.moveTo(far.x, far.y);
+    const hover = await s.waitFor((m) => window.TOUR.getState()[m].hover, { what: 'the cursor to show the sweep a click would enter', timeout: 4000 }, m);
+    assert.ok(own.includes(hover), m + ': over the floor of the ' + room.label + ' the cursor marks one of its sweeps (' + own.join(', ') + '), not ' + hover);
+    await s.shot(m + '-cursor-on-' + room.id);
+    await s.clickAt(far.x, far.y);
+    const st = await s.waitRest(null, 12000);
+    assert.ok(own.includes(st.sweep), m + ': a click on the floor of the ' + room.label + ' (surface point ' + far.point + ') enters it, got ' + st.sweep);
+    // (the first frame of the inside view may still be on its way when the flight has landed)
+    const here = tour.sweeps.find((x) => x.id === st.sweep);
+    const eye = await s.waitFor((p) => { const v = window.TOUR.viewer.view; return !!v && !!v.eye && Math.hypot(v.eye[0] - p[0], v.eye[2] - p[2]) < 0.01 ? v.eye[1] : false; }, { what: 'the picture drawn from ' + st.sweep, timeout: 8000 }, here.p);
+    assert.ok(Math.abs(eye - here.p[1]) < 0.01, m + ': the visitor lands at the eye height of ' + st.sweep + ' (' + here.p[1] + ' ft), got ' + eye.toFixed(3));
+    await s.settle(8000);
+    await s.shot(m + '-landed-' + st.sweep);
+    done.push(m + ': ' + spots.length + ' of ' + found.spots.length + ' level points on the floor, floor point ' + far.point + ' -> ' + st.sweep + ' (eye ' + eye.toFixed(3) + ')');
+  }
+  s.note(room.label + ', floor ' + floor + ' ft; ' + done.join('; '));
+});

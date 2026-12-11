@@ -1,5 +1,5 @@
 {
- "version": "740984b153af",
+ "version": "9348765fba54",
  "convention": "Equirectangular 2:1, top row = up (+y). Centre column = world yaw `offset` (yaw 0 = SCENE -z, plan north); u increases clockwise seen from above. Paths are relative to this file. Each node lists the resolution levels that exist; widths are in `widths`.",
  "widths": {
   "8k": 8192,
@@ -207,16 +207,6 @@
    "thumb": "../thumbs/A3.webp",
    "source": "render"
   },
-  "C3": {
-   "offset": 0,
-   "levels": {
-    "8k": "8k/C3.webp",
-    "4k": "4k/C3.webp",
-    "2k": "2k/C3.webp"
-   },
-   "thumb": "../thumbs/C3.webp",
-   "source": "render"
-  },
   "GA": {
    "offset": 0,
    "levels": {
@@ -327,6 +317,16 @@
    "thumb": "../thumbs/K4.webp",
    "source": "render"
   },
+  "K5": {
+   "offset": 0,
+   "levels": {
+    "8k": "8k/K5.webp",
+    "4k": "4k/K5.webp",
+    "2k": "2k/K5.webp"
+   },
+   "thumb": "../thumbs/K5.webp",
+   "source": "render"
+  },
   "L3": {
    "offset": 0,
    "levels": {
@@ -367,24 +367,14 @@
    "thumb": "../thumbs/L7.webp",
    "source": "render"
   },
-  "L8": {
+  "LA": {
    "offset": 0,
    "levels": {
-    "8k": "8k/L8.webp",
-    "4k": "4k/L8.webp",
-    "2k": "2k/L8.webp"
+    "8k": "8k/LA.webp",
+    "4k": "4k/LA.webp",
+    "2k": "2k/LA.webp"
    },
-   "thumb": "../thumbs/L8.webp",
-   "source": "render"
-  },
-  "L9": {
-   "offset": 0,
-   "levels": {
-    "8k": "8k/L9.webp",
-    "4k": "4k/L9.webp",
-    "2k": "2k/L9.webp"
-   },
-   "thumb": "../thumbs/L9.webp",
+   "thumb": "../thumbs/LA.webp",
    "source": "render"
   },
   "LC": {
@@ -455,6 +445,16 @@
     "2k": "2k/X0.webp"
    },
    "thumb": "../thumbs/X0.webp",
+   "source": "render"
+  },
+  "X1": {
+   "offset": 0,
+   "levels": {
+    "8k": "8k/X1.webp",
+    "4k": "4k/X1.webp",
+    "2k": "2k/X1.webp"
+   },
+   "thumb": "../thumbs/X1.webp",
    "source": "render"
   },
   "Y0": {

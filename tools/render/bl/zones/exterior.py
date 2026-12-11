@@ -1,7 +1,7 @@
 """Exterior zone: everything outside the walls (runs inside Blender).
 
 Grounds and hardscape (exterior_site), charcoal slat fences + gates (exterior_fence), the stained-cedar
-carriage-house garage door (owner's styles/grage_stype.jpg) with its inside hardware, black coach lanterns
+vehicle door in three by four flat panels (sheet A3.0) with its inside hardware, black coach lanterns
 and house number (exterior_garage), lawn / pebbles / ornamental grasses / Poly Haven trees and shrubs
 (exterior_plants) and the neighbourhood context (exterior_context). exterior_far fills out the whole
 neighbourhood for the drone-height exterior renders only (excluded from the view layer by default).
@@ -53,6 +53,9 @@ def build(ctx):
     t = time.time()
     out['far'] = exterior_far.build(ctx)        # excluded from the view layer; render_exterior.py turns it on
     out['t_far'] = round(time.time() - t, 1)
+    # the fences, the planting, the street and the neighbourhood are modelled on a level site: set them down on
+    # the ground of sheet A3.0 (11 in below the floor at the street, 1'-2" at the rear)
+    out['settle'] = exterior_site.settle(ctx)
     objs, unique = _tri_stats(root)
     out['objects'] = objs
     out['unique_tris'] = unique

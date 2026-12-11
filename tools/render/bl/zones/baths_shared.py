@@ -8,9 +8,13 @@ Owner's restyle (styles/shared_bathroom_style.jpg + styles/shared bathroom wall 
   * The other walls in warm "Spanish cream" stone-look porcelain, 24 x 48in laid vertical (two rows
     to the 8ft ceiling); the floor in light warm limestone-look 24 x 48in tile (a calm light floor
     against the wood wall), one tile centred on the room and a joint along the tub apron.
-  * Floating light-oak vanity (one drawer, shadow-gap pull) under a 6.6in honed travertine block with
-    an integrated trough basin; wall-mounted brushed-nickel spout with a side lever; rectangular
-    backlit mirror; warm toe glow.
+  * Floating light-oak basin cabinet (one drawer, shadow-gap pull) under a 6.6in honed travertine block
+    with an integrated trough basin; wall-mounted brushed-nickel spout with a side lever; rectangular
+    backlit mirror; warm toe glow. Since the nineteenth round (2026-12-10, V19-NORTH-10) it stands as
+    sheet A2.1 of sizes/latestDesign.pdf draws it: 1'-10" x 1'-11" in the north-west corner, against
+    both walls, the basin 1'-2 3/16" x 1'-6 1/8", the tap and the mirror on the west (wood) wall, the
+    drawer front facing east. The hand towel hangs on the north wall over the cabinet and the paper
+    holder on the chase south of the WC.
   * Alcove tub wall to wall with its fixed glass screen, the shower trim on the wood wall, the furred
     tub back wall with its LED niche (cream tile, travertine sill). All fittings brushed nickel.
   * The cove, niche strips and mirror halo are accents; the cans light the room. A stronger cove (it was
@@ -20,17 +24,37 @@ Owner's restyle (styles/shared_bathroom_style.jpg + styles/shared bathroom wall 
 The room is built on the concept plan; bl/warp.py then scales it onto the architect's plan (fitted
 pieces are reshaped, loose ones move rigidly per cluster, anchored to a wall face within 0.2 ft).
 The chase face is 0.4ft off the shell wall, so the loose pieces mounted on it (WC, flush plate,
-paper holder, niche decor) are tied to the wall by a hidden carrier and mounted at XB, the concept
-x that lands exactly on the warped chase face (see _chase_mount_x).
+niche decor) are tied to the wall by a hidden carrier and mounted at XB, the concept x that lands
+exactly on the warped chase face (see _chase_mount_x). Where a piece has to stand on a PLAN number
+(the door D07's cut in the north wall's tile, the chase's north end at the cabinet's side), the
+number is carried back through the room's maps (_maps).
+
+One group is NOT on the concept plan: the basin corner (_basin_corner: cabinet, top, basin, tap,
+mirror, hand towel, paper holder, soap) is written in PLAN feet, from the tile faces as the warp
+lands them, and hangs under the root Empty ROOT, which bl/warp.py skips with everything under it.
 """
+import math
+
 import bpy
 
 from .. import lighting
+from ..common import ft2bl
+from ..revision_spec import V19_DOORS
 from . import baths_kit as K
 from . import baths_shared_mats as M
 from .baths import CEIL, T, ZONE, _bounds, _toe_glow
 
 FLOOR_NAME = 'Shared bathroom porcelain floor'
+ROOT = 'TG shared bath root'                  # the basin corner's root: bl/warp.py leaves what hangs under it alone
+
+# The basin corner as sheet A2.1 draws it (V19-NORTH-10), PLAN feet. The room's inside faces are x 10.085, z 21.195.
+BASIN_X1 = 11.918                             # the top's east edge: 1'-10" from the west wall's face
+BASIN_Z1 = 23.112                             # the top's south edge: 1'-11" from the north wall's face
+BASIN_CUT = (10.507, 11.688, 21.399, 22.908)  # the basin cut into the top: 1'-2 3/16" (x) by 1'-6 1/8" (z)
+MIRROR_W = 1.667                              # 1'-8", centred on the basin
+HAND_TOWEL_X = (10.680, 11.380)               # the bar's two posts on the north wall (the bar: x 10.650 .. 11.410)
+PAPER_Z = 25.32                               # the roll's middle, on the chase south of the WC
+SOAP = (11.80, 21.36)                         # on the top's north-east corner, clear of the basin
 
 
 def _remap():
@@ -40,6 +64,18 @@ def _remap():
     except Exception as e:                        # concept plan only (no warp available)
         print('[baths_shared] relayout unavailable, identity map:', repr(e))
         return lambda x, z, *a, **k: (x, z)
+
+
+def _maps():
+    """The room's two maps and their inverses: (x to plan, z to plan, x to concept, z to concept). bl/warp.py
+    carries this room with the region 'shared bath' of relayout.REGIONS."""
+    try:
+        import relayout as R
+        r = R.region_named('shared bath')
+        return r[4], r[5], (lambda v: R.inv(r[4], v)), (lambda v: R.inv(r[5], v))
+    except ImportError as e:                      # concept plan only (no warp available)
+        print('[baths_shared] relayout unavailable, identity maps:', repr(e))
+        return (lambda v: v,) * 4
 
 
 def _chase_mount_x(remap, xa, xc, zc):
@@ -104,6 +140,61 @@ def _hidden(ob):
     return ob
 
 
+def _basin_corner(ctx, c, xw, zn, xc, oak, trav, nickel):
+    """The basin cabinet in the room's north-west corner and what belongs to it, in PLAN feet (V19-NORTH-10).
+    xw, zn: the west and the north wall's tile faces as bl/warp.py lands them (x 10.147, z 21.254); xc: the face of
+    the WC's chase (x 10.466). Everything made here hangs under the root Empty ROOT, so the warp leaves it alone.
+
+    The cabinet stands against both walls: its top runs from the tile faces to x 11.918 and z 23.112; the drawer
+    front faces east (the top overhangs it 0.035 ft), the south side is the finished end beside the WC, where the
+    chase begins. Tap and mirror are on the west wall, on the basin's centre line (z 22.153); the tap's lever is
+    north of the spout, on the right of someone who stands at the basin. The hand towel hangs on the north wall
+    over the top's far side; the paper holder is on the chase south of the WC, its arm at the tub end; the soap
+    stands on the top's north-east corner with its pump turned toward the basin."""
+    before = set(bpy.data.objects.keys())
+    fw = K.Frame(xw, 0.0, 1.0, 0.0)            # west wall's tile face: u = x - xw, v = -z (v grows to the north)
+    fn = K.Frame(0.0, zn, 0.0, 1.0)            # north wall's tile face: u = z - zn, v = x
+    fc = K.Frame(xc, 0.0, 1.0, 0.0)            # the chase's face: u = x - xc, v = -z
+    YB, YT0, YT = 1.15, 2.30, 2.85             # cabinet's underside, top block
+    d = BASIN_X1 - xw                          # the top's depth off the west wall's tile
+    v0, v1 = -BASIN_Z1, -zn                    # its two ends along that wall: the free south end, the north wall
+    fu1 = d - 0.035
+    fu0 = fu1 - 0.06
+    K.fbox(ctx, fw, 'A1 vanity carcass', 0.0, fu0, v0, v1, YB, YT0, oak, c, bevel=0.006)
+    K.fbox(ctx, fw, 'A1 vanity front 0', fu0, fu1, v0 + 0.006, v1 - 0.006, YB, YT0 - 0.035, oak, c, bevel=0.006)
+    _toe_glow(ctx, fw, c, 'A1 vanity', fu0 - 0.16, fu0 - 0.08, v0 + 0.08, v1 - 0.08, YB)
+    top = K.fbox(ctx, fw, 'A1 vanity top', 0.0, d, v0, v1, YT0, YT, trav, c)
+    bx0, bx1, bz0, bz1 = BASIN_CUT
+    bu, bv, ba, bb, bd = (bx0 + bx1) / 2 - xw, -(bz0 + bz1) / 2, (bx1 - bx0) / 2, (bz1 - bz0) / 2, 0.40
+    cut = K.sink_cutter(ctx, fw, c, 'A1 vanity top cutter', bu, bv, YT - bd, YT + 0.1, ba, bb, 8)
+    K.bool_cut(top, cut)
+    ctx.add_bevel(top, 0.012, 3)
+    K.fcyl(ctx, fw, 'A1 vanity top drain', bu, bv, YT - bd + 0.004, 0.055, 0.008, 'y', nickel, c)
+    _wall_faucet(ctx, fw, c, 'A1 faucet', bv, 3.18, nickel)
+    _backlit_mirror(ctx, fw, c, 'A1 mirror', bv - MIRROR_W / 2, bv + MIRROR_W / 2, 3.62, 6.30)
+    # soap: the kit's pump points east; here it is turned to the south-west, over the basin's corner
+    sx, sz = SOAP
+    K.bottle(ctx, c, 'A1 soap', sx, YT, sz, r=0.085, h=0.48, mat=M.matte('bottle_amber', '#6b3d1c', 0.35))
+    hd = bpy.data.objects['A1 soap pump head']
+    k = 0.04 / math.sqrt(2.0)
+    hd.location = ft2bl(sx - k, YT + 0.48 + 0.115, sz + k)
+    hd.rotation_euler.z = math.radians(-135.0)
+    # hand towel on a short bar on the north wall, over the cabinet
+    hv0, hv1 = HAND_TOWEL_X
+    hy = 4.40
+    u = K.towel_bar(ctx, fn, c, 'A1 hand towel bar', hv0, hv1, hy, u=0.2)
+    K.draped(ctx, fn, c, 'A1 hand towel', u, u, hv0 + 0.07, hv1 - 0.07, hy + 0.026, 0.92, 0.86,
+             K.towel_band_material('towel_A1_hand', K.WHITE_TOWEL), th=0.045, rc=0.026)
+    # paper holder on the chase, south of the WC (the kit hangs the roll 0.24 ft to the v side of its arm)
+    K.tp_holder(ctx, fc, c, 'A1 paper', -(PAPER_Z + 0.24), 2.25)
+    root = bpy.data.objects.new(ROOT, None)
+    ctx.coll(c).objects.link(root)
+    for ob in bpy.data.objects:
+        if ob.name not in before and ob is not root and ob.parent is None:
+            ob.parent = root
+    return root
+
+
 # -------------------------------------------------------------------------------- shared
 def build_shared(ctx):
     c = f'{ZONE}_shared'
@@ -111,13 +202,13 @@ def build_shared(ctx):
     FL = 0.028
     XW, XE, ZN, ZS = X0 + T, X1 - T, Z0 + T, Z1 - T
     remap = _remap()
+    to_x, to_z, from_x, from_z = _maps()       # concept -> plan, plan -> concept (this room's maps)
     zc = (Z0 + Z1) / 2
     crema, wood, trav = M.crema(ctx), M.woodtile(ctx), M.travertine(ctx)
     oak, nickel = M.oak(ctx), M.nickel(ctx)
 
     # ---- layout (concept plan, SCENE ft) -------------------------------------------------
-    VD = 1.55                                  # vanity depth
-    ZV = ZN + VD                               # vanity front = the chase's north face
+    ZV = from_z(BASIN_Z1)                      # the basin cabinet's south side = the chase's north face
     XC = X0 + 0.40                             # chase face: 4.8in proud of the shell wall incl. tile
     ZT = ZS - 0.30                             # finished face of the furred tub back wall
     D, TOP = 2.66, 1.62                        # tub depth / rim height
@@ -132,7 +223,11 @@ def build_shared(ctx):
     # ---- walls ---------------------------------------------------------------------------
     K.skin(ctx, 'A1 tile west', 'x', X0, XW, Z0, Z1, FL, CEIL, wood, c)
     K.skin(ctx, 'A1 wood tile chase', 'x', XW, XC, ZV, C1, FL, CEIL, wood, c, holes=[(NZ0, NZ1, NY0, NY1)])
-    K.skin(ctx, 'A1 tile north', 'z', Z0, ZN, XW, XE, FL, CEIL, crema, c, holes=[(13.0113, 15.4800, 0.0, 6.67)])
+    # the north wall's tile is cut to the door D07's opening in the wall (plan x 12.418 .. 14.752, head 6.67; the
+    # door's liners stand in that cut, proud of the tile: bl/rev19/north.py)
+    d07 = V19_DOORS['D07']
+    K.skin(ctx, 'A1 tile north', 'z', Z0, ZN, XW, XE, FL, CEIL, crema, c,
+           holes=[(from_x(d07['cut'][0]), from_x(d07['cut'][1]), 0.0, d07['y'][1])])
     K.skin(ctx, 'A1 tile east', 'x', XE, X1, Z0, Z1, FL, CEIL, crema, c)
     # tub back wall furred 3.6in (the shell wall cannot be cut) for a recessed LED niche at the shower end
     TX0, TX1, TY0, TY1 = 11.20, 13.05, 3.95, 4.95
@@ -186,39 +281,14 @@ def build_shared(ctx):
     # orange-red, so the auto white balance turned the A1 panorama green-cyan (4000K/-19)
     s.data.materials.append(lighting.emitter('A1_cove', 4500, 48.0))
 
-    # ---- wall-hung WC on the chase (centreline z = 24.8), flush plate, paper ------------------
+    # ---- wall-hung WC on the chase (centreline z = 24.8), flush plate ---------------------------
     _hidden(K.box(ctx, 'A1 WC carrier', xa, XC, 0.4, 3.6, 23.55, 25.30, None, c))
     fw = K.Frame(XB, WCZ, 1.0, 0.0)
     _square_wc(ctx, fw, c, 'A1 WC')
     K.flush_plate(ctx, fw, c, 0.0, 3.30, 'A1 flush plate')
-    K.tp_holder(ctx, K.Frame(XB, 0.0, 1.0, 0.0), c, 'A1 paper', -23.98, 2.25)
 
-    # ---- floating light-oak vanity, travertine block with an integrated trough ------------------
-    fv = K.Frame(0.0, ZN, 0.0, 1.0)            # north wall: u = z - ZN, v = x
-    v0, v1 = XW, 12.93
-    vc = (v0 + v1) / 2
-    YB, YT0, YT = 1.15, 2.30, 2.85
-    fu1 = VD - 0.035
-    fu0 = fu1 - 0.06
-    K.fbox(ctx, fv, 'A1 vanity carcass', 0.0, fu0, v0, v1, YB, YT0, oak, c, bevel=0.006)
-    K.fbox(ctx, fv, 'A1 vanity front 0', fu0, fu1, v0 + 0.006, v1 - 0.006, YB, YT0 - 0.035, oak, c, bevel=0.006)
-    _toe_glow(ctx, fv, c, 'A1 vanity', fu0 - 0.16, fu0 - 0.08, v0 + 0.08, v1 - 0.08, YB)
-    top = K.fbox(ctx, fv, 'A1 vanity top', 0.0, VD, v0, v1, YT0, YT, trav, c)
-    bu, bv, ba, bb, bd = 0.80, vc + 0.04, 0.40, 0.60, 0.40          # basin centre, half sizes, depth
-    cut = K.sink_cutter(ctx, fv, c, 'A1 vanity top cutter', bu, bv, YT - bd, YT + 0.1, ba, bb, 8)
-    K.bool_cut(top, cut)
-    ctx.add_bevel(top, 0.012, 3)
-    K.fcyl(ctx, fv, 'A1 vanity top drain', bu, bv, YT - bd + 0.004, 0.055, 0.008, 'y', nickel, c)
-    _wall_faucet(ctx, fv, c, 'A1 faucet', bv, 3.18, nickel)
-    _backlit_mirror(ctx, fv, c, 'A1 mirror', vc - 0.875, vc + 0.875, 3.62, 6.30)
-    x, z = fv.w(0.32, v1 - 0.21)
-    K.bottle(ctx, c, 'A1 soap', x, YT, z, r=0.085, h=0.48, mat=M.matte('bottle_amber', '#6b3d1c', 0.35))
-    # hand towel on a short bar on the wood wall beside the mirror
-    fwt = K.Frame(XW, 0.0, 1.0, 0.0)            # west wall face: u = x - XW, v = -z
-    hv0, hv1, hy = -22.70, -22.00, 4.40
-    u = K.towel_bar(ctx, fwt, c, 'A1 hand towel bar', hv0, hv1, hy, u=0.2)
-    K.draped(ctx, fwt, c, 'A1 hand towel', u, u, hv0 + 0.07, hv1 - 0.07, hy + 0.026, 0.92, 0.86,
-             K.towel_band_material('towel_A1_hand', K.WHITE_TOWEL), th=0.045, rc=0.026)
+    # ---- the basin corner (plan feet): cabinet, top with the basin, tap, mirror, hand towel, paper, soap
+    _basin_corner(ctx, c, to_x(XW), to_z(ZN), to_x(XC), oak, trav, nickel)
     K.exhaust_grille(ctx, c, 'A1 exhaust', 14.7, 25.6)
 
     # ---- alcove tub, wall to wall --------------------------------------------------------

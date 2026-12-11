@@ -12,7 +12,8 @@ release) is in `tools/render/README.md`; this file covers what happens between `
 | `assets/data/tour.json` | `build_site_data.py` | `tools/render/data/scene.json` (tour, extent, foundations), `measurements.json`, `scene_classification.json` |
 | `assets/data/measurements.json` | `build_site_data.py` | `tools/render/data/measurements.json` + the `audit` rows of the scene |
 | `assets/data/design.json` | `build_site_data.py` | `tools/render/data/design.json` + the owner's change lists of the scene |
-| `assets/plans/dimension-plan.svg` | `dimension_plan.py` | scene (walls, door leaves, foundations) + measurements |
+| `assets/plans/dimension-plan.svg` | `dimension_plan.py` | scene (walls, door leaves, foundations) + measurements + `tools/render/bl/roof.py`, `bl/revision_spec.py` (stucco, chimney) |
+| `assets/design/roof.svg` | `roof_drawing.py` | `tools/render/bl/roof.py` (planes, ridges, eaves, chimney, bay) and `bl/revision_spec.py` `V19_SKYLIGHTS` |
 | `assets/panos/{8k,4k,2k}/<ID>.webp`, `assets/panos/manifest.json`, `assets/thumbs/<ID>.webp` | `publish_panos.py` | `tools/render/.cache/panos/<ID>.png` |
 | `assets/design/<key>.webp` | `publish_design.py` | `tools/render/.cache/heroes/<key>.png` |
 | `assets/exterior/` (frames, `half/`, `manifest.json`) | `publish_exterior.py` | `tools/render/.cache/exterior/` |
@@ -29,6 +30,7 @@ nothing.
 ```bash
 python3 tools/web/sitedata.py                           # status: files, sizes, counts
 python3 tools/web/dimension_plan.py [--check]           # the plan drawing
+python3 tools/web/roof_drawing.py [--check]             # the roof drawing of the Design sheet
 python3 tools/web/build_site_data.py [--version V] [--check] [--out DIR]
 ```
 
@@ -41,7 +43,7 @@ python3 tools/web/build_site_data.py [--version V] [--check] [--out DIR]
   `extent`, `start`, `footprint` (at most 16 rectangles whose union is the house outline, the
   engine's limit; the canted bay becomes a fine staircase), `sweeps` (`id, label, room, p, floor,
   yaw, pitch, links, visible, outdoor`; angles in **degrees**, yaw 0 = north, clockwise), `rooms`
-  (`id, label, bounds, at, sweep, tag`: the measured rooms, then living, kitchen + dining, hall and
+  (`id, label, bounds, at, sweep, tag`: the measured rooms, then living + dining, kitchen, hall and
   garage) and `highlights` (the reel: the entrance first, each caption once; a card opens its
   sweep at the sweep's own `yaw` and `pitch`, the view its thumbnail shows). A room nobody can
   stand in, such as the laundry closet, owns the sweep in front of it, but only when that sweep
@@ -49,31 +51,79 @@ python3 tools/web/build_site_data.py [--version V] [--check] [--out DIR]
   of the ninth round, gone in the tenth, named the hall's sweep `H3`, "Common hall", which
   stayed the hall's.) A room may lie inside another room's rectangle (the laundry closet is cut out of
   Bedroom 4, whose entry stays a rectangle): a sweep belongs to the smallest room that contains
-  it, and any other lookup by position has to choose the same way. There are 52 sweeps (since
-  the seventh round; the ninth and the tenth each moved `S0`, `C0`, `S1` and `A0` and kept
-  every id; the fourteenth moved `C0`, the sixteenth `Y1`, the seventeenth `A0`; the eighteenth moved none) and 17 rooms (since the tenth: the ninth round's `hall_closet` is gone, its place
-  is the primary bath's linen niche). In
+  it, and any other lookup by position has to choose the same way.
+  There are 52 sweeps and 66 links (nineteenth round: 50 indoors, `OP` "Front porch" in the
+  entry recess and `OD` "Rear landing", "Rear deck" until then; `C3`, `L8` and `L9` are gone,
+  `K5`, `LA` and `X1` are new, and 24 others moved; 52 sweeps and 67 links from the seventh
+  round to the eighteenth) and 17 rooms (since the tenth round: the thirteen measured rooms,
+  then the four open spaces: "Living + dining", "Kitchen", "Hall" and "Garage"; the first two
+  were "Living room" and "Kitchen + dining" until the nineteenth round, whose dining table
+  stands between the living room and the island, north of the kitchen's rectangle). In
   the primary suite the walk-in closet keeps the id `primary_dressing` (tag M05, sweep `C0`,
   linked to the bedroom's `P4` only since the fourteenth round, when its door moved to the
   bedroom's south wall; to `S0` until then) from the open area it replaced in the sixth round; the vestibule beside
   it keeps the id `entry_nook` (M14, sweep `S0`, label "Vestibule"; "Entry nook" in the ninth
   round; `primary_vestibule` with the sweeps `S0` and `S1` from the sixth round to the
   seventh); the primary bath `ensuite` (M03) has the sweeps `A0`, the one the room names, and
-  `S1` just inside its door, which is reached from `S0`. An open space (living room, kitchen + dining, hall, garage) is
-  entered on the reel's card of its own name when that card stands in it, else on the sweep
-  `OPEN_ROOMS` names: the living room on `L8` since the seventh round, so a click on its name
-  in the floor plan opens the picture the reel shows.
+  `S1` just inside its door, which is reached from `S0`. Bedroom 3's closet keeps the id
+  `suite3_wic` (M10); since the nineteenth round it is a reach-in closet behind two sliding
+  panels and owns no sweep: it is seen from the bedroom's `B3`, which stays the bedroom's, as
+  the Bedroom 4 closet is seen from `B4`. An open space (living + dining, kitchen, hall, garage) is
+  entered on its card of the reel when that card stands in it, else on the sweep `OPEN_ROOMS`
+  names. The card is the one with the space's own name, or with the caption `OPEN_ROOMS` gives
+  the space: "Living + dining" is entered on the card "Living room", `L7` since the nineteenth
+  round (`L8` from the seventh round to the eighteenth; the dining table stands there now), and
+  "Kitchen" on the card "Kitchen", `K0`. So a click on a space's name in the floor plan opens
+  the picture the reel shows.
+  **Floor levels** (nineteenth round): a sweep's `p[1]` is its eye, `eye` (5.0853 ft) above the
+  level it stands on, and `floor` is the surface under it, where the page draws its ring. The
+  house floor is 0; the garage floor is 11 in lower (`G0` to `G3`: `p[1]` 4.1683, `floor`
+  -0.917), the slab of the entry recess 5 in (`OP`: 4.6683, -0.417) and the rear landing 7 in
+  (`OD`: 4.5023, -0.583). `measurements.json` carries the same levels: `spaces` (what the plan
+  shows without a room tag: two closets, the hall and its leg, the garage, its step, the entry
+  recess and the two landings, each with `floor` when it is not the house floor), `overall`
+  (outside sizes, levels, ridges) and, on the two doors of the garage (D15, D20), `floor`, with
+  `sill` and `head` above the house floor. The Dimensions sheet shows such a door's sill and
+  head above its own floor and names that floor, and lists the spaces under the rooms.
 * **`dimension_plan.py`** draws one hit target per room, window, skylight and door of the
-  schedule (49 since the tenth round: 13 rooms, 19 windows and skylights, 17 doors; the
-  skylights are W20 primary bath, W21 dining, W22 foyer). A room that
+  schedule (49 from the tenth round to the eighteenth: 13 rooms, 19 windows and skylights, 17
+  doors; the skylights were W20 primary bath, W21 dining, W22 foyer). The nineteenth round's
+  schedules in `bl/revision_spec.py` have 13 rooms with a tag, 15 windows (`V19_WINDOWS`), 4
+  skylights (`V19_SKYLIGHTS`: W20 primary bath, W21 dining, W22 and W23 foyer) and 18 doors
+  (`V19_DOORS`), which makes 50 targets (counted on the drawing and clicked one by one in the
+  page: `data.test.js`, `ui.test.js`). A room that
   cannot hold its label even at the smallest size gets it as a callout beside its door, and the
   room's target reaches over the callout (the ninth round's hall closet was the one case; no
   room needs it now). A room's label moves off a skylight over that room, so that it does not
   cover the skylight's tag (the foyer, the primary bath). The source line under the drawing
-  names the architect's sheet SKA002 for the house and, for the primary suite and the
-  skylights, the owner's marked plan `sizes/newOptionB.jpg`.
+  reads "Architect's plan · sizes/latestDesign.pdf, sheet A2.1 (Dec 8 2026) · clear interior
+  sizes" (until the nineteenth round it named the sheet SKA002 and, for the primary suite and
+  the skylights, the owner's marked plan `sizes/newOptionB.jpg`). New on the plan since that
+  round: a swing arc for each of the 13 hinged doors, at the angle the model stages the leaf
+  (D02 folded back 170 degrees, D17 at 45); the front door's sidelite; the four skylights as
+  frame and well; the chimney, its breast and the wall stub at the refrigerator; the bay with
+  its two canted casements and the stucco of the street faces; the garage's step and side
+  door; the slab of the entry recess and the two rear landings with their levels; and 32 of
+  sheet A2.1's dimension strings, five of them starred where the model has another size
+  (`--strings` prints the table; the tool stops when any other string misses its sheet value).
+  One of the five, the entry recess's depth, ends on the garage front wall behind its stucco
+  (6′1⅜″, the ruled size); the legend's last line says so and gives the depth to the stucco's
+  face, 6′2⅛″, the face the bay's front and the overall sizes are measured to.
+* **`roof_drawing.py`** draws the roof of the Design sheet's "Roof connections" view from the
+  model's own numbers (`bl/roof.py`, `V19_SKYLIGHTS`): 11 planes, ridges, hips, valleys, eaves,
+  the four skylights, the chimney, the bay's flat top and the walls under the roof. It is a
+  step of the data sequence since the nineteenth round (ported from the withdrawn eighth
+  round); run it again after a change to the roof or the skylights. `publish_design.py` leaves
+  `roof.svg` alone.
 * **`design.json`** (`tools/render/data/`) is hand-edited: tab order, and per view `label`, `title`,
-  `text`, `refs`, `node`, `opening`, `image`.
+  `text`, `refs`, `node`, `opening`, `image`. In the nineteenth round the `title` and `text` of
+  all eight views were rewritten for the new model; labels, tab order, `node` and `image` are
+  unchanged, and so is `opening` but for the roof view's, which is the dining skylight W21 now
+  (it was W17, the transom over the front door; the button under that view reads "Skylight
+  details"). The rounds' change lists are not in this file: `build_site_data.py`
+  takes them from the scene (`design_revision.owner_changes_<n>`, written by
+  `tools/render/apply_revisions_web.py`), and the page's `design.js` heads each with its
+  ordinal ("Nineteenth round · 2026-12-10").
 * **Release label.** `tour.json` is fetched without caching and names the release; the page appends
   it to the modules, the other data files, the model and the Design images. Panoramas and exterior
   frames carry the content hash of their own manifests.
@@ -107,15 +157,15 @@ place. For the rehearsal give each a stand-in: any `<ID>.png` equirect, for exam
 low-resolution review render enlarged to 8192×4096 (a narrower source gets fewer levels; one under
 2048 px is published as it is, and `data.test.js` then reports its width; the publisher's seam
 warning on an enlarged picture can be ignored). Publish them into the root and stamp the root
-with a label of its own (the ids are the seventh round's new sweeps):
+with a label of its own (the ids are the nineteenth round's new sweeps):
 
 ```bash
-tools/render/.cache/venv/bin/python tools/web/publish_panos.py <stand-ins> --repo $R --only L6,L7,L8,L9
+tools/render/.cache/venv/bin/python tools/web/publish_panos.py <stand-ins> --repo $R --only K5,LA,X1
 SITEDATA_ROOT=$R python3 tools/web/build_site_data.py --version rehearsal
 ```
 
-A sweep that left the tour (the seventh round's `L5`) is dropped from the root's manifest by that
-call; its files stay until `--prune`. A sweep whose opening view changed (`D0`) keeps its old
+A sweep that left the tour (the seventh round's `L5`; the nineteenth round's `C3`, `L8` and `L9`)
+is dropped from the root's manifest by that call; its files stay until `--prune`. A sweep whose opening view changed (`D0`) keeps its old
 thumbnail until its own panorama is published again.
 
 The model, the Design stills and the exterior frames of such a root are still the published ones:

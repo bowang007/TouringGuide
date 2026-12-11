@@ -1,34 +1,32 @@
 """Zone `baths`: primary ensuite (A0), shared bath (A1) and Bedroom 3 bath (A3).
 
 Design:
-  * primary (baths_primary.py) - laid out on the owner's hand-marked plan (sizes/newOptionB.jpg, tenth round; v9
-    bath) and styled after the owner's image (styles/primary bathroom wall style.jpg): stacked stone on the north
-    (vanity) wall with the floating solid-oak slab, oak-framed mirrors, a timber beam and enamel lamps; an open
-    linen niche and the toilet on the east wall; a white-tiled 5 x 3 ft shower in the south-west corner and a
-    compact freestanding tub in the south-east corner; every other wall white; grey stone floor; brushed
-    nickel. Unlike the shared bath and suite3's shower (with what else build_suite3() builds) it is fitted
-    out AFTER the warp, in plan feet (baths_primary.build_room, called by bl/revisions.primary_bath_fit_out),
-    as suite3's re-arranged pieces are since the sixteenth round; build_primary() below only makes its
-    collection.
+  * primary (baths_primary.py) - laid out as sheet A2.1 of sizes/latestDesign.pdf draws it (nineteenth round;
+    v19 bath) and styled after the owner's image (styles/primary bathroom wall style.jpg): stacked stone on the
+    east (vanity) wall with the painted break-front double vanity under a marble top, oak-framed mirrors, a
+    timber beam and enamel lamps; a built-in linen cabinet with a flush white front in the north-east corner;
+    the toilet on the north wall; the freestanding tub in the north-west corner under the window; a white-tiled
+    3 x 4 ft shower behind frameless glass in the south-west corner; every other wall white; grey stone floor;
+    brushed nickel. Unlike the shared bath it is fitted out AFTER the warp, in plan feet
+    (baths_primary.build_room, called by bl/revisions.primary_bath_fit_out), as suite3 is;
+    build_primary() below only makes its collection.
   * shared (baths_shared.py) - the owner's restyle: rustic-oak wood-look tile feature wall with a lit
     niche behind the WC, warm Spanish-cream stone-look porcelain, light-oak vanity with a travertine
     trough basin, backlit mirror, limestone-look floor; the alcove tub keeps its glass screen.
-  * suite3 - compact curbless shower with a fixed walk-in panel (ceiling stay keeps the A3 camera
-    clear) and a furred wet wall with a recessed LED niche over the valve, wall-hung WC, black
-    fluted feature wall behind the small floating walnut vanity (undermount basin) and pill
-    mirror. Since the sixteenth round (v16) the fluted wall is the north wall, with the vanity and
-    the mirror on the door's axis, and the WC hangs on the east wall in the corner beside the door
-    (baths_suite3.py); until then the fluted wall and the vanity were on the east wall and the WC
-    on the north wall. build_suite3() below builds the shower and what else stayed; the
-    re-arranged pieces are built AFTER the warp, in plan feet (baths_suite3.build_room, called by
-    bl/revisions.bedroom3_bath_fit_out).
+  * suite3 (baths_suite3.py) - laid out as sheet A2.1 of sizes/latestDesign.pdf draws it (nineteenth
+    round): curbless shower over the west 3'-0" with a fixed walk-in panel (ceiling stay keeps the A3
+    camera clear), a point drain and a lit niche recessed into the wall over the valve; the
+    floor-standing one-piece WC on the north wall; the floating walnut vanity (undermount basin) with
+    its pill mirror in the north-east corner, straight ahead of the hinged door; black fluted tile on
+    the north wall from the glass line to the east wall. The whole room is built AFTER the warp, in
+    plan feet (baths_suite3.build_room, called by bl/revisions.bedroom3_bath_fit_out);
+    build_suite3() below only makes its collection.
   * suite3's plain wall tile is the zone material Z_baths_porcelain (baths_kit.porcelain_material):
     honed vein-cut limestone-look 24x48 porcelain (1077 W McKinley language, DESIGN.md).
 
-The shared bath and suite3's shower follow the anchors in scene_classification / layout_revision (shared WC
-centreline z=24.8 on the west wall; suite3 shower at the west end); suite3's vanity (north wall), WC (east
-wall) and door follow the owner's sixteenth round (bl/revision_spec.py, BED3_BATH_*); the primary bath follows
-the owner's hand-marked plan (bl/revision_spec.py, BATH_* / PRIMARY_BATH_*).
+The shared bath follows the anchors in scene_classification / layout_revision (shared WC centreline z=24.8 on
+the west wall); suite3 and the primary bath follow the architect's sheet A2.1 (bl/revision_spec.py:
+V19_BED3_BATH_* and V19_BED3_SHOWER_NICHE; V19_BATH_* and PRIMARY_BATH_CLEAR).
 """
 import time
 
@@ -91,59 +89,12 @@ def _toe_glow(ctx, f, coll, name, u0, u1, v0, v1, y_bot):
 
 # -------------------------------------------------------------------------------- suite 3
 def build_suite3(ctx):
-    """The Bedroom 3 bathroom's pieces that the sixteenth round (v16) left alone, on the concept plan: the west
-    wall's tile round the shower window, the wet wall with its niche, the shower (floor, drain, glass, fittings) and
-    the fan grille. The north, east and door walls' finishes, the vanity, the WC and what hangs beside them are
-    built after the warp, in plan feet, by baths_suite3.build_room (bl/revisions.bedroom3_bath_fit_out)."""
-    c = f'{ZONE}_suite3'
-    X0, _, Z0, Z1 = _bounds(ctx, 'M09')         # (the east wall is finished by baths_suite3.build_room)
-    FL = 0.10
-    XW, ZN = X0 + T, Z0 + T
-    SX = 3.23
-    ZNF = ZN + 0.30                            # furred shower wet wall (3.6in) for the LED niche
-    NX0, NX1, NY0, NY1 = 1.15, 2.35, 4.30, 5.25
-    por = K.porcelain_material(ctx)
-
-    # W11, the window in the shower (concept z 38.70..41.70): the owner's sixth-round opening, sill 3'-0" and head
-    # 7'-6" (it was 5'-0" / 7'-0"); bl/revisions.bedroom3_bath_window reshapes wall, frame and pane to it
-    from ..revision_spec import BED3_BATH_WIN_Y
-    WY0, WY1 = BED3_BATH_WIN_Y
-    K.skin(ctx, 'A3 tile west', 'x', X0, XW, Z0, Z1, FL, CEIL, por, c, holes=[(38.70, 41.70, WY0, WY1)])
-    # shower back wall: furred wet wall with a recessed LED niche over the valve
-    K.skin(ctx, 'A3 wetwall', 'z', Z0, ZNF, XW, SX, FL, CEIL, por, c, holes=[(NX0, NX1, NY0, NY1)])
-    K.box(ctx, 'A3 niche back', NX0 + 0.001, NX1 - 0.001, NY0, NY1, Z0, ZN + 0.02, por, c)
-    K.box(ctx, 'A3 niche sill', NX0 + 0.002, NX1 - 0.002, NY0 - 0.03, NY0 + 0.012, ZN + 0.02, ZNF + 0.004,
-          'quartz_white', c, bevel=0.004)
-    s = K.box(ctx, 'A3 niche led', NX0 + 0.02, NX1 - 0.02, NY1 - 0.022, NY1 - 0.004, ZNF - 0.14, ZNF - 0.03, None, c)
-    s.data.materials.append(lighting.emitter('niche_led', 3500, 16.0))
-    K.bottle(ctx, c, 'A3 niche bottle 1', 1.58, NY0 + 0.012, ZN + 0.17, r=0.075, h=0.5)
-    K.bottle(ctx, c, 'A3 niche bottle 2', 1.90, NY0 + 0.012, ZN + 0.17, r=0.075, h=0.5,
-             mat=K.matte_material('bottle_white', (0.80, 0.79, 0.76), 0.5))
-    # (v16: the north wall's dry part, the east wall and the door wall are finished by baths_suite3.build_room)
-    # W11 sits inside the shower: tiled reveal returns on the jambs and a quartz sill over the frame's inner rail.
-    # (The sill's name must read as a fitted piece to bl/warp.py: as 'A3 window stool' it was moved like a loose
-    # stool and stood 0.18 ft south of the opening.)
-    K.box(ctx, 'A3 window return sill', 0.08, XW + 0.012, WY0, WY0 + 0.09, 38.70, 41.70, 'quartz_white', c, bevel=0.006)
-    for z0, z1 in ((38.70, 38.735), (41.665, 41.70)):
-        K.box(ctx, 'A3 window return', 0.08, XW, WY0 + 0.09, WY1, z0, z1, por, c)
-
-    # --- curbless shower: mosaic floor, walk-in fixed panel, black trim -------------------
-    K.box(ctx, 'A3 shower floor', X0, SX, FL, FL + 0.015, Z0, Z1, 'tile_shower_floor', c)
-    sy = FL + 0.015
-    K.linear_drain(ctx, c, 'A3 drain', 'z', ZNF + 0.15, 42.45, XW + 0.18, sy)
-    gx = SX - 0.016
-    K.glass_panel(ctx, c, 'A3 glass', (gx, ZNF + 0.006), (gx, 40.40), sy + 0.02, 6.75)
-    K.u_channel(ctx, c, 'A3 channel', (gx, ZNF + 0.004), (gx, 40.40), sy)
-    for yy in (1.1, 5.9):
-        K.clamp(ctx, c, 'A3 wall clamp', gx, yy, ZNF + 0.07, 'z')
-    K.clamp(ctx, c, 'A3 post clamp', gx, 6.72, 40.30, 'z', size=(0.10, 0.08, 0.07))
-    ctx.cylinder('A3 ceiling stay', (gx, (6.76 + 8.0) / 2, 40.30), 0.025, 8.0 - 6.76, K.BLACK, c, verts=24)
-    ctx.cylinder('A3 ceiling stay rose', (gx, 7.99, 40.30), 0.055, 0.02, K.BLACK, c, verts=24)
-    fnf = K.Frame(0.0, ZNF, 0.0, 1.0)          # furred shower wall: u = z - ZNF, v = x
-    K.valve_trim(ctx, fnf, c, 'A3 valve', 1.75, 3.65)
-    K.rain_head_wall(ctx, fnf, c, 'A3 rain', 1.75, 6.72, arm=1.1, dia=0.70)
-
-    K.exhaust_grille(ctx, c, 'A3 exhaust', 4.4, 41.4)
+    """The Bedroom 3 bathroom. Nothing of it is built here, on the concept plan, any more: since the nineteenth
+    round the whole room (tile, shower, niche lining, toilet, vanity, fittings, ceiling lights and fan grille) is
+    built after the warp, in plan feet, by baths_suite3.build_room (bl/revisions.bedroom3_bath_fit_out), as sheet
+    A2.1 of sizes/latestDesign.pdf draws it. This only makes sure the room's collection is there, which is how
+    the fit-out step knows that the baths zone is being built."""
+    ctx.coll(f'{ZONE}_suite3', ZONE)
     return None
 
 
@@ -154,8 +105,8 @@ def build_suite3(ctx):
 # white of the reference baths (wall r/g ~1.1, b/g ~0.8); the LED accents stay warmer (3500K).
 CAN_K = 6000
 CANS = [                                                            # (primary: baths_primary._ceiling, after the warp)
-        (13.4, 23.6), (13.4, 27.9),                                 # shared
-        (1.75, 39.2), (5.45, 40.35)]                                # suite 3 (shower can over the rain head)
+        (13.4, 23.6), (13.4, 27.9)]                                 # shared
+#                                                                     (suite 3: baths_suite3.build_room, after the warp)
 
 
 def build_lights(ctx):

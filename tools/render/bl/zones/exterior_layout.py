@@ -1,65 +1,97 @@
-"""Site plan of the exterior zone (SCENE feet: x west->east, z garden(north, -) -> street(south, +)).
+"""Site plan of the exterior zone (plan feet: x west -> east, z garden (north, -) -> street (south, +)).
 
-Built directly on the architect's plan (sizes/sizes.pdf): the house's outer faces come from the converted
-SCENE (tools/render/relayout.py OUTER), the lot from sheet SKA001 "(N) SITE PLAN" (52'-0" x 100'-0" lot,
-5'-7" / 6'-6" side yards, 23'-0" rear yard, 22'-8" front setback to the bedroom-3 face), the covered
-porch and the two rear landings from SKA002 "(N) FLOOR PLAN". The exterior is not warped (bl/warp.py
-skips it). Rectangles are (x0, x1, z0, z1).
+Nineteenth round: the site follows the architect's set sizes/latestDesign.pdf (sheets A2.0 site / roof plan and
+A3.0 elevations) where the set draws it, and stays as built where the specification leaves it (the house's place
+on the lot, fences, side yards, the driveway's width and joints, the planter strip, the street).
+
+  * the house's outer faces are the finished faces of the built model: west x -0.225, rear z -0.225, east x 39.645,
+    the garage's stucco face z 52.850, the wing's stucco face z 52.570 (the wall box 52.055 .. 52.505 with its
+    3/4 in skin), the bay 2'-0" in front of it, the entry wall's face z 46.672 at the back of the open recess;
+  * the ground (sheet A3.0): 11 in below the house floor at the street, 1'-2" at the rear, a straight fall along
+    both sides between z 11.608 and the rear wall (grade());
+  * the entry: an open recess with a slab 5 in below the floor, and in front of it a concrete landing joined to
+    the driveway (no canopy, no piers, no walk to the street);
+  * two rear landings, 7'-0" x 3'-0" and 4'-6" x 3'-0", tops 7 in below the floor, no step round them.
+
+The exterior is not warped (bl/warp.py skips it). Rectangles are (x0, x1, z0, z1). The fences, the planting, the
+street and the neighbourhood are modelled on a LEVEL site at GRADE (-0.60, as since the first round) and set down
+on the ground by exterior_site.settle(); everything else is built on the ground line itself.
 """
+from .. import garage_spec as GS
+from .. import revision_spec as RS
 from .exterior_util import GRADE
 
-# ---- property lines / fences ------------------------------------------------------------
+# ---- property lines / fences (as built) ------------------------------------------------------
 FW, FE, FN = -5.808, 46.192, -23.225    # west / east side lot lines (fences), rear lot line (fence)
-GATE_WZ = 50.5                           # west side-yard return fence + gate (south of bedroom-3 window)
+GATE_WZ = 50.5                           # west side-yard return fence + gate
 GATE_EZ = 48.0                           # east side-yard return fence + gate (~4'-10" behind the garage face)
-FENCE_TOP = 5.6                          # top of the 6'-2" slat fence (grade is -0.6)
+FENCE_TOP = 5.6                          # top of the 6'-2" slat fence on the level site (GRADE -0.6)
+FRONT_FENCE_X1 = 15.145                  # east end of the low front fence (as built: it ended at the old walk)
 
-# ---- house outer faces ------------------------------------------------------------------
+# ---- house outer faces ------------------------------------------------------------------------
 HX0, HX1, HZ0 = -0.225, 39.645, -0.225  # west, east, rear wall outer faces
-GARAGE_FRONT = 52.85                     # garage stucco face (wall 52.335..52.785 + skin)
-BED3_FRONT = 53.96                       # bedroom 3 stucco face (wall 53.442..53.892 + skin); bay to ~56.0
-# covered porch (foyer-side wall face .. garage wall face, foyer front wall face .. porch front): the
-# plan's 7'-4" deep; 5'-9 1/4" wide since the office / bedroom-3 wall lines up with the shared bath's
-# east wall (owner's change, relayout.FOYER_WALL)
-PORCH = (15.445, 21.218, 47.582, 54.915)
-PORCH_POST = 1.417                       # 1'-5" square stucco piers at the porch's front corners
-# flat porch canopy: under the high entry window (sill 7.5 ft), over the front door (head 6.67 ft)
-PORCH_ROOF = (PORCH[0] - 1.62, PORCH[1] + 1.62, PORCH[2], PORCH[3] + 0.35)   # x0, x1, z0, z1 (outer edges)
-PORCH_SOFFIT, PORCH_ROOF_TOP = 6.95, 7.45
-PORCH_POSTS = [(PORCH[0] - PORCH_POST, PORCH[0], 53.5, PORCH[3]),           # against the bedroom-3 face
-               (PORCH[1], PORCH[1] + PORCH_POST, GARAGE_FRONT - 0.2, PORCH[3])]  # against the garage face
-GARAGE_DOOR = (22.957, 37.816)           # 14'-10" vehicle door opening, 7 ft high
+GARAGE_FRONT = GS.FRONT_STUCCO           # 52.850: garage stucco face (wall 52.335 .. 52.785 + skin)
+BED3_FRONT = RS.V19_WALLS['wing_street']['box'][5] + RS.V19_STUCCO     # 52.570: the wing's stucco face
+ENTRY_FACE = RS.V19_WALLS['entry']['box'][5]                           # 46.672: the entry wall's outer face
+# the open entry recess between the wing and the garage: west face, east face, back face, the wing's street line
+RECESS = (15.535, 21.218, ENTRY_FACE, BED3_FRONT)
+PORCH = RECESS                           # (the name the other exterior modules know it by)
+PORCH_TOP = RS.V19_LEVELS['porch']       # -0.417: the recess slab, 5 in below the floor
+# Bedroom 3's bay, outside (stucco) outline: at the wing's face, at its street face (spec V19-OUTSIDE-13)
+BAY = [(2.442, BED3_FRONT), (4.442, BED3_FRONT + 2.0), (10.868, BED3_FRONT + 2.0), (12.868, BED3_FRONT)]
+CHIMNEY = (HX1, 41.562, 11.642, 16.642)  # the chimney's foot on the east wall (spec V19-OUTSIDE-12; bl/roof.py)
+VEHICLE_DOOR = GS.VEHICLE_RO_X           # 22.828 .. 37.828: the vehicle door's wall opening
+SIDE_DOOR_Z = GS.SIDE_DOOR_Z             # 35.585 .. 38.251: the garage's side door in the east wall
+GARAGE_DOOR = GS.VEHICLE_DOOR_X          # 22.911 .. 37.745: the 14'-10" door between its jamb boards
+GARAGE_WALL_IN = GS.FRONT_WALL[0]        # 52.335: inside face of the garage front wall
+
+# ---- levels (sheet A3.0; the house floor is y 0) ------------------------------------------------
+GRADE_FRONT = RS.V19_LEVELS['grade_street']      # -0.917: the ground at the street and the garage floor
+GRADE_REAR = RS.V19_LEVELS['grade_rear']         # -1.167: the ground at the rear
+GRADE_BREAK_Z = RS.V19_GRADE_BREAK_Z             # 11.608: south of it the ground is level at GRADE_FRONT
+GRADE_REAR_Z = RS.V19_GRADE_REAR_Z               # -0.225: north of it the ground is level at GRADE_REAR
+SCREED_Y = RS.V19_LEVELS['screed']               # -0.417: the stucco's foot; the concrete band shows below it
+FLAT = GRADE                                     # -0.60: the level site that settle() sets down on the ground
+
+
+def grade(z):
+    """The ground line (y) at plan z: level behind the rear wall, a straight rise of 3 in along both sides of the
+    house to z 11.608, level from there to the street."""
+    t = (z - GRADE_REAR_Z) / (GRADE_BREAK_Z - GRADE_REAR_Z)
+    return GRADE_REAR + (GRADE_FRONT - GRADE_REAR) * min(max(t, 0.0), 1.0)
+
 
 # ---- shifts against the original (concept) site, for the context / far-neighbourhood modules -----
 FRONT_DZ = 76.559 - 66.5                 # street side moved south: old sidewalk z 66.5 -> new property line
 REAR_DZ = FN - (-12.4)                   # rear lot line moved north: old rear fence z -12.4
 
-# ---- back garden ------------------------------------------------------------------------
-# ipe landing outside the living room = the plan's (N) LANDING (~x 25'-5" .. 38'-3", 3'-0" deep), carried
-# west to cover the garden door (x 24.45 .. 26.93)
-DECK = (23.75, 38.25, -3.225, HZ0)
-DECK_TOP = -0.05                         # just below the oak floor / door threshold
-STEP_W = 1.0                             # wrap-around step tread width
-STEP_TOP = -0.33
-PEB_W = 0.75                             # river-pebble border around the step
-LANDING = (2.1, 9.45, -3.225, HZ0)       # (N) LANDING outside the primary bedroom's sliding door (x 2.45..9.10)
+# ---- back garden ---------------------------------------------------------------------------------
+# The two rear landings (A2.1 "(N) LANDING", numbers of V19-SUITE-07 and V19-GREAT-13 = revision_spec.V19_FLOORS):
+# platforms against the rear wall, tops 7 in below the floor, their three free sides closed down to the ground,
+# no step round them. DECK is the living room's (it was the long ipe deck), LANDING the primary bedroom's.
+_FLOORS = {name: (y, rect) for name, y, rect in RS.V19_FLOORS}
+DECK = _FLOORS['rear landing, living'][1]        # 23.299 .. 27.799, -3.225 .. -0.225
+LANDING = _FLOORS['rear landing, primary'][1]    # 2.106 .. 9.106, -3.225 .. -0.225
+DECK_TOP = _FLOORS['rear landing, living'][0]    # -0.583
+PEB_W = 0.75                             # 9 in river-pebble border on the three free sides of each landing
 REAR_BED = (FW + 0.12, FE - 0.12, FN + 0.12, FN + 2.4)
-_B = STEP_W + PEB_W
-DECK_BORDER = (DECK[0] - _B, DECK[1] + _B, DECK[2] - _B, HZ0)
-LANDING_BORDER = (LANDING[0] - _B, LANDING[1] + _B, LANDING[2] - _B, HZ0)
-DRIPS = [(-1.225, LANDING_BORDER[0], -1.23, HZ0),                     # pebble drip strips along the rear wall
-         (LANDING_BORDER[1], DECK_BORDER[0], -1.23, HZ0)]
+DECK_BORDER = (DECK[0] - PEB_W, DECK[1] + PEB_W, DECK[2] - PEB_W, HZ0)
+LANDING_BORDER = (LANDING[0] - PEB_W, LANDING[1] + PEB_W, LANDING[2] - PEB_W, HZ0)
+DRIPS = [(-1.225, LANDING_BORDER[0], -1.23, HZ0),                     # pebble drip strips along the rear wall,
+         (LANDING_BORDER[1], DECK_BORDER[0], -1.23, HZ0),             # from 1 ft west of the house to 1 ft east
+         (DECK_BORDER[1], HX1 + 1.0, -1.23, HZ0)]                     # of it, between and beside the landings
 
 LAWNS_REAR = [
     (FW + 0.12, LANDING_BORDER[0], REAR_BED[3], DRIPS[0][2]),                     # west lawn (L-shaped with next)
     (FW + 0.12, DRIPS[0][0], DRIPS[0][2], HZ0),
-    (LANDING_BORDER[0], LANDING_BORDER[1], REAR_BED[3], LANDING_BORDER[2]),        # north of the landing
-    (LANDING_BORDER[1], DECK_BORDER[0], REAR_BED[3], DRIPS[1][2]),               # between landing and deck
-    (DECK_BORDER[0], DECK_BORDER[1], REAR_BED[3], DECK_BORDER[2]),               # north of the deck
-    (DECK_BORDER[1], FE - 0.12, REAR_BED[3], HZ0),                               # east lawn
+    (LANDING_BORDER[0], LANDING_BORDER[1], REAR_BED[3], LANDING_BORDER[2]),        # north of the primary landing
+    (LANDING_BORDER[1], DECK_BORDER[0], REAR_BED[3], DRIPS[1][2]),               # between the two landings
+    (DECK_BORDER[0], DECK_BORDER[1], REAR_BED[3], DECK_BORDER[2]),               # north of the living landing
+    (DECK_BORDER[1], FE - 0.12, REAR_BED[3], DRIPS[2][2]),                       # east lawn (L-shaped with next)
+    (DRIPS[2][1], FE - 0.12, DRIPS[2][2], HZ0),
 ]
 
-# ---- side yards (fence bed | pebble zone with pavers | house) ------------------------------
+# ---- side yards (fence bed | pebble zone with pavers | house): as built -----------------------------
 W_BED = (FW + 0.12, -4.05, HZ0, GATE_WZ - 0.12)
 W_PEB = (-4.05, HX0, HZ0, GATE_WZ - 0.12)
 W_PAVERS_X = (-3.75, -1.15)
@@ -67,8 +99,8 @@ E_PEB = (HX1, 43.45, HZ0, GATE_EZ - 0.12)
 E_BED = (43.45, FE - 0.12, HZ0, GATE_EZ - 0.12)
 E_PAVERS_X = (40.24, 42.59)
 
-# ---- front ------------------------------------------------------------------------------
-SIDEWALK = (76.559, 81.059)              # z band from the front property line, top -0.55
+# ---- front ---------------------------------------------------------------------------------------
+SIDEWALK = (76.559, 81.059)              # z band from the front property line
 PARK = (SIDEWALK[1], SIDEWALK[1] + 4.5)  # planting strip between sidewalk and curb
 CURB = (PARK[1], PARK[1] + 0.5)
 GUTTER = (CURB[1], CURB[1] + 1.5)
@@ -77,37 +109,80 @@ FAR_GUTTER = (STREET[1], STREET[1] + 1.5)
 FAR_CURB = (FAR_GUTTER[1], FAR_GUTTER[1] + 0.5)
 FAR_PARK = (FAR_CURB[1], FAR_CURB[1] + 4.5)
 FAR_WALK = (FAR_PARK[1], FAR_PARK[1] + 4.5)
-WALK_TOP = -0.55
-STREET_TOP = -1.0
+WALK_TOP = -0.55                         # sidewalk and street on the level site (FLAT): the street and the
+STREET_TOP = -1.0                        # neighbourhood modules build to these and settle() sets them down
+# the real levels: the sidewalk lies on the front ground line, so the driveway is level from the garage slab to the
+# sidewalk; the street right-of-way and everything south of it keeps its height against the sidewalk
+WALK_Y = GRADE_FRONT                     # sidewalk top, -0.917
+ROW_DROP = WALK_Y - WALK_TOP             # -0.367: how far settle() lowers the right-of-way and what lies south of it
+STREET_Y = STREET_TOP + ROW_DROP         # gutter line of the street, -1.367
 FRONT_FENCE_Z = SIDEWALK[0] - 0.45       # low front fence line (west front lawn only)
 
-DRIVE = (PORCH_POSTS[1][1] + 0.12, GARAGE_DOOR[1] + 1.64, 52.56, SIDEWALK[0])   # garage slab edge .. sidewalk
-DRIVE_TOP0, DRIVE_TOP1 = 0.0, WALK_TOP    # at the garage / at the sidewalk
-WALKWAY = ((PORCH[0] + PORCH[1]) / 2 - 2.25, (PORCH[0] + PORCH[1]) / 2 + 2.25)   # pavers, centred on the porch
-CORRIDOR = (PORCH[0], DRIVE[0], PORCH[3], SIDEWALK[0])     # dark pebble field around the walk
+
+def settle_dy(z):
+    """How far a point of the level site (FLAT) at plan z is lowered onto the real ground."""
+    if z > SIDEWALK[0] + 1e-3:
+        return ROW_DROP
+    return grade(z) - FLAT
+
+
+# the driveway: width, six panels and gravel joints as built (x 22.755 .. 39.456, from the garage slab's street
+# edge on the front wall's centre line to the sidewalk); level on the front ground line now
+DRIVE = (22.755, 39.456, GS.SLAB_Z[1], SIDEWALK[0])
+DRIVE_TOP0, DRIVE_TOP1 = GRADE_FRONT, WALK_Y     # at the garage slab / at the sidewalk: level, -0.917
+# the concrete landing in front of the recess (A2.0), top flush with the driveway; plan corners clockwise from its
+# north-west corner: west edge x 16.277, south edge 3'-0" in front of the garage's street face, then the diagonal
+# to the driveway's west edge
+LANDING_SLAB = [(16.277, BED3_FRONT), (RECESS[1], BED3_FRONT), (RECESS[1], GARAGE_FRONT), (DRIVE[0], GARAGE_FRONT),
+                (DRIVE[0], 58.400), (19.677, GARAGE_FRONT + 3.0), (16.277, GARAGE_FRONT + 3.0)]
+WALKWAY = (16.082, 20.581)               # where the paver walk lay (it is gone; the mailbox still stands at its
+#                                          street end, 0.35 ft west of this line)
+STRIP = (20.981, DRIVE[0], 58.6, SIDEWALK[0])    # planted gravel strip beside the driveway, south of the landing
+FRONT_BED_D = 5.04                       # depth of the planting bed in front of the wing's street face
 W_FRONT_BED = (FW + 0.12, -0.26, GATE_WZ + 0.12, BED3_FRONT)
-FRONT_BED = (FW + 0.12, PORCH[0], BED3_FRONT, 59.0)        # (runs under the west pier)
-FRONT_LAWN = (FW + 0.12, PORCH[0], 59.0, FRONT_FENCE_Z - 0.2)
-FRONT_STRIP = (FW + 0.12, PORCH[0], FRONT_FENCE_Z + 0.12, SIDEWALK[0])
+FRONT_BED = (FW + 0.12, LANDING_SLAB[0][0], BED3_FRONT, BED3_FRONT + FRONT_BED_D)   # with the strip beside the landing
+FRONT_LAWN = (FW + 0.12, RECESS[0], BED3_FRONT + FRONT_BED_D, FRONT_FENCE_Z - 0.2)
+FRONT_STRIP = (FW + 0.12, RECESS[0], FRONT_FENCE_Z + 0.12, SIDEWALK[0])
+# the lawn where the walk and its gravel lay: from the bed and the landing to the sidewalk, east to the gravel strip
+# (plan polygons; the landing's diagonal edge is its north-east side)
+_LS, _XS, _ZD = GARAGE_FRONT + 3.0, STRIP[0], 58.400
+_ZX = _LS + (_XS - 19.677) * (_ZD - _LS) / (DRIVE[0] - 19.677)       # where the diagonal crosses x 20.981: 56.930
+FRONT_LAWN_EAST = [
+    [(RECESS[0], FRONT_BED[3]), (LANDING_SLAB[0][0], FRONT_BED[3]), (LANDING_SLAB[0][0], SIDEWALK[0]),
+     (RECESS[0], SIDEWALK[0])],
+    [(LANDING_SLAB[0][0], _LS), (19.677, _LS), (19.677, SIDEWALK[0]), (LANDING_SLAB[0][0], SIDEWALK[0])],
+    [(19.677, _LS), (_XS, _ZX), (_XS, SIDEWALK[0]), (19.677, SIDEWALK[0])],
+    [(_XS, _ZX), (DRIVE[0], _ZD), (DRIVE[0], STRIP[2]), (_XS, STRIP[2])],
+]
 E_FRONT_BED1 = (HX1 + 0.04, FE - 0.12, GATE_EZ + 0.12, GARAGE_FRONT)
 E_FRONT_BED2 = (DRIVE[1], FE - 0.12, GARAGE_FRONT, SIDEWALK[0])
-E_BANK_X = DRIVE[1] + 2.7                # east bank: grade at this x, rising to the driveway edge
+E_BANK_X = DRIVE[1] + 2.7                # (the east bed's bank began here while the driveway rose to the floor)
+
+# Surfaces that run on under a fence. The rectangles above stop 0.2 / 0.12 ft short of the low front fence (the
+# planting is laid out in them); built so, a strip of the bare ground plane showed under that fence, which lies
+# 0.09 ft below the ground line in front of the house. exterior_site.soft_surfaces builds each surface over
+# SURFACE_TO_FENCE.get(its name, its rectangle). The side yards' surfaces keep their rectangles (as built).
+SURFACE_TO_FENCE = {
+    'lawn front': (FRONT_LAWN[0], FRONT_LAWN[1], FRONT_LAWN[2], FRONT_FENCE_Z),
+    'pebbles front strip': (FRONT_STRIP[0], FRONT_STRIP[1], FRONT_FENCE_Z, FRONT_STRIP[3]),
+}
+
+# ---- what the planting was laid out on until the eighteenth round -------------------------------------
+# exterior_plants draws every position from one random sequence. So that the plants the specification leaves
+# keep their places, the rows are still laid out on these rectangles (the same count of draws) and a plant is then
+# moved, or left out, where the plan changed.
+V18_BED3_FRONT = 53.96                   # the wing's old stucco face
+V18_FRONT_BED = (FW + 0.12, 15.445, V18_BED3_FRONT, 59.0)
+V18_PIER_W_X0 = 14.028                   # west edge of the old porch's west pier (the front bed's row ended here)
+V18_STRIP = (20.981, DRIVE[0], 54.915, SIDEWALK[0])
 
 
 def drive_top(z):
-    t = (z - DRIVE[2]) / (DRIVE[3] - DRIVE[2])
-    t = min(max(t, 0.0), 1.0)
-    return DRIVE_TOP0 + (DRIVE_TOP1 - DRIVE_TOP0) * t
-
-
-STRIP = (WALKWAY[1] + 0.4, DRIVE[0], PORCH[3], SIDEWALK[0])     # planted bank between walk and driveway
+    """Top of the driveway at plan z: level on the front ground line."""
+    return DRIVE_TOP0
 
 
 def bank_top(x, z, x_low, x_high):
-    """Soil bank that rises from grade (at x_low) to just under the sloped driveway edge (x_high)."""
-    lo = GRADE + 0.04
-    hi = max(lo, drive_top(z) - 0.05)
-    t = (x - x_low) / (x_high - x_low)
-    t = min(max(t, 0.0), 1.0)
-    t = t * t * (3 - 2 * t)
-    return lo + (hi - lo) * t
+    """Bed level beside the driveway ON THE LEVEL SITE (FLAT; settle() sets the plants down): the driveway lies
+    on the ground now (it rose to the house floor before), so the beds beside it are level."""
+    return FLAT + (0.04 if x > DRIVE[1] else 0.03)       # the east bed's mulch / the gravel strip west of it

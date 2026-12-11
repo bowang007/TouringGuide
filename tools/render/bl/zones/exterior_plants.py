@@ -470,10 +470,8 @@ def pebble_source(ctx, kind='river'):
 
 
 # ============================================================================ placement
-HOUSE_RECTS = [(L.HX0 - 0.08, L.HX1 + 0.08, L.HZ0 - 0.08, L.GARAGE_FRONT + 0.05),        # main house + garage
-               (L.HX0 - 0.08, 14.4, 47.0, L.BED3_FRONT + 0.05),                         # bedroom 3
-               (2.7, 11.4, L.BED3_FRONT, 56.1),                                         # its canted bay
-               (L.PORCH_POSTS[0][0], L.PORCH_POSTS[1][1], 47.4, L.PORCH[3] + 0.05)]      # covered porch
+HOUSE_RECTS = [(L.HX0 - 0.08, L.HX1 + 0.08, L.HZ0 - 0.08, L.GARAGE_FRONT + 0.05),        # the house with the garage
+               (L.BAY[0][0], L.BAY[3][0], L.BED3_FRONT, L.BAY[1][1] + 0.05)]             # Bedroom 3's bay
 
 
 def _check_clear(inst, x, z, eave=0.7):
@@ -486,6 +484,51 @@ def _check_clear(inst, x, z, eave=0.7):
         if math.hypot(dx, dz) < rad * 0.92:
             print(f'[exterior] WARNING canopy of {c.name} at ({x:.1f},{z:.1f}) r={rad:.1f}ft reaches the house')
     return inst
+
+
+BAY_ROW = 1.75            # the row of plants in front of Bedroom 3's bay: its line, this far off the bay's street face
+BAY_CLEAR = 0.5           # no blade or leaf of that row comes nearer the bay's stucco than this (6 in)
+
+
+def _bay_dist(x, z):
+    """Distance of the plan point (x, z) from the bay's outside outline (L.BAY), 0 inside it."""
+    b = L.BAY
+    if b[0][1] <= z <= b[1][1] and b[0][0] + (z - b[0][1]) <= x <= b[3][0] - (z - b[0][1]):
+        return 0.0
+    best = 1e9
+    for (ax, az), (bx, bz) in zip(b[:-1], b[1:]):
+        t = ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2)
+        t = max(0.0, min(1.0, t))
+        best = min(best, math.hypot(x - ax - t * (bx - ax), z - az - t * (bz - az)))
+    return best
+
+
+def _clear_of_bay(ob, x, z):
+    """A plant of the row in front of the bay is made smaller, where it has to be, until nothing of it comes
+    nearer the bay than BAY_CLEAR: the clumps arch out up to 2 1/2 ft from their roots, the bed in front of the bay
+    is 3 ft deep, and before this round their blades stood through the bay's glass. A clump is measured by its
+    blades and a shrub by its leaves: how far the farthest stands from the root on the plan (half a shrub's
+    width is not enough: its farthest twig stood up to 3/4 in nearer the bay than 6 in)."""
+    import numpy as np
+
+    def reach(me, ox=0.0, oy=0.0):
+        co = np.empty(len(me.vertices) * 3)
+        me.vertices.foreach_get('co', co)
+        co = co.reshape(-1, 3)
+        return float(np.hypot(co[:, 0] - ox, co[:, 1] - oy).max())
+
+    if ob.type == 'MESH':
+        rad = reach(ob.data) * max(ob.scale[0], ob.scale[1]) / FT
+    else:
+        c = ob.instance_collection
+        ox, oy = c.instance_offset[0], c.instance_offset[1]
+        rad = max(reach(o.data, ox, oy) for o in c.objects if o.type == 'MESH') * ob.scale[0] / FT
+    room = _bay_dist(x, z) - BAY_CLEAR
+    if rad > room > 0.0:
+        k = room / rad
+        ob.scale = (ob.scale[0] * k, ob.scale[1] * k, ob.scale[2] * k)
+        return k
+    return 1.0
 
 
 def _row(a, b, step, jitter, r):
@@ -569,24 +612,34 @@ def build(ctx, surfaces):
             else:
                 place_proc(ctx, 'lomandra' if i % 2 else 'feather', xc + r.uniform(-0.15, 0.15), z,
                            scale=r.uniform(0.85, 1.0))
-    # front: bed along bedroom 3 / bay, west corner bed, bank between walk and drive, east beds
-    fb = L.FRONT_BED
-    for i, x in enumerate(_row(fb[0] + 0.8, L.PORCH_POSTS[0][0] - 0.6, 2.3, 0.2, r)):
+    # front: bed along the wing's street face and round the bay, west corner bed, gravel strip beside the
+    # driveway, east beds. The rows are laid out as before the nineteenth round (exterior_layout.V18_*: the same
+    # draws from the one random sequence, so every plant the plan leaves keeps its place); the front bed's plants
+    # went north with the wing's face (they keep their distance from it), and those within 2 ft of the bay's mouth
+    # stand in the row in front of the bay, 1.19 ft off its street face.
+    fb = L.V18_FRONT_BED
+    bay0, bay1 = L.BAY[0][0] - 2.0, L.BAY[3][0] + 2.0
+    for i, x in enumerate(_row(fb[0] + 0.8, L.V18_PIER_W_X0 - 0.6, 2.3, 0.2, r)):
         b3 = L.BED3_FRONT
         if abs(x + 2.6) < 1.6:
             place_proc(ctx, 'fescue', x, b3 + 1.65, scale=0.9)
             continue
-        zz = b3 + 1.05 if not (2.6 < x < 11.5) else 57.15          # clear of the bay (to z ~56.0)
+        by_bay = bay0 < x < bay1
+        zz = b3 + 1.05 if not by_bay else L.BAY[1][1] + BAY_ROW
         if i % 3 == 0:
-            plant(ctx, 'searsia_lucida', 'e' if i % 2 else 'f', x, zz, height_ft=r.uniform(2.4, 3.0), res='2k',
-                  leaf=sl)
+            ob = plant(ctx, 'searsia_lucida', 'e' if i % 2 else 'f', x, zz, height_ft=r.uniform(2.4, 3.0), res='2k',
+                       leaf=sl)
         else:
-            place_proc(ctx, 'lomandra' if i % 3 == 1 else 'feather', x, zz, scale=r.uniform(0.8, 0.95))
-        place_proc(ctx, 'fescue', x + 0.9, 58.35 + r.uniform(-0.1, 0.1), scale=r.uniform(0.85, 1.0))
+            ob = place_proc(ctx, 'lomandra' if i % 3 == 1 else 'feather', x, zz, scale=r.uniform(0.8, 0.95))
+        if by_bay:
+            _clear_of_bay(ob, x, zz)
+        place_proc(ctx, 'fescue', x + 0.9, b3 + 4.39 + r.uniform(-0.1, 0.1), scale=r.uniform(0.85, 1.0))
     for z in _row(L.W_FRONT_BED[2] + 0.6, L.W_FRONT_BED[3] - 0.4, 2.0, 0.15, r):
         place_proc(ctx, 'lomandra', -3.2 + r.uniform(-0.4, 0.4), z, scale=0.9)
-    for z in _row(L.STRIP[2] + 1.0, L.STRIP[3] - 0.8, 1.7, 0.1, r):
+    for z in _row(L.V18_STRIP[2] + 1.0, L.V18_STRIP[3] - 0.8, 1.7, 0.1, r):
         x = (L.STRIP[0] + L.STRIP[1]) / 2 + r.uniform(-0.15, 0.15)
+        if z < L.STRIP[2] + 1.0:                 # the two that stood where the concrete landing lies now
+            continue
         place_proc(ctx, 'fescue' if int(z) % 2 else 'feather', x, z, y=L.bank_top(x, z, L.STRIP[0], L.STRIP[1]),
                    scale=0.85)
     for z in _row(L.E_FRONT_BED1[2] + 0.8, L.E_FRONT_BED1[3] - 0.5, 2.2, 0.2, r):

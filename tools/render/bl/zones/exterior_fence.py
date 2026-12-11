@@ -94,9 +94,15 @@ def run(ctx, name, p0, p1, y_top, top_band=True, spacing=7.6, gate=None, end_pos
             if t > POST:         # cap rail runs over the posts
                 continue
             mb.box_c(cx, (ya + yb) / 2, cz, b - a, yb - ya, t, rot)
-    # continuous cap rail over everything except the gate
+    # continuous cap rail over everything except the gate. On a run along a side of the lot it is laid in lengths
+    # jointed on the posts: the ground falls 3 in beside the house (exterior_site.settle() sets the fence down
+    # corner by corner), and one length from the street to the rear would bridge the fall in a straight line,
+    # sinking into the top slats where the ground is level and lifting off the posts behind the house.
     cap = prof[-1]
     caps = [(0.0, length)] if not gate_span else [(0.0, gate_span[0]), (gate_span[1], length)]
+    if abs(uz) > 0.5:
+        caps = [(max(a, s0), min(b, s1)) for a, b in caps for s0, s1 in zip(stations[:-1], stations[1:])
+                if min(b, s1) - max(a, s0) > 1e-6]
     for (a, b) in caps:
         if b - a < 0.1:
             continue
@@ -154,6 +160,6 @@ def build(ctx):
     run(ctx, 'east return', (L.HX1 + 0.16, L.GATE_EZ), (L.FE, L.GATE_EZ), top,
         gate=(0.0, 3.6 / el), end_posts=(True, False)); n += 1
     # low front fence on the west front lawn (3 ft)
-    run(ctx, 'front low', (L.FW, L.FRONT_FENCE_Z), (L.PORCH[0] - 0.3, L.FRONT_FENCE_Z), GRADE + 3.0,
+    run(ctx, 'front low', (L.FW, L.FRONT_FENCE_Z), (L.FRONT_FENCE_X1, L.FRONT_FENCE_Z), GRADE + 3.0,
         top_band=False, spacing=6.8); n += 1
     return {'runs': n}

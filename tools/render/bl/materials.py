@@ -27,7 +27,7 @@ KEYS = {
     'walnut_door':       ('#5a3b26', 0.45, 0.0, 'rich walnut veneer, vertical grain, front door'),
     'stucco':            ('#eeece6', 0.95, 0.0, 'smooth sand-finish exterior stucco, warm white'),
     'wood_cladding':     ('#9b8268', 0.6, 0.0, 'natural-grey cedar / thermo-ash vertical cladding boards (entry accent), low saturation'),
-    'fascia_charcoal':   ('#2a2b2d', 0.55, 0.0, 'charcoal painted fascia / bargeboards'),
+    'fascia_charcoal':   ('#2a2b2d', 0.8, 0.0, 'charcoal painted fascia / bargeboards'),   # flat paint: at 0.55 a board seen along its length toward the light read taupe to beige
     'roof_metal':        ('#2c2e30', 0.58, 0.08, 'matte charcoal (PVDF-painted) standing-seam metal roof, seams ~16in apart running down-slope'),
     'black_aluminum':    ('#1a1b1c', 0.38, 0.4, 'matte black powder-coated aluminum window/door frames'),
     'window_white':      ('#f5f4f1', 0.36, 0.0, 'satin white window / glazed-door frames, sashes and grid bars (seventh round: every window white)'),
@@ -74,6 +74,12 @@ KEYS = {
     'ipe_deck':          ('#7a4a2d', 0.55, 0.0, 'ipe hardwood deck boards'),
     'fence_charcoal':    ('#343638', 0.7, 0.0, 'charcoal horizontal slat fence'),
     'concrete_paver':    ('#cfccc5', 0.8, 0.0, 'large concrete stepping pavers'),
+    # --- nineteenth round: the roof and the chimney of sizes/latestDesign.pdf (bl/roof.py) --------
+    'roof_shingle':      ('#2f3033', 0.9, 0.0, 'laminated asphalt shingles in the roof\'s charcoal, courses of 5 5/8 in exposure parallel to the eave'),
+    'roof_shingle_cap':  ('#2f3033', 0.9, 0.0, 'the same shingles as ridge and hip caps: tabs laid across the joint, lapped along it (the object\'s local x)'),
+    'brick_painted':     ('#eeece6', 0.92, 0.0, 'brick in running bond painted the stucco\'s warm white, the coursing showing (chimney)'),
+    'flashing_charcoal': ('#2c2e30', 0.5, 0.08, 'plain charcoal painted sheet metal, no seams: valley flashings, skylight curb flashings and aprons'),
+    'board_painted':     ('#eeece6', 0.6, 0.0, 'smooth flat boards painted the stucco\'s warm white (the garage street gable\'s four courses)'),
 }
 
 

@@ -58,9 +58,11 @@ def main():
             continue
         print(f'zone {z}: {res} ({time.time() - tz:.1f}s)')
     from bl import warp
-    print('warp:', warp.warp())               # concept plan -> architect's plan (sizes/sizes.pdf)
+    print('warp:', warp.warp())               # concept plan -> architect's plan (relayout.py's maps)
     from bl import revisions
-    print('revisions:', revisions.apply(ctx))   # owner's design changes on the new plan
+    # the plan work after the warp, one fixed order (revisions.steps()): repairs, the primary suite's walls, the
+    # nineteenth round's walls, ceilings and units (bl/rev19), the roof and skylights, the fit-outs, the last repairs
+    print('revisions:', revisions.apply(ctx))
     lighting.setup_daylight(ctx, a.hdri)
     print('portals:', lighting.add_window_portals(ctx))
     os.makedirs(os.path.dirname(a.out), exist_ok=True)

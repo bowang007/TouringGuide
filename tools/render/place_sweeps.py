@@ -12,37 +12,48 @@ the scene (`tour.nodes` / `tour.edges`). Nothing in the .blend is changed or sav
 How the layout is found (all distances in SCENE feet; x west->east, z north->south, y up):
 
  1. One BVH over the interior (collections shell, openings, exterior_shell, the interior zone_* trees and
-    the garage door) and a second one over the site objects around the front porch and the rear deck.
- 2. A 0.25 ft grid. A cell is standable when a ray down from eye height lands on the floor (y -0.03 .. 0.15:
-    floor, rug, tile; anything higher is furniture) and a ray up hits a ceiling. Its clearance is the
-    nearest surface in 16 directions at 0.6 / 2.0 / 3.5 ft and eye height, and not more than the distance to
-    the nearest cell that has furniture below the eye (low tables, beds, benches that the rays can miss).
+    the garage door) and a second one over the site objects around the front porch and the rear landing.
+ 2. A 0.25 ft grid. A cell is standable when a ray down from eye height lands on the floor (-0.03 .. 0.15 ft
+    against the level of the place: floor, rug, tile; anything higher is furniture) and a ray up hits a
+    ceiling. Its clearance is the nearest surface in 16 directions at 0.6 / 2.0 / 3.5 ft and eye height, and
+    not more than the distance to the nearest cell that has furniture below the eye (low tables, beds, benches
+    that the rays can miss).
+    Levels (LEVELS, read from bl/revision_spec.py V19_FLOORS, the nineteenth round): the house floor is y 0,
+    the garage floor is 11 in lower, the porch slab in the entry recess 5 in, the two rear landings 7 in. Every
+    height above is counted from the level of the place, and a sweep's eye is EYE above the level it stands on
+    (its `p[1]`; `level` says which). The step at the door between the foyer and the garage is furniture for a
+    sweep (nobody stands on it) and floor for a walking line (STEPS).
  3. Reachable floor: flood fill over cells with >= 0.9 ft clearance from the old stops (no pockets behind
     furniture).
- 4. Seeds (E0 H1 H2 H3 B3 B4 K0 D0 L0 L1 L2 P0 S0 C0 A0 B2 A1 G0 A3 C3) keep their id and position. A seed
+ 4. Seeds (E0 H1 H2 H3 B3 B4 K0 D0 L0 L1 L2 P0 S0 C0 A0 B2 A1 G0 A3) keep their id and position. A seed
     with less than 1.2 ft clearance is nudged by up to 1.5 ft to the best clear cell it can see; where there
     is none it stays (>= 0.8 ft is accepted in rooms that would otherwise have no sweep). Only a seed that
     the model no longer leaves standing room for (< 0.8 ft) goes to the nearest clear cell of its room, with
     a warning, so that an id the measurements and design views name is not lost.
-    The walk-in closet's stop C0 is the exception. Since the owner's tenth round (the owner's hand-marked plan,
-    bl/revision_spec.py SUITE_CLOSET_*) the closet has one door and is no longer a passage; since the
-    fourteenth round that pocket door is in the closet's north wall, the bedroom's south wall, and one walks
-    in from the bedroom (it was at the north end of the east wall, from the vestibule). C0 stands one step
-    inside that door: the cell nearest the point 1 ft inside the door wall on the axis of the door's clear
-    passage from which a body walks straight out through the door and, 1.1 ft wide, straight to a stop
-    outside the closet (the bedroom's P4); cells with 1.5 ft of clearance first, then --min-clear, then
-    --keep-clear (the free floor in front of the door is 3.2 ft wide between the west wall's garments and the
-    drawer tower on the east wall, so the stop has about 1.1 ft to the tower). The rule applies whenever C0's
-    place has lost its clearance or its way out, also to a kept layout (the fourteenth round's tower stands
-    beside the tenth round's stop), and to a kept C0 the closet's wall has moved onto (WALKIN).
-    The primary bath has a second stop besides its seed A0, just inside its door (a hinged door from the
-    vestibule since the tenth round): on the axis of the door's clear passage, 1.5 ft into the room. It
-    carries the id S1, the id of the stop at the bath's door since the sixth round (BATH_DOOR).
+    Before the seeds, the stops set by hand (PLACED: id -> place with the reason) are put down where their
+    place is standable with --keep-clear of clearance: the middle of a doorway beside an open leaf, a stop
+    between a bed and a window seat, the place from which a room reads best. Where the place is not free the
+    rules of this list decide, with a note. A seed set by hand keeps aiming at the look point of its stop in
+    the scene file. The stops of a kept layout that a round takes out (GONE) are left out, with a note.
+    The walk-in closet's stop C0 is the exception. The closet has one door and is no passage; since the
+    fourteenth round that door is in the closet's north wall, the bedroom's south wall, and one walks in from
+    the bedroom; since the nineteenth round it is a hinged leaf that stands open inside the closet, along the
+    east jamb (bl/revision_spec.py V19_DOORS['D18']). C0 stands one step inside that door: the cell nearest
+    the point 1 ft inside the door wall on the axis of the door's clear passage from which a body walks
+    straight out through the door and, 1.1 ft wide, straight to a stop outside the closet (the bedroom's P4);
+    cells with 1.5 ft of clearance first, then --min-clear, then --keep-clear. The rule applies whenever C0's
+    place has lost its clearance or its way out, also to a kept layout, and to a kept C0 the closet's wall
+    has moved onto (WALKIN).
+    The primary bath has a second stop besides its seed A0, just inside its door (V19_DOORS['D08']: hinged on
+    the east jamb, the leaf stands open in the bath): on the axis of the door's clear passage, 1.5 ft into
+    the room. It carries the id S1, the id of the stop at the bath's door since the sixth round (BATH_DOOR).
+    A kept S1 that the model leaves less than --min-clear is placed again by this rule.
  5. The laundry closet, when the model has one (a mesh named laundry / washer / dryer inside the closet's
-    rectangle, bl/revision_spec.py): one sweep in the foyer on the axis of the closet's doors, 4 ft in front
-    of the door wall (3.4 ft from the open leaves), facing the stacked units and looking 14 degrees down so
-    that both are in the picture (the nearest clear cell that sees the opening when that point is not
-    free); id LC. Otherwise a warning and no sweep.
+    rectangle, bl/revision_spec.py V19_ROOMS['laundry']): one sweep in the foyer facing the stacked units and
+    looking down so that both are in the picture; id LC. Since the nineteenth round the closet has one leaf,
+    hung on the south jamb and staged open at 45 degrees (V19_DOORS['D17']), and the sweep stands where the
+    pair's front shows between the north jamb and the leaf's free edge (LAUNDRY['at']); the nearest
+    clear cell that sees the opening when that point is not free. Otherwise a warning and no sweep.
  6. The old approach stops (T1 T2 T3 T4 T6 P1 GA) are candidates: one is kept when it joins parts of the
     walk graph that the sweeps placed so far do not join and stands >= 3 ft from every sweep it sees
     (connectivity), or when it stands >= 4 ft from every sweep it sees (spacing). Then every interior
@@ -53,21 +64,28 @@ How the layout is found (all distances in SCENE feet; x west->east, z north->sou
     sweeps it can see, distances beyond 5.5 ft counting the same so that among far cells the most open one
     wins, until no cell is >= 4 ft from every sweep it sees. A cell with less than 1.5 ft clearance is used
     only when it is >= 5 ft away (a pocket that needs its own sweep; this keeps sweeps off the walls). At
-    most 4 sweeps in the garage. A room region left without a sweep gets one at its most open cell
-    (>= 0.8 ft); bed3_bay and bed4_closet count as covered by their rooms.
- 8. Two outdoor sweeps (OP on the front porch facing the entry, OD on the rear deck outside the living
-    room's garden door), only when a walkable straight line through the open door joins each to an indoor
-    sweep; a closed door blocks that line. By default both or none (--outdoor each / off).
+    most 4 sweeps in the garage, and no further sweep in a bathroom that has one (FILL_ONE: the only floor
+    4 ft from the first one is inside the shower). A room region left without a sweep gets one at its most
+    open cell (>= 0.8 ft); bed3_bay, bed4_closet and the reach-in closets of Bedrooms 2 and 3 (bed2_closet,
+    suite3_wic) count as covered by their rooms.
+ 8. Two outdoor sweeps (OP on the porch slab of the entry recess facing the front door, OD on the rear
+    landing outside the living room's rear door), each on the slab / the landing's boards and only when a
+    walkable straight line through the open door joins it to an indoor sweep; a closed door blocks that
+    line. A place set by hand (OUTDOOR `at`) is used while it is free and joined. By default both or none
+    (--outdoor each / off).
  9. Graph: `links` = walkable straight segments up to 11 ft (rays at 0.5 / 2.0 / 3.5 ft and eye height, each
-    at -0.45 / 0 / +0.45 ft sideways, and bare floor under the same three lines every 0.4 ft, so a link
-    never crosses a coffee table or the corner of a bed), minus a link that a third
+    at -0.5 / 0 / +0.5 ft sideways, and bare floor under the same three lines every 0.4 ft, so a link
+    never crosses a coffee table or the corner of a bed and clears walls and open leaves by half a foot;
+    between two levels the lines slope from one end's height to the other's and the floor under them may be
+    either level or the step), minus a link that a third
     sweep replaces with two shorter legs and < 20 % detour. `visible` = sweeps within 40 ft with a clear
     line at eye height and 1 ft below it (clear glass does not block), always including the links. The
     links must form one connected graph.
 
 New ids are a letter for the room region and the first free character: L living, D dining strip, K kitchen,
 G garage, F foyer, H halls, P primary bedroom, S the primary suite's vestibule, A baths, C closets, X / Y / Z
-bedroom 2 / 3 / 4; no new id repeats one of the 27 old ids, kept or not. A new sweep takes the label and room
+bedroom 2 / 3 / 4; no new id repeats one of the old stops' ids, kept or not, or an id an earlier round retired
+(RETIRED: their panoramas were published). A new sweep takes the label and room
 id of its region's seed (the nearest of H2 / H3 in the halls). Re-running on a scene that already holds the
 sweeps gives the same layout and the same ids.
 
@@ -78,12 +96,16 @@ the model the panoramas of the untouched rooms stay valid only while their sweep
    them and the approach stops that layout had dropped stay dropped;
  * a name follows the scene file: a seed takes the label its stop has there now, and the other sweeps that
    carried a renamed seed's old label and room take the new one with it (the sixth round renamed S0
-   "Primary vestibule" and C0 "Walk-in closet"; S1 had S0's old label). The panorama is not affected;
+   "Primary vestibule" and C0 "Walk-in closet"; S1 had S0's old label). An outdoor sweep takes the label
+   OUTDOOR gives its id (the nineteenth round renamed OD "Rear landing": the model has a landing there, not a
+   deck; its id and its room key 'deck' stay). The panorama is not affected;
  * a seed that stood on its authored position follows the scene file when the scene has moved it since
    (apply_revisions_web.py NODE_MOVES), by the rule of step 4;
  * a sweep the model no longer leaves room for goes to the best clear cell within --nudge (1.5 ft) that it
-   sees, is >= 3 ft from the sweeps it sees and joins the walk graph (a seed: the rule of step 4), or is
-   dropped; every such decision is a note;
+   sees, is >= 3 ft from the sweeps it sees and joins the walk graph (a seed: the rule of step 4, from its
+   stop in the scene file, which is its place in today's model), or is dropped; every such decision is a note;
+ * a stop set by hand (PLACED, OUTDOOR `at`, LAUNDRY `at`) goes to its place whether the kept layout had it
+   elsewhere or not at all, and a stop the round takes out (GONE) is left out;
  * the two stops of step 4 that have a rule of their own follow it: C0 when a body can no longer walk
    straight from it out through the closet's door or its place is gone, S1 when its place is gone (it is
    then the stop inside the bath's door, under the same id);
@@ -96,13 +118,14 @@ against the kept layout (apply_sweeps.py prints it; moved and new sweeps need a 
 kept sweep that sees a changed part of the model). The overlay rings the moved and new sweeps in red.
 
 Output: {"eye", "generated_from", "units", "params", "stats", "notes", ["keep",] "sweeps": [{"id", "label", "room",
-"p", "floor", "yaw", "pitch", "links", "visible", "outdoor", "origin", "clearance"}]}. Angles are DEGREES
+"p", "level", "floor", "yaw", "pitch", "links", "visible", "outdoor", "origin", "clearance"}]}. p = [x, level + eye,
+z]; `level` is the level the sweep stands on (0 = the house floor), `floor` the surface under it. Angles are DEGREES
 (yaw 0 = looking toward -z / north, positive clockwise seen from above; the convention of
 assets/data/tour.json); apply_sweeps.py converts them to the radians that scene.json nodes use. A seed that
 did not move keeps its authored yaw / pitch, a moved one keeps aiming at its old look point, the others
 look toward the most open direction (LC and the outdoor sweeps at their door; LC also looks down at the
 stacked pair); a sweep of a kept layout keeps the yaw / pitch of that file. `origin` says why a sweep
-exists: seed, seed-moved, approach, laundry, door, bridge, fill, region, outdoor. `notes` lists every
+exists: seed, seed-moved, placed, approach, laundry, door, bridge, fill, region, outdoor. `notes` lists every
 decision (moved seeds, kept / dropped approach stops, doorway and bridge sweeps, outdoor sweeps, what
 became of a kept layout).
 
@@ -140,13 +163,18 @@ from bl import revision_spec as RS  # noqa: E402  (pure Python: the laundry clos
 from bl.common import FT, ft2bl  # noqa: E402
 
 EYE = 5.0853
-SEEDS = 'E0 H1 H2 H3 B3 B4 K0 D0 L0 L1 L2 P0 S0 C0 A0 B2 A1 G0 A3 C3'.split()
+SEEDS = 'E0 H1 H2 H3 B3 B4 K0 D0 L0 L1 L2 P0 S0 C0 A0 B2 A1 G0 A3'.split()
+# ids of earlier rounds that no sweep may take again (panoramas were published under them): L5 stood where the sofa
+# is since the seventh round; C3 was the stop inside Bedroom 3's step-in closet, which the nineteenth round rebuilt
+# as the architect's reach-in closet behind two sliding panels (nowhere to stand; B3 looks into it); L8 and L9 are
+# the nineteenth round's GONE stops in the living room
+RETIRED = ('L5', 'C3', 'L8', 'L9')
 # old approach stops: id -> position on the architect's plan (used when the scene file no longer lists them,
 # i.e. on a re-run after apply_sweeps.py; the positions in the scene file win)
 APPROACH = {'T1': (12.9874, 17.9619), 'T2': (12.9874, 16.2706), 'T3': (13.4430, 19.7589),
             'T4': (5.2537, 43.4841), 'T6': (12.9191, 43.6392), 'P1': (8.0858, 11.5372),
             'GA': (19.0215, 38.1019)}
-OLD_IDS = set(SEEDS) | set(APPROACH)
+OLD_IDS = set(SEEDS) | set(APPROACH) | set(RETIRED)
 
 # region of tools/render/data/scene_classification.json meta.rooms -> (seeds whose label / room id a new
 # sweep in that region takes: the nearest one, letter of new ids, region that also counts as covered)
@@ -155,101 +183,206 @@ REGIONS = {
     'ensuite': (['A0'], 'A', None), 'shared_bath': (['A1'], 'A', None), 'bed2': (['B2'], 'X', None),
     'common_hall': (['H2', 'H3'], 'H', None), 'living': (['L0'], 'L', None), 'dining': (['D0'], 'D', None),
     'kitchen': (['K0'], 'K', None), 'bed4': (['B4'], 'Z', None), 'bed4_closet': (['B4'], 'Z', 'bed4'),
-    'suite3_bath': (['A3'], 'A', None), 'suite3_wic': (['C3'], 'C', None), 'bed3': (['B3'], 'Y', None),
+    'suite3_bath': (['A3'], 'A', None), 'bed3': (['B3'], 'Y', None),
+    # nineteenth round: reach-in closets behind sliding panels, seen from the room (nobody stands in them)
+    'suite3_wic': (['B3'], 'Y', 'bed3'), 'bed2_closet': (['B2'], 'X', 'bed2'),
     'bed3_bay': (['B3'], 'Y', 'bed3'), 'front_hall': (['H1'], 'F', None), 'garage': (['G0'], 'G', None),
 }
 OUTDOOR_REGIONS = ('porch',)          # roofed but outdoors: never filled, only the porch sweep of step 8
+FILL_ONE = ('ensuite', 'shared_bath', 'suite3_bath')   # bathrooms: the fill adds no sweep to one that has a sweep
+#                                                        (the only floor 4 ft from it is inside the shower)
 ID_CHARS = '0123456789ABCDEFGHJKLMNPQRSTUVWXYZ'
 
-# laundry closet of the owner's fifth round (bl/revision_spec.py): carved out of Bedroom 4's north-east corner, a
-# pair of doors in its EAST face that stand open onto the foyer, the stacked washer + dryer facing east
+_KIT = RS.V19_DOOR_KIT                 # the house's interior door kit: liners 0.03 into the cut, the leaf 0.115 thick
+
+
+def _passage(door):
+    """The clear passage of a hinged door of RS.V19_DOORS along its wall (low, high): the cut less the jamb liners
+    and, at the hinge jamb, the staged leaf (it stands open at 90 degrees, square to the wall)."""
+    lo, hi = door['cut'][0] + _KIT['liner'], door['cut'][1] - _KIT['liner']
+    s = door['staged']
+    a0, a1 = (s[0], s[1]) if door['axis'] == 'x' else (s[2], s[3])
+    if door['hinge'] in ('east', 'south'):
+        return (lo, min(hi, a0))
+    return (max(lo, a1), hi)
+
+
+# laundry closet (the owner's fifth round; since the nineteenth round as the architect's sheet A2.1 draws it,
+# bl/revision_spec.py V19_ROOMS['laundry'] and V19_DOORS['D17']): 3'-0" x 3'-0" in Bedroom 4's north-east corner,
+# ONE leaf in its east face, hung on the south jamb and staged open at 45 degrees into the foyer, the stacked washer
+# + dryer facing east. The leaf hides the pair from straight in front of the door. The whole front shows from a
+# wedge north-east of the door, between two lines of sight: past the leaf's free edge to the pair's south end, and
+# past the north jamb to its north end. `at` is the point just inside the wedge's tip, 1.25 ft from the leaf (the
+# place 4 ft in front of the door wall of the earlier rounds looks at the leaf).
+_D17, _LAUNDRY = RS.V19_DOORS['D17'], RS.V19_ROOMS['laundry']
+_LAUNDRY_WALLS = (RS.V19_WALLS['laundry_west']['box'], RS.V19_WALLS['laundry_south']['box'])
 LAUNDRY = {'id': 'LC', 'label': 'Laundry closet', 'names': ('laundry', 'washer', 'dryer'),
-           'outer': RS.LAUNDRY_OUTER,               # x0, x1, z0, z1 over the walls: the units stand in here
-           'clear': RS.LAUNDRY_CLEAR,               # inside
-           'door_face': RS.LAUNDRY_HOST_WALL_X[1],  # x of the door wall's foyer face
-           'door_c': RS.LAUNDRY_DOOR_C,             # x of the door wall's centre line
-           'door_z': RS.LAUNDRY_DOOR_Z,             # the opening, north jamb .. south jamb
-           'out': (1.0, 0.0),                       # the doors open east
-           # How far in front of the door wall the sweep stands, and its own view. The units' fronts are 0.46 ft
-           # behind that wall and reach from the floor to 6.5 ft. From 3 ft that is 79 degrees from foot to top,
-           # more than the page's 68 degree picture holds: whatever the pitch, one unit is cut in half (looked at
-           # on renders from 3.0, 3.55, 4.0 and 4.05 ft). From 4 ft it is 67 degrees; 14 degrees down shows the lit
-           # door head, the dryer with its panel and the washer down to its plinth, and the reel thumbnail
-           # (51 degrees) the dryer's door, the washer's panel and the top of its door. 4 ft from the wall is
-           # 3.4 ft from the open leaves and leaves 2.4 ft to the refrigerator's end panel behind the camera.
-           'dist': 4.0,
+           # x0, x1, z0, z1 over the walls: the units stand in here
+           'outer': (_LAUNDRY_WALLS[0][0], _D17['wall'][1], _LAUNDRY['z'][0] - RS.V19_WALL_OLD, _LAUNDRY_WALLS[1][5]),
+           'clear': _LAUNDRY['x'] + _LAUNDRY['z'],  # inside
+           'door_face': _D17['face'][1],            # x of the door wall's foyer face
+           'door_c': _D17['c'],                     # x of the door wall's centre line
+           'door_z': _D17['cut'],                   # the opening, north jamb .. south jamb
+           'units_z': RS.V19_LAUNDRY_UNIT_Z,        # the stacked pair, north side .. south side
+           'out': (1.0, 0.0),                       # the door opens east
+           # the sweep's place (x, z): 2.555 ft in front of the door wall's foyer face and 0.155 ft north of the
+           # opening's north jamb. Rays from the eye there to the pair's front (house_v19.blend) reach it from
+           # z 29.17 to 31.32 of its 29.12 .. 31.37; from (18.2, 29.3), a step further south-east, only to 30.32.
+           # The leaf stands at the left edge of the picture.
+           'at': (_D17['face'][1] + 2.555, _D17['cut'][0] - 0.155),
+           # its own view: the units' fronts are 3.4 ft away and reach from the floor to 6.5 ft, 79 degrees from
+           # foot to top, more than the page's 68 degree picture holds; 14 degrees down shows the lit door head,
+           # the dryer with its panel and the washer's panel and door.
            'pitch': -14.0}
-# walk-in closet of the owner's tenth round (the owner's hand-marked plan sizes/newOptionB.jpg; bl/revision_spec.py
-# SUITE_CLOSET_*): 6'-1" x 5'-0", hung on its west and south walls, with ONE door. Since the fourteenth round
-# ("the walkin closet in primary bedroom is facing the bed") that sliding pocket door is in the closet's NORTH wall, the
-# bedroom's south wall, and one walks in from the bedroom; the drawer tower and a shelf bay stand on the east wall
-# (the tenth round had the door at the north end of the east wall, from the vestibule, and the tower on the north
-# wall). The closet is no passage. Its one stop C0 stands in the free floor in front of the door, one step inside
-# it: the cell nearest the point WALKIN['dist'] inside the door wall on the axis of the door's clear passage from
-# which a body walks straight out to the point WALKIN['beyond'] outside the door and, a body WALKIN['body'] wide,
-# straight to a stop outside the closet (the bedroom's P4 at the bed's south side). Cells with 1.5 ft of clearance
-# come first, then --min-clear, then --keep-clear: the free floor is 3.2 ft wide between the west wall's garments
-# and the tower, so the cells that have 1.5 ft stand west of the passage's axis, where the open leaf's nose is in
-# the line of a body to P4; the cell on the axis (about 1.1 ft to the tower's drawer fronts) has that line. The
-# clear passage is the opening less the 0.30 ft of leaf that shows (on the pocket's side) and the strike liner.
-# RS.SUITE_CLOSET_DOOR_SPAN is the opening ALONG the door's wall (low jamb, high jamb), RS.SUITE_CLOSET_DOOR_AXIS
-# the axis it runs along; RS.SUITE_CLOSET_DOOR_Z is NOT the opening any more (the wall's two faces).
-_CLOSET_PASS = (RS.SUITE_CLOSET_DOOR_SPAN[0] + RS.SUITE_CLOSET_LEAF_SHOWN, RS.SUITE_CLOSET_DOOR_SPAN[1] - RS.SUITE_CLOSET_DOOR_LINER) \
-    if RS.SUITE_CLOSET_DOOR_POCKET in ('west', 'north') else \
-    (RS.SUITE_CLOSET_DOOR_SPAN[0] + RS.SUITE_CLOSET_DOOR_LINER, RS.SUITE_CLOSET_DOOR_SPAN[1] - RS.SUITE_CLOSET_LEAF_SHOWN)
-# the door wall: its closet face, its other face, the side of it the closet lies on (+1: larger x / z), the room beyond
-_CLOSET_WALL = {'north': (RS.SUITE_NORTH_WALL_Z[1], RS.SUITE_NORTH_WALL_Z[0], 1.0, 'bedroom'),
-                'east': (RS.SUITE_CLOSET_WALL_X[0], RS.SUITE_CLOSET_WALL_X[1], -1.0, 'vestibule')}[RS.SUITE_CLOSET_DOOR_WALL]
-if RS.SUITE_CLOSET_DOOR_AXIS != {'north': 'x', 'east': 'z'}[RS.SUITE_CLOSET_DOOR_WALL]:
-    raise SystemExit('bl/revision_spec.py: SUITE_CLOSET_DOOR_AXIS %r does not go with SUITE_CLOSET_DOOR_WALL %r'
-                     % (RS.SUITE_CLOSET_DOOR_AXIS, RS.SUITE_CLOSET_DOOR_WALL))
+# walk-in closet (bl/revision_spec.py V19_ROOMS['walk_in_closet'], V19_DOORS['D18']): 6'-0" x 5'-0", hung on its
+# west and south walls, with ONE door in its NORTH wall, the bedroom's south wall. Since the nineteenth round that
+# door is a hinged leaf on the east jamb that stands open inside the closet, square to the wall (the fourteenth
+# round's pocket door is gone, and so is the drawer tower on the east wall). The closet is no passage. Its one stop
+# C0 stands in the free floor in front of the door, one step inside it: the cell nearest the point WALKIN['dist']
+# inside the door wall on the axis of the door's clear passage from which a body walks straight out to the point
+# WALKIN['beyond'] outside the door and, a body WALKIN['body'] wide, straight to a stop outside the closet (the
+# bedroom's P4 at the bed's south side). Cells with 1.5 ft of clearance come first, then --min-clear, then
+# --keep-clear. The clear passage is the cut less the jamb liners and the open leaf at the hinge jamb.
+_D18 = RS.V19_DOORS['D18']
 WALKIN = {'id': 'C0',
-          'clear': RS.SUITE_CLOSET_CLEAR,           # x0, x1, z0, z1 inside the closet
-          # the pocket door from the bedroom: the axis its opening runs along, the clear passage along it (leaf
-          # nose .. strike liner), the door wall's closet face and its other face (z for the north wall), the side
-          # the closet lies on and the room beyond the door; the leaf slides RS.SUITE_CLOSET_DOOR_POCKET
-          'axis': RS.SUITE_CLOSET_DOOR_AXIS,
-          'pass': _CLOSET_PASS,
-          'face_in': _CLOSET_WALL[0],
-          'face_out': _CLOSET_WALL[1],
-          'into': _CLOSET_WALL[2],
-          'beyond_room': _CLOSET_WALL[3],
+          'clear': RS.V19_SUITE_CLOSET_CLEAR,       # x0, x1, z0, z1 inside the closet
+          # the door from the bedroom: the axis its opening runs along, the clear passage along it, the door
+          # wall's closet face and its other face (z for the north wall), the side the closet lies on and the room
+          # beyond the door
+          'axis': _D18['axis'],
+          'pass': _passage(_D18),
+          'face_in': _D18['wall'][1],
+          'face_out': _D18['wall'][0],
+          'into': 1.0,
+          'beyond_room': 'bedroom',
           'dist': 1.0,                              # ft into the closet from the door wall's closet face
           'beyond': 1.0,                            # a body must walk straight to the point this far outside the door
-          'body': (-0.55, 0.0, 0.55)}               # ... and, 1.1 ft wide (the tool's links: 0.9), to a stop outside
-# primary bath of the tenth round (bl/revision_spec.py PRIMARY_BATH_CLEAR, SUITE_BATH_DOOR_*): 9'-6" x 9'-5", entered
-# from the vestibule through the hinged door in its north wall (west jamb hinge, the leaf stands open 90 degrees in
-# the vestibule, along the closet wall). Its seed A0 stands further in (apply_revisions_web.py NODE_MOVES: since the
-# seventeenth round by the window, between the vanity and the toilet). The second stop stands just inside the door,
-# on the axis of the clear passage: the first step into the room, facing the open shower on the far wall since the
-# seventeenth round, with the vanity on its stone wall at the right hand and the linen niche at the left. It keeps
-# the id S1, the id of the stop at the bath's door since the sixth round (its panorama, its exposure pin and the
-# published files keep one name). The clear passage is the opening less the jamb liners and, at the hinge jamb, the
-# open leaf's thickness.
+          'body': (-0.55, 0.0, 0.55)}               # ... and, 1.1 ft wide (the tool's links: 1.0), to a stop outside
+if _D18['axis'] != 'x' or _D18['face'][1] != _D18['wall'][1]:
+    raise SystemExit('bl/revision_spec.py: V19_DOORS[\'D18\'] is not a door in the closet\'s north wall any more')
+# primary bath (bl/revision_spec.py V19_ROOMS['primary_bath'], V19_DOORS['D08']): 9'-6" x 9'-5", entered from the
+# vestibule through the hinged door in its north wall. Since the nineteenth round the leaf hangs on the EAST jamb and
+# stands open inside the bath, along the linen cabinet. Its seed A0 stands further in (apply_revisions_web.py
+# NODE_MOVES: between the vanity and the shower). The second stop stands just inside the door, on the axis of the
+# clear passage: the first step into the room. It keeps the id S1, the id of the stop at the bath's door since the
+# sixth round (its panorama, its exposure pin and the published files keep one name). The clear passage is the cut
+# less the jamb liners and, at the hinge jamb, the open leaf.
+_D08, _BATH = RS.V19_DOORS['D08'], RS.V19_ROOMS['primary_bath']
 BATH_DOOR = {'id': 'S1',
-             'clear': RS.PRIMARY_BATH_CLEAR,        # x0, x1, z0, z1 inside the bath
-             'pass_x': (RS.SUITE_BATH_DOOR_X[0] + RS.SUITE_BATH_DOOR_LINER
-                        + (RS.SUITE_DOOR_LEAF_T if RS.SUITE_BATH_DOOR_HINGE == 'west' else 0.0),
-                        RS.SUITE_BATH_DOOR_X[1] - RS.SUITE_BATH_DOOR_LINER
-                        - (RS.SUITE_DOOR_LEAF_T if RS.SUITE_BATH_DOOR_HINGE == 'east' else 0.0)),
-             'face_z': RS.SUITE_BATH_WALL_Z[1],     # the door wall's bath face
+             'clear': _BATH['x'] + _BATH['z'],      # x0, x1, z0, z1 inside the bath
+             'pass_x': _passage(_D08),
+             'face_z': _D08['wall'][1],             # the door wall's bath face
              'dist': 1.5}                           # ft into the room from the wall's bath face
+# Stops set by hand, id -> (x, z, why). The rules find the rooms; they do not know that the middle of a doorway
+# reads better than a cell beside it, or from where a room shows best. An entry is used while the model leaves its
+# place standable with --keep-clear of clearance; a kept sweep of that id moves there, another id is a new sweep.
+# Where the place is not free the usual rules decide and a note says so. Links, visibility and the opening view are
+# found as for any sweep. Nineteenth round (the model brought to the architect's set sizes/latestDesign.pdf); the
+# clearances are measured on house_v19.blend.
+# Four stops stand 2 ft or more square in front of the face of the leaf that is staged open beside them (the
+# nineteenth round's check of the tour: a quarter turn at a stop nearer than that shows little but the leaf): E0,
+# B2, A3 and S1. The walk-in closet's stop C0 (1.36 ft from its leaf) and the shared bathroom's A1 (1.22 ft) stay:
+# the 6'-0" x 5'-0" closet and the 5'-0" wide bathroom have no place 2 ft from the leaf that also keeps 1.2 ft of
+# clearance and a free walk out. E0 and B2 are seeds: apply_revisions_web.py NODE_MOVES has the same places, so
+# that each keeps its authored view (the look point travels with the stop).
+_D02, _D03, _D04 = RS.V19_DOORS['D02'], RS.V19_DOORS['D03'], RS.V19_DOORS['D04']
+PLACED = {
+    # the foyer's first stop, inside the front door: 2.02 ft from the face of the door's open leaf (it stood on the
+    # foyer's centre line, 1.94 ft from it)
+    'E0': (18.25, 44.25,
+           'inside the front door, 2.02 ft square in front of its open leaf (1 in west of the foyer\'s centre line, '
+           'where it stood 1.94 ft from the leaf)'),
+    # the two bedroom doors moved with their walls: each stop in the middle of its doorway, on the wall's centre
+    # line, 1.19 ft from the leaf that stands open inside the room
+    'Y0': (_D03['c'], sum(_D03['cut']) / 2, 'in the middle of Bedroom 3\'s doorway'),
+    'Z0': (_D04['c'], sum(_D04['cut']) / 2, 'in the middle of Bedroom 4\'s doorway'),
+    # the foyer: the door to the garage is where the architect draws it and its leaf is staged folded back against
+    # the wall north of it, so the foyer is open from the front door to the hall
+    'H1': (RS.V19_FOYER_CENTRE_X, sum(_D02['cut']) / 2,
+           'on the foyer\'s centre line and on the axis of the door to the garage: the walk to G0 passes that door '
+           '1.40 ft from the nearer jamb (from the seed (17.70, 34.40) it passed at 0.84 ft)'),
+    'H2': (17.65, 26.0,
+           'in the hall\'s south run, 3.2 ft from H4 and 2.9 ft from the laundry stop LC (the seed (17.65, 27.04) '
+           'stood 1.9 ft from LC)'),
+    # Bedroom 2: the door's leaf stands open inside the room, along the wall west of the door
+    'B2': (14.25, 10.3,
+           'inside Bedroom 2\'s door, 2.09 ft square in front of its open leaf (it stood 1.59 ft from it); the walk '
+           'to the window corner X1 passes the duvet at 0.53 ft (it was 0.65 ft)'),
+    # the primary suite: the suite door's leaf stands open in the vestibule, in front of the east 0.69 ft of the
+    # bath's door
+    'S0': (8.0, 16.0,
+           'in the vestibule west of the suite door\'s free edge: the bath is seen past the leaf and the walk to the '
+           'bath\'s door stop passes the leaf\'s latch at 0.75 ft (from the seed (9.00, 15.75) at 0.22 ft); 1.30 ft '
+           'from the mirror on the west wall'),
+    # the stop inside the primary bath's door (BATH_DOOR gives it its id; its own rule would put it on the axis of
+    # the door's clear passage, 1.44 ft from the face of the open leaf)
+    'S1': (7.15, 21.0,
+           'inside the bath\'s door, 2.04 ft square in front of its open leaf and 2.06 ft into the room: the walk '
+           'from the vestibule passes the door\'s west jamb at 0.60 ft, and the vanity is 1.33 ft away (from '
+           '(7.15, 20.50) that walk passes the latch jamb\'s stop at 0.53 ft; on the passage\'s axis, at (7.75, '
+           '20.50), the leaf was 1.44 ft away)'),
+    'P4': (3.75, 11.5,
+           'at the bed\'s south side, in front of the closet door: the walk into the closet passes the door\'s west '
+           'jamb at 0.72 ft (from (3.25, 11.25) at 0.52 ft), 1.57 ft from the bed'),
+    # the living room: the dining table stands between the living room and the island now
+    'L7': (28.4, 7.75,
+           'the walk from L2 beside the dining table passes between the money tree and the table\'s west end chair, '
+           '0.60 ft from the tree\'s leaves (from (28.00, 7.50) the leaves were 0.47 ft from the line)'),
+    'L3': (36.4, 15.2, 'in the passage east of the dining table, 2.46 ft from the chimney breast'),
+    'LA': (25.0, 7.5,
+           'on the television\'s side of the living room, 2.3 ft in front of the screen (the fill\'s own cell, '
+           '(24.25, 8.75), stood 1.57 ft from the screen with the money tree\'s leaves beside it)'),
+    'L4': (25.2, 3.2, 'on the axis of the rear door, 1.25 ft from its open leaf'),
+    # Bedroom 3 and its bathroom: the bath's door is where the architect draws it, hinged, the leaf open in the bath
+    'Y1': (7.0, 42.7,
+           'in front of the bathroom door, on its axis, between the door and the bed\'s corner (2.0 ft wide there): '
+           'the walk into the bath passes the latch jamb at 0.91 ft'),
+    'A3': (5.9, 40.2,
+           '2.08 ft square in front of the open leaf, 1.36 ft from the door\'s west jamb; the walk from Y1 passes '
+           'that jamb at 0.63 ft (from (6.50, 40.20) the leaf was 1.48 ft away and the walk passed at 0.91 ft)'),
+    'Y2': (10.25, 50.3, 'in front of the window seat, 1.76 ft from it (it stood 0.3 ft from the street wall)'),
+    'Y3': (4.5, 50.8, 'between the bed and the window seat, 1.15 ft from the bed and 1.26 ft from the seat (it '
+                      'stood in the bay, over the seat)'),
+}
+# Stops of a kept layout that this round takes out, id -> why (their ids are RETIRED).
+GONE = {
+    'C3': 'Bedroom 3\'s closet is a reach-in closet behind two sliding panels now: nowhere to stand, B3 looks into it',
+    'L8': 'the dining table stands there now',
+    'L9': 'the corner behind the armchair and the side table: no standing room',
+}
+
 # outdoor sweeps: door id of the dimension schedule (centre used when the schedule lacks it), outward
-# direction (dx, dz), distance from the door plane, id, label, tour room id
+# direction (dx, dz), distance from the door plane, id, label, tour room id; `at` = a place set by hand (x, z),
+# used while it is free and a walking line joins it to an indoor sweep
 OUTDOOR = [
-    {'id': 'OP', 'label': 'Front porch', 'room': 'porch', 'door': 'D01', 'centre': (18.33, 47.40),
-     'out': (0.0, 1.0), 'dist': 4.5},
-    {'id': 'OD', 'label': 'Rear deck', 'room': 'deck', 'door': 'D14', 'centre': (25.69, 0.0),
-     'out': (0.0, -1.0), 'dist': 1.7},
+    # the porch slab of the entry recess (y -0.417): on the front door's axis, 3.3 ft in front of the entry wall's
+    # outer face and 2.6 ft inside the slab's street edge
+    {'id': 'OP', 'label': 'Front porch', 'room': 'porch', 'door': 'D01', 'centre': (18.915, 46.447),
+     'out': (0.0, 1.0), 'dist': 3.55, 'at': (18.90, 50.00)},
+    # (OD was labelled "Rear deck" until the nineteenth round, whose model has the architect's landing there, 4'-6"
+    # x 3'-0", y -0.583. The id and the room key stay: panoramas, pins and the published data are filed under them.)
+    # On the rear door's axis, in the middle of the landing's depth
+    {'id': 'OD', 'label': 'Rear landing', 'room': 'deck', 'door': 'D14', 'centre': (25.195, 0.0),
+     'out': (0.0, -1.0), 'dist': 1.7, 'at': (25.19, -1.70)},
 ]
 
 STEP = 0.25                            # grid
 GRID = (0.25, 39.5, 0.25, 55.75)       # x0, x1, z0, z1 of the indoor grid
-FLOOR_BAND = (-0.03, 0.15)             # floor / rug / tile under a standable cell
-OUT_BAND = (-0.6, 0.2)                 # deck boards, porch paving, steps
+FLOOR_BAND = (-0.03, 0.15)             # floor / rug / tile under a standable cell, against the level of its place
+OUT_BAND = (-0.06, 0.15)               # the same for the porch slab and the landings' boards
+# Levels (nineteenth round: sheets A2.0 / A2.1; bl/revision_spec.py V19_FLOORS, which check_holes.py reads too).
+# The house floor is y 0. The first rectangle (x0, x1, z0, z1) that holds a point gives the level a person stands
+# on there; everywhere else it is the house floor. A sweep's eye is EYE above its level, and every height of a ray
+# (clearance, walking, seeing) is counted from the level of its place.
+_STEP_NAMES = ('garage step',)
+LEVELS = [(tuple(rect), y) for name, y, rect in RS.V19_FLOORS if name not in _STEP_NAMES]
+# what a walking line may cross besides those levels: the step at the door between the foyer and the garage.
+# Nobody stands on it: for a sweep it is furniture on the garage floor.
+STEPS = [(tuple(rect), y) for name, y, rect in RS.V19_FLOORS if name in _STEP_NAMES]
+LEVEL_NEAR = 0.3                       # ft: a walking line accepts the level this near (a nosing, a threshold)
 CLEAR_HEIGHTS = (0.6, 2.0, 3.5, EYE)
 WALK_HEIGHTS = (0.5, 2.0, 3.5, EYE)
-WALK_OFFSETS = (-0.45, 0.0, 0.45)
+WALK_OFFSETS = (-0.5, 0.0, 0.5)        # a body 1 ft wide: a link clears walls and open leaves by half a foot
 KEEP_SAME = 1e-3                       # ft: --keep, a seed this near its place in the scene file has not been moved
 NDIR = 16
 DIRS = [(math.sin(2 * math.pi * k / NDIR), -math.cos(2 * math.pi * k / NDIR)) for k in range(NDIR)]
@@ -258,6 +391,29 @@ ARCH, FURN, EXT = 0, 1, 2
 
 def P(*a):
     print('[sweeps]', *a, flush=True)
+
+
+def level(x, z):
+    """The level (y) a person stands on at (x, z): LEVELS, else the house floor."""
+    for (x0, x1, z0, z1), y in LEVELS:
+        if x0 <= x <= x1 and z0 <= z <= z1:
+            return y
+    return 0.0
+
+
+def walk_levels(x, z):
+    """The levels a walking line may find under (x, z): the level there and within LEVEL_NEAR of it, and a step."""
+    r = LEVEL_NEAR
+    out = {level(x + dx, z + dz) for dx, dz in ((0, 0), (r, 0), (-r, 0), (0, r), (0, -r))}
+    for (x0, x1, z0, z1), y in STEPS:
+        if x0 - r <= x <= x1 + r and z0 - r <= z <= z1 + r:
+            out.add(y)
+    return out
+
+
+def on_level(y, x, z, band=FLOOR_BAND, tol=0.0):
+    """True when a floor found at height y under (x, z) is the level of that place (floor, rug, tile, boards)."""
+    return band[0] - tol <= y - level(x, z) <= band[1] + tol
 
 
 def parse():
@@ -290,7 +446,7 @@ def parse():
     ap.add_argument('--laundry', choices=('auto', 'on', 'off'), default='auto',
                     help='auto: add the laundry sweep when the model has laundry / washer / dryer objects')
     ap.add_argument('--outdoor', choices=('both', 'each', 'off'), default='both',
-                    help='both: porch and deck sweeps only when both qualify; each: independently')
+                    help='both: porch and landing sweeps only when both qualify; each: independently')
     ap.add_argument('--keep', metavar='SWEEPS.json',
                     help='keep the layout of this sweeps file: its sweeps stay where they are while the model '
                          'leaves them standable, only uncovered floor gets new ones (see the docstring)')
@@ -303,7 +459,7 @@ def parse():
 
 # ----------------------------------------------------------------------------------------------- geometry
 def _collect(want_ext):
-    """Triangles of the interior and of the site objects near the porch / deck, in Blender metres."""
+    """Triangles of the interior and of the site objects near the porch / the rear landing, in Blender metres."""
     parents = {ch.name: p.name for p in bpy.data.collections for ch in p.children}
 
     def chain(name):
@@ -346,7 +502,7 @@ def _collect(want_ext):
             z0, z1 = -bb[:, 1].max() / FT, -bb[:, 1].min() / FT
             if not any(x1 >= r[0] and x0 <= r[1] and z1 >= r[2] and z0 <= r[3] for r in want_ext):
                 continue
-            if len(ob.data.polygons) > 150000:      # a whole tree: not an obstacle on the porch or the deck
+            if len(ob.data.polygons) > 150000:      # a whole tree: not an obstacle on the porch or the landing
                 continue
         me = ob.to_mesh()
         nv = len(me.vertices)
@@ -439,8 +595,9 @@ class World:
 
     def ray_clear(self, x, z, cap=4.0, site=False):
         w = cap
+        y0 = level(x, z)
         for h in CLEAR_HEIGHTS:
-            o = ft2bl(x, h, z)
+            o = ft2bl(x, y0 + h, z)
             for dx, dz in DIRS:
                 hit = self.cast(o, Vector((dx, -dz, 0)), w, site)
                 if hit is not None and hit[0] < w:
@@ -448,16 +605,22 @@ class World:
         return w
 
     def los(self, a, b, h, off=0.0, glass_ok=False, site=False):
-        """None when the straight line a -> b at height h (shifted `off` ft sideways) is clear, else the
-        owner index of the first blocker."""
+        """None when the straight line a -> b at height h above the level of each end (shifted `off` ft
+        sideways) is clear, else the owner index of the first blocker. Between two levels the line slopes; a line
+        below 1 ft runs level, above the higher floor (the lower one's edge is not in the way of a foot)."""
         ax, az = a
         bx, bz = b
-        L = math.hypot(bx - ax, bz - az)
-        if L < 1e-6:
+        n = math.hypot(bx - ax, bz - az)
+        if n < 1e-6:
             return None
-        ux, uz = (bx - ax) / L, (bz - az) / L
-        o = ft2bl(ax - uz * off, h, az + ux * off)
-        d = Vector((ux, -uz, 0))
+        ya, yb = level(ax, az) + h, level(bx, bz) + h
+        if ya != yb and h < 1.0:
+            ya = yb = max(ya, yb)
+        ux, uz = (bx - ax) / n, (bz - az) / n
+        o = ft2bl(ax - uz * off, ya, az + ux * off)
+        d = ft2bl(bx - uz * off, yb, bz + ux * off) - o
+        L = d.length / FT
+        d.normalize()
         t = 0.0
         for _ in range(64):
             hit = self.cast(o + d * (t * FT), d, L - t, site)
@@ -476,7 +639,7 @@ class World:
 
     def walk(self, a, b, site=False, offsets=WALK_OFFSETS):
         """'' when a person can walk the straight line a -> b, else what is in the way. `offsets`: the body's
-        lines sideways of the straight line (ft); the default is a body 0.9 ft wide."""
+        lines sideways of the straight line (ft); the default is a body 1 ft wide."""
         for h in WALK_HEIGHTS:
             for off in offsets:
                 k = self.los(a, b, h, off, site=site)
@@ -489,7 +652,7 @@ class World:
             return ''
         n = max(1, int(math.ceil(L / 0.4)))
         px, pz = -(b[1] - a[1]) / L, (b[0] - a[0]) / L
-        lo, hi = OUT_BAND if site else FLOOR_BAND
+        lo, hi = FLOOR_BAND
         for k in range(1, n):
             for off in offsets:
                 x = a[0] + (b[0] - a[0]) * k / n + px * off
@@ -497,7 +660,7 @@ class World:
                 f = self.down(x, z, site)
                 if f is None:
                     return 'no floor at %.1f, %.1f' % (x, z)
-                if not (lo - 0.07 <= f[0] <= hi + 0.07):
+                if not any(lo - 0.07 <= f[0] - y <= hi + 0.07 for y in walk_levels(x, z)):
                     return '%s on the way (top %.2f ft)' % (self.names[f[1]], f[0])
         return ''
 
@@ -523,7 +686,7 @@ class Grid:
                 self.fy[i, j] = f[0]
                 if not w.ceiling(float(x), float(z)) or self.is_outdoor(float(x), float(z)):
                     continue
-                if FLOOR_BAND[0] <= f[0] <= FLOOR_BAND[1]:
+                if on_level(f[0], float(x), float(z)):
                     self.stand[i, j] = True
                 else:
                     low[i, j] = True
@@ -592,7 +755,7 @@ class Grid:
         """Clearance of an arbitrary point (an old stop): 0 when it is not standable, else the rays' result,
         limited by the low-furniture distance of its grid cell (one cell of tolerance)."""
         f = self.w.down(x, z)
-        if f is None or not (FLOOR_BAND[0] <= f[0] <= FLOOR_BAND[1]):
+        if f is None or not on_level(f[0], x, z):
             return 0.0
         c = self.w.ray_clear(x, z)
         i, j = self.cell(x, z)
@@ -690,7 +853,7 @@ class Layout:
 
 
 def place_seed(L, sid, x, z):
-    """One of the 20 kept stops at its authored position (x, z), nudged only where clearance fails."""
+    """One of the 19 kept stops at its authored position (x, z), nudged only where clearance fails."""
     w, g, a = L.w, L.g, L.a
     c = g.clearance_at(x, z)
     if sid == WALKIN['id'] and (c < a.min_clear or walkin_off(L, x, z)):
@@ -865,10 +1028,38 @@ def place_bath_door(L, kept=None):
                       % (sid, was['x'], was['z'], math.hypot(cx - was['x'], cz - was['z']))))
 
 
-def place_seeds(L, old, kept=None):
-    """The 20 kept stops, nudged only where clearance fails. With a kept layout (--keep) only the seeds that
+def place_hand(L, kept=None):
+    """The stops of PLACED whose place is free. Returns their ids (the other rules leave those ids alone)."""
+    g, a = L.g, L.a
+    was = {k['id']: k for k in kept or ()}
+    done = set()
+    for sid, (x, z, why) in PLACED.items():
+        c = g.clearance_at(x, z)
+        i, j = g.cell(x, z)
+        near = [(di * di + dj * dj) for di in range(-2, 3) for dj in range(-2, 3)
+                if g.inside(i + di, j + dj) and g.reach[i + di, j + dj]]
+        k = was.get(sid)
+        if c < a.keep_clear or not near:
+            L.notes.append('placed %s: (%.2f, %.2f) has %.2f ft of clearance%s: not used, the usual rules decide'
+                           % (sid, x, z, c, '' if near else ' and is not on reachable floor'))
+            P('WARNING:', L.notes[-1])
+            continue
+        done.add(sid)
+        if k is not None and math.hypot(k['x'] - x, k['z'] - z) <= 1e-4:
+            L.add(x, z, k['origin'], sid, clearance=c, keep=k)          # it stands there already
+            continue
+        kw = {'label': k['label'], 'room': k['room']} if k is not None and k['room'] else {}
+        L.add(x, z, 'placed', sid, clearance=c, **kw)
+        L.notes.append('placed %s at (%.2f, %.2f), clearance %.2f ft%s: %s' % (
+            sid, x, z, c, '' if k is None else ', %.2f ft from (%.2f, %.2f)' % (
+                math.hypot(k['x'] - x, k['z'] - z), k['x'], k['z']), why))
+    return done
+
+
+def place_seeds(L, old, kept=None, skip=()):
+    """The 19 kept stops, nudged only where clearance fails. With a kept layout (--keep) only the seeds that
     layout does not list (place_kept dealt with the others, also with those it dropped)."""
-    listed = {k['id'] for k in kept or ()}
+    listed = {k['id'] for k in kept or ()} | set(skip)
     for sid in SEEDS:
         if sid in listed:
             continue
@@ -900,15 +1091,19 @@ def load_keep(path):
     return out, '%s (%s)' % (os.path.basename(path), doc.get('generated_from', '?'))
 
 
-def place_kept(L, kept, old):
+def place_kept(L, kept, old, skip=()):
     """--keep: the indoor sweeps of an installed layout stay exactly where they are while the model leaves them
     standable; the others follow the scene (a seed the scene moved), are nudged, or are dropped with a note.
-    The laundry sweep and the outdoor sweeps are left to place_laundry / place_outdoor."""
+    The laundry sweep and the outdoor sweeps are left to place_laundry / place_outdoor; the stops set by hand
+    (`skip`: place_hand has put them down) and the stops the round takes out (GONE) are passed over."""
     w, g, a = L.w, L.g, L.a
     later = []
     for k in kept:
         sid, x, z = k['id'], k['x'], k['z']
-        if k['outdoor'] or sid == LAUNDRY['id']:
+        if k['outdoor'] or sid == LAUNDRY['id'] or sid in skip:
+            continue
+        if sid in GONE:
+            L.notes.append('keep %s at (%.2f, %.2f): taken out (%s)' % (sid, x, z, GONE[sid]))
             continue
         n = old.get(sid)
         if sid in SEEDS and k['origin'] == 'seed' and n is not None \
@@ -916,8 +1111,9 @@ def place_kept(L, kept, old):
             later.append((k, None))
             continue
         c = g.clearance_at(x, z)
-        if c < a.keep_clear or (sid == WALKIN['id'] and walkin_off(L, x, z)):
-            later.append((k, c))
+        if c < a.keep_clear or (sid == WALKIN['id'] and walkin_off(L, x, z)) or (
+                sid == BATH_DOOR['id'] and c < a.min_clear):
+            later.append((k, c))               # (the bath's door stop is placed again when a new one would not stand there)
             continue
         # the number a sweep on a grid cell was given when it was placed, so an untouched room reads the same
         i, j = g.cell(x, z)
@@ -939,16 +1135,19 @@ def place_kept(L, kept, old):
             if c >= a.keep_clear:                  # the walk-in closet's stop: clear, but not where the doors are
                 L.notes.append('keep %s: clearance %.2f ft at (%.2f, %.2f), but %s: the closet\'s rule decides'
                                % (sid, c, x, z, walkin_off(L, x, z)))
+                i = place_seed(L, sid, x, z)
             else:
-                L.notes.append('keep %s: clearance %.2f ft < %.1f ft at (%.2f, %.2f): the seed rule decides'
-                               % (sid, c, a.keep_clear, x, z))
-            i = place_seed(L, sid, x, z)
+                n = old.get(sid)                   # its stop in the scene file is its place in today's model
+                sx, sz = (n['p'][0], n['p'][2]) if n is not None else (x, z)
+                L.notes.append('keep %s: clearance %.2f ft < %.1f ft at (%.2f, %.2f): the seed rule decides, from '
+                               'the scene file\'s stop (%.2f, %.2f)' % (sid, c, a.keep_clear, x, z, sx, sz))
+                i = place_seed(L, sid, sx, sz)
             if i is not None:
                 L.sw[i]['keep'] = k
             continue
         if sid == BATH_DOOR['id']:                 # the bath's door stop: its id goes with the door (place_bath_door)
             L.notes.append('keep %s: clearance %.2f ft < %.1f ft at (%.2f, %.2f): it is placed again as the stop '
-                           'inside the primary bath\'s door' % (sid, c, a.keep_clear, x, z))
+                           'inside the primary bath\'s door' % (sid, c, a.min_clear, x, z))
             continue
         best = None
         for cx, cz, cc in g.cells(a.min_clear, (x, z), a.nudge):
@@ -987,9 +1186,9 @@ def has_laundry(a):
 
 
 def place_laundry(L):
-    """One sweep facing the laundry closet's open doors, when the model has the closet: on the axis of the
-    opening, LAUNDRY['dist'] in front of the door wall; the nearest clear cell that sees the opening when that
-    point is not free."""
+    """One sweep facing the laundry closet's open door, when the model has the closet: at LAUNDRY['at'], from
+    where the stacked pair shows between the north jamb and the open leaf's free edge; the nearest clear cell
+    that sees the middle of the pair's front when that point is not free."""
     w, g, a = L.w, L.g, L.a
     sid = LAUNDRY['id']
     if not has_laundry(a):
@@ -997,11 +1196,11 @@ def place_laundry(L):
         P('WARNING:', L.notes[-1])
         return
     ox, oz = LAUNDRY['out']
-    zc = (LAUNDRY['door_z'][0] + LAUNDRY['door_z'][1]) / 2
-    face = (LAUNDRY['door_face'], zc)                     # middle of the opening on the foyer side
+    zc = (LAUNDRY['units_z'][0] + LAUNDRY['units_z'][1]) / 2
+    face = (LAUNDRY['door_face'], zc)                     # the door wall's foyer face in front of the pair's middle
     opening = (LAUNDRY['door_c'], zc)                     # ... inside the wall's thickness
     units = ((LAUNDRY['clear'][0] + LAUNDRY['clear'][1]) / 2, zc)
-    tx, tz = face[0] + ox * LAUNDRY['dist'], face[1] + oz * LAUNDRY['dist']
+    tx, tz = LAUNDRY['at']
     c = g.clearance_at(tx, tz)
     if c >= a.min_clear and w.see((tx, tz), opening):
         best = (0.0, tx, tz, c)
@@ -1023,7 +1222,7 @@ def place_laundry(L):
     L.add(cx, cz, 'laundry', sid, clearance=cc, aim=units, pitch=LAUNDRY['pitch'], label=LAUNDRY['label'])
     L.notes.append('laundry closet: sweep %s at (%.2f, %.2f), %.2f ft in front of the door wall%s, clearance %.2f ft%s'
                    % (sid, cx, cz, (cx - face[0]) * ox + (cz - face[1]) * oz,
-                      '' if d < 1e-6 else ' (%.2f ft from the opening\'s axis point)' % d, cc,
+                      '' if d < 1e-6 else ' (%.2f ft from its place LAUNDRY at)' % d, cc,
                       '' if not near else '; closer than %.1f ft to %s' % (a.door_sep, ' '.join(
                           str(s['id']) for s in near))))
 
@@ -1033,6 +1232,8 @@ def place_approach(L, old):
     g, a = L.g, L.a
     cand = {}
     for sid, xz in APPROACH.items():
+        if any(s['id'] == sid for s in L.sw):
+            continue                              # set by hand (PLACED)
         x, z = (old[sid]['p'][0], old[sid]['p'][2]) if sid in old else xz
         c = g.clearance_at(x, z)
         if c < a.min_clear:
@@ -1201,7 +1402,8 @@ def fill(L):
         if key[i] < 0:
             break
         x, z = float(px[i]), float(pz[i])
-        if region[i] == 'garage' and L.count('garage') >= a.garage_max:
+        if (region[i] == 'garage' and L.count('garage') >= a.garage_max) or (
+                region[i] in FILL_ONE and L.count(region[i]) >= 1):
             alive[i] = False
             continue
         links = L.linked(x, z)
@@ -1246,9 +1448,9 @@ def cover_regions(L):
 
 
 def place_outdoor(L, meas, kept=None):
-    """Porch and deck sweeps, each only when a walkable line through its open door reaches an indoor sweep.
-    An outdoor sweep of a kept layout (--keep) stays where it is while it still stands free and that line
-    exists; otherwise it is looked for again."""
+    """Porch and landing sweeps, each only when a walkable line through its open door reaches an indoor sweep.
+    A place set by hand (OUTDOOR `at`) comes first; else an outdoor sweep of a kept layout (--keep) stays where
+    it is while it still stands free and that line exists; otherwise it is looked for again."""
     w, g, a = L.w, L.g, L.a
     if a.outdoor == 'off':
         L.notes.append('outdoor sweeps: switched off')
@@ -1256,20 +1458,42 @@ def place_outdoor(L, meas, kept=None):
     doors = {d[0]: d for d in door_frames(meas)}
     stay = {k['id']: k for k in kept or () if k['outdoor']}
     plans, why = [], []
+    def stands(x, z):
+        """(clearance, floor y, links) of an outdoor place: on the slab or the boards of its level."""
+        f = w.down(x, z, site=True)
+        c = w.ray_clear(x, z, site=True) if f is not None and level(x, z) != 0.0 \
+            and on_level(f[0], x, z, OUT_BAND) else 0.0
+        return c, (f[0] if f else None), (L.linked(x, z, site=True) if c >= a.keep_clear else [])
+
     for o in OUTDOOR:
         k = stay.get(o['id'])
-        if k is not None:
-            f = w.down(k['x'], k['z'], site=True)
-            c = w.ray_clear(k['x'], k['z'], site=True) if f is not None and OUT_BAND[0] <= f[0] <= OUT_BAND[1] else 0.0
-            links = L.linked(k['x'], k['z'], site=True) if c >= a.keep_clear else []
+        cx, cz = (doors[o['door']][2], doors[o['door']][3]) if o['door'] in doors else o['centre']
+        if o.get('at'):                           # a place set by hand
+            x, z = o['at']
+            c, fy, links = stands(x, z)
             if links:
-                L.add(k['x'], k['z'], 'outdoor', o['id'], links, clearance=c, outdoor=True, floor=f[0], keep=k)
+                if k is not None and math.hypot(k['x'] - x, k['z'] - z) <= 1e-4:
+                    L.add(x, z, 'outdoor', o['id'], links, clearance=c, outdoor=True, floor=fy, keep=k)
+                    L.sw[-1]['region'] = k['room'] or o['room']
+                    continue
+                plans.append((o, (cx, cz), (x, z, c, fy, links, None)))
+                L.notes.append('outdoor %s (%s): set by hand at (%.2f, %.2f)%s' % (
+                    o['id'], o['label'], x, z, '' if k is None else ', %.2f ft from (%.2f, %.2f)' % (
+                        math.hypot(k['x'] - x, k['z'] - z), k['x'], k['z'])))
+                continue
+            L.notes.append('outdoor %s (%s): its place (%.2f, %.2f) %s; the usual rules decide' % (
+                o['id'], o['label'], x, z, 'has %.2f ft of clearance' % c if c < a.keep_clear
+                else 'has no walkable straight line to an indoor sweep'))
+            P('WARNING:', L.notes[-1])
+        if k is not None:
+            c, fy, links = stands(k['x'], k['z'])
+            if links:
+                L.add(k['x'], k['z'], 'outdoor', o['id'], links, clearance=c, outdoor=True, floor=fy, keep=k)
                 L.sw[-1]['region'] = k['room'] or o['room']
                 continue
             L.notes.append('keep %s (%s): %s at (%.2f, %.2f); looked for again' % (
                 o['id'], o['label'], 'clearance %.2f ft < %.1f ft' % (c, a.keep_clear) if c < a.keep_clear
                 else 'no walkable straight line to an indoor sweep', k['x'], k['z']))
-        cx, cz = (doors[o['door']][2], doors[o['door']][3]) if o['door'] in doors else o['centre']
         ox, oz = o['out']
         tx, tz = cx + ox * o['dist'], cz + oz * o['dist']
         cells = []
@@ -1280,8 +1504,8 @@ def place_outdoor(L, meas, kept=None):
                 if off < 1.0 or math.hypot(x - tx, z - tz) > 3.0:
                     continue
                 f = w.down(x, z, site=True)
-                if f is None or not (OUT_BAND[0] <= f[0] <= OUT_BAND[1]):
-                    continue
+                if f is None or level(x, z) == 0.0 or not on_level(f[0], x, z, OUT_BAND):
+                    continue                      # not on the porch slab or a landing
                 c = w.ray_clear(x, z, site=True)
                 if c >= a.min_clear:
                     cells.append((math.hypot(x - tx, z - tz) - 0.3 * min(c, 2.5), x, z, c, f[0]))
@@ -1403,7 +1627,7 @@ def open_yaw(w, x, z, extent):
         elif dz < -1e-6:
             lim = min(lim, (extent[2] - z) / dz)
         lim = max(lim, 0.1)
-        hit = w.cast(ft2bl(x, EYE, z), Vector((dx, -dz, 0)), lim)
+        hit = w.cast(ft2bl(x, level(x, z) + EYE, z), Vector((dx, -dz, 0)), lim)
         free.append(min(lim if hit is None else hit[0], 20.0))
     half = 5                                      # +-25 degrees
     best = max(range(n), key=lambda k: sum(free[(k + d) % n] for d in range(-half, half + 1)))
@@ -1445,6 +1669,7 @@ def describe(L, old, extent, kept=None):
     """label, room, yaw, pitch, floor for every sweep."""
     w = L.w
     renames = kept_renames(kept, old)
+    outdoor = {o['id']: o['label'] for o in OUTDOOR}
     for s in L.sw:
         x, z = s['x'], s['z']
         if s.get('keep'):                         # a sweep of the kept layout: its view and its room stay,
@@ -1452,14 +1677,17 @@ def describe(L, old, extent, kept=None):
             n = old.get(s['id']) if s['id'] in SEEDS else None          # renamed seed whose label it carried)
             label = (n.get('label') or n.get('name') or k['label']) if n is not None \
                 else renames.get((k['label'], k['room']), k['label'])
+            if s['outdoor'] and s['id'] in outdoor:                     # an outdoor sweep: OUTDOOR names it
+                label = outdoor[s['id']]
             if label != k['label']:
                 s['renamed'] = k['label']
             s['label'], s['room'], s['yaw'], s['pitch'] = label, k['room'] or s['region'], k['yaw'], k['pitch']
             if 'floor' not in s:
                 f = w.down(x, z, s['outdoor'])
-                s['floor'] = f[0] if f else 0.0
+                s['floor'] = f[0] if f else level(x, z)
             continue
-        n = old.get(s['id']) if s['origin'] in ('seed', 'seed-moved') else None
+        n = old.get(s['id']) if s['origin'] in ('seed', 'seed-moved') or (
+            s['origin'] == 'placed' and s['id'] in SEEDS) else None
         princ = [old[k] for k in REGIONS.get(s['region'], ([], None, None))[0] if k in old]
         near = min(princ, key=lambda p: math.hypot(p['p'][0] - x, p['p'][2] - z)) if princ else None
         if n is not None:
@@ -1469,7 +1697,7 @@ def describe(L, old, extent, kept=None):
             s.setdefault('room', near['room'] if near else s['region'])
         if s['origin'] == 'seed' and n is not None and 'yaw' in n:
             s['yaw'], s['pitch'] = math.degrees(n['yaw']), math.degrees(n.get('pitch', 0.0))
-        elif s['origin'] == 'seed-moved' and n is not None and n.get('look'):
+        elif s['origin'] in ('seed-moved', 'placed') and n is not None and n.get('look'):
             s['yaw'], s['pitch'] = yaw_to(x, z, n['look'][0], n['look'][2]), math.degrees(n.get('pitch', 0.0))
         elif s.get('aim'):
             s['yaw'], s['pitch'] = yaw_to(x, z, *s['aim']), s.get('pitch', 0.0)
@@ -1477,7 +1705,7 @@ def describe(L, old, extent, kept=None):
             s['yaw'], s['pitch'] = open_yaw(w, x, z, extent), 0.0
         if 'floor' not in s:
             f = w.down(x, z, s['outdoor'])
-            s['floor'] = f[0] if f else 0.0
+            s['floor'] = f[0] if f else level(x, z)
 
 
 # ----------------------------------------------------------------------------------------------- overlay
@@ -1565,6 +1793,7 @@ class Canvas:
 
 
 ORIGIN_COLOR = {'seed': (235, 130, 20), 'seed-moved': (200, 60, 30), 'approach': (150, 70, 190),
+                'placed': (150, 70, 190),
                 'laundry': (220, 40, 150), 'door': (20, 150, 90), 'bridge': (20, 150, 90),
                 'fill': (30, 110, 230), 'region': (0, 160, 190), 'outdoor': (200, 30, 30)}
 
@@ -1593,8 +1822,8 @@ def draw_overlay(path, L, links, title, a, extent):
             if not indoor:
                 name = w.names[f[1]].lower()
                 paved = any(k in name for k in ('deck', 'landing', 'step', 'porch', 'paving', 'walk', 'drive'))
-                col = (176, 184, 192) if y > OUT_BAND[1] + 0.3 else (198, 205, 214) if paved else (214, 220, 226)
-            elif FLOOR_BAND[0] <= y <= FLOOR_BAND[1]:
+                col = (176, 184, 192) if y > 0.5 else (198, 205, 214) if paved else (214, 220, 226)
+            elif on_level(y, x, z):
                 i, j = g.cell(x, z)
                 col = (244, 244, 244)
                 if g.inside(i, j) and g.reach[i, j]:
@@ -1667,7 +1896,7 @@ def draw_overlay(path, L, links, title, a, extent):
     cv.rect(0, 0, wpx, top, (255, 255, 255))
     cv.text(8, 5, title, (0, 0, 0), 2)
     x = 8
-    for name in ('seed', 'seed-moved', 'approach', 'door/bridge', 'fill', 'region', 'laundry', 'outdoor'):
+    for name in ('seed', 'seed-moved', 'approach/placed', 'door/bridge', 'fill', 'region', 'laundry', 'outdoor'):
         cv.disc(x + 6, 31, 6, ORIGIN_COLOR[name.split('/')[0]])
         cv.text(x + 16, 25, name, (0, 0, 0), 2)
         x += 16 + 12 * len(name) + 14
@@ -1707,9 +1936,10 @@ def main():
         g.reach.sum() * STEP * STEP, a.min_clear, (g.reach & (g.cl >= a.min_clear)).sum() * STEP * STEP))
 
     L = Layout(w, g, a)
+    hand = place_hand(L, kept)
     if kept is not None:
-        place_kept(L, kept, old)
-    place_seeds(L, old, kept)
+        place_kept(L, kept, old, hand)
+    place_seeds(L, old, kept, hand)
     place_bath_door(L, kept)
     place_laundry(L)
     if kept is None:                   # a kept layout has made its choice among the old approach stops
@@ -1748,8 +1978,9 @@ def main():
                       'renamed': {L.sw[i]['id']: L.sw[i]['label'] for i in idx if L.sw[i].get('renamed')}}
         for i in idx:
             if L.sw[i].get('renamed'):
-                L.notes.append('keep %s: named "%s" as the scene file has it now (was "%s")'
-                               % (L.sw[i]['id'], L.sw[i]['label'], L.sw[i]['renamed']))
+                L.notes.append('keep %s: named "%s" as %s has it now (was "%s")'
+                               % (L.sw[i]['id'], L.sw[i]['label'],
+                                  'OUTDOOR' if L.sw[i]['outdoor'] else 'the scene file', L.sw[i]['renamed']))
         for i in idx:
             s = L.sw[i]
             k = was.get(s['id'])
@@ -1814,12 +2045,16 @@ def main():
                    'laundry': a.laundry, 'outdoor': a.outdoor, 'grid_step': STEP,
                    'keep': os.path.basename(a.keep) if a.keep else None, 'keep_clear': a.keep_clear,
                    'seeds': SEEDS, 'approach_candidates': sorted(APPROACH),
+                   'placed': {k: [round(v[0], 4), round(v[1], 4)] for k, v in PLACED.items()},
+                   'gone': sorted(GONE), 'walk_offsets': list(WALK_OFFSETS),
+                   'levels': [[list(r), y] for r, y in LEVELS],
                    'id_letters': {k: v[1] for k, v in REGIONS.items()}},
         'stats': stats, 'notes': L.notes,
         **({'keep': keep_block} if keep_block else {}),
         'sweeps': [{
             'id': s['id'], 'label': s['label'], 'room': s['room'],
-            'p': [round(s['x'], 4), EYE, round(s['z'], 4)], 'floor': round(s['floor'], 3) + 0.0,
+            'p': [round(s['x'], 4), round(level(s['x'], s['z']) + EYE, 4), round(s['z'], 4)],
+            'level': round(level(s['x'], s['z']), 4) + 0.0, 'floor': round(s['floor'], 3) + 0.0,
             'yaw': round(s['yaw'], 6) + 0.0, 'pitch': round(s['pitch'], 6) + 0.0,
             'links': [L.sw[j]['id'] for j in idx if j in links[i]],
             'visible': [L.sw[j]['id'] for j in idx if j in vis[i]],

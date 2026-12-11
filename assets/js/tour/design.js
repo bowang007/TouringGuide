@@ -31,20 +31,20 @@ export function createDesign(opts) {
     $('designHero').src = src(d.image) || (opts.thumb ? opts.thumb(d.node) : '');
     $('designHero').alt = d.title;
     $('designHero').style.objectFit = ['roof', 'B3', 'front'].includes(id) ? 'contain' : 'cover';
-    $('designCaption').textContent = id === 'roof' ? 'Roof plan · proposed geometry' : id === 'front' ? 'Front elevation · render' : 'Revised room · render';
+    $('designCaption').textContent = id === 'roof' ? 'Roof plan · as the architect draws it' : id === 'front' ? 'Front elevation · render' : 'Revised room · render';
     document.querySelectorAll('[data-design]').forEach((b) => {
       b.classList.toggle('active', b.dataset.design === id);
       b.setAttribute('aria-pressed', String(b.dataset.design === id));
     });
     $('designRefs').innerHTML = (d.refs || []).map((f) => '<div><img src="' + esc(src(D.references[f])) + '" alt="Your reference: ' + esc(f) + '" loading="lazy" decoding="async"/><p>' + esc(f) + '</p></div>').join('');
     $('designVisit').textContent = id === 'roof' ? 'Inspect the roof in 3D' : id === 'front' ? 'Step into the entry' : 'Walk into this room';
-    $('designMeasure').textContent = id === 'roof' ? 'Entry window details' : id === 'A1' ? 'Room dimensions' : 'Opening details';
+    $('designMeasure').textContent = id === 'roof' ? 'Skylight details' : id === 'A1' ? 'Room dimensions' : 'Opening details';
   }
 
   // the owner's rounds of changes (design.json `owner_changes`), newest first
   const rounds = (D.owner_changes || []).slice().reverse();
   if (rounds.length) {
-    const ordinal = ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth', 'Thirteenth', 'Fourteenth', 'Fifteenth', 'Sixteenth', 'Seventeenth', 'Eighteenth'];
+    const ordinal = ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth', 'Thirteenth', 'Fourteenth', 'Fifteenth', 'Sixteenth', 'Seventeenth', 'Eighteenth', 'Nineteenth'];
     $('designChangeList').innerHTML = rounds.map((r) => '<h4>' + esc((ordinal[r.round] ? ordinal[r.round] + ' round' : 'Round ' + r.round) + (r.date ? ' · ' + r.date : '')) + '</h4><ul>' + (r.changes || []).map((c) => '<li>' + esc(c) + '</li>').join('') + '</ul>').join('');
     $('designChanges').hidden = false;
   }

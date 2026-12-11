@@ -1,8 +1,14 @@
 """Fixtures of the primary bath (stop A0): brushed-nickel exposed shower set, low-iron shower glass, deck taps,
 oak-framed mirrors, enamel wall lamps, towel bar, iron shelf brackets, hewn beams, stone wall mesh, the shelf's
 still life and the plants; since the ninth round (Option B) the freestanding tub with its floor-standing filler
-and the shower's centre drain (a square grate until the seventeenth round; since the eighteenth the slot drain
-with a tile-in cover, `tile_in_drain`).
+and the shower's centre drain (`point_drain`, the house's square tile-in grate: the Bedroom 3 bathroom's shower
+has the same one).
+
+Nineteenth round (2026-12-10, "v19 bath"; DESIGN_V19): the room is laid out on sheet A2.1 of
+sizes/latestDesign.pdf (baths_primary.py). New here: `glass_hinge` (the glass-to-glass hinges of the shower door,
+which hangs on the fixed panel) and `niche_light`'s `along` (the niche is in the west wall). Called again:
+`point_drain`. No longer called, because that layout cannot hold them: `glass_stay`, `top_flush_plate`,
+`tile_in_drain`, `tp_stand`.
 
 Same conventions as baths_kit (SCENE feet; a wall Frame has u = distance out of the wall face,
 v = along the wall, y = height). The room is built after the warp, in plan feet (baths_primary.py),
@@ -20,8 +26,7 @@ section of this file): `glass_stay` (the stay from the shower glass's free top c
 cover), `niche_light` (the light of the strip under the shower niche's head: one lamp, no tape),
 `outlet_sideways` (the outlet in the vanity's upstand), `mirrored` (a wall frame turned round, for the paper
 holder) and `doubled_towel` (it makes a towel that baths_kit.draped has hung over the rail read as one folded in
-half lengthwise: the two towels on the rail under the window). The older builders are as they were; `point_drain`
-and `tp_stand` are no longer called (the square grate and the paper stand are not built any more).
+half lengthwise: the two towels on the towel rail). The older builders are as they were.
 """
 import math
 
@@ -1111,6 +1116,21 @@ def glass_stay(ctx, coll, name, x, z, y_glass, ceil, d=0.0625, along='z'):
     return [cl, rod, rose]
 
 
+def glass_hinge(ctx, coll, name, x, y, zj, door=1.0, gap=0.02, plate=(0.14, 0.26, 0.09)):
+    """v19 bath. A glass-to-glass hinge of a frameless shower door whose glass runs along plan z on the line x: its
+    middle at height y, on the joint zj between the fixed panel and the door (`gap` wide; the door lies on the
+    side `door`, +1 = toward greater z). One brushed-nickel block clamped on the fixed panel's edge, one on the
+    door's edge (`plate` each: length along the glass, height, depth across it), and the pivot's barrel in the
+    joint between them, a little taller than the blocks. Names: `<name> fixed`, `<name> door`, `<name> pin`."""
+    ni = M.nickel()
+    l, h, d = plate
+    za, zb = zj - door * (gap / 2 + 0.004), zj + door * (gap / 2 + 0.004)        # the blocks' edges at the joint
+    a = K.box(ctx, name + ' fixed', x - d / 2, x + d / 2, y - h / 2, y + h / 2, za - door * l, za, ni, coll, bevel=0.012)
+    b = K.box(ctx, name + ' door', x - d / 2, x + d / 2, y - h / 2, y + h / 2, zb, zb + door * l, ni, coll, bevel=0.012)
+    pin = ctx.cylinder(name + ' pin', (x, y, zj), 0.02, h + 0.03, ni, coll, verts=24)
+    return [a, b, pin]
+
+
 def top_flush_plate(ctx, coll, name, x, z, y, w, d):
     """v18 bath. A dual flush plate that lies on TOP of a cistern ledge (top y), centred at plan (x, z): a matt white
     plate w along x and d front to back (z), 1/4 in thick, with two push buttons side by side, the large one and
@@ -1141,11 +1161,14 @@ def tile_in_drain(ctx, coll, name, x0, x1, zc, y, w, insert):
     return fr
 
 
-def niche_light(ctx, coll, name, x0, x1, y, z, tilt_deg, watts, kelvin, width=0.042):
-    """v18 bath. The light of an LED strip tucked under the head of a wall niche in a wall that faces north: ONE
-    area lamp, a rectangle x0..x1 long and `width` (1/2 in) wide at height y and plan z, shining down and turned
-    tilt_deg toward +z, the niche's back. Light only, as the house's other tucked-away strips: no tape is
-    modelled, and the lamp shows neither to the camera nor in reflections."""
+def niche_light(ctx, coll, name, x0, x1, y, z, tilt_deg, watts, kelvin, width=0.042, along='x'):
+    """v18 bath. The light of an LED strip tucked under the head of a wall niche: ONE area lamp, a rectangle `width`
+    (1/2 in) wide at height y, shining down and leaning tilt_deg toward the niche's back. Light only, as the
+    house's other tucked-away strips: no tape is modelled, and the lamp shows neither to the camera nor in
+    reflections.
+    along='x' (a niche in a wall that faces north): the lamp runs x0..x1 at plan z and leans toward +z.
+    along='z' (v19 bath: a niche in a wall that faces east, the primary bath's west wall): the lamp runs from
+    plan z = x0 to plan z = x1 at plan x = z, and leans toward -x."""
     ld = bpy.data.lights.new(name, 'AREA')
     ld.shape = 'RECTANGLE'
     ld.size = (x1 - x0) * FT
@@ -1153,6 +1176,16 @@ def niche_light(ctx, coll, name, x0, x1, y, z, tilt_deg, watts, kelvin, width=0.
     ld.energy = watts
     ld.color = lighting.kelvin_rgb(kelvin)
     lo = bpy.data.objects.new(name, ld)
+    if along == 'z':
+        from mathutils import Matrix
+        lo.location = ft2bl(z, y, (x0 + x1) / 2)
+        # the lamp's long (local X) axis is laid along Blender Y (plan z) by a quarter turn about Z; a turn of +t
+        # about Blender Y then leans the beam, which shines along local -Z, toward Blender -X, which is plan -x
+        lo.rotation_euler = (Matrix.Rotation(math.radians(tilt_deg), 4, 'Y') @ Matrix.Rotation(math.pi / 2, 4, 'Z')).to_euler()
+        lo.visible_camera = False
+        lo.visible_glossy = False
+        ctx.coll(coll).objects.link(lo)
+        return lo
     lo.location = ft2bl((x0 + x1) / 2, y, z)
     # an area lamp shines along its local -Z (straight down as it is made); a turn of -t about its long (X) axis
     # leans the beam toward Blender -Y, which is plan +z

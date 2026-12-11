@@ -1,5 +1,12 @@
-"""Indoor olive tree in a large cream stoneware crock planter for the open strip under east window W07
-(kitchen_dining zone). Replaces the earlier walnut sideboard: one calm, tall living element between the
+"""Indoor olive tree in a large cream stoneware crock planter (kitchen_dining zone).
+
+NOT BUILT since the nineteenth round (2026-12-10; spec_great.md section 3, "Olive tree in its crock: goes"): the
+tree stood by the east wall at plan (37.99, 20.48), which is now in front of the full-height fixed window W07
+(z 17.314 .. 20.314) and in the east counter run's new north end, and the room has no free corner for a tree of
+its size. BUILT is the switch: while it is False, build() makes no object and says so in its result; the planter's
+place (CENTER, footprint()) stays for the zone's clearance report. The generator below is kept as it was.
+
+Until then it replaced the earlier walnut sideboard under W07: one calm, tall living element between the
 living room's sofa wall (the fireplace until the seventh round) and the kitchen run.
 
 Procedural (no third-party model): three slender, gently twisting trunks (~2in) rise from the planter
@@ -18,6 +25,7 @@ from mathutils import Vector
 from .kitchen_dining_geo import Geo, P, principled, srgb
 
 COLL = 'kd olive'
+BUILT = False                  # nineteenth round: the tree goes (see the module docstring)
 CENTER = (39.42, 20.72)        # planter centre (x, z): 0.24 ft off the east wall, 0.2 ft off the run end
 WALL_LIMIT_X = 40.35           # nothing beyond this (window glass / wall face at 40.61)
 RUN_END_Z = 21.84              # kitchen east base run end panel; worktop at 3.0 ft
@@ -271,6 +279,9 @@ def _leaves_along(bm, rnd, pts, start, spacing, Lrange, counter):
 
 
 def build(ctx, g: Geo, seed=7):
+    if not BUILT:
+        return {'olive': 'not built (nineteenth round: the tree goes)', 'olive_leaves': 0, 'olive_tris': 0,
+                'planter_xz': [round(v, 2) for v in footprint()]}
     col = g.sub(COLL)
     cx, cz = CENTER
     rnd = random.Random(seed)

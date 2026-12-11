@@ -1,19 +1,25 @@
-"""Laundry closet contents (runs inside Blender, called by bl/revisions.laundry_closet after the warp).
+"""Laundry closet contents (runs inside Blender, after the warp, in plan feet).
 
-The closet is carved out of Bedroom 4's north-east corner and opens east onto the foyer (bl/revision_spec.py,
-owner's correction of 2026-11-20). Everything here is authored from the numbers in revision_spec, after the
-warp, so nothing is reshaped by bl/warp.py:
+Nineteenth round (sizes/latestDesign.pdf, V19-SOUTH-08): the closet is 3'-0" x 3'-0" inside, in Bedroom 4's
+north-east corner, behind one hinged leaf that opens east onto the foyer. Its walls, the recess for the washer's
+outlet box, its door and its baseboards are bl/rev19/foyer.py's. `fit_out(ctx)` here builds what stands in it, from
+the numbers of bl/revision_spec.py (V19_LAUNDRY_*, LAUNDRY_UNIT_*, LAUNDRY_HOOKUP_RECESS); the step laundry_fit_out
+of bl/revisions.py calls it. Nothing here is reshaped by bl/warp.py:
 
-* a stacked front-load pair facing EAST: washer below (detergent drawer, kick panel with the drain-filter
-  cover, feet), dryer above, a stainless stacking trim between them. Each body is 27 x 30 1/4 x 39 in: white
-  enamel cabinet, rounded door panel and control strip, a round door (chrome bezel, dark inner frame, dark
-  tinted glass, grip), a chrome-ringed dial, a black display with lit digits and a row of buttons;
-* on the back (west) wall: a recessed washer outlet box (the recess itself is cut by the revision) with hot /
-  cold valves, braided supply hoses and the corrugated drain hose, the dryer's 4 in foil vent duct rising
-  behind the stack into a wall collar, a 240 V receptacle with the dryer cord;
-* a small flush LED ceiling light;
-* the hardware of the pair of door leaves: three knuckle hinges and one bar pull per leaf (the leaves
-  themselves are built by the revision).
+* a stacked front-load pair facing EAST at the drawn place, its back 2 1/8 in off the back (west) wall: washer
+  below (detergent drawer, kick panel with the drain-filter cover, feet), dryer above, a stainless stacking trim
+  between them. Each body is 27 x 30 1/4 x 39 in: white enamel cabinet, rounded door panel and control strip, a
+  round door (chrome bezel, dark inner frame, dark tinted glass, grip), a chrome-ringed dial, a black display with
+  lit digits and a row of buttons;
+* on the back wall: the recessed washer outlet box with hot / cold valves, braided supply hoses and the corrugated
+  drain hose, all run in the 2 1/8 in between the bodies and the wall; the dryer's vent as a flat duct against the
+  wall (a 4 in round duct does not fit in that gap), from a round collar on the dryer's back up to a wall plate
+  above the stack; a 240 V receptacle beside the stack with the dryer's cord;
+* a small flush LED ceiling light.
+
+`build()` and `door_hardware()` are the fourth round's closet (2'-10" wide, the pair 4 1/2 in off the wall with a
+round duct, a pair of leaves): only the step laundry_closet of bl/revisions.py calls them, and that step is switched
+off. `build()` and `fit_out()` share every piece of geometry; they differ in the numbers they pass.
 
 The units and hookups are modelled in a LOCAL frame, the one the first version was written in: local x runs
 across the closet from the viewer's right to the left, local z from the unit fronts toward the back wall
@@ -24,10 +30,9 @@ stay un-mirrored. Kit(to_world=...) applies it to every primitive.
 Naming / collections (see the bake rules in bake_web.classify): every object is called 'laundry closet ...'
 and lives in 'heg_laundry' under 'zone_hall_entry_garage' (the closet opens onto the foyer). "closet" keeps
 the pieces in the always-visible 'base' class of the web model and gives the washer a walk-collision box;
-nothing here is in 'openings' except the door hardware (a glass-named material there would get a light
-portal), and the hatch glass material is not called "glass" (the bake would export it as a transparent
-pane). The units' round doors are called "hatch" in object names: bake_web.WALL_PART files anything named
-"door" under the walls.
+nothing here is in 'openings' (a glass-named material there would get a light portal), and the hatch glass
+material is not called "glass" (the bake would export it as a transparent pane). The units' round doors are
+called "hatch" in object names: bake_web.WALL_PART files anything named "door" under the walls.
 """
 import math
 
@@ -47,6 +52,8 @@ DOOR_R = 0.80            # round door: outer radius of the chrome bezel (19 in d
 DOOR_V = 1.60            # door centre above the unit's bottom
 STRIP_H = 0.47           # control strip height
 KICK_H = 0.42            # washer kick panel top
+VENT_FLAT = (0.60, 0.15)  # the dryer's flat vent duct: width along the wall, depth off it (7 1/4 x 1 3/4 in, the
+#                           4 in round duct's area), for a gap behind the units that is too narrow for the round duct
 
 
 def P(x, y, z):
@@ -373,10 +380,22 @@ def _stack(kit, units):
 # ------------------------------------------------------------------------------- hookups on the back wall
 def _hookups(kit, units, recess, wall, side):
     """Washer outlet box in the wall recess `recess` = (x0, x1, y0, y1, depth), supply and drain hoses, the dryer's
-    vent duct and wall collar, the dryer receptacle and cord. All in the kit's local frame: `wall` = z of the back
-    wall's face, `side` = x of the side wall on the viewer's left (the receptacle sits beside the stack there)."""
+    vent duct, the dryer receptacle and cord. All in the kit's local frame: `wall` = z of the back wall's face,
+    `side` = x of the side wall on the viewer's left (the receptacle sits beside the stack there).
+
+    Everything behind the units is run inside the gap between their backs and the wall, whatever its width: a hose
+    or the cord keeps 0.02 ft off the cabinets' backs. The vent is a 4 in round foil duct where that fits (a gap of
+    4 3/8 in or more) and the flat duct VENT_FLAT against the wall where it does not."""
     w, d = units['washer'], units['dryer']
     back = w[5]                                         # the cabinets' rear face
+    g = wall - back                                     # the gap behind the units
+    if g < VENT_FLAT[1] + 0.02:
+        raise RuntimeError(f'{N}: {g:.3f} ft between the units and the back wall is too little for the hook-ups')
+
+    def off(a, r):
+        """z of a hose's axis `a` ft in front of the wall, or as far in front of it as a hose of radius r can run
+        without touching the cabinets' backs."""
+        return wall - min(a, g - r - 0.02)
     white = _mat('plastic_white', '#ecece8', 0.35)
     chrome, steel = 'chrome', 'stainless'
     bx0, bx1, by0, by1, dep = recess
@@ -395,43 +414,61 @@ def _hookups(kit, units, recess, wall, side):
         kit.cyl(f'{N} valve body {i}', (xv, by1 - t, zv), (xv, by1 - 0.21, zv), 0.034, chrome, 20)
         kit.box(f'{N} valve handle {i}', xv - 0.02, xv + 0.02, by1 - 0.125, by1 - 0.095, zv - 0.14, zv - 0.02, col, 0.008, 2)
         kit.cyl(f'{N} hose nut {i}', (xv, by1 - 0.20, zv), (xv, by1 - 0.28, zv), 0.047, steel, 12)
+        # out of the box over its lower lip, down the wall's face, then behind the washer to its inlet
+        rh = 0.03
         kit.tube(f'{N} supply hose {i}', [(xv, by1 - 0.27, zv), (xv, by0 + 0.2, zv - 0.01), (xv, by0 + 0.09, wall - 0.01),
-                                          (xv + 0.02, by0 - 0.12, wall - 0.09), ((xv + xw) / 2, w[3] + 0.05, wall - 0.13),
-                                          (xw, w[3] - 0.1, wall - 0.15), (xw, w[3] - 0.3, back + 0.12), (xw, w[3] - 0.32, back - 0.02)],
-                 0.03, steel, 12)
+                                          (xv + 0.02, by0 - 0.12, off(0.09, rh)), ((xv + xw) / 2, w[3] + 0.05, off(0.13, rh)),
+                                          (xw, w[3] - 0.1, off(0.15, rh)), (xw, w[3] - 0.3, off(g, rh)), (xw, w[3] - 0.32, back - 0.02)],
+                 rh, steel, 12)
     # drain: the washer's corrugated hose loops up behind the stack and hooks into the box's standpipe socket
     xd = bx0 + 0.53
     kit.revolve(f'{N} drain socket', [(0.0, 0.0), (0.085, 0.0), (0.085, 0.03), (0.06, 0.03), (0.06, 0.004), (0.0, 0.004)],
                 (xd, by0 + t, zv), 'y', _mat('abs_black', '#0c0c0c', 0.45), 24)
     xo = w[1] - 0.5
-    kit.tube(f'{N} drain hose', [(xo, w[3] - 0.55, back - 0.02), (xo, w[3] - 0.5, back + 0.14), (xo - 0.25, w[3] - 0.1, back + 0.2),
-                                 (xd + 0.5, by0 + 0.35, wall - 0.14), (xd + 0.09, by1 - 0.09, wall - 0.05), (xd, by1 - 0.13, zv - 0.02),
+    rd = 0.042 * 1.07                                   # the hose's largest radius (its ribs)
+    kit.tube(f'{N} drain hose', [(xo, w[3] - 0.55, back - 0.02), (xo, w[3] - 0.5, off(g, rd)), (xo - 0.25, w[3] - 0.1, off(0.18, rd)),
+                                 (xd + 0.5, by0 + 0.35, off(0.14, rd)), (xd + 0.04, by1 - 0.09, wall - 0.05), (xd, by1 - 0.13, zv - 0.02),
                                  (xd, by0 + 0.2, zv), (xd, by0 + 0.02, zv)], 0.042, _mat('hose_grey', '#8e9296', 0.55), 14, rib=0.022, amp=0.07)
-    # dryer vent: 4 in foil duct from the dryer's rear outlet, up behind it, into a wall collar above the stack
+    # dryer vent, from the dryer's rear outlet up behind it to the wall above the stack. Its upper end starts below
+    # 7 ft: the web bake files anything that starts higher under "ceiling" (hidden in the dollhouse)
     xv, r = d[0] + 1.44, 0.167
-    y_out, y_col = d[2] + 0.46, 7.25                 # the collar's flange starts below 7 ft: the web bake files anything that
-                                                     # starts higher under "ceiling" (hidden in the dollhouse)
-    zc = (back + wall) / 2
-    br = zc - back                                      # bend radius = half the gap
-    pts = [(xv, y_out, back - 0.08), (xv, y_out, back)]
-    pts += [(xv, y_out + br - br * math.cos(a), back + br * math.sin(a)) for a in (math.radians(k) for k in range(15, 91, 15))]
-    pts += [(xv, y_col - br + br * math.sin(a), wall - br * math.cos(a)) for a in (math.radians(k) for k in range(0, 91, 15))]
-    pts.append((xv, y_col, wall + 0.03))
+    y_out, y_col = d[2] + 0.46, 7.25
     foil = _mat('duct_foil', '#d2d4d5', 0.3, metal=1.0)
-    kit.tube(f'{N} dryer vent duct', pts, r - 0.006, foil, 28, rib=0.03, amp=0.035, smooth_path=0)
-    kit.revolve(f'{N} dryer vent collar', [(r + 0.012, 0.0), (r + 0.11, 0.0), (r + 0.11, 0.012), (r + 0.03, 0.016),
-                                           (r + 0.012, 0.03), (r + 0.012, 0.0)], (xv, y_col, wall), 'n', white, 48)
-    kit.revolve(f'{N} dryer vent clamp', [(r + 0.004, 0.0), (r + 0.016, 0.0), (r + 0.016, 0.05), (r + 0.004, 0.05), (r + 0.004, 0.0)],
-                (xv, y_col - br - 0.12, zc), 'y', steel, 40)
+    if g >= 2 * r + 0.03:                               # a 4 in round foil duct, into a wall collar
+        vent = 'round'
+        zc = (back + wall) / 2
+        br = zc - back                                  # bend radius = half the gap
+        pts = [(xv, y_out, back - 0.08), (xv, y_out, back)]
+        pts += [(xv, y_out + br - br * math.cos(a), back + br * math.sin(a)) for a in (math.radians(k) for k in range(15, 91, 15))]
+        pts += [(xv, y_col - br + br * math.sin(a), wall - br * math.cos(a)) for a in (math.radians(k) for k in range(0, 91, 15))]
+        pts.append((xv, y_col, wall + 0.03))
+        kit.tube(f'{N} dryer vent duct', pts, r - 0.006, foil, 28, rib=0.03, amp=0.035, smooth_path=0)
+        kit.revolve(f'{N} dryer vent collar', [(r + 0.012, 0.0), (r + 0.11, 0.0), (r + 0.11, 0.012), (r + 0.03, 0.016),
+                                               (r + 0.012, 0.03), (r + 0.012, 0.0)], (xv, y_col, wall), 'n', white, 48)
+        kit.revolve(f'{N} dryer vent clamp', [(r + 0.004, 0.0), (r + 0.016, 0.0), (r + 0.016, 0.05), (r + 0.004, 0.05), (r + 0.004, 0.0)],
+                    (xv, y_col - br - 0.12, zc), 'y', steel, 40)
+    else:                                               # a flat duct against the wall: the round one does not fit
+        vent = 'flat'
+        fw, fd = VENT_FLAT
+        z0 = wall - fd                                  # the duct's face toward the dryer
+        # the duct: a closed flat box from under the dryer's outlet up to the wall plate, where it turns into the wall
+        kit.box(f'{N} dryer vent duct', xv - fw / 2, xv + fw / 2, y_out - 0.26, y_col, z0, wall - 0.002, foil, 0.012, 2)
+        # the dryer's 4 in outlet, a short round collar from its back into the duct's face
+        kit.cyl(f'{N} dryer vent collar', (xv, y_out, back - 0.02), (xv, y_out, z0 + 0.006), r, foil, 40)
+        # the white plate on the wall round the duct's upper end (not named "wall": the web bake files a laundry
+        # piece with that word under the walls)
+        kit.box(f'{N} dryer vent plate', xv - fw / 2 - 0.07, xv + fw / 2 + 0.07, y_col - 0.30, y_col + 0.07,
+                wall - 0.012, wall + 0.002, white, 0.006, 2)
     # 240 V dryer receptacle on the back wall beside the stack, cord from the dryer's back
     ex = side - 0.2
     kit.box(f'{N} dryer receptacle plate', ex - 0.13, ex + 0.13, 3.62, 4.0, wall - 0.012, wall + 0.002, white, 0.006, 2)
     grey = _mat('cord_grey', '#3b3d40', 0.5)
+    rc = 0.024
     kit.cyl(f'{N} dryer plug', (ex, 3.81, wall - 0.012), (ex, 3.81, wall - 0.10), 0.085, grey, 24)
-    kit.tube(f'{N} dryer cord', [(ex, 3.78, wall - 0.09), (ex, 3.6, wall - 0.17), (ex - 0.1, 3.42, wall - 0.2),
-                                 (d[1] - 0.25, d[2] + 0.3, back + 0.1), (d[1] - 0.3, d[2] + 0.36, back - 0.02)], 0.024, grey, 10)
-    return {'outlet box z0 z1 y0 y1': (bx0, bx1, by0, by1), 'vent collar z y': (round(xv, 3), y_col),
-            'receptacle z y': (round(ex, 3), 3.81)}
+    kit.tube(f'{N} dryer cord', [(ex, 3.78, wall - 0.09), (ex, 3.6, off(0.17, rc)), (ex - 0.1, 3.42, off(0.2, rc)),
+                                 (d[1] - 0.25, d[2] + 0.3, off(g, rc)), (d[1] - 0.3, d[2] + 0.36, back - 0.02)], rc, grey, 10)
+    return {'gap behind the units': round(g, 3), 'outlet box z0 z1 y0 y1': (bx0, bx1, by0, by1),
+            'vent': vent, 'vent z y': (round(xv, 3), y_col), 'receptacle z y': (round(ex, 3), 3.81)}
 
 
 # ------------------------------------------------------------------------------------- ceiling light
@@ -462,7 +499,9 @@ def _ceiling_light(ctx, x, z, ceil):
 
 # -------------------------------------------------------------------------------------- door hardware
 def door_hardware(ctx, leaf, coll):
-    """Hardware of one leaf of the pair (dict from revision_spec.laundry_leaf), in the house's black metal: three
+    """The fourth round's pair of leaves (the switched-off step laundry_closet): the nineteenth round's one leaf and
+    its hardware are bl/rev19/foyer.py's, on the door kit.
+    Hardware of one leaf of the pair (dict from revision_spec.laundry_leaf), in the house's black metal: three
     butt hinges (barrel knuckles with ball tips on the pin axis, a plate let into the leaf's hinge edge and one on
     the jamb liner's reveal) and a bar pull on the outer (foyer) face near the meeting edge. Works at any opening
     angle: the knuckles stand in the corner between the leaf's outer face and the jamb liner, where the pins of an
@@ -504,20 +543,76 @@ def door_hardware(ctx, leaf, coll):
 
 
 # --------------------------------------------------------------------------------------------- build
-def build(ctx, recess=None, ceil=None):
-    """Stacked pair, hookups and the ceiling light. recess = revision_spec.LAUNDRY_HOOKUP_RECESS (z0, z1, y0, y1,
-    depth) when the revision cut the outlet-box recess into the back wall (None: no outlet box). Returns the placed
-    boxes (SCENE feet) for the build log."""
+def _contents(ctx, world, clear, recess, light, ceil):
+    """Stacked pair, hookups and the ceiling light, in plan feet. world = the two bodies' boxes {'washer', 'dryer'}
+    (fronts on their x1 faces, looking east); clear = the closet inside (x0, x1, z0, z1): its x0 is the back wall's
+    face, its z1 the south wall's; recess = (z0, z1, y0, y1, depth) of the outlet-box recess in the back wall (None:
+    no hook-ups are built); light = (x, z) of the ceiling light; ceil = the ceiling's underside. Returns the placed
+    boxes for the build log."""
     kit = Kit(ctx, to_world=_to_world)
-    world = S.laundry_units()
     units = {k: _to_local_box(b) for k, b in world.items()}
     res = {'units': {k: tuple(round(v, 3) for v in b) for k, b in world.items()}}
     res.update(_stack(kit, units))
     if recess:
         # local frame: the back wall's face is at z = -x_wall, the south side wall (the viewer's left) at x = z_wall
-        res['hookups'] = _hookups(kit, units, recess, -S.LAUNDRY_CLEAR[0], S.LAUNDRY_CLEAR[3])
-    lx, lz = S.LAUNDRY_LIGHT
-    _ceiling_light(ctx, lx, lz, S.LAUNDRY_CEILING if ceil is None else ceil)
+        res['hookups'] = _hookups(kit, units, recess, -clear[0], clear[3])
+    lx, lz = light
+    _ceiling_light(ctx, lx, lz, ceil)
     res['light'] = (round(lx, 3), round(lz, 3))
     res['objects'] = len(kit.objects)
+    return res
+
+
+def build(ctx, recess=None, ceil=None):
+    """The fourth round's closet (the switched-off step laundry_closet of bl/revisions.py; not run): the pair
+    centred in a closet 2'-10" wide, 4 1/2 in off its back wall. recess = revision_spec.LAUNDRY_HOOKUP_RECESS when
+    that step cut the outlet-box recess into the back wall (None: no outlet box)."""
+    return _contents(ctx, S.laundry_units(), S.LAUNDRY_CLEAR, recess, S.LAUNDRY_LIGHT,
+                     S.LAUNDRY_CEILING if ceil is None else ceil)
+
+
+def fit_out(ctx):
+    """Nineteenth round (V19-SOUTH-08), called by the step laundry_fit_out of bl/revisions.py: what stands in the
+    3'-0" x 3'-0" closet that bl/rev19/foyer.py has built. The stacked pair stands at the drawn place
+    (revision_spec.v19_laundry_units: backs at x 12.264, 2 1/8 in off the back wall; sides z 29.118 and 31.368);
+    the outlet box sits in the recess of the back wall, the hoses and the cord run in the 2 1/8 in behind the
+    units and the dryer's vent is a flat duct there; the ceiling light hangs at revision_spec.V19_LAUNDRY_LIGHT.
+
+    Raises when the closet's walls are not where the room table has them. A closet whose back wall has no recess
+    gets no outlet box, hoses, vent or receptacle, and the result says so."""
+    from . import revisions as RV
+    room = S.V19_ROOMS['laundry']
+    clear = tuple(room['x']) + tuple(room['z'])         # x 12.085 .. 15.085, z 28.722 .. 31.722
+    tol = 0.01
+
+    def piece(pat):
+        obs = [o for o in RV.find(pat, RV.COLL_SHELL) if o.type == 'MESH']
+        return RV.bbox(obs[0]) if len(obs) == 1 else None
+    west, south = piece(r'^Laundry closet west wall$'), piece(r'^Laundry closet south wall$')
+    if west is None or south is None or abs(west[1] - clear[0]) > tol or abs(south[4] - clear[3]) > tol:
+        raise RuntimeError(f'{N}: the closet\'s west and south walls are not where the room table has them '
+                           f'(inside {clear}): west wall {west}, south wall {south}')
+    # the recess for the outlet box, as built: the thin piece of wall left behind it
+    behind = piece(r'^Laundry closet west wall \(behind the outlet box\)$')
+    recess = None
+    if behind is not None:
+        recess = (behind[4], behind[5], behind[2], behind[3], clear[0] - behind[1])
+        if max(abs(a - b) for a, b in zip(recess, S.LAUNDRY_HOOKUP_RECESS)) > tol:
+            raise RuntimeError(f'{N}: the outlet box\'s recess is {tuple(round(v, 3) for v in recess)}, '
+                               f'revision_spec.LAUNDRY_HOOKUP_RECESS has {S.LAUNDRY_HOOKUP_RECESS}')
+        recess = S.LAUNDRY_HOOKUP_RECESS
+    world = S.v19_laundry_units()
+    w = world['washer']
+    if w[0] < clear[0] + VENT_FLAT[1] or w[1] > clear[1] - 0.1 or w[4] < clear[2] + 0.3 or w[5] > clear[3] - 0.3:
+        raise RuntimeError(f'{N}: the stacked pair {w} does not stand inside the closet {clear} with room for the '
+                           f'hook-ups behind it and at its two sides')
+    lx, lz = S.V19_LAUNDRY_LIGHT
+    ceil = RV.ceiling_y(lx, lz)
+    if abs(ceil - room['ceiling']) > tol:
+        raise RuntimeError(f'{N}: the ceiling over the light ({lx}, {lz}) is at {ceil:.3f}, the room table has '
+                           f'{room["ceiling"]}')
+    res = _contents(ctx, world, clear, recess, (lx, lz), ceil)
+    res['clear'] = clear
+    res['outlet recess'] = recess if recess else 'no recess in the back wall: no outlet box, hoses, vent or receptacle'
+    res['ceiling y'] = round(ceil, 3)
     return res

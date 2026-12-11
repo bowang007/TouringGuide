@@ -48,6 +48,7 @@ import bmesh  # noqa: E402
 import bpy  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
+from bl import revision_spec as RS  # noqa: E402  (pure Python: V19_FLOORS, the floors below the house floor)
 from bl.common import CACHE_DIR, DATA_DIR, FT, bl2ft  # noqa: E402
 
 VEG = re.compile(r'tree|shrub|grass|bush|fern|weed|plant_bed|hedge|leaf|leaves|foliage|flower|ivy|lawn_blade|'
@@ -308,8 +309,22 @@ TEXEL_SCALE = {'base': 1.4, 'wall': 1.0, 'furniture': 1.3, 'decor_high': 1.1, 'c
 INSIDE = (-0.05, 39.5, -0.05, 53.95)  # house footprint (ft, architect's plan) for attic-side culling
 
 
+def floor_level(x, z):
+    """The floor's level at a plan point (SCENE ft): bl/revision_spec.py V19_FLOORS, else the house floor. Since the
+    owner's nineteenth round the garage floor lies 11 in below the house floor, with a step at the foyer door; the
+    porch slab and the rear landings are lower too. The same rule as floor_y() in check_holes.py."""
+    for _name, y, (x0, x1, z0, z1) in RS.V19_FLOORS:
+        if x0 <= x <= x1 and z0 <= z <= z1:
+            return y
+    return 0.0
+
+
 def cull_hidden_faces(ob, cls):
-    """Delete faces that can never be seen, so atlases spend texels on visible surfaces only."""
+    """Delete faces that can never be seen, so atlases spend texels on visible surfaces only.
+    An upward face of a 'base' piece below the floor of its place is a foundation top under a floor. The
+    garage's slab and the step at its foyer door lie below the HOUSE floor and are floors themselves: they
+    are measured against the level of their place (without that the dollhouse and the floor plan show a garage
+    without a floor, a click there finds nothing, and a move projects the panorama onto nothing)."""
     bm = bmesh.new()
     bm.from_mesh(ob.data)
     kill = []
@@ -318,7 +333,7 @@ def cull_hidden_faces(ob, cls):
         c = f.calc_center_median()
         x, y, z = c.x / FT, c.z / FT, -c.y / FT          # SCENE feet
         inside = INSIDE[0] < x < INSIDE[1] and INSIDE[2] < z < INSIDE[3]
-        if cls == 'base' and (n.z < -0.5 or (y < -0.005 and n.z > 0.5)):
+        if cls == 'base' and (n.z < -0.5 or (y < floor_level(x, z) - 0.005 and n.z > 0.5)):
             kill.append(f)                               # slab/foundation undersides, foundation tops under floors
         elif cls == 'wall' and ((n.z > 0.5 and y > 7.95) or (n.z < -0.5 and y < 0.05)):
             kill.append(f)                               # wall tops under ceilings, bottoms on floors

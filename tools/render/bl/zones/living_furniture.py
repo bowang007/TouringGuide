@@ -12,7 +12,7 @@ from .. import lighting
 from . import living_geo as G
 
 COLL = 'zone_living'
-ARM_T = 0.6          # sofa track-arm thickness (ft)
+ARM_T = 0.6          # sofa track-arm thickness (ft) when the caller gives none (living.py gives the drawn 4 1/2 in)
 ARM_TOP = 1.98       # arm top height above the sofa base (ft)
 ARM_R = 0.13         # arm top edge radius (ft): crisp modern track arm, not a rolled arm
 
@@ -140,26 +140,33 @@ def mat_ceramic_white():
 
 
 # ------------------------------------------------------------------------------- sofa
-def sofa(ctx, parent, L=7.9, D=3.25, rug_x=None, rug_t=0.045):
-    """Low modern boucle sofa on a recessed black plinth; back at local x=0, front at x=D."""
+def sofa(ctx, parent, L=7.9, D=3.25, rug_x=None, rug_t=0.045, arm_t=ARM_T, n_seat=2):
+    """Low modern boucle sofa on a recessed black plinth; back at local x=0, front at x=D, L long (z), with
+    `n_seat` seat cushions and as many back cushions between two track arms `arm_t` thick.
+
+    The frame (plinth, base, arms, back) fills the box x 0 .. D, z -L/2 .. L/2 and does not pass it: the base's
+    soft front and back faces and the arms' outer faces bulge up to exactly those lines. Only the loose seat
+    cushions come 0.02 ft in front of x = D."""
     fab = 'fabric_boucle'
     out = []
     leg_h = 0.2
-    ta = ARM_T                          # arm thickness
+    ta = arm_t                          # arm thickness
     # recessed plinth (reads as a shadow gap; sits on floor/rug)
     v, f = G.box_verts(0.22, D - 0.22, 0.0, leg_h + 0.03, -(L / 2 - 0.22), L / 2 - 0.22)
     o = G.obj(ctx, 'sofa plinth', v, f, 'paint_black', COLL, parent, smooth=False)
     G.bevel(o, 0.01, 1)
     out.append(o)
     deck_top = leg_h + 0.66
-    # deck / base
-    v, f = G.rounded_box(D / 2, (deck_top - leg_h) / 2, L / 2, 0.14, n=5, nmid=6, puff=0.04, puff_axis=0)
+    # deck / base: its front and back faces are puffed 2 % at their middle, up to x = 0 and x = D
+    puff = 0.02
+    v, f = G.rounded_box(D / 2 / (1 + puff), (deck_top - leg_h) / 2, L / 2, 0.14, n=5, nmid=6, puff=puff, puff_axis=0)
     out.append(G.obj(ctx, 'sofa base', G.translate(v, D / 2, (deck_top + leg_h) / 2, 0), f, fab, COLL, parent))
-    # arms (soft, rounded tops)
+    # arms (soft, rounded tops): their sides are puffed 2.5 % at the middle, the outer one up to z = +- L/2
     arm_top = ARM_TOP
+    apuff = 0.025
     for s_ in (-1, 1):
-        v, f = G.rounded_box(D / 2, (arm_top - leg_h) / 2, ta / 2, 0.1, n=5, nmid=6, ry=ARM_R, rz=ARM_R, rx=0.12,
-                             puff=0.025, puff_axis=2)
+        v, f = G.rounded_box(D / 2, (arm_top - leg_h) / 2, ta / 2 / (1 + apuff), 0.1, n=5, nmid=6, ry=ARM_R, rz=ARM_R,
+                             rx=0.12, puff=apuff, puff_axis=2)
         out.append(G.obj(ctx, 'sofa arm', G.translate(v, D / 2, (arm_top + leg_h) / 2, s_ * (L / 2 - ta / 2)),
                          f, fab, COLL, parent))
     # back frame
@@ -170,7 +177,6 @@ def sofa(ctx, parent, L=7.9, D=3.25, rug_x=None, rug_t=0.045):
     # seat cushions: crowned, soft front roll
     seat_top = 1.47
     inner = L / 2 - ta
-    n_seat = 2
     w = (2 * inner - 0.025 * (n_seat - 1)) / n_seat
     for i in range(n_seat):
         zc = -inner + w / 2 + i * (w + 0.025)
@@ -263,14 +269,26 @@ def throw_over_arm(ctx, parent, L=7.9, D=3.25, mat=None, side=-1, ta=ARM_T, arm_
 
 
 # ------------------------------------------------------------------------- lounge chair
-def barrel_chair(ctx, parent, base_y=0.0, R_out=1.2, R_in=0.8, back_h=2.32, arm_h=1.88):
-    """Sculptural boucle barrel lounge chair centred on the local origin, front toward +x."""
+def barrel_chair(ctx, parent, base_y=0.0, R_out=1.2, R_in=None, back_h=2.32, arm_h=1.88, yaw=0.0):
+    """Sculptural boucle barrel lounge chair centred on the local origin, 2 * R_out across.
+
+    Its front looks toward local +x turned by `yaw` about the vertical (G.facing gives the angle for a plan
+    direction). The turn is put into the meshes, not into the parent: the parent stays unturned, so each
+    part's bounding box is its true plan box. The plan radii of today's chair (R_out 1.2: shell inside 0.8,
+    seat drum 0.99, plinth 0.82) grow in proportion with R_out; the heights do not change."""
     fab = 'fabric_boucle'
     out = []
+    k = R_out / 1.2                                  # plan scale against the chair as first built
+    if R_in is None:
+        R_in = 0.8 * k
+
+    def turned(v):
+        return G.rot_y(v, yaw) if yaw else v
+
     plinth_h = 0.12
-    v, f = G.lathe([(0.0, base_y), (0.82, base_y), (0.82, base_y + plinth_h), (0.0, base_y + plinth_h)],
+    v, f = G.lathe([(0.0, base_y), (0.82 * k, base_y), (0.82 * k, base_y + plinth_h), (0.0, base_y + plinth_h)],
                    n=48, cap_bottom=False)
-    po = G.obj(ctx, 'chair plinth', v, f, 'paint_black', COLL, parent)
+    po = G.obj(ctx, 'chair plinth', turned(v), f, 'paint_black', COLL, parent)
     out.append(po)
     yb = base_y + plinth_h - 0.02
     th0, th1 = math.radians(48), math.radians(312)
@@ -300,15 +318,16 @@ def barrel_chair(ctx, parent, base_y=0.0, R_out=1.2, R_in=0.8, back_h=2.32, arm_
         secs.append(section(th, R_in, R_out, yb, base_y + top(th)))
     secs.append(section(th1 + d, R_in, R_out, yb, base_y + top(th1), shrink=0.55))
     v, f = G.sweep_ring(secs)
-    out.append(G.obj(ctx, 'chair shell', v, f, fab, COLL, parent, subsurf=2))
+    out.append(G.obj(ctx, 'chair shell', turned(v), f, fab, COLL, parent, subsurf=2))
     # seat drum (front of the base) and seat cushion
-    v, f = G.lathe([(0.0, yb), (0.93, yb), (0.98, yb + 0.06), (0.99, yb + 0.5), (0.97, base_y + 1.0),
-                    (0.90, base_y + 1.06), (0.0, base_y + 1.06)], n=56, cap_bottom=False)
-    out.append(G.obj(ctx, 'chair seat base', G.translate(v, 0.12, 0, 0), f, fab, COLL, parent, subsurf=1))
+    v, f = G.lathe([(0.0, yb), (0.93 * k, yb), (0.98 * k, yb + 0.06), (0.99 * k, yb + 0.5), (0.97 * k, base_y + 1.0),
+                    (0.90 * k, base_y + 1.06), (0.0, base_y + 1.06)], n=56, cap_bottom=False)
+    out.append(G.obj(ctx, 'chair seat base', turned(G.translate(v, 0.12 * k, 0, 0)), f, fab, COLL, parent, subsurf=1))
     st = base_y + 1.44
-    v, f = G.lathe([(0.0, base_y + 1.04), (0.80, base_y + 1.04), (0.93, base_y + 1.1), (0.97, base_y + 1.25),
-                    (0.93, st - 0.05), (0.80, st), (0.4, st + 0.02), (0.0, st + 0.025)], n=56, cap_bottom=False)
-    out.append(G.obj(ctx, 'chair seat cushion', G.translate(v, 0.1, 0, 0), f, fab, COLL, parent, subsurf=1))
+    v, f = G.lathe([(0.0, base_y + 1.04), (0.80 * k, base_y + 1.04), (0.93 * k, base_y + 1.1), (0.97 * k, base_y + 1.25),
+                    (0.93 * k, st - 0.05), (0.80 * k, st), (0.4 * k, st + 0.02), (0.0, st + 0.025)], n=56,
+                   cap_bottom=False)
+    out.append(G.obj(ctx, 'chair seat cushion', turned(G.translate(v, 0.1 * k, 0, 0)), f, fab, COLL, parent, subsurf=1))
     return out
 
 
@@ -347,6 +366,28 @@ def side_table(ctx, parent, r=0.68, h=1.85, base_y=0.0):
     v, f = G.lathe([(0.0, 0.0), (0.4, 0.0), (0.41, 0.02), (0.4, 0.05), (0.06, 0.07), (0.045, 0.12),
                     (0.045, h - 0.13), (0.09, h - 0.11), (0.0, h - 0.11)], n=48, cap_bottom=False)
     out.append(G.obj(ctx, 'side table pedestal', G.translate(v, 0, base_y, 0), f, 'black_metal', COLL, parent))
+    return out
+
+
+def side_table_square(ctx, parent, w=2.0, h=1.85, base_y=0.0):
+    """Square side table, w x w, centred on the local origin: a walnut top (1 3/8 in, eased edge) on a black
+    steel pedestal (a square foot plate, a square column and a plate under the top), the square sister of
+    side_table(). The foot plate is w - 0.9 wide, so the base stays well inside the top's outline."""
+    out = []
+    t = 0.11
+    v, f = G.prism(G.rounded_rect_outline(w, w, 0.02, n=4), h - t, h)
+    o = G.obj(ctx, 'side table top', G.translate(v, 0, base_y, 0), f, 'walnut_slab', COLL, parent, smooth=False)
+    G.bevel(o, 0.02, 3, angle=40)
+    o['tg_grain'] = 1
+    out.append(o)
+    foot, col, head = (w - 0.9) / 2, 0.05, 0.42
+    parts = [G.box_verts(-foot, foot, 0.0, 0.045, -foot, foot),
+             G.box_verts(-col, col, 0.045, h - t - 0.02, -col, col),
+             G.box_verts(-head, head, h - t - 0.02, h - t, -head, head)]
+    v, f = G.merge(*parts)
+    o = G.obj(ctx, 'side table pedestal', G.translate(v, 0, base_y, 0), f, 'black_metal', COLL, parent, smooth=False)
+    G.bevel(o, 0.008, 2)
+    out.append(o)
     return out
 
 

@@ -1,10 +1,28 @@
 #!/usr/bin/env python3
-"""Scene audit for 1095 W McKinley tour: room assignment + role classification.
-Writes scene_classification.json and room_inventory.json next to this script."""
+"""Scene audit of the CONCEPT plan for the 1095 W McKinley tour: room assignment + role classification.
+
+  python3 tools/render/classify_scene.py            # check: classify the concept scene and compare (writes nothing)
+  python3 tools/render/classify_scene.py --write    # rewrite the two files in tools/render/data/concept/
+
+It reads tools/render/data/concept/scene.json, the frozen concept scene the model is built from, and its room boxes
+(ROOMS below) are CONCEPT feet. The results are data/concept/scene_classification.json (the build reads it:
+bl/common.py) and data/concept/room_inventory.json (the concept's furniture, room by room). The tool is not part of
+the data sequence.
+
+Not to be confused with the files beside the concept folder, which are on the architect's plan:
+  * tools/render/data/scene_classification.json: apply_relayout.py carries this tool's result onto the plan
+    (relayout.py maps every box) and apply_revisions_web.py sets the room regions of the round (nineteenth round:
+    revisions_web_v19.regions(), from bl/revision_spec.py V19_ROOMS). Example: the box of 'bed4_closet' below,
+    x 8.085 .. 13.8917, z 37.8317 .. 39.8317 in concept feet, is x 8.835 .. 15.085, z 36.639 .. 38.930 on the plan.
+  * tools/render/data/room_inventory.json: what stands in each room of the BUILT model (tools/render/dump_shell.py).
+Until the nineteenth round this tool read data/scene.json, which holds plan feet since the first conversion, and
+wrote over those two files; run that way it would have destroyed them.
+"""
 import json, math, re, os, collections, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SCENE = os.path.join(HERE, 'data', 'scene.json')
+CONCEPT = os.path.join(HERE, 'data', 'concept')
+SCENE = os.path.join(CONCEPT, 'scene.json')
 s = json.load(open(SCENE))
 O = s['objects']
 
@@ -246,16 +264,27 @@ meta = {
     'rooms': {k: {'nodes': nodes, 'bounds_ft_x0x1z0z1': [x0, x1, z0, z1], 'source': src} for k, nodes, x0, x1, z0, z1, src in ROOMS},
     'role_counts': dict(role_counts),
 }
-json.dump({'meta': meta, 'objects': out}, open(os.path.join(HERE, 'data', 'scene_classification.json'), 'w'), indent=1, ensure_ascii=False)
-
 # per-room inventory
 inv = collections.defaultdict(lambda: collections.defaultdict(collections.Counter))
 for i, r in out.items():
     inv[r['room']][r['role']][r['name']] += 1
-json.dump({k: {rk: dict(c) for rk, c in v.items()} for k, v in inv.items()},
-          open(os.path.join(HERE, 'data', 'room_inventory.json'), 'w'), indent=1, ensure_ascii=False)
+RESULTS = (('scene_classification.json', {'meta': meta, 'objects': out}),
+           ('room_inventory.json', {k: {rk: dict(c) for rk, c in v.items()} for k, v in inv.items()}))
+
+
+def text(doc):
+    return json.dumps(doc, indent=1, ensure_ascii=False)
+
 
 if __name__ == '__main__':
+    write = '--write' in sys.argv[1:]
+    for name, doc in RESULTS:
+        path = os.path.join(CONCEPT, name)
+        same = os.path.exists(path) and open(path, encoding='utf-8').read() == text(doc)
+        if write and not same:
+            with open(path, 'w', encoding='utf-8') as f:
+                f.write(text(doc))
+        print('%s data/concept/%s' % ('unchanged' if same else 'wrote' if write else 'DIFFERENT from', name))
     print(role_counts)
     print(collections.Counter(r['room'] for r in out.values()))
     print(collections.Counter((r['role'], r['keep']) for r in out.values()))

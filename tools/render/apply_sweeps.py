@@ -11,6 +11,12 @@ today's shape plus three keys:
   yaw, pitch (RADIANS, as the scene's nodes always were; sweeps.json holds degrees), size (the caption of
   an old stop that keeps its id and label, else ''), visible, floor, outdoor
 
+p[1] is the camera's height: the eye height of the file above the level the sweep stands on (the sweep's `level`:
+0 on the house floor, -0.917 in the garage, -0.417 on the porch slab of the entry recess, -0.583 on the rear
+landing; place_sweeps.py LEVELS), so the stops of the garage, the porch and the landing are lower than the others
+and the eye is everywhere the same height above the floor a visitor stands on. `floor` is the surface under the
+stop (rug, tile, slab, boards), where the page draws its ring.
+
 `tour.edges` = every link once, as [a, b] in sweep order. The scene's `rooms` list, a mirror of `tour.nodes`
 since the first version of the page, is updated with it (left alone when it holds something else).
 An old stop that the sweeps leave in place (within 1e-4 ft / 1e-6 rad) keeps its exact numbers, so
@@ -19,7 +25,7 @@ re-installing changes nothing and a seed's authored view survives bit for bit.
 It reports the kept / new / removed / moved ids against the scene it writes into (after apply_relayout.py that
 is the concept's 27 stops) and, when the sweeps were placed with `place_sweeps.py --keep` (the file's "keep"
 block), against that kept layout: the moved and new sweeps there are the ones that need a new panorama (a
-renamed sweep does not: its label follows the scene file).
+renamed sweep does not: its label follows the scene file or, for an outdoor sweep, place_sweeps.py OUTDOOR).
 
 The script is idempotent (a second run writes nothing) and refuses to write, with exit status 1, when
   * two sweeps share an id, or an id is not 2 characters,
@@ -111,13 +117,76 @@ SAME_FT, SAME_RAD = 1e-4, 1e-6
 # (L0, the stop of the reel's "Living room" card, keeps its authored view: it stands 3 ft in front of the sofa and
 # looks at the television wall. L6 and L9 keep the automatic view, south across the room from the rear glazing.)
 # (LC, the laundry sweep, has no entry any more: its view is place_sweeps.py LAUNDRY['pitch'].)
-OPENING = {'G0': (105.0, -3.0), 'H2': (40.0, -2.0),
+# Nineteenth round (the model brought to the architect's set sizes/latestDesign.pdf; 24 stops stand elsewhere, K5,
+# LA and X1 are new, C3, L8 and L9 are gone). Every view below was looked at on stills of the built model
+# (house_v19.blend) from the stop's own eye; the views of the earlier rounds that are not listed again are gone
+# with their rooms' old layouts:
+#   H1  on the foyer's centre line at the door to the garage, looking south: the foyer to the front door, the two
+#       pictures on the left, the console and the round mirror on the right, the pendant (its seed looked north at
+#       the laundry closet's open leaf, 3.6 ft away)
+#   GA  in the middle of the foyer, looking south at the front door with its sidelite and transom (it looked east
+#       through the old opening to the garage, which is a wall with a picture 2 ft away now)
+#   H2  keeps its view: the hall's picture ledge, the dining table, the island and the kitchen window
+#   S0  in the vestibule, looking north into the bedroom: the bed, the rear sliding door, the arched mirror (18
+#       degrees further right: the stop stands 1 ft further west)
+#   S1  just inside the bath's door: the vanity's end at the left, the towels and the shower ahead, the tub under
+#       the window at the right (the sheet's arrangement; it looked at the row on the south wall)
+#   A0  between the vanity and the shower, looking east-south-east at the vanity: both mirrors on the stacked
+#       stone, the two basins, the beam
+#   P4  at the bed's south side, looking north over the bed to the rear sliding door (the automatic view of its old
+#       place, written down)
+#   A1  in the shared bath, looking south-west: the tub and its glass at the left, the wood-look wall with its
+#       shelf niche ahead, the cabinet on the west wall at the right (it looked 26 degrees down, south)
+#   B4  the office from beside its door: the desk and its chair, the window in the west wall (its seed's view
+#       looked 8 degrees up and 11 degrees further left)
+#   A3  Bedroom 3's bath from the door side: the shower with its window at the left, the black fluted wall with
+#       the pill mirror and the basin at the right
+#   Y1 Y2 Y3 X1  the automatic directions, 3 or 4 degrees down, written down: the bay and its seat from the
+#       bath's door; the bed, the bath's door and the closet from the window seat; the room from between the bed
+#       and the seat; Bedroom 2 from its window corner
+#   Y0  in Bedroom 3's doorway: the bay, the bed and the ring pendant. Ten degrees further left than the automatic
+#       direction, which had the room's open leaf over the right 12 % of the picture (the leaf stands open inside
+#       the room, 1.2 ft from the stop); now no part of it is in the picture and nothing in it is nearer than 3 ft
+#   Z0  in the office's doorway: the desk, the chair and the west window. Twenty degrees further right than the
+#       automatic direction, which had the room's open leaf over the left 28 % of the picture. The leaf lies along
+#       the passage, so a sliver of it stays at the left edge (measured: 12 % of the picture at -70, 5 % at -65,
+#       none at -60, where the wall with the peg rail takes the right half and the desk leaves the middle)
+#   D0  the seventh round's rule again: south-south-west across the island's west end to the kitchen's tall wall
+#       at its hall end, the refrigerator beside the microwave in the middle of the picture, the laundry closet at
+#       the hall's end beside them (tools/web/tests/data.test.js holds the card "Open living area" to it). The
+#       dining table stands north of the stop now, behind the visitor; the view across it to the living room, which
+#       this table had for a while, is L2's and L4's
+#   L1  the rear glazing, without the open leaf of the rear door at the left edge
+#   L2  beside the dining table's west end, looking north-east: the sofa, the coffee table and the armchair (the
+#       money tree stands 3 ft to the north; 19 degrees further right only the tips of its leaves are left at the
+#       picture's edge)
+#   L3  in the passage east of the dining table, looking north-west into the living room: the television, the rear
+#       door and glazing, the coffee table and the sofa (the automatic view looked at the kitchen)
+#   L4  inside the rear door, looking south-east down the great room: sofa, dining table, island, kitchen
+#   L7  the stop of the reel's "Living room" card (L8 is gone), between the television and the sofa, looking
+#       north-east: the two rear lites and the garden, the armchair, the sofa with the picture above it and the
+#       high window, 24 degrees off the middle of the rear lites (the seventh round's rule for that card is the
+#       rear glass ahead, within 30 degrees; its view east, at the sofa wall, was 59 degrees off, and at 15
+#       degrees the sofa is cut off)
+#   LA  on the television's side, looking east-north-east: the rear glazing, the armchair, the sofa
+#   K5  at the west end of the island, looking south-east into the kitchen: the island, the range, the microwave
+#   G0  on the garage floor inside the door from the foyer, looking south-east: the side door, the slat wall, the
+#       vehicle door (20 degrees further right: less of the worktop beside the stop)
+#   OD  on the rear landing, looking east-north-east: the garden and the house's rear face with the living room's
+#       two lites. Its automatic view, south at its door, stood 2 ft in front of the frame: half of the picture was
+#       the frame, the wall and the open leaf, with the room in a slot between them
+OPENING = {'G0': (125.0, -3.0), 'H2': (40.0, -2.0),
            'P5': (-90.0, -3.0),
            'P2': (-124.0, -3.0),     # P2: toward the bed, not through the open bath door at the toilet (tenth round)
-           'S0': (-8.0, -4.0), 'C0': (-150.0, -8.0), 'S1': (-172.0, -10.0), 'A0': (25.0, -5.0),
-           'A3': (-75.0, -3.0),      # A3: face the taller shower window (sixth round)
-           'L7': (85.0, -4.0), 'L8': (0.0, -4.0),
-           'D0': (-172.0, -3.0)}     # D0: across the dining table at the refrigerator and microwave (seventh round)
+           'C0': (-150.0, -8.0),     # C0: the hanging on the south and west walls (fourteenth round)
+           'H1': (180.0, -3.0), 'GA': (180.0, -3.0),
+           'S0': (10.0, -4.0), 'S1': (-146.0, -10.0), 'A0': (108.0, -13.0), 'P4': (15.0, -3.0),
+           'A1': (-125.0, -12.0), 'B4': (-80.0, -5.0), 'A3': (-30.0, -8.0),
+           'Y0': (-120.0, -3.0), 'Z0': (-65.0, -3.0), 'Y1': (165.0, -3.0), 'Y2': (-40.0, -4.0), 'Y3': (35.0, -4.0),
+           'X1': (165.0, -4.0),
+           'D0': (-172.0, -3.0), 'L1': (-12.0, -2.0), 'L2': (50.0, -2.0), 'L3': (-35.0, -4.0), 'L4': (140.0, -3.0),
+           'L7': (50.0, -4.0), 'LA': (65.0, -4.0), 'K5': (120.0, -5.0),
+           'OD': (75.0, 0.0)}
 
 sys.dont_write_bytecode = True      # keep tools/web free of __pycache__
 sys.path.insert(0, os.path.join(REPO, 'tools', 'web'))
@@ -224,9 +293,16 @@ def validate(doc, start=START):
             warn.append('sweep %s: links %s are not in `visible`; added' % (s['id'], ' '.join(missing)))
     eye = doc.get('eye')
     if isinstance(eye, (int, float)):
-        off = [s['id'] for s in sweeps if abs(s['p'][1] - eye) > 0.01]
+        # the eye is `eye` above the level the sweep stands on (place_sweeps.py LEVELS; 0 = the house floor)
+        off = [s['id'] for s in sweeps
+               if abs(s['p'][1] - (s.get('level') if isinstance(s.get('level'), (int, float)) else 0.0) - eye) > 0.01]
         if off:
-            warn.append('sweeps not at the eye height %.4f: %s' % (eye, ' '.join(off)))
+            warn.append('sweeps not at the eye height %.4f above their level: %s' % (eye, ' '.join(off)))
+        # ... and the surface under it is that level (a rug, a tile floor or a threshold at most 0.15 ft above it)
+        off = [s['id'] for s in sweeps if isinstance(s.get('level'), (int, float)) and isinstance(s.get('floor'), (int, float))
+               and not -0.06 <= s['floor'] - s['level'] <= 0.15]
+        if off:
+            warn.append('sweeps whose floor is not the level they stand on: %s' % ' '.join(off))
     return sweeps, warn
 
 

@@ -1,9 +1,12 @@
 # 1095 W McKinley: modern photoreal restyle (design brief and code contract)
 
 The tour's panoramas are path-traced in Blender/Cycles from the **exact** remodel geometry: the
-architect's plan (`sizes/sizes.pdf`, sheet SKA002; for the primary suite since the ninth round the
-architect's Option B, `sizes/optionB.pdf`, sheet SKA005, and since the tenth the owner's hand-marked
-copy of that sheet, `sizes/newOptionB.jpg`) plus the owner's changes. The architecture (walls,
+architect's plan plus the owner's changes. Since the nineteenth round that plan is the architect's
+set of 08 DEC 2026 for the whole house (`sizes/latestDesign.pdf`: sheets A2.0, A2.1 and A3.0),
+and the set wins over the owner's earlier requests wherever it draws something. (Until then:
+`sizes/sizes.pdf`, sheet SKA002; for the primary suite since the ninth round the architect's
+Option B, `sizes/optionB.pdf`, sheet SKA005, and since the tenth the owner's hand-marked copy of
+that sheet, `sizes/newOptionB.jpg`.) The architecture (walls,
 openings, ceilings, vaults, roof massing, every dimension in the Dimensions sheet) is fixed. What we
 design is the **look**: finishes, fixtures, furniture, lighting and landscape. The design language
 comes from the neighbouring modern new build at 1077 W McKinley Ave; the owner's rounds below override
@@ -29,6 +32,7 @@ it where they say so. How to run things is in `README.md`.
 | Sixteenth | 2026-12-07 | The owner: "I don't think it's a good idea to view the front suite to see the toilet direct in that suite, I mean, bedroom 3, can you redesign that part?" Shown three drawn layouts, the owner chose **"A: vanity faces the door"**. Built in the Bedroom 3 bathroom: the vanity with its mirror and the black fluted tile on the north wall, on the door's centre line; the toilet on the east wall in the corner beside the door, with light tile on that wall; the sliding pocket door 2'-6" wide (it was 2'-11 1/4"), its east edge 6 7/8 in further west, so that the wall covers the toilet. With the door open nothing of the toilet is seen from the bedroom's five stops, the bedroom door, the desk or 3 ft and more straight in front of the bathroom door; from the bed its front still shows at an angle. Stop Y1 moves 0.56 ft so that its line into the bathroom clears the door's jamb. Nothing else changes: the shower and its window, the room's size, the bedroom and every other room are as they were | "Sixteenth round" below |
 | Seventeenth | 2026-12-08 | The owner: "when we enter the primary bathroom, the right hand side we have sinks, and the on the opposite wall, we have tubs, walking shower and toilet, they are all placed vertically. The toilet is close to the window, the tub is in between, and we can see the shower directly from the door". Built in the primary bath, with the same pieces: the double vanity with its stone and beam on the north wall, the wall shared with the walk-in closet, on the right as one walks in; on the south wall, each lengthwise, the toilet at the window end, the tub in the middle and a walk-in shower, 3'-0" × 5'-0" and without a door, in the south-east corner straight ahead of the door. From the door the floor is clear for 9'-4" to the shower's back wall, where the vanity's end stood 3'-0" ahead. The toilet has left the hall's view; it is in view from the bathroom's door, and through the open door the top of its tank shows from the vestibule, which the owner was told. Stop A0 moves to the open floor by the window. Nothing else changes: the room, its door, the linen niche, the window, the skylight, the lights and every other room are as they were. (The eighteenth round built nine small refinements into this layout; since then the toilet is a wall-hung bowl without a tank) | "Seventeenth round" below |
 | Eighteenth | 2026-12-09 | The owner asked "do you think there is any other good desgin suggestions?"; a paper review of the as-built primary bath found the layout right and gave a numbered list of seven small refinements plus builder's notes. The owner: "ok put these optimization into it" and, asked which, chose **"Seven + fan and outlet"** and, for the window, **"Frosted lower panes"**. Built in the primary bath, in the seventeenth round's layout, which does not move: a wall-hung toilet without a tank on a low white ledge that holds the cistern, in the toilet's place; the paper on a wall holder; a towel rail with two bath towels under the window; the window's three lower lites frosted; a nickel stay from the free top corner of the shower's glass panel to the ceiling; a tile-in slot drain along the foot of the shower's back wall; a warm light in the shower niche; the exhaust grille over the shower's entrance; a second outlet in the vanity's marble upstand. The toilet is still in view from the bathroom's door: without its tank 59 % less of it shows from the doorway and 88 % less from the vestibule, and the ledge that stands where the tank stood is larger than the tank was, white on a white wall. No stop and no opening view moves. Nothing else changes | "Eighteenth round" below |
+| Nineteenth | 2026-12-10 | The owner pushed the architect's new set, `sizes/latestDesign.pdf` (08 DEC 2026), and asked for the model and the design to follow it exactly: "the pdf includes everything". Asked which wins where the set differs from earlier requests, the owner chose **"The PDF everywhere"**. Built, in every room: the rooms at the sheet's sizes (the south-west wing's rooms moved, the foyer 17'-6" long with a 10'-0" ceiling); doors and windows as drawn, 18 doors and 15 windows, grid bars only in the bay's centre unit and the kitchen window; the primary bath back on the drawn arrangement (the twelfth round's), the walk-in closet's door hinged; Bedroom 4 an office without a bed; Bedroom 3's bay with sills and a window seat; the rear wall with fixed glass over solid panels and a plain door to a landing; the kitchen with a range and an island with stools; four skylights; a hip roof in charcoal shingles with gabled wing and garage and a raised foyer roof; an open entry recess, the front door with a sidelite and a transom; the garage floor 11 in lower, with a side door. What the set does not draw (finishes, the stone wall, lights, decor) stays. The round undoes owner choices of rounds 1, 2, 3, 5, 6, 7, 9, 10, 14, 16, 17 and 18. Not published when this was written: the owner sees before / after pictures first | "Nineteenth round" below |
 
 ## Design language (1077 W McKinley)
 
@@ -39,14 +43,18 @@ it where they say so. How to run things is in `README.md`.
   except wet rooms. Wet rooms get large-format 24×48 warm-grey porcelain.
 - **Glazing.** Slim frames and clear panes. Since the seventh round every window and glazed door
   is satin white with white grid bars (matte black without divided lights until then); only the
-  skylights keep black frames.
+  skylights keep black frames. Since the nineteenth round the frames stay white and grid bars
+  stand only where the architect's elevations draw them: in the kitchen window's two sashes
+  and in the centre unit of Bedroom 3's bay.
 - **Kitchen.**
   - Cabinetry: flat-slab walnut with horizontal grain and integrated finger-pull channels.
   - Surfaces: white Calacatta-look quartz worktops with a full-height quartz backsplash.
   - Island: waterfall quartz with a walnut base, plus saddle-tan leather counter stools on
     black pedestal bases.
   - Appliances: stainless and in plain view (seventh round): a French-door refrigerator beside a
-    built-in microwave over a wall oven, and a cooktop under the hood.
+    built-in microwave over a wall oven, and a cooktop under the hood. Since the nineteenth
+    round a 36 in range stands under the hood and the microwave sits over three drawers; the
+    wall oven and the cooktop are gone.
   - Hood: minimal white plaster or integrated.
   - Lighting: a linear LED pendant (or ring pendants) over the island, warm LED strips under
     the uppers and at the toe kick.
@@ -59,6 +67,10 @@ it where they say so. How to run things is in `README.md`.
     legs.
   - A round walnut coffee table on a round cream wool rug, one bouclé barrel chair, a money tree
     in a fluted planter beside the console, a few ceramic vases.
+  - Since the nineteenth round the pieces stand as sheet A2.1 draws them: one 2'-0" square side
+    table with the lamp in the north-east corner, north of the sofa; the armchair beside it at
+    the rear glass, turned 45 degrees; the television on the west wall with nothing under it
+    (the console and the second side table are gone); the money tree stays.
 - **Dining.** A walnut or oak table, curved bouclé dining chairs, and a double-ring LED chandelier.
 - **Bedrooms.** Upholstered low platform beds in light grey/cream with layered white linen
   bedding and a throw. Cream or white-oak nightstands with ceramic lamps. A soft grey or
@@ -69,15 +81,20 @@ it where they say so. How to run things is in `README.md`.
   - Fixtures: matte-black faucets and shower trim, wall-hung or skirted one-piece toilets.
   - Shower: frameless glass, a linear drain, and a recessed niche with an LED strip.
   - Walls: the primary bath is white with one wall of stacked stone (sixth and seventh rounds;
-    the east wall in the ninth, the north wall since the tenth); black fluted or large-format marble-look porcelain in the
+    the east wall in the ninth, the north wall since the tenth, the east wall again since the
+    nineteenth); black fluted or large-format marble-look porcelain in the
     secondary baths.
 - **Exterior.**
   - Facade: smooth warm-white stucco with a warm wood (cedar/thermo-ash) cladding accent at the
-    recessed entry, charcoal fascia and a charcoal standing-seam roof.
-  - Garage door: modern black aluminium with frosted glass.
+    recessed entry, charcoal fascia and a charcoal standing-seam roof (since the nineteenth
+    round charcoal shingles, as the architect's set draws the roof).
+  - Garage door: modern black aluminium with frosted glass (stained cedar since the third
+    round; since the nineteenth twelve flat cedar panels without glass).
   - Fence and hardscape: charcoal horizontal slat fences, a broad concrete driveway with grass
     or gravel joints, and large concrete pavers.
-  - Back garden: an ipe deck off the living room, a lawn and river-pebble borders.
+  - Back garden: an ipe deck off the living room (since the nineteenth round two ipe landings,
+    at the living room's rear door and at the primary bedroom's slider), a lawn and
+    river-pebble borders.
   - Planting: ornamental grasses and Mediterranean shrubs, plus multi-stem trees (birch, olive,
     crape myrtle).
 - **Staging.** Real-estate-listing calm: few, well-chosen objects, nothing cluttered, everything
@@ -100,8 +117,9 @@ language above in four places:
   stainless refrigerator stands in it in plain view, beside a built-in microwave. A cream plaster
   hood with a dentil band over a scalloped marble splash and a brass pot filler; walnut open
   shelves on whitewashed brick. A fireclay farmhouse sink under a three-sash grid window after
-  `styles/kitchen window.jpg` (black steel in this round, white since the seventh) with brass
-  sconces and linen cafe curtains. A white-oak island with a honed quartzite top, brass pendants,
+  `styles/kitchen window.jpg` (black steel in this round, white since the seventh; since the
+  nineteenth the arched window the architect draws, a fixed arched lite over two sliding
+  sashes with grid bars) with brass sconces and linen cafe curtains. A white-oak island with a honed quartzite top, brass pendants,
   a Persian runner, and a warm oak dining set under a brass lantern.
 - **Primary bath** (`baths_primary.py`): the floating solid-oak double vanity with two carved basins
   (`styles/primary bathroom sink.jpg`), which stood until the fifteenth round. The rest of this
@@ -117,13 +135,18 @@ language above in four places:
   with a painted cabinet under a marble top, after the owner's three photos
   `styles/primarybathSink1.PNG` to `primarybathSink3.PNG`: "Fifteenth round". The seventeenth
   laid the fixtures out once more, to the owner's words (vanity and stone on the north wall;
-  the toilet, the tub and a walk-in shower in a row on the south wall): "Seventeenth round",
+  the toilet, the tub and a walk-in shower in a row on the south wall): "Seventeenth round".
+  The nineteenth put them back on the twelfth round's arrangement, which is the one the
+  architect's set draws (vanity and stone on the east wall, toilet on the north wall, tub
+  under the window, a 3'-0" x 4'-0" shower in the south-west corner): "Nineteenth round",
   which is where each piece stands now.
 - **Shared bath** (`baths_shared.py`): a rustic-oak wood-look tile wall with a lit niche behind the WC,
   warm Spanish-cream stone-look porcelain, a light-oak vanity with a travertine trough basin and a
   limestone-look floor.
 - **Garage door** (`exterior_garage.py`): a stained-cedar carriage-house door with a top row of glass
-  lites, flanked by black coach lanterns.
+  lites, flanked by black coach lanterns. Since the nineteenth round the door is 15'-0" x
+  7'-0" in twelve flat panels, three wide and four high, without glass, in the same stained
+  cedar; the lanterns stay.
 
 ## Fourth round (2026-11-19 evening): Matterport-style tour
 
@@ -183,6 +206,32 @@ outline); there is no double-click zoom, because a click always moves.
 
 ### Sweep placement (`place_sweeps.py`)
 
+*Since the nineteenth round* (the model on the architect's set of 08 DEC 2026) the rules below hold
+with these changes, and every number of the tool is read from the `V19_*` tables of
+`bl/revision_spec.py`; the bullets tell how each rule came about and name the earlier rounds' places.
+
+- **Levels.** A place has a level: the house floor 0, the garage floor -0.917, the porch slab of the
+  entry recess -0.417, the two rear landings -0.583 (`LEVELS`, from `V19_FLOORS`). The floor band of
+  a standable cell, the clearance heights and the walking heights count from the level of the
+  place; a sweep's eye is 5.0853 ft above its level; a link between two levels slopes, and the step
+  at the foyer's door to the garage (-0.458) is floor for a walking line and furniture for a sweep.
+- **A link clears walls and open leaves by 0.5 ft** (`WALK_OFFSETS`; 0.45 until then).
+- **Seeds**: nineteen. `C3` is gone with Bedroom 3's walk-in closet (`GONE`, with `L8` and `L9`;
+  their ids are `RETIRED`). `NODE_MOVES` has fourteen entries (README, "Add or move sweeps").
+- **Stops set by hand** (`PLACED`, seventeen, each with its reason): a placed stop stands at its
+  place while the model leaves it 0.9 ft of clearance. Among them `S1`, which the bath door's rule
+  would put 1.44 ft in front of the door's open leaf, and `A3`, `B2` and `E0`: a stop does not stand
+  within 2 ft square in front of the face of a leaf staged open beside it where the room has such a
+  place (`C0` and `A1` have none).
+- **`LC`** stands at `LAUNDRY['at']`, (18.0, 28.9), 2.555 ft in front of the door wall and 0.155 ft
+  north of the opening's north jamb: the closet's one leaf stands open at 45 degrees and hides the
+  pair from the opening's axis.
+- **`C0`**: the closet is 6'-0" x 5'-0" (`V19_SUITE_CLOSET_CLEAR`) and its door a hinged leaf that
+  stands open inside it (`V19_DOORS['D18']`); the stop stays at (4.25, 14.5).
+- **`OD`** is "Rear landing" and stands at (25.19, -1.70); `OP` at (18.90, 50.00), on the slab of
+  the entry recess (`OUTDOOR` `at`).
+- **Result**: 52 sweeps, 66 links ("Nineteenth round", "Tour data and the Design sheet").
+
 - **Standable cell** (0.25 ft grid): a ray down from eye height (5.0853 ft) lands at y −0.03..0.15 ft
   and a ray up hits a ceiling. Clearance = the nearest surface in 16 directions at 0.6 / 2.0 / 3.5 ft
   and eye height, limited by the distance to the nearest cell with furniture below the eye.
@@ -191,7 +240,7 @@ outline); there is no double-click zoom, because a click always moves.
   sweep); ≥ 4 ft between sweeps that see each other, ≥ 3 ft for doorway, bridge and kept approach
   sweeps; a cell with < 1.5 ft clearance that is not the middle of a passage needs ≥ 5 ft; at most 4 in
   the garage; every room region with standing room has a sweep.
-- **Seeds** (E0 H1 H2 H3 B3 B4 K0 D0 L0 L1 L2 P0 S0 C0 A0 B2 A1 G0 A3 C3) keep their id and position;
+- **Seeds** (E0 H1 H2 H3 B3 B4 K0 D0 L0 L1 L2 P0 S0 C0 A0 B2 A1 G0 A3, and C3 until the nineteenth round) keep their id and position;
   one with less than 1.2 ft clearance is nudged by up to 1.5 ft. A stop the model no longer suits is
   moved in `apply_revisions_web.py` (`NODE_MOVES`), not in `sweeps.json`: `apply_relayout.py` rebuilds
   the stops from the concept plan and the placement keeps a seed where the scene has it. Today's
@@ -270,8 +319,8 @@ outline); there is no double-click zoom, because a click always moves.
   bedroom, S the primary suite's vestibule (region `entry_nook`, the ninth round's name), A baths, C closets (the
   walk-in closet's region `primary_dressing` among them, since the ninth round; until then the
   vestibule and the closet were one region with the letter S), X / Y / Z = Bedroom 2 / 3 / 4.
-  `LC`, `OP` (porch) and `OD` (deck) are fixed, and `S1` is the bath's door stop whatever its
-  letter says. No new id reuses an old one.
+  `LC`, `OP` (porch) and `OD` (the rear landing; a deck until the nineteenth round) are fixed, and
+  `S1` is the bath's door stop whatever its letter says. No new id reuses an old one.
 - **Angles:** `sweeps.json` and `assets/data/tour.json` hold degrees; nodes in `scene.json` hold
   radians, as they always did. Yaw 0 looks toward −z (north), positive clockwise seen from above.
 - The outdoor sweeps exist only while a walkable line through an open door joins them to an indoor
@@ -3208,6 +3257,506 @@ not mention them.
 - **The Netlify mirror is still on the seventh round's release (2026-11-21c)**;
   `tools/web/deploy_mirror.sh` was not run in this round either.
 
+## Nineteenth round (2026-12-10): the whole house on the architect's set of 08 DEC 2026
+
+On 2026-12-10 the owner pushed the architect's new drawing set, `sizes/latestDesign.pdf` (HW
+Architecture, "FOR DESIGN DEVELOPMENT", 08 DEC 2026; commit b04049d), and asked: "can you
+update the model and the design based on that design layout exactly? You should try to make it
+same to what is shown in the pdf, the pdf includes everything". Asked which wins where the set
+differs from the owner's earlier requests (the question named the primary bathroom), the owner
+chose **"The PDF everywhere"**. So the set is the authority for everything it draws, in every
+room, and an earlier round does not protect anything the set draws differently. What the set
+does not draw (finishes, the stone wall, lights, decor) stays, fitted to what moved. The owner
+sees before / after pictures before anything goes live: two rounds that changed more than the
+owner meant were taken back ("Eighth round", "Thirteenth round").
+
+The round's binding specification (the rules and the lead's rulings, five area files, the
+schedules) was written outside the repository; this section is its record. The numbers are in
+`bl/revision_spec.py`, the block "nineteenth round": every name starts with `V19_`, and no
+earlier constant was renamed, removed or changed. All numbers below are plan feet on the built
+model.
+
+### The set and how it is read
+
+- **Sheets.** A2.0 (N) site / roof plan, A2.1 (N) floor plan, A3.0 (N) elevations, SKA004
+  perspective of the front. Sheets A1.0 to A1.3 show the existing house; nothing is built from
+  them.
+- **Precedence inside the set.** Dimension strings and tags first. Then measured vectors: A2.1
+  for plan places, A3.0 for heights, A2.0 for the roof and the ground. Where sheets disagree,
+  A2.1, A3.0 south, A2.0 and the perspective win over A3.0's east and west elevations at the
+  street end, which still carry Option B's porch portal: no portal, no posts and no canopy are
+  built. A tag against its own drawing: the drawing gives shape and division, the tag the
+  nominal size (the kitchen's "5040 CASE" is drawn arched with two sashes and built so; "5060
+  CASE" and "6060 CASE" are drawn as casements over fixed lites and built so).
+- **The model's frame stays.** The sheet draws every wall 5 in; the model has 4.32 in
+  partitions and 5.4 in outer walls. A wall that stays keeps its place and its thickness. A
+  partition this round builds or moves is 5 in, an outer wall 5.4 in. Every room's inside size
+  equals the sheet's dimension string to 1/8 in (where the sheet has no string, the measured
+  vector). Places inside a room (doors, windows, fixtures, furniture) are taken from the sheet
+  as offsets from that room's own faces.
+- **Five of A2.1's 42 dimension strings are missed by more than 1/8 in,** because walls stay;
+  they are on the owner's list: the living room's west wall to the hall corner 14'-10 5/8"
+  (sheet 15'-0"), the foyer 5'-9 1/4" wide (5'-9"), the entry recess 5'-8 3/16" wide (5'-9")
+  and 6'-1 3/8" deep (6'-0"), the bay's outside front 6'-5 1/8" (6'-4"). The hall holds its
+  5'-8": the shared bath's north wall is 5 in thick on its hall face (z 20.778 .. 21.195).
+
+### Rooms
+
+Inside faces, from `V19_ROOM_TABLE` (walls left out). Room and stop names stay the tour's; the
+second column is the sheet's label.
+
+| Room (tour name) | Sheet A2.1 | Tag | x | z | Inside size | Ceiling |
+|---|---|---|---|---|---|---|
+| Primary bedroom | (N) PRI. BEDROOM | M01 | 0.225 .. 11.308 | 0.225 .. 13.225 | 11'-1" × 13'-0" | 8'-0" |
+| Walk-in closet | (N) W.I.C | M05 | 0.225 .. 6.225 | 13.585 .. 18.585 | 6'-0" × 5'-0" | 8'-0" |
+| Vestibule |  | M14 | 6.642 .. 11.308 | 13.225 .. 18.585 | 4'-8" × 5'-4 5/16" | 8'-0" |
+| Primary bathroom | (N) PRI. BATH | M03 | 0.225 .. 9.725 | 18.945 .. 28.362 | 9'-6" × 9'-5" | 8'-0" |
+| Linen cabinet recess of the primary bath |  |  | 9.725 .. 11.308 | 18.945 .. 20.778 | 1'-7" × 1'-10" | 6'-8" |
+| Bedroom 2 | (E) BEDROOM #1 | M02 | 11.668 .. 22.168 | 0.225 .. 12.475 | 10'-6" × 12'-3" | 8'-0" |
+| Bedroom 2 closet | (E) CLO. #1 |  | 15.335 .. 22.168 | 12.835 .. 14.750 | 6'-10" × 1'-11" | 8'-0" |
+| Hall leg in front of the Bedroom 2 door |  |  | 11.668 .. 14.918 | 12.835 .. 15.110 | 3'-3" × 2'-3 5/16" | 8'-0" |
+| Hall |  |  | 11.668 .. 22.528 | 15.110 .. 20.778 | 10'-10 5/16" × 5'-8" | 8'-0" |
+| Hall, south run to the foyer |  |  | 15.445 .. 22.528 | 20.778 .. 28.362 |  | 8'-0" |
+| Shared bathroom | (E) BATH #1 | M04 | 10.085 .. 15.085 | 21.195 .. 28.362 | 5'-0" × 7'-2" | 8'-0" |
+| Great room | (E) LIVING ROOM, (N) DINING ROOM, (N) KITCHEN |  | 22.528 .. 39.195 | 0.225 .. 31.058 | 16'-8" × 30'-10" | 8'-0" |
+| Bedroom 4 | (N) BEDROOM #2 / OFFICE | M07 | 0.225 .. 15.085 | 28.722 .. 36.222 | 14'-10 3/8" × 7'-6" | 8'-0" |
+| Laundry closet | W / D | M13 | 12.085 .. 15.085 | 28.722 .. 31.722 | 3'-0" × 3'-0" | 8'-0" |
+| Bedroom 3 bathroom | (N) BATH #2 | M09 | 0.225 .. 8.475 | 36.639 .. 41.639 | 8'-3" × 5'-0" | 8'-0" |
+| Bedroom 4 reach-in closet | (N) CLO. #2 | M12 | 8.835 .. 15.085 | 36.639 .. 38.930 | 6'-3" × 2'-3 1/2" | 8'-0" |
+| Bedroom 3 closet | (N) CLO. #3 | M10 | 8.835 .. 15.085 | 39.347 .. 41.639 | 6'-3" × 2'-3 1/2" | 8'-0" |
+| Bedroom 3 | (N) BEDROOM #3 | M08 | 0.225 .. 15.085 | 42.055 .. 52.055 | 14'-10 3/8" × 10'-0" | vault |
+| Bay of Bedroom 3 |  |  | 2.655 .. 12.655 | 52.055 .. 54.055 | mouth 10'-0", front 6'-0", 2'-0" deep | 7'-7 3/16" |
+| Foyer | (N) FOYER | M11 | 15.445 .. 21.218 | 28.722 .. 46.222 | 5'-9 1/4" × 17'-6" | 10'-0" |
+| Entry recess |  |  | 15.535 .. 21.218 | 46.672 .. 52.570 | 5'-8 3/16" wide | open |
+| Garage | (E) GARAGE |  | 21.578 .. 39.195 | 31.418 .. 52.335 | 17'-7 3/8" × 20'-11" | 8'-0" |
+
+Levels (`V19_LEVELS`, the surface a person stands on): house floor 0, garage floor -0.917
+(-0'-11") with a step at the foyer door at -0.458, the porch slab in the entry recess -0.417
+(-0'-5"), both rear landings -0.583 (-0'-7"); the ground -0.917 at the street and -1.167 at the
+rear wall.
+
+### Doors, windows, skylights
+
+18 doors (`V19_DOORS`): D01 to D20 without D11, which was never used, and D19, the hall
+closet's door that the tenth round took away. D20 is new. Hinged leaves are staged open 90
+degrees as the sheet draws every swing, with two exceptions: the laundry door D17 at 45
+degrees, as drawn, and the foyer / garage door D02 at 170 degrees, folded back along the wall
+north of it, by the lead's ruling (at 90 degrees the leaf stood across the foyer and closed the
+tour's first view; hinge, swing and frame are the sheet's).
+
+| Door | Between | Sheet tag or kind | Opening | Hinge jamb, swing | Staged |
+|---|---|---|---|---|---|
+| D01 | foyer / entry recess | 3070 DOOR +1070 SIDELITE | x 16.186 .. 20.477 (4'-3 1/2") | east, into the foyer | 90 degrees |
+| D02 | foyer / garage | hinged | z 31.718 .. 34.718 (3'-0") | north, into the foyer | 170 degrees |
+| D03 | foyer / Bedroom 3 | hinged | z 42.389 .. 45.055 (2'-8") | north, into Bedroom 3 | 90 degrees |
+| D04 | foyer / Bedroom 4 | hinged | z 33.264 .. 35.930 (2'-8") | south, into Bedroom 4 | 90 degrees |
+| D05 | Bedroom 3 / Bedroom 3 bathroom | hinged | x 5.808 .. 8.142 (2'-4") | east, into the Bedroom 3 bathroom | 90 degrees |
+| D06 | Bedroom 3 / Bedroom 3 closet | bypass | x 9.627 .. 14.293 (4'-8") |  | two bypass panels, both at one side |
+| D07 | hall / shared bathroom | hinged | x 12.418 .. 14.752 (2'-4") | east, into the shared bathroom | 90 degrees |
+| D08 | vestibule / primary bathroom | hinged | x 6.856 .. 9.356 (2'-6") | east, into the primary bathroom | 90 degrees |
+| D09 | hall / vestibule | hinged | z 15.428 .. 18.095 (2'-8") | south, into the vestibule | 90 degrees |
+| D10 | primary bedroom / vestibule | open | x 6.642 .. 11.308 (4'-8") |  | no leaf, open to the ceiling |
+| D12 | hall leg / Bedroom 2 | hinged | x 12.001 .. 14.668 (2'-8") | west, into Bedroom 2 | 90 degrees |
+| D13 | Bedroom 2 / Bedroom 2 closet | bypass | x 15.751 .. 21.751 (6'-0") |  | two bypass panels, both at one side |
+| D14 | great room / rear landing | 2868 DOOR | x 23.695 .. 26.695 (3'-0") | west, into the great room | 90 degrees |
+| D15 | garage / driveway | sectional | x 22.828 .. 37.828 (15'-0") |  | closed |
+| D16 | Bedroom 4 / Bedroom 4 closet | bypass | x 9.627 .. 14.293 (4'-8") |  | two bypass panels, both at one side |
+| D17 | foyer / laundry closet | hinged | z 29.055 .. 31.389 (2'-4") | south, into the foyer | 45 degrees |
+| D18 | primary bedroom / walk-in closet | hinged | x 3.272 .. 5.772 (2'-6") | east, into the walk-in closet | 90 degrees |
+| D20 | garage / east side yard | 2868 DOOR | z 35.585 .. 38.251 (2'-8") | south, into the garage | 90 degrees |
+
+15 windows and glazed doors (`V19_WINDOWS`). W06 is retired (with W05 it is the one high slider
+that keeps the id W05), and so is W10 (Bedroom 3's west wall is solid); W24, the front door's
+sidelite, is new. Every frame is white. Grid bars stand only where A3.0 draws them: in the two
+sashes of the kitchen window and in the centre unit of the bay. The glass is clear, except the
+two bathroom casements, which are satin obscure glass.
+
+| Window | Room | Sheet tag | Wall opening | Sill .. head | Built as | Glass | Grid bars |
+|---|---|---|---|---|---|---|---|
+| W01 | primary bedroom | 6068 SLD DOOR | x 2.439 .. 8.772 (6'-4") | 0'-0" .. 6'-10" | two-panel sliding door | clear | none |
+| W02 | Bedroom 2 | 6060 CASE | x 13.866 .. 19.866 (6'-0") | 1'-0" .. 7'-0" | two casements over two fixed lites | clear | none |
+| W03 | great room | 5054 FIXED | x 26.945 .. 31.945 (5'-0") | 0'-0" .. 6'-8" | fixed lite over a white slatted panel | clear | none |
+| W04 | great room | 5054 FIXED | x 32.528 .. 37.528 (5'-0") | 0'-0" .. 6'-8" | fixed lite over a white slatted panel | clear | none |
+| W05 | great room | 6020 SLD | z 0.368 .. 6.368 (6'-0") | 4'-8" .. 6'-8" | two-sash slider | clear | none |
+| W07 | great room | 3070 FULL HEIGHT FIXED | z 17.314 .. 20.314 (3'-0") | 0'-0" .. 7'-0" | one fixed lite | clear | none |
+| W08 | great room | 5040 CASE (drawn arched) | z 23.725 .. 28.725 (5'-0") | 3'-0" .. 7'-0" | fixed arched lite over a two-sash slider | clear | 2 x 3 in each sash |
+| W09 | Bedroom 3, the bay | 2650 CASE, 6050 FIXED, 2650 CASE | x 4.655 .. 10.655 (6'-0") | 2'-0" .. 7'-0" | fixed centre unit, a casement on each cant | clear | 3 x 3 in the centre unit |
+| W11 | Bedroom 3 bathroom | 3050 CASE | z 37.639 .. 40.639 (3'-0") | 2'-0" .. 7'-0" | one casement | satin obscure | none |
+| W12 | Bedroom 4 | 5060 CASE | z 30.222 .. 35.222 (5'-0") | 1'-0" .. 7'-0" | two casements over one fixed lite | clear | none |
+| W13 | primary bathroom | 3050 CASE | z 20.157 .. 23.157 (3'-0") | 2'-0" .. 7'-0" | one casement | satin obscure | none |
+| W14 | primary bedroom | 2640 CASE | z 10.257 .. 12.757 (2'-6") | 3'-0" .. 7'-0" | one casement | clear | none |
+| W15 | primary bedroom | 2640 CASE | z 0.694 .. 3.194 (2'-6") | 3'-0" .. 7'-0" | one casement | clear | none |
+| W17 | foyer | transom over the front door | x 16.186 .. 20.477 (4'-3 1/2") | 7'-6" .. 9'-0" | one fixed lite | clear | none |
+| W24 | foyer | +1070 SIDELITE | x 16.248 .. 17.248 (1'-0") | 0'-0" .. 7'-0" | one fixed lite in the door's frame | clear | none |
+
+4 skylights (`V19_SKYLIGHTS`; W23 is new). The rectangle A2.1 draws is the roof unit's frame;
+the pane and the clear well in the ceiling are 2 in inside it all round. The wells of the tenth
+round's three skylights are no longer cut.
+
+| Skylight | Over | Frame, outer edge (the drawn rectangle) | Pane and clear well | Roof plane | Ceiling under it |
+|---|---|---|---|---|---|
+| W20 | primary bathroom, centred on the tub | x 0.806 .. 2.639, z 20.405 .. 22.905 (1'-10" x 2'-6") | x 0.972 .. 2.472, z 20.572 .. 22.738 (1'-6" x 2'-2") | main roof, west plane (5 in 12) | 8'-0" |
+| W21 | dining area, on the great room's centre line | x 28.945 .. 32.778, z 16.225 .. 20.058 (3'-10" x 3'-10") | x 29.111 .. 32.611, z 16.392 .. 19.892 (3'-6" x 3'-6") | main roof, east plane (5 in 12) | 8'-0" |
+| W22 | foyer, east of the ridge | x 18.503 .. 20.337, z 37.139 .. 40.972 (1'-10" x 3'-10") | x 18.670 .. 20.170, z 37.305 .. 40.805 (1'-6" x 3'-6") | foyer roof, east plane (4.96 in 12) | 10'-0" |
+| W23 | foyer, west of the ridge | x 16.326 .. 18.160, z 37.139 .. 40.972 (1'-10" x 3'-10") | x 16.493 .. 17.993, z 37.305 .. 40.805 (1'-6" x 3'-6") | foyer roof, west plane (4.96 in 12) | 10'-0" |
+
+### Built, by area
+
+- **Primary suite.** The walk-in closet's east wall stands 1 in further west: the closet is
+  6'-0" x 5'-0", the vestibule 4'-8" wide and open to the bedroom over that width. The closet's
+  door D18 is a hinged leaf in the bedroom's south wall, swinging into the closet (it was a
+  pocket door); the closet keeps its hanging rods on the west and south walls, and its drawer
+  tower and open shelves go. The suite door D09 hangs on the vestibule face and swings into the
+  vestibule (it swung out into the hall). The attic hatch in the vestibule's ceiling goes. The
+  bedroom's two west casements stay; the rear slider W01 is the sheet's "6068 SLD DOOR", with a
+  landing 7'-0" x 3'-0" outside it. No window of the suite has grid bars.
+- **Primary bathroom.** The sheet's arrangement, which is the twelfth round's with the sheet's
+  own numbers (`V19_BATH_*`): the double vanity 6'-5" x 1'-9" on the east wall, with the
+  fifteenth round's cabinet, marble top, mirrors and lamps, the stacked stone and the wall
+  beam; the toilet on the north wall, a floor-standing one-piece toilet with a tank; the
+  freestanding tub in the north-west corner under the window W13 ("3050 CASE", sill 2'-0", one
+  casement of satin obscure glass); the skylight W20 over the tub; the shower 3'-0" x 4'-0" in
+  the south-west corner behind frameless clear glass, fixed toward the tub, a fixed panel and a
+  glass door hinged on that panel toward the room, with a point drain at the drawn centre. The
+  door D08 is hinged on the east jamb and swings into the bath. The open linen niche is closed
+  by a built-in linen cabinet with a flush white front. Of the eighteenth round's nine
+  refinements five stay in a fitting place (the paper holder beside the toilet, a towel rail on
+  the south wall between shower and vanity with two robe hooks, the lit shower niche, the
+  exhaust grille over the shower, the second vanity outlet) and four end with the layout they
+  belonged to (the wall-hung toilet on its ledge, the frosted lower lites, the glass stay, the
+  slot drain).
+- **Bedroom 2, hall, shared bathroom.** Bedroom 2's south wall runs the room's full width and
+  the entry alcove leaves the room: a hall leg 3'-3" wide lies in front of the hinged door D12.
+  The closet is 6'-10" x 1'-11" behind two bypass panels (D13). The rear window W02 is the
+  sheet's "6060 CASE", from a 1'-0" sill to a 7'-0" head. The bench at the bed goes; the bed is
+  rebuilt to its drawn outline. The shared bathroom gets a hinged door (D07; it was a framed
+  opening) and its basin cabinet is rebuilt as drawn, 1'-10" x 1'-11" in the north-west corner
+  with tap and mirror on the west wall; its tub and its wall-hung toilet stay.
+- **Great room.** Rear wall: a blank door D14 ("2868 DOOR") to a landing 4'-6" x 3'-0", and two
+  fixed units W03 and W04 ("5054 FIXED"), each a fixed lite over a closed white slatted panel.
+  East wall: one high slider W05 ("6020 SLD", sill 4'-8") where two tall windows stood; a plain
+  chimney breast 5'-0" wide and 4 in deep, floor to ceiling; the full-height fixed lite W07;
+  the kitchen window W08, a fixed arched lite over a two-sash slider. A wall stub 5 in thick
+  stands west of the refrigerator. Kitchen as drawn: refrigerator, a tall unit with the
+  microwave, a 36 in range in place of the cooktop and the wall oven, dishwasher and a 2'-0"
+  sink, counters 2'-0" deep, an island 8'-0" x 4'-0" with a 1'-0" seating overhang and four
+  stools; the hood, the upper cabinets, the shelves, the splash and the lights are not drawn
+  and stay, re-fitted. A dining table 7'-0" x 3'-6" for eight stands between the island and the
+  living room; the skylight W21 is over the floor between the table and the island. Living room
+  as drawn: sofa on the east wall, one 2'-0" square side table with the lamp in the
+  north-east corner, the armchair beside it at the rear glass, round coffee table, the
+  television on the west wall with nothing under it; the console, the second side table and
+  the olive tree go.
+- **South-west wing.** Bedroom 4 is the sheet's "BEDROOM #2 / OFFICE", 7'-6" deep, furnished as
+  drawn with a 6'-0" x 3'-0" desk and a chair and no bed; its window W12 is the "5060 CASE".
+  The laundry closet is 3'-0" x 3'-0" behind one leaf (D17). South of a 5 in partition lie the
+  Bedroom 3 bathroom, 8'-3" x 5'-0" (shower over the west 3'-0", toilet on the north wall,
+  vanity 2'-9" x 1'-9" in the north-east corner, a hinged door D05 at the east end of the south
+  wall, the window W11 a "3050 CASE" of obscure glass) and two reach-in closets 6'-3" x 2'-3
+  1/2" with bypass panels, one to Bedroom 4 (D16) and one to Bedroom 3 (D06; the walk-in closet
+  of earlier rounds). Bedroom 3 is 10'-0" deep with the bay as drawn: mouth 10'-0", 2'-0" deep,
+  cants at 45 degrees, windows from a 2'-0" sill to a 7'-0" head, solid wall below and above, a
+  flat top outside at 8'-0", a flat ceiling inside at 7.6 ft; no west window; the vault's ridge
+  on the room's centre line (8.000 at the west and east walls, 11.096 at the ridge). Its desk
+  and chair go.
+- **Foyer and entry.** The foyer is 17'-6" long with a flat ceiling at 10'-0" from the old
+  front wall's line (z 28.362) to the entry wall, and two skylights; the hall north of that
+  line stays 8'-0", with a plain drop face on the line. The front door D01 is 3'-0" x 7'-0"
+  (the walnut slab stays) with a 1'-0" sidelite on its west and a transom 4'-3 1/2" x 1'-6"
+  from 7'-6" to 9'-0". The door to the garage D02 stands at the drawn place and swings into the
+  foyer. The entry is an open recess, clad in wood on every wall face, with a slab 5 in below
+  the floor: the canopy and its two piers go.
+- **Outside.** Roof as A2.0 and A3.0 (`bl/roof.py`): every plane 5 in 12; a hip over the main
+  block, ridge 14'-7"; the wing's gable, ridge 11'-9 7/8"; the garage's gable, ridge 12.381 ft,
+  12'-4 9/16" (the sheet's string is 12'-4 1/2", which the model holds to 1/16 in and which the
+  Design text, the roof drawing and the change list print; the model's garage front is 1/8 in
+  wider); the
+  foyer's raised roof with a hipped street end, ridge 12'-4 1/8", roof edge 10'-4 5/8", which
+  is 4.96 in 12; eaves 1'-0" with a 6 1/2 in fascia and a level soffit at 7'-7", 6 in on the
+  two gables' entry sides, 1'-6" at the foyer roof; laminated shingles in the roof's charcoal,
+  plain charcoal sheet metal in the valleys and round the skylights; no gutters. The chimney,
+  2'-8" x 5'-0" to 11'-0", is brick painted the stucco's warm white. The garage's street gable
+  is smooth painted boards with four joints; every outer corner of the house is a plain arris.
+  Garage (`bl/garage.py`): floor 11 in below the house, a step 1'-0" x 3'-8" at the foyer door,
+  a floor tank water heater in the north-east corner, a side door D20 in the east wall, a
+  vehicle door 15'-0" x 7'-0" in twelve flat panels, three wide and four high, in the stained
+  cedar the owner chose. Ground 11 in below the floor at the street and 1'-2" at the rear; the
+  stucco ends on a screed line 5 in below the floor with a concrete band below it. In front of
+  the entry a concrete landing 3'-0" deep joins the driveway; the paver walk and its steps go.
+  Both rear landings keep their ipe boards and have no step ring.
+
+### Decided where the set is silent
+
+Defaults chosen here; each is told to the owner with the pictures.
+
+- **Furniture.** Floor-standing furniture follows A2.1: what is drawn stands at the drawn size
+  and place, and a piece the sheet does not draw in a room where it draws furniture is removed.
+  Rugs, art, mirrors, lamps, plants, curtains, shades and small decor stay and move to suit. A
+  bed's frame is rebuilt to the drawn outline and its mattress and bedding are fitted to it.
+  The four island stools stand evenly between the two drawn end stools.
+- **Glass and frames.** Frames stay white (the set gives no colour). The two bathroom casements
+  W11 and W13 are obscure glass: both stand at a tub or a shower with a 2'-0" sill. The lower
+  panel of the two "5054 FIXED" units is a white slatted panel. The two "2868 DOOR" leaves are
+  blank, as drawn. A window whose sill stands above the floor in a bedroom or a bathroom has
+  the house's stone sill.
+- **Doors.** Heights the set does not give: interior doors 6'-8", the "3070" front door 7'-0",
+  "2868" doors 6'-8". Bypass panels stand at the drawn side.
+- **Bathrooms.** The toilets of the primary bath and of the Bedroom 3 bathroom are
+  floor-standing with a tank, as the symbol shows. The closed box in the primary bath's
+  north-east corner is read as a linen cabinet. The primary shower's glass door hangs on the fixed panel.
+  The Bedroom 3 bathroom's niche is recessed into the partition.
+- **Bedroom 3's bay.** The solid line across the bay's mouth is read as a built-in window seat,
+  1'-6" high with a white front and an oak top. The bay's three roller shades are staged rolled
+  up, so that from the street the centre unit reads three by three.
+- **Ceilings.** The foyer's 10'-0" ceiling ends on the old front wall's line. The great room is
+  flat at 8'-0"; the unlabelled dashed rectangle round it is not built.
+- **Fireplace.** Inside, the breast stays as a plain painted projection; the dashed 3'-6" lines
+  are not built.
+- **Left as built, on purpose:** the thickness of walls that do not move; the house's place on
+  the lot and its bearing, and with it the sun; fences, planting, the driveway's width and
+  joints, the planter strip, meters and the crawl space access; the shared bath's toilet;
+  neighbours and street.
+
+### Earlier choices of the owner that the set undoes
+
+All of them are on the list told to the owner with the pictures.
+
+- **Rounds 1 to 3 and 5:** Bedroom 3's bay glazed to the floor without a seat; Bedroom 2's rear
+  window; the dining table beside the island, without stools; the foyer 18'-6" long with the
+  front door centred; the living room's rear landing as it was; the kitchen, the garage door
+  and the shared bathroom after the owner's style images; Bedroom 4's bed and wall desk.
+- **Rounds 6 and 7:** the Bedroom 3 bathroom's window; white windows with grid bars on every
+  window; the living room's sofa and television as arranged then; the refrigerator, microwave
+  and wall oven as built then.
+- **Rounds 9 and 10:** the primary bath's window; the bath door swinging out into the
+  vestibule; the suite door swinging out into the hall; the open linen niche; three skylights
+  at the hand-drawn places.
+- **Round 14:** the closet's pocket door facing the bed. The door still faces the bed; it is a
+  hinged door now.
+- **Round 16:** the Bedroom 3 bathroom re-arranged so that its open door shows the vanity and
+  not the toilet. As the sheet draws the room, the open door shows the vanity with the toilet
+  beside it.
+- **Rounds 17 and 18:** the primary bath's arrangement to the owner's words, and four of its
+  nine refinements.
+- The round also builds again much of what the withdrawn eighth round built (the rebuild on the
+  architect's sheet).
+
+### Worth knowing
+
+- The suite door's leaf, open 90 degrees into the vestibule, stands before the east part of the
+  bath door (the way past it is 1.80 ft). It is as the sheet draws it.
+- Through the open door of the Bedroom 3 bathroom the toilet shows from the bedroom, and the
+  bathroom's mirror shows from the sidewalk through the bay.
+- By the inside checker's pictures the washer and dryer show from the dining table and the
+  kitchen through the half-open laundry door.
+- With plain glass, lower window heads, one high strip in place of two tall windows, a blank
+  rear door and a skylight half the size, the great room is about half a stop darker than it
+  was (the checker's probe: living room +0.68 stop of exposure, dining +0.52, kitchen +0.42).
+- The model has six light switch plates, as before; none was added.
+- The set tags both hinged outside doors "2868 DOOR", and the model reads the tag two ways, each
+  as its item specifies. The living room's rear door D14 has a leaf of 2'-8" x 6'-8" in a frame
+  of 3'-0" x 6'-10" (the tag is the leaf); the garage's side door D20 has a leaf of 2'-4" x
+  6'-6" in a frame of 2'-8" x 6'-8" (the tag is the frame). The schedule's rows say both sizes.
+  For the owner's list.
+- The entry recess is 6'-1 3/8" deep to the garage front wall's own face and 6'-2 1/8" to the
+  stucco on it, 2 1/8 in more than the sheet's 6'-0"; the plan drawing prints the first, starred,
+  and names the second in its legend.
+
+### How it is built
+
+- **Numbers:** `bl/revision_spec.py`, block "nineteenth round": `V19_ROOM_TABLE` / `V19_ROOMS`,
+  `V19_WALLS`, `V19_DOORS`, `V19_WINDOWS`, `V19_SKYLIGHTS`, `V19_LEVELS`, `V19_FLOORS`,
+  `V19_CEILINGS` and the fit-out constants (`V19_BATH_*`, `V19_SUITE_*`, `V19_BED3_BATH_*`,
+  `V19_LAUNDRY_*`, `V19_FOYER_*`). The constants of earlier rounds are untouched; many no
+  longer describe what is built (`BATH_*` of the eighteenth round, `BED3_BATH_*`, `LAUNDRY_*`,
+  `FOYER_SKY`, `SUITE_CLOSET_DOOR_*`). The roof's numbers are plain Python in `bl/roof.py`, the
+  garage's in `bl/garage_spec.py`.
+- **The map:** `relayout.py` moves whole rooms where the set moves them (the south-west wing's
+  chain of rooms, the entry wall). Everything else of the plan is built after the warp, in plan
+  feet.
+- **After the warp:** the package `bl/rev19/`: `kit.py` (wall copies and reshapes, holes, the
+  door kit, window units, baseboards), and one file per area with the same four functions
+  `walls`, `ceilings`, `units`, `baseboards`: `north.py` (Bedroom 2, hall, shared bath),
+  `great.py` (living, dining, kitchen), `south.py` (the wing west of its east wall), `foyer.py`
+  (the foyer, the wing's east wall, the laundry closet's walls, the entry wall, the foyer /
+  garage wall). The primary suite keeps its own steps in `bl/revisions.py`. The outside is the
+  step `outside_v19`: `bl/roof.py` takes the concept's roof off and builds the drawn one,
+  `bl/skylights.py` cuts the four skylights, `bl/garage.py` builds the garage's floor, step,
+  side door, corners and the entry recess.
+- **Order** (`revisions.steps()`, 36 steps, each in its own try / except): the repairs that
+  still hold; the suite's wall steps; `walls` of the four areas; `ceilings`; `units`;
+  `outside_v19`; the fit-out steps (`suite_fit_out`, `primary_bath_fit_out`,
+  `bedroom3_bath_fit_out`, `laundry_fit_out`, which also fits out the foyer); `baseboards`;
+  `floor_gaps`, `skirting_trim`, `white_windows`. Ten steps of earlier rounds are switched off
+  and stay in the file (`SWITCHED_OFF`: `bay_to_floor`, `bedroom2_tall_window`,
+  `bedroom3_bath_window`, `bedroom3_bath_door`, `kitchen_skylight`, `foyer_skylights`,
+  `primary_bath_skylight`, `entry_vault_closure`, `laundry_closet`, `white_windows_v7`).
+- **Zones in plan feet.** Most rooms' fit-out is now written in plan feet: the primary suite,
+  the primary bath, the whole Bedroom 3 bathroom, the foyer and the laundry closet are built
+  after the warp; the living room, Bedrooms 2, 3 and 4 with their closets and the shared bath's
+  basin corner are built with the zones under a root Empty the warp skips (`TG living root`,
+  `TG bedroom 2 root`, `TG bedroom 3 root`, `TG bedroom 3 closet root`, `TG bedroom 4 root`,
+  `TG shared bath root`); the kitchen's files are written in plan feet and carried back onto
+  the concept plan before the warp (`kitchen_dining_geo.plan_to_concept`). Still in concept
+  feet: the dining set, the halls, the rest of the shared bath and most of the garage's fit-out
+  (its water heater, switch, cable and hose are placed after the warp by `bl/garage.py`). The
+  exterior zone is on the site plan as before.
+- **Windows.** `revisions.white_windows`, the last step, makes every frame piece in `openings`
+  white and builds the house's only grid bars from the rows of `V19_WINDOWS` that have `bars`
+  (`W08 window grid bars`, `W09b window grid bars`). It finds a pane by its place, not by its
+  name, and removes every other object named `... window grid bars`. The skylights keep their
+  black frames.
+
+### Model check
+
+- The build is `tools/render/.cache/house_v19.blend`: 7,580 objects. `house.blend` is a copy of
+  it since the final render; `house_v18.blend` is the eighteenth round's. (`house_v19_r0.blend`
+  is the build before the repair of two baseboard ends, see "Release".)
+- Build log of the whole-house build: all 36 steps on the `revisions:` line, no `FAILED`; the
+  `warp:` line has no `overflow` entry any more; the sky check reads +0.1 degrees.
+- `check_holes.py` prints `no holes`. It reads `V19_FLOORS` and `V19_CEILINGS`: the garage
+  floor and its step, the porch slab, the foyer's 10 ft ceiling, Bedroom 3's vault and the
+  bay's ceiling are scanned at their own levels.
+- The whole-house verifier compared the build with the specification's numbers (828 and 2,459
+  check rows) and found no real fault; it left three staging questions to the lead, which are
+  settled above (D02 at 170 degrees; the suite door's leaf before the bath door; the bathroom
+  mirror seen through the bay).
+
+### Tour data and the Design sheet
+
+- **Design sheet** (`data/design.json`, hand-edited): all eight views are rewritten for the new
+  model. `front`: the open recess, sidelite and transom, the foyer's raised roof, the bay with
+  sills, the panelled garage door, shingles. `roof`: the four roofs with their ridge heights,
+  the four skylights, the chimney. `B3`: the bay as drawn with its seat, bars in the centre
+  unit only, no west window, the vault at 11'-1 1/8". `B4`: an office, desk and chair, no bed,
+  the "5060" window. `LC`: 3'-0" x 3'-0", one leaf at 45 degrees. `K0`: the range, the island
+  8'-0" x 4'-0" with four stools, the table for eight, the arched window, the 3'-10" skylight.
+  `A0`: the suite's sizes, the hinged closet door, the bath on the sheet's arrangement, and
+  that five of the eighteenth round's nine refinements remain. `A1`: the hinged door, the basin
+  cabinet 1'-10" x 1'-11". The page's list of round ordinals has "Nineteenth"
+  (`assets/js/tour/design.js`).
+- **Hero cameras** (`data/hero_cameras.json`), each tested on `house_v19.blend` at 960 px in
+  the tour's look; eye and aim in plan feet, horizontal field of view. `front` (19.7, 5.0,
+  84.0) to (19.7, 6.0, 52.0), 70 degrees, and `back` (37.5, 4.6, -15.0) to (27.0, 4.3, -0.2),
+  72 degrees, are the lead's: the whole street face, clear of the street tree, and the whole
+  rear face with both landings. `K0` and `primary` keep their cameras. `living` (23.4, 4.8,
+  8.0) to (36.8, 3.3, 6.4), 90 degrees: from the television wall, the sofa wall with the high
+  slider, the armchair and the rear glass (the old eye stood inside an island stool). `A0`
+  (8.3, 5.2, 19.5) to (5.2, 3.5, 25.8), 94 degrees: from just inside the door, the vanity and
+  the stone on the left, the towel rail, the shower, the tub and the window; its fixed white
+  balance, the old stop's pin, is dropped and its exposure bias is the twelfth round's 0.3.
+  `B3` (14.1, 5.2, 44.2) to (3.0, 3.6, 51.6), 92 degrees: the whole bay with its seat, the bed,
+  the vault. `B4` (10.9, 5.0, 30.0) to (2.0, 3.4, 34.6), 88 degrees: the desk, the chair and
+  the window (the old eye stood inside the new partition). `A1` (13.3, 5.0, 21.9) to (12.0,
+  3.6, 27.755), 90 degrees: 0.55 ft west of the old eye, so that the new door's leaf is out of
+  the frame; its exposure bias 0.25 keeps the still as bright as the eighteenth round's (from
+  the new eye the metering alone came out about a quarter stop darker on the final render). `LC` (19.9, 4.8, 26.6) to (15.3, 3.65, 30.46), 86 degrees: from the hall's south
+  run, in line with the half-open leaf, which is seen edge-on; the old camera looked at the
+  leaf's face.
+
+- **Schedule** (`data/measurements.json`, written by `revisions_web_v19.py` from the `V19_*`
+  tables): 13 rooms (M01 to M05, M07 to M14; none added), 18 doors (D01 to D10, D12 to D18,
+  D20), 15 windows (W01 to W05, W07 to W09, W11 to W15, W17, W24) and 4 skylights (W20 to
+  W23); nine `spaces` that are not rooms (Bedroom 2's closet, the linen cabinet, the hall and
+  its leg, the garage, its step, the entry recess, the two rear landings) with their floor
+  levels; `overall` (outside faces 39'-10 1/2" wide, 52'-9 1/2" deep on the wing side and
+  53'-0 7/8" on the garage side, the levels, the four ridges); `retired` (M15, D11, D19, W06,
+  W10, W16, W18, W19). "Visit in 3D" of the living room's high window W05 goes to `L1`, of the
+  dining area's window W07 to `D1` and of the rear door D14 to `L4`, the stops in front of
+  them.
+- **Scene** (`data/scene.json`): walls, leaves, the vehicle door and foundations follow the
+  built model piece by piece through `data/shell.json` (`dump_shell.py`): 102 objects in place,
+  84 marked removed, 71 appended, no index shifted. The two gable triangles of Bedroom 3 and
+  the wall over the kitchen window's arch are meshes taken from the built pieces. Five door
+  leaves carry the built leaf's name (the concept's stays as `name_was`). The change list
+  `owner_changes_19` has 19 entries; 76 entries of rounds 1 to 18 end with a sentence about
+  this round.
+- **Room regions** (`data/scene_classification.json`): 20, from `V19_ROOMS`. The great room is
+  one room in the model; its three regions `living`, `dining` and `kitchen` keep the relaid
+  lines z 16.810 and 20.567. The dining table stands at z 12.39 .. 15.89, in `living`, so the
+  page's two open spaces are named "Living + dining" (z 0.225 .. 20.567) and "Kitchen"
+  (z 20.567 .. 31.058) (`tools/web/build_site_data.py OPEN_ROOMS`).
+- **Stops** (`data/sweeps.json`, `place_sweeps.py --keep <the live release's sweeps.json>
+  --max-sweeps 50`): 52 (50 indoors, `OP`, `OD`), 66 links, one graph, 16 hops across. Against
+  the eighteenth round: `C3`, `L8` and `L9` are gone (the reach-in closet; the dining table;
+  the armchair's corner), `K5`, `LA` and `X1` are new, 24 moved in plan and `G1`, `G2`, `G3`
+  stand 11 in lower. `OD` is "Rear landing". Seventeen stops are set by hand with their
+  reasons (`PLACED`), among them four that stand 2 ft or more square in front of the open leaf
+  beside them (`E0`, `B2`, `A3`, `S1`); `C0` (1.36 ft) and `A1` (1.22 ft) have no such place.
+  The walk from the porch to the hall is `OP - E0 - GA - H1 - LC - H2`.
+- **Levels**: the eye is 5.0853 ft above the level a stop stands on: y 5.0853 on the house
+  floor (46 stops), 4.1683 on the garage floor (`G0` to `G3`, level -0.917), 4.6683 on the slab
+  of the entry recess (`OP`, -0.417), 4.5023 on the rear landing (`OD`, -0.583). The step at
+  the foyer's door (-0.458) is walked over by the link `H1 - G0` and stood on by nobody. The
+  page draws each stop's ring on the surface under it (`floor`); `bake_web.py floor_level`
+  keeps the garage slab and the step as floors.
+- **Opening views** (`apply_sweeps.py OPENING`, 29 entries): the reel's "Living room" card
+  `L7` looks north-east at the rear lites, the armchair and the sofa (yaw 50, 24 degrees off
+  the middle of the rear glass); the card "Open living area" `D0` looks at the kitchen's tall
+  wall with the refrigerator beside the microwave (yaw -172), as the seventh round asked;
+  the doorway stops `Y0` and `Z0` are turned off their rooms' open leaves; `OD` looks along
+  the rear face into the garden.
+- **Drawings**: `assets/plans/dimension-plan.svg` (`tools/web/dimension_plan.py`): walls cut at
+  4 ft from the scene, door swings at their staged angles, four skylights as frame and well,
+  the floors at other levels, 32 of the sheet's 40 dimension strings, five of them starred
+  with the model's size (the lead's five); the recess depth is the ruled 6'-1 3/8", taken to
+  the garage wall behind its stucco, and the legend gives 6'-2 1/8" to the stucco's face.
+  `assets/design/roof.svg` (`tools/web/roof_drawing.py`): the eleven roof planes, ridges, hips
+  and valleys, the skylights, the chimney and the bay's top.
+
+### Release
+
+- **Release:** `2026-12-11a` (GitHub Pages only). The Netlify mirror is still on the seventh
+  round's release (2026-11-21c).
+- **Rendered:** everything, on the final build. All 52 panoramas at 8192 px and 192 samples
+  (159 min); the ten hero stills at 2400 px and 1024 samples (17 min); the bake at `--detail 2`
+  (68 atlases, 59 MP, 315 MB of GPU texture memory, a GLB of 7.0 MB; 14 min) and `adapt.json`.
+  The 32 exterior frames (3000 x 2000, 512 samples) were rendered from the same build before
+  the run. The eighteenth round's renders are set aside in `.cache/panos_r18/`, `heroes_r18/`
+  and `web_r18/`.
+- **Pins:** solved again from a fresh probe of all 52 stops. `smooth_exposure.py` ran with
+  `--move-ev 0.8`: the default 0.7 left four links over the 0.3 stop limit, and 0.8 is the
+  smallest value that closes every link ("links over a limit: 38 -> 0 of 64"). At the move
+  limit: `A3`, `B4`, `T2` (exposure), `C0`, `X1` (kelvin). `OD` is set to 6300 K / tint 4.0
+  and `OP` to 6500 K / 0.0 by hand, between `smooth` and `panos`.
+- **One repair of the model after the picture check.** On the primary bedroom's rear wall two
+  boards lie one over the other (the room's own baseboard and the shell's skirting), and both
+  ended on the sliding door's jamb lines, x 2.439 and x 8.772. Their end faces lay in one
+  plane, and at the west jamb the part where they overlap rendered black: a slot of 4 x 42 px
+  at the door's foot from `P2`, 2 x 36 px from `P5`. `bl/revisions.skirting_ends` (the last
+  part of `skirting_trim`) now sets the taller board back 0.01 ft where such an end is open to
+  the room. It was run on the frozen build (the two skirting pieces moved, nothing added or
+  removed; the build before it is `house_v19_r0.blend`), and `P2`, `P3` and `P5`, the three
+  stops within 11 ft that face those ends, were rendered again with the same pins. The new
+  files equal the first renders to render noise (mean difference 0.06 to 0.07 of a level)
+  except at the slot: 260 px of `P2` and 100 px of `P5` differ by more than 64 levels, none of
+  `P3`. The east jamb's pair rendered white in every picture, so `S0`, `C0` and `S1`, which see
+  it from 16 to 21 ft, keep their files, as do the other 46 panoramas, the stills, the frames
+  and the bake: none of them shows either end. A scan of all 141 baseboard objects found no
+  other pair of coplanar ends that a stop can see.
+- **Picture check** (independent reviewers, read-only): five reviewers, one per part of the
+  house, read six views of every stop (north, east, south, west, up, down), the ten stills
+  and eight exterior frames; a second agent tried to refute each reported point on full-size
+  crops. Entry, hall and garage; kitchen and dining; the stills and the frames: nothing.
+  Confirmed and repaired: the baseboard slot above. Seen and left, each of them small: the
+  dining lantern's cap shades a soft disc on the ceiling round its plate; a fleck of direct
+  sun lies on the living room's west wall at the skirting beside the plant; through the living
+  room's east window a strip of the neighbour's lawn shows under the side-yard fence; `B4`
+  and `X0` are dim (means 0.37 and 0.36, like `A3` at 0.36), because the smoothing holds each
+  stop within 0.3 stop of the brighter stop it is entered from; the open leaf of D09 stands
+  across the vestibule as drawn (ruling L2).
+- **Site check:** the floor plan shows the names "Living + dining" and "Kitchen" readable on the bake,
+  the bay with its seat, and the garage's four dots on the lower slab; the dollhouse shows the
+  bay; the Dimensions and Design sheets open with the new plan and roof drawings.
+- **Tests:** 173, all passing, on the published working tree (`tools/web/tests`). The six
+  that failed between the data stage and this publish pass, among them the two tests of a
+  lower floor, which hold the baked garage slab at -0.917 ft.
+- **Before the publish** the owner saw a private page with the ten stills, the opening view of
+  all 52 stops, the site's plan and roof drawings and its 3D views and eight exterior frames,
+  next to the draft's comparisons with the sheets, the list of earlier choices the set undoes
+  and five points for the architect. The round went live on the owner's yes (2026-12-11).
+
+
 ## How to build and review
 
 ```bash
@@ -3242,17 +3791,33 @@ graph in a production run), so a fixture that should read brighter needs a highe
 | `lighting.py` | core (exterior zone may tune the sun/sky constants) | Sky and sun, the sky check (`check_sky()`), window portals, `can()`, `point_light()`, `emitter()` |
 | `materials.py` | materials | `get(key)` library. KEYS are a stable contract. |
 | `assets.py` | core | CC0 Poly Haven fetch and cache: `model()`, `texture()`, `hdri()`, `write_manifest()` |
-| `zones/<zone>.py` | one zone agent each | `build(ctx) -> dict` that adds everything inside its zone (the primary suite, the primary bath and the re-arranged part of the Bedroom 3 bathroom: after the warp, see "Which plan") |
+| `zones/<zone>.py` | one zone agent each | `build(ctx) -> dict` that adds everything inside its zone (since the nineteenth round most rooms are written in plan feet, several of them after the warp: see "Which plan") |
 | `warp.py` | core | Carries the built house from the concept plan onto the architect's plan |
-| `revision_spec.py`, `revisions.py`, `laundry.py`, `zones/primary_suite_rooms.py` | core | The owner's changes: numbers, geometry after the warp, the laundry closet's contents, the primary suite's walls and doors |
+| `revision_spec.py`, `revisions.py`, `laundry.py`, `zones/primary_suite_rooms.py` | core | The owner's changes: numbers (the nineteenth round's in the block `V19_*`), geometry after the warp and the order of its steps, the laundry closet's contents, the primary suite's walls and doors |
+| `rev19/` (`kit.py`, `north.py`, `great.py`, `south.py`, `foyer.py`) | core | Nineteenth round: the plan work built after the warp, in plan feet. `kit.py` holds the shared helpers (wall copies and reshapes, holes, the door kit, window units, baseboards); each area file has `walls`, `ceilings`, `units`, `baseboards` |
+| `roof.py` | core | Nineteenth round: the roof of the architect's set, built after the warp (planes, decks, fascias, soffits, caps, valley flashings, the chimney, the bay's top, the garage gable). Its numbers are plain Python |
+| `garage.py`, `garage_spec.py` | core | Nineteenth round: the garage and the entry recess after the warp (floor 11 in down, step, side door, corners, the recess's cladding); the numbers |
+| `skylights.py` | core | The skylights: a well cut through ceiling and roof, lining, curb, frame, glass (four since the nineteenth round) |
 
 Rules:
 
 - **Units.** All `Ctx` helpers take SCENE feet: x runs west→east, y is up, z runs north/garden
-  (0) → south/street (~54). `rot` is radians about +Y. Floor is y=0, flat ceilings are at
-  y=8.0, and every camera sits at y=5.0853.
-- **Which plan.** Zone modules are written on the **concept plan** (`data/concept/`); `bl/warp.py`
-  carries what they build onto the architect's plan. Code that runs after the warp (`bl/revisions.py`,
+  (0) → south/street (~54). `rot` is radians about +Y. The house floor is y=0, flat ceilings
+  are at y=8.0 (the foyer's at 10.0), and a camera sits 5.0853 ft above the floor it stands on:
+  y 5.0853 in the house, and since the nineteenth round 4.1683 in the garage (floor -0.917),
+  4.6683 on the slab of the entry recess (-0.417) and 4.5023 on the rear landing (-0.583).
+- **Which plan.** *Since the nineteenth round most of the house is written in plan feet* (the
+  list is in "Nineteenth round", "How it is built"): after the warp the primary suite, the
+  primary bath, the whole Bedroom 3 bathroom, the foyer, the laundry closet, every wall, door
+  and window of `bl/rev19/`, the roof and the garage's floor; with the zones, under a root the
+  warp skips, the living room, Bedrooms 2, 3 and 4 with their closets and the shared bath's
+  basin corner; and the kitchen, whose files are written in plan feet and carried back onto
+  the concept plan before the warp (`kitchen_dining_geo.plan_to_concept`). The paragraphs
+  below tell how each of these ways came about; where they name fewer rooms, the list above
+  holds. Still on the concept plan: the shell, the dining set, the halls, the rest of the
+  shared bath and most of the garage's fit-out.
+  Zone modules were all written on the **concept plan** (`data/concept/`); `bl/warp.py`
+  carries what is built there onto the architect's plan. Code that runs after the warp (`bl/revisions.py`,
   `bl/laundry.py`, `bedrooms.bed4_closet_faces`) works in new-plan feet. A zone that needs a new-plan
   number converts it back with the inverse of the `relayout` map (see `_rect_centre` in
   `kitchen_dining_dining.py` and `_b4_desk_x` in `bedrooms.py`).
@@ -3266,32 +3831,45 @@ Rules:
     nook) or 0.113 ft (bath), because this model's partitions are thinner than the sheet's
     ("Ninth round", "Sheet numbers and build numbers");
   - walls, doors, windows, the linen niche and the skylight come from
-    `bl/revision_spec.py` (`SUITE_*`, `BATH_*`, `PRIMARY_BATH_*`); read them from there and move
-    them there, never as a literal in the zone. `place_sweeps.py` reads the staged leaves
+    `bl/revision_spec.py` (`SUITE_*`, `BATH_*`, `PRIMARY_BATH_*`; since the nineteenth round
+    the names that describe the build are `V19_SUITE_*`, `V19_BATH_*`, `V19_DOORS`,
+    `V19_WINDOWS` and `V19_SKYLIGHTS`, and many of the older ones no longer do); read them
+    from there and move them there, never as a literal in the zone. `place_sweeps.py` reads the staged leaves
     from the same constants;
   - the warp no longer sees these pieces, so its name rules (fitted or loose) do not apply; the
     bake's name rules do, and the bath marks its wall finishes with `tg_class = 'wall'`;
   - order matters: `suite_rooms` and `primary_bedroom_windows` (the suite's walls, doors and
     bedroom windows), then `bath_window` and `primary_bath_skylight`, which build on those
     walls, then `suite_fit_out` and `primary_bath_fit_out`, all before `floor_gaps` and
-    `skirting_trim` (the sixth round's `bath_door` is gone: the bath's door is the suite's);
+    `skirting_trim` (the sixth round's `bath_door` is gone: the bath's door is the suite's;
+    since the nineteenth round `primary_bath_skylight` is switched off and the step
+    `outside_v19` cuts all four skylights; the whole order is `revisions.steps()`);
   - keep `primary_suite.fit_out`'s audit empty, and check positions on the built model.
 
   Since the sixteenth round part of a third room is built the same way: the re-arranged pieces
   of the Bedroom 3 bathroom (`baths_suite3.build_room`, called by
   `revisions.bedroom3_bath_fit_out`; numbers `BED3_BATH_*`; its door wall is
   `revisions.bedroom3_bath_door`'s). The room's shower, west wall, window returns and exhaust
-  grille are still concept-plan code in `baths.build_suite3` ("Sixteenth round").
+  grille are still concept-plan code in `baths.build_suite3` ("Sixteenth round"). *(Since the
+  nineteenth round the whole room is built after the warp by `baths_suite3.build_room`, on
+  `V19_BED3_BATH_*`; `baths.build_suite3` only makes its collection.)*
 
   Since the seventh round the living zone is in plan feet too, a third way: `living.build()`
   runs with the other zones before the warp, and every object hangs under the root Empty
   `TG living root` at the SCENE origin. The warp skips objects named `TG ...` and objects with a
   parent, so a new piece must get that parent (the end of `build()` does it for the collection).
-  In the kitchen, a zone in concept feet, the refrigerator alone is dimensioned on the plan
-  (`kitchen_dining_cabs.PlanFace`; "Seventh round").
+  In the kitchen, a zone in concept feet, the refrigerator alone was dimensioned on the plan
+  (`kitchen_dining_cabs.PlanFace`; "Seventh round"). Since the nineteenth round the kitchen's
+  own files are written in plan feet and `PlanFace` is gone; the bedrooms and the shared
+  bath's basin corner hang under roots of their own, like the living room (`TG bedroom 2
+  root`, `TG bedroom 3 root`, `TG bedroom 3 closet root`, `TG bedroom 4 root`, `TG shared bath
+  root`).
 - **Windows.** A window's pane and frame members go into the `openings` collection, the frame in
-  `black_aluminum`: `revisions.white_windows` finds them there, makes them white and builds the
-  grid bars. No zone builds window bars of its own (the garage door's lites are the door's), and
+  `black_aluminum`: `revisions.white_windows` finds them there and makes them white. Since
+  the nineteenth round it builds grid bars for two windows only, the rows of
+  `revision_spec.V19_WINDOWS` that have `bars` (the kitchen window's two sashes and the
+  centre unit of Bedroom 3's bay); until then it gave every window a grid. No zone builds
+  window bars of its own (the garage door's lites are the door's), and
   whatever hangs at a window (shade, curtain) stays at least 0.04 ft on the room side of the
   glass: the bars stand 0.03 ft proud of it.
 - **Collections.** Put every object in `ctx.coll('zone_<zone>')`, or a child of it.
@@ -3320,12 +3898,15 @@ Rules:
 - **Performance.** Final renders are 8192×4096 at 192 samples (adaptive), about 3.2 minutes each.
   Prefer instancing (shared mesh data / geometry-nodes instances) for grass, leaves and repeated
   items. Keep each zone under ~2M triangles unless it's a hero element.
-- **Camera clearance.** Every sweep needs at least 1.2 ft of clear space around it. The 20 seed stops
-  keep their place (all but C0, which the placement puts one step inside the walk-in closet's
-  door, and the three that `NODE_MOVES` names: K0, S0, A0), so no furniture may
-  swallow one; the other sweeps are placed after the build
-  (`place_sweeps.py`), so moving furniture means placing them again (`--keep`) and rendering again
-  whatever sees the change.
+- **Camera clearance.** Every sweep needs at least 1.2 ft of clear space around it. The 19 seed
+  stops keep the place the data gives them (`NODE_MOVES` in `apply_revisions_web.py`: fourteen
+  of them since the nineteenth round, whose walls and furniture stand where some stood), all
+  but C0, which the placement puts one step inside the walk-in closet's door; seventeen stops
+  are set by hand in `place_sweeps.py` (`PLACED`), with the reason for each place. So no
+  furniture may swallow a seed or a placed stop; the other sweeps are placed after the build
+  (`place_sweeps.py`), so moving furniture means placing them again (`--keep`) and rendering
+  again whatever sees the change. A stop does not stand within 2 ft square in front of the
+  face of a leaf that is staged open beside it, where the room leaves such a place.
 - **Names matter to the bake.** `bake_web.py` classes objects by collection, `scene_index` and name
   (README, "Web model contract"). A new wall is a copy of an existing wall object.
 
@@ -3338,20 +3919,30 @@ what replaces them.
 
 | Zone module | Regions (`scene_classification` rooms) | Sweeps to review |
 |---|---|---|
-| `kitchen_dining` | kitchen, dining | K0, K1, K2, K3, K4, D0, D1 (also seen from H2, H4, L2) |
-| `living` | living | L0, L1, L2, L3, L4, L6, L7, L8, L9 (also seen from D0, D1) |
+| `kitchen_dining` | kitchen, dining | K0, K1, K2, K3, K4, K5, D0, D1 (also seen from H2, H4, L2, L3) |
+| `living` | living | L0, L1, L2, L3, L4, L6, L7, LA (also seen from D0, D1) |
 | `primary_suite` | primary, entry_nook (the vestibule), primary_dressing (the walk-in closet) | P0, P2, P3, P4, P5, S0, C0 (the suite door's leaf on the hall face: T2, H3) |
-| `bedrooms` | bed2, bed3, bed3_bay, bed4, bed4_closet, suite3_wic | B2, X0, B3, Y0, Y1, Y2, Y3, B4, Z0, C3 |
+| `bedrooms` | bed2, bed2_closet, bed3, bed3_bay, bed4, bed4_closet, suite3_wic | B2, X0, X1, B3, Y0, Y1, Y2, Y3, B4, Z0 |
 | `baths` | ensuite, shared_bath, suite3_bath | A0, S1 (the primary bath with its linen niche; also seen from S0), A1, A3 |
 | `hall_entry_garage` | front_hall, common_hall, garage, porch (inside face of the entry) | E0, H1, GA, LC, H0, H2, H3, H4, T2, G0, G1, G2, G3 |
-| `exterior` | everything outside the walls: grounds, garden, deck, fences, driveway, trees, garage door (both faces), exterior lights, distant context | OP, OD, and every sweep's window views |
+| `exterior` | everything outside the walls: grounds, garden, the two rear landings (a deck until the nineteenth round), fences, driveway, trees, garage door (both faces), exterior lights, distant context | OP, OD, and every sweep's window views |
+
+The sweep lists are the nineteenth round's 52 stops: `L8`, `L9` and `C3` left the tour, `K5`,
+`LA` and `X1` came, `OD` stands on the living room's rear landing and `OP` on the slab of the
+entry recess. Bedroom 3's reach-in closet (`suite3_wic`) is reviewed from `B3`, the laundry
+closet from `LC`.
 
 Boundaries: living owns the living region north of z=14.5 on the concept plan (z 14.34 as built);
 `kitchen_dining` owns the open area from there southward. Halls own circulation only and leave the
-room zones alone. The laundry closet
+room zones alone. Since the nineteenth round the dining set, which is `kitchen_dining`'s,
+stands across that line (z 11.6 .. 16.7), between the living room's rug and the island. The
+laundry closet
 is not a zone's: `bl/revisions.py` and `bl/laundry.py` build it after the warp (collection
-`heg_laundry` under `zone_hall_entry_garage`), and `LC` is the sweep to review it from. The primary
+`heg_laundry` under `zone_hall_entry_garage`; since the nineteenth round its walls and its one
+leaf are `bl/rev19/foyer.py`'s), and `LC` is the sweep to review it from. The primary
 suite's walls, doors and bedroom windows, and the primary bath's window, linen niche and
-skylight are revisions too (the bath's door is one of the suite's; the three skylights are
-`bl/skylights.py`'s); the
-two zones furnish what the revisions leave.
+skylight are revisions too (the bath's door is one of the suite's; the skylights, four since
+the nineteenth round, are `bl/skylights.py`'s); the
+two zones furnish what the revisions leave. Since the nineteenth round the walls, doors and
+windows of every other room are built after the warp as well, by `bl/rev19/`, and the roof by
+`bl/roof.py`.

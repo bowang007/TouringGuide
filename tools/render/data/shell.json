@@ -1,0 +1,9731 @@
+{
+ "about": "The built shell of the tour model, written by tools/render/dump_shell.py from the .blend named in `blend`; plan feet. Do not edit by hand: build, then run the tool again.",
+ "blend": "house_v19.blend",
+ "objects": 7581,
+ "walls": [
+  {
+   "name": "1777 Primary — rear wall",
+   "index": 1777,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     -0.0001,
+     -0.225
+    ],
+    [
+     2.439,
+     -0.225
+    ],
+    [
+     2.439,
+     0.225
+    ],
+    [
+     -0.0001,
+     0.225
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Rear wall — north-west corner",
+   "index": 1777,
+   "own": false,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     -0.225,
+     -0.225
+    ],
+    [
+     0.0,
+     -0.225
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     -0.225,
+     0.0
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1779 Primary — rear wall",
+   "index": 1779,
+   "own": true,
+   "y": [
+    6.833,
+    8.0
+   ],
+   "outline": [
+    [
+     2.439,
+     -0.225
+    ],
+    [
+     8.772,
+     -0.225
+    ],
+    [
+     8.772,
+     0.225
+    ],
+    [
+     2.439,
+     0.225
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1786 Primary — rear wall",
+   "index": 1786,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     8.772,
+     -0.225
+    ],
+    [
+     11.4877,
+     -0.225
+    ],
+    [
+     11.4877,
+     0.225
+    ],
+    [
+     8.772,
+     0.225
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1787 Bedroom 2 — rear wall",
+   "index": 1787,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     11.4877,
+     -0.225
+    ],
+    [
+     13.866,
+     -0.225
+    ],
+    [
+     13.866,
+     0.225
+    ],
+    [
+     11.4877,
+     0.225
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1788 Bedroom 2 — rear wall",
+   "index": 1788,
+   "own": true,
+   "y": [
+    0.0,
+    1.0
+   ],
+   "outline": [
+    [
+     13.866,
+     -0.225
+    ],
+    [
+     19.866,
+     -0.225
+    ],
+    [
+     19.866,
+     0.225
+    ],
+    [
+     13.866,
+     0.225
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1789 Bedroom 2 — rear wall",
+   "index": 1789,
+   "own": true,
+   "y": [
+    7.0,
+    8.0
+   ],
+   "outline": [
+    [
+     13.866,
+     -0.225
+    ],
+    [
+     19.866,
+     -0.225
+    ],
+    [
+     19.866,
+     0.225
+    ],
+    [
+     13.866,
+     0.225
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1796 Bedroom 2 — rear wall",
+   "index": 1796,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     19.866,
+     -0.225
+    ],
+    [
+     22.3483,
+     -0.225
+    ],
+    [
+     22.3483,
+     0.225
+    ],
+    [
+     19.866,
+     0.225
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1797 Living — rear wall",
+   "index": 1797,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     22.3483,
+     -0.225
+    ],
+    [
+     23.695,
+     -0.225
+    ],
+    [
+     23.695,
+     0.225
+    ],
+    [
+     22.3483,
+     0.225
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1798 Living — rear wall",
+   "index": 1798,
+   "own": true,
+   "y": [
+    6.833,
+    8.0
+   ],
+   "outline": [
+    [
+     23.695,
+     -0.225
+    ],
+    [
+     26.695,
+     -0.225
+    ],
+    [
+     26.695,
+     0.225
+    ],
+    [
+     23.695,
+     0.225
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1807 Living — rear wall",
+   "index": 1807,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     26.695,
+     -0.225
+    ],
+    [
+     26.945,
+     -0.225
+    ],
+    [
+     26.945,
+     0.225
+    ],
+    [
+     26.695,
+     0.225
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1809 Living — rear wall",
+   "index": 1809,
+   "own": true,
+   "y": [
+    6.667,
+    8.0
+   ],
+   "outline": [
+    [
+     26.945,
+     -0.225
+    ],
+    [
+     31.945,
+     -0.225
+    ],
+    [
+     31.945,
+     0.225
+    ],
+    [
+     26.945,
+     0.225
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1815 Living — rear wall",
+   "index": 1815,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     31.945,
+     -0.225
+    ],
+    [
+     32.528,
+     -0.225
+    ],
+    [
+     32.528,
+     0.225
+    ],
+    [
+     31.945,
+     0.225
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1817 Living — rear wall",
+   "index": 1817,
+   "own": true,
+   "y": [
+    6.667,
+    8.0
+   ],
+   "outline": [
+    [
+     32.528,
+     -0.225
+    ],
+    [
+     37.528,
+     -0.225
+    ],
+    [
+     37.528,
+     0.225
+    ],
+    [
+     32.528,
+     0.225
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1823 Living — rear wall",
+   "index": 1823,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     37.528,
+     -0.225
+    ],
+    [
+     39.4196,
+     -0.225
+    ],
+    [
+     39.4196,
+     0.225
+    ],
+    [
+     37.528,
+     0.225
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Rear wall — north-east corner",
+   "index": 1823,
+   "own": false,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     39.42,
+     -0.225
+    ],
+    [
+     39.645,
+     -0.225
+    ],
+    [
+     39.645,
+     0.0
+    ],
+    [
+     39.42,
+     0.0
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1824 Primary — west wall",
+   "index": 1824,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     -0.225,
+     0.0
+    ],
+    [
+     0.225,
+     0.0
+    ],
+    [
+     0.225,
+     0.694
+    ],
+    [
+     -0.225,
+     0.694
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1825 Primary — west wall",
+   "index": 1825,
+   "own": true,
+   "y": [
+    0.0,
+    3.0
+   ],
+   "outline": [
+    [
+     -0.225,
+     0.694
+    ],
+    [
+     0.225,
+     0.694
+    ],
+    [
+     0.225,
+     3.194
+    ],
+    [
+     -0.225,
+     3.194
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1826 Primary — west wall",
+   "index": 1826,
+   "own": true,
+   "y": [
+    7.0,
+    8.0
+   ],
+   "outline": [
+    [
+     -0.225,
+     0.694
+    ],
+    [
+     0.225,
+     0.694
+    ],
+    [
+     0.225,
+     3.194
+    ],
+    [
+     -0.225,
+     3.194
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1833 Walk-in closet — west wall",
+   "index": 1833,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     -0.225,
+     13.405
+    ],
+    [
+     0.225,
+     13.405
+    ],
+    [
+     0.225,
+     20.157
+    ],
+    [
+     -0.225,
+     20.157
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1834 Original bedroom divider",
+   "index": 1834,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     11.3077,
+     0.0
+    ],
+    [
+     11.6677,
+     0.0
+    ],
+    [
+     11.6677,
+     10.638
+    ],
+    [
+     11.3077,
+     10.638
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1835 Bedroom 2 / living divider",
+   "index": 1835,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     22.1683,
+     -0.0001
+    ],
+    [
+     22.5283,
+     -0.0001
+    ],
+    [
+     22.5283,
+     15.1508
+    ],
+    [
+     22.1683,
+     15.1508
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1836 Retained wall over primary closet",
+   "index": 1836,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     -0.0001,
+     13.225
+    ],
+    [
+     3.272,
+     13.225
+    ],
+    [
+     3.272,
+     13.585
+    ],
+    [
+     -0.0001,
+     13.585
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Primary closet east wall",
+   "index": 1836,
+   "own": false,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     6.225,
+     13.585
+    ],
+    [
+     6.642,
+     13.585
+    ],
+    [
+     6.642,
+     18.595
+    ],
+    [
+     6.225,
+     18.595
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Primary closet north wall door header",
+   "index": 1836,
+   "own": false,
+   "y": [
+    6.67,
+    8.0
+   ],
+   "outline": [
+    [
+     3.272,
+     13.225
+    ],
+    [
+     5.772,
+     13.225
+    ],
+    [
+     5.772,
+     13.585
+    ],
+    [
+     3.272,
+     13.585
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Primary closet north wall east of the door",
+   "index": 1836,
+   "own": false,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     5.772,
+     13.225
+    ],
+    [
+     6.642,
+     13.225
+    ],
+    [
+     6.642,
+     13.585
+    ],
+    [
+     5.772,
+     13.585
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1837 Bedroom 2 upper closet — north",
+   "index": 1837,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     14.668,
+     12.475
+    ],
+    [
+     15.751,
+     12.475
+    ],
+    [
+     15.751,
+     12.835
+    ],
+    [
+     14.668,
+     12.835
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Bedroom 2 south wall (west of D12)",
+   "index": 1837,
+   "own": false,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     11.668,
+     12.475
+    ],
+    [
+     12.001,
+     12.475
+    ],
+    [
+     12.001,
+     12.835
+    ],
+    [
+     11.668,
+     12.835
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1838 Bedroom 2 upper closet — north",
+   "index": 1838,
+   "own": true,
+   "y": [
+    6.67,
+    8.0
+   ],
+   "outline": [
+    [
+     15.751,
+     12.475
+    ],
+    [
+     21.751,
+     12.475
+    ],
+    [
+     21.751,
+     12.835
+    ],
+    [
+     15.751,
+     12.835
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1842 Bedroom 2 upper closet — north",
+   "index": 1842,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     21.751,
+     12.475
+    ],
+    [
+     22.3483,
+     12.475
+    ],
+    [
+     22.3483,
+     12.835
+    ],
+    [
+     21.751,
+     12.835
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1843 Bedroom 2 upper closet — west",
+   "index": 1843,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     14.918,
+     12.835
+    ],
+    [
+     15.335,
+     12.835
+    ],
+    [
+     15.335,
+     14.75
+    ],
+    [
+     14.918,
+     14.75
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1844 Upper closet — bottom wall KEPT",
+   "index": 1844,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     17.2383,
+     14.7497
+    ],
+    [
+     22.3483,
+     14.7497
+    ],
+    [
+     22.3483,
+     15.1097
+    ],
+    [
+     17.2383,
+     15.1097
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1845 Shared bathroom north / walk-in south",
+   "index": 1845,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     10.075,
+     20.778
+    ],
+    [
+     12.418,
+     20.778
+    ],
+    [
+     12.418,
+     21.195
+    ],
+    [
+     10.075,
+     21.195
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1846 Original shared bath — north",
+   "index": 1846,
+   "own": true,
+   "y": [
+    6.67,
+    8.0
+   ],
+   "outline": [
+    [
+     12.418,
+     20.778
+    ],
+    [
+     14.752,
+     20.778
+    ],
+    [
+     14.752,
+     21.195
+    ],
+    [
+     12.418,
+     21.195
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1850 Original shared bath — north",
+   "index": 1850,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     14.752,
+     20.778
+    ],
+    [
+     15.445,
+     20.778
+    ],
+    [
+     15.445,
+     21.195
+    ],
+    [
+     14.752,
+     21.195
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1851 Original bath / ensuite divider",
+   "index": 1851,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     9.7247,
+     21.0153
+    ],
+    [
+     10.0847,
+     21.0153
+    ],
+    [
+     10.0847,
+     28.5423
+    ],
+    [
+     9.7247,
+     28.5423
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Primary bath east wall north extension",
+   "index": 1851,
+   "own": false,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     9.725,
+     20.778
+    ],
+    [
+     10.075,
+     20.778
+    ],
+    [
+     10.075,
+     21.0153
+    ],
+    [
+     9.725,
+     21.0153
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Primary bath linen niche head",
+   "index": 1851,
+   "own": false,
+   "y": [
+    6.67,
+    8.0
+   ],
+   "outline": [
+    [
+     9.725,
+     18.945
+    ],
+    [
+     11.308,
+     18.945
+    ],
+    [
+     11.308,
+     20.778
+    ],
+    [
+     9.725,
+     20.778
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1852 Original shared bath — east",
+   "index": 1852,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     15.0847,
+     21.195
+    ],
+    [
+     15.4447,
+     21.195
+    ],
+    [
+     15.4447,
+     28.5423
+    ],
+    [
+     15.0847,
+     28.5423
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Foyer west wall above 8 ft",
+   "index": 1852,
+   "own": false,
+   "y": [
+    8.0,
+    10.12
+   ],
+   "outline": [
+    [
+     15.085,
+     28.362
+    ],
+    [
+     15.445,
+     28.362
+    ],
+    [
+     15.445,
+     46.447
+    ],
+    [
+     15.085,
+     46.447
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1853 Old front wall below ensuite",
+   "index": 1853,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     -0.0001,
+     28.3623
+    ],
+    [
+     11.4748,
+     28.3623
+    ],
+    [
+     11.4748,
+     28.7223
+    ],
+    [
+     -0.0001,
+     28.7223
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1854 Old front wall below shared bath",
+   "index": 1854,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     9.9047,
+     28.3623
+    ],
+    [
+     15.2647,
+     28.3623
+    ],
+    [
+     15.2647,
+     28.7223
+    ],
+    [
+     9.9047,
+     28.7223
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1855 Living / kitchen — east wall",
+   "index": 1855,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     39.1947,
+     0.0
+    ],
+    [
+     39.6447,
+     0.0
+    ],
+    [
+     39.6447,
+     0.368
+    ],
+    [
+     39.1947,
+     0.368
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1856 Living / kitchen — east wall",
+   "index": 1856,
+   "own": true,
+   "y": [
+    0.0,
+    4.667
+   ],
+   "outline": [
+    [
+     39.1947,
+     0.368
+    ],
+    [
+     39.6447,
+     0.368
+    ],
+    [
+     39.6447,
+     6.368
+    ],
+    [
+     39.1947,
+     6.368
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1857 Living / kitchen — east wall",
+   "index": 1857,
+   "own": true,
+   "y": [
+    6.667,
+    8.0
+   ],
+   "outline": [
+    [
+     39.1947,
+     0.368
+    ],
+    [
+     39.6447,
+     0.368
+    ],
+    [
+     39.6447,
+     6.368
+    ],
+    [
+     39.1947,
+     6.368
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1873 Living / kitchen — east wall",
+   "index": 1873,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     39.1947,
+     6.368
+    ],
+    [
+     39.6447,
+     6.368
+    ],
+    [
+     39.6447,
+     17.314
+    ],
+    [
+     39.1947,
+     17.314
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Chimney breast",
+   "index": 1873,
+   "own": false,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     38.862,
+     11.642
+    ],
+    [
+     39.195,
+     11.642
+    ],
+    [
+     39.195,
+     16.642
+    ],
+    [
+     38.862,
+     16.642
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1875 Living / kitchen — east wall",
+   "index": 1875,
+   "own": true,
+   "y": [
+    7.0,
+    8.0
+   ],
+   "outline": [
+    [
+     39.1947,
+     17.314
+    ],
+    [
+     39.6447,
+     17.314
+    ],
+    [
+     39.6447,
+     20.314
+    ],
+    [
+     39.1947,
+     20.314
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1882 Kitchen / garage separation",
+   "index": 1882,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     21.3978,
+     31.0579
+    ],
+    [
+     39.4196,
+     31.0579
+    ],
+    [
+     39.4196,
+     31.4179
+    ],
+    [
+     21.3978,
+     31.4179
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Garage wall base — north",
+   "index": 1882,
+   "own": false,
+   "y": [
+    -0.917,
+    0.0
+   ],
+   "outline": [
+    [
+     21.578,
+     31.238
+    ],
+    [
+     39.195,
+     31.238
+    ],
+    [
+     39.195,
+     31.418
+    ],
+    [
+     21.578,
+     31.418
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1883 Bedroom divider extension",
+   "index": 1883,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     11.3077,
+     10.6379
+    ],
+    [
+     11.6677,
+     10.6379
+    ],
+    [
+     11.6677,
+     12.6547
+    ],
+    [
+     11.3077,
+     12.6547
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1884 Bedroom 2 entry return",
+   "index": 1884,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     14.918,
+     14.7497
+    ],
+    [
+     17.2384,
+     14.7497
+    ],
+    [
+     17.2384,
+     15.1097
+    ],
+    [
+     14.918,
+     15.1097
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1885 Ensuite north / closet south",
+   "index": 1885,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     -0.0001,
+     18.585
+    ],
+    [
+     6.856,
+     18.585
+    ],
+    [
+     6.856,
+     18.945
+    ],
+    [
+     -0.0001,
+     18.945
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Primary bath north wall east of the door",
+   "index": 1885,
+   "own": false,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     9.356,
+     18.585
+    ],
+    [
+     11.318,
+     18.585
+    ],
+    [
+     11.318,
+     18.945
+    ],
+    [
+     9.356,
+     18.945
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1886 Bedroom 4 west addition",
+   "index": 1886,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     -0.225,
+     28.5423
+    ],
+    [
+     0.225,
+     28.5423
+    ],
+    [
+     0.225,
+     30.222
+    ],
+    [
+     -0.225,
+     30.222
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1887 Bedroom 4 west addition",
+   "index": 1887,
+   "own": true,
+   "y": [
+    0.0,
+    1.0
+   ],
+   "outline": [
+    [
+     -0.225,
+     30.222
+    ],
+    [
+     0.225,
+     30.222
+    ],
+    [
+     0.225,
+     35.222
+    ],
+    [
+     -0.225,
+     35.222
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1888 Bedroom 4 west addition",
+   "index": 1888,
+   "own": true,
+   "y": [
+    7.0,
+    8.0
+   ],
+   "outline": [
+    [
+     -0.225,
+     30.222
+    ],
+    [
+     0.225,
+     30.222
+    ],
+    [
+     0.225,
+     35.222
+    ],
+    [
+     -0.225,
+     35.222
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1895 Bedroom 4 west addition",
+   "index": 1895,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     -0.225,
+     35.222
+    ],
+    [
+     0.225,
+     35.222
+    ],
+    [
+     0.225,
+     36.4301
+    ],
+    [
+     -0.225,
+     36.4301
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1896 Garage — east side",
+   "index": 1896,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     39.1948,
+     31.2379
+    ],
+    [
+     39.6447,
+     31.2379
+    ],
+    [
+     39.6447,
+     35.585
+    ],
+    [
+     39.1948,
+     35.585
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Garage wall base — east, north of the side door",
+   "index": 1896,
+   "own": false,
+   "y": [
+    -0.917,
+    0.0
+   ],
+   "outline": [
+    [
+     39.195,
+     31.238
+    ],
+    [
+     39.42,
+     31.238
+    ],
+    [
+     39.42,
+     35.585
+    ],
+    [
+     39.195,
+     35.585
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Garage wall base — east, south of the side door",
+   "index": 1896,
+   "own": false,
+   "y": [
+    -0.917,
+    0.0
+   ],
+   "outline": [
+    [
+     39.195,
+     38.251
+    ],
+    [
+     39.42,
+     38.251
+    ],
+    [
+     39.42,
+     52.56
+    ],
+    [
+     39.195,
+     52.56
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Garage — east side (above D20)",
+   "index": 1896,
+   "own": false,
+   "y": [
+    5.75,
+    8.0
+   ],
+   "outline": [
+    [
+     39.1948,
+     35.585
+    ],
+    [
+     39.6447,
+     35.585
+    ],
+    [
+     39.6447,
+     38.251
+    ],
+    [
+     39.1948,
+     38.251
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Garage — east side (south of D20)",
+   "index": 1896,
+   "own": false,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     39.1948,
+     38.251
+    ],
+    [
+     39.6447,
+     38.251
+    ],
+    [
+     39.6447,
+     52.5597
+    ],
+    [
+     39.1948,
+     52.5597
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1897 Garage — front / vehicle door",
+   "index": 1897,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     21.3978,
+     52.3347
+    ],
+    [
+     22.828,
+     52.3347
+    ],
+    [
+     22.828,
+     52.7847
+    ],
+    [
+     21.3978,
+     52.7847
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Garage front wall — east corner",
+   "index": 1897,
+   "own": false,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     39.42,
+     52.56
+    ],
+    [
+     39.645,
+     52.56
+    ],
+    [
+     39.645,
+     52.85
+    ],
+    [
+     39.42,
+     52.85
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Garage front wall — recess corner",
+   "index": 1897,
+   "own": false,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     21.218,
+     52.56
+    ],
+    [
+     21.398,
+     52.56
+    ],
+    [
+     21.398,
+     52.85
+    ],
+    [
+     21.218,
+     52.85
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1898 Garage — front / vehicle door",
+   "index": 1898,
+   "own": true,
+   "y": [
+    6.083,
+    8.0
+   ],
+   "outline": [
+    [
+     22.828,
+     52.3347
+    ],
+    [
+     37.828,
+     52.3347
+    ],
+    [
+     37.828,
+     52.7847
+    ],
+    [
+     22.828,
+     52.7847
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Garage wall base — front, east of the vehicle door",
+   "index": 1898,
+   "own": false,
+   "y": [
+    -0.917,
+    0.0
+   ],
+   "outline": [
+    [
+     37.828,
+     52.335
+    ],
+    [
+     39.195,
+     52.335
+    ],
+    [
+     39.195,
+     52.56
+    ],
+    [
+     37.828,
+     52.56
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Garage wall base — front, west of the vehicle door",
+   "index": 1898,
+   "own": false,
+   "y": [
+    -0.917,
+    0.0
+   ],
+   "outline": [
+    [
+     21.578,
+     52.335
+    ],
+    [
+     22.828,
+     52.335
+    ],
+    [
+     22.828,
+     52.56
+    ],
+    [
+     21.578,
+     52.56
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1900 Garage — front / vehicle door",
+   "index": 1900,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     37.828,
+     52.3347
+    ],
+    [
+     39.4197,
+     52.3347
+    ],
+    [
+     39.4197,
+     52.7847
+    ],
+    [
+     37.828,
+     52.7847
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1902 Bedroom 2 entry",
+   "index": 1902,
+   "own": true,
+   "y": [
+    6.67,
+    8.0
+   ],
+   "outline": [
+    [
+     12.001,
+     12.475
+    ],
+    [
+     14.668,
+     12.475
+    ],
+    [
+     14.668,
+     12.835
+    ],
+    [
+     12.001,
+     12.835
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "1903 Ensuite entry",
+   "index": 1903,
+   "own": true,
+   "y": [
+    6.67,
+    8.0
+   ],
+   "outline": [
+    [
+     6.856,
+     18.585
+    ],
+    [
+     9.356,
+     18.585
+    ],
+    [
+     9.356,
+     18.945
+    ],
+    [
+     6.856,
+     18.945
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "3153 Aligned primary-suite east wall — north",
+   "index": 3153,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     11.3077,
+     12.6547
+    ],
+    [
+     11.6677,
+     12.6547
+    ],
+    [
+     11.6677,
+     15.428
+    ],
+    [
+     11.3077,
+     15.428
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "3154 Aligned primary-suite east wall — south",
+   "index": 3154,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     11.3077,
+     18.095
+    ],
+    [
+     11.6677,
+     18.095
+    ],
+    [
+     11.6677,
+     21.0153
+    ],
+    [
+     11.3077,
+     21.0153
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "3155 Aligned primary-suite entry header",
+   "index": 3155,
+   "own": true,
+   "y": [
+    6.67,
+    8.0
+   ],
+   "outline": [
+    [
+     11.3077,
+     15.428
+    ],
+    [
+     11.6677,
+     15.428
+    ],
+    [
+     11.6677,
+     18.095
+    ],
+    [
+     11.3077,
+     18.095
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "3165 Primary bathroom west wall — north solid",
+   "index": 3165,
+   "own": true,
+   "y": [
+    0.0,
+    2.0
+   ],
+   "outline": [
+    [
+     -0.225,
+     20.157
+    ],
+    [
+     0.225,
+     20.157
+    ],
+    [
+     0.225,
+     23.157
+    ],
+    [
+     -0.225,
+     23.157
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Primary bathroom west wall — above the window",
+   "index": 3165,
+   "own": false,
+   "y": [
+    7.0,
+    8.0
+   ],
+   "outline": [
+    [
+     -0.225,
+     20.157
+    ],
+    [
+     0.225,
+     20.157
+    ],
+    [
+     0.225,
+     23.157
+    ],
+    [
+     -0.225,
+     23.157
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "3166 Primary bathroom west wall — south solid",
+   "index": 3166,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     -0.225,
+     23.157
+    ],
+    [
+     0.225,
+     23.157
+    ],
+    [
+     0.225,
+     26.162
+    ],
+    [
+     -0.225,
+     26.162
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Primary bathroom west wall — south solid (above the shower niche)",
+   "index": 3166,
+   "own": false,
+   "y": [
+    5.23,
+    8.0
+   ],
+   "outline": [
+    [
+     -0.225,
+     26.162
+    ],
+    [
+     0.225,
+     26.162
+    ],
+    [
+     0.225,
+     27.562
+    ],
+    [
+     -0.225,
+     27.562
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Primary bathroom west wall — south solid (behind the shower niche)",
+   "index": 3166,
+   "own": false,
+   "y": [
+    4.03,
+    5.23
+   ],
+   "outline": [
+    [
+     -0.225,
+     26.162
+    ],
+    [
+     -0.025,
+     26.162
+    ],
+    [
+     -0.025,
+     27.562
+    ],
+    [
+     -0.225,
+     27.562
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Primary bathroom west wall — south solid (below the shower niche)",
+   "index": 3166,
+   "own": false,
+   "y": [
+    0.0,
+    4.03
+   ],
+   "outline": [
+    [
+     -0.225,
+     26.162
+    ],
+    [
+     0.225,
+     26.162
+    ],
+    [
+     0.225,
+     27.562
+    ],
+    [
+     -0.225,
+     27.562
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Primary bathroom west wall — south solid (south of the shower niche)",
+   "index": 3166,
+   "own": false,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     -0.225,
+     27.562
+    ],
+    [
+     0.225,
+     27.562
+    ],
+    [
+     0.225,
+     28.5423
+    ],
+    [
+     -0.225,
+     28.5423
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "3180 Primary west wall — north of added window",
+   "index": 3180,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     -0.225,
+     3.194
+    ],
+    [
+     0.225,
+     3.194
+    ],
+    [
+     0.225,
+     10.257
+    ],
+    [
+     -0.225,
+     10.257
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "3181 Primary west wall — south of added window",
+   "index": 3181,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     -0.225,
+     12.757
+    ],
+    [
+     0.225,
+     12.757
+    ],
+    [
+     0.225,
+     13.405
+    ],
+    [
+     -0.225,
+     13.405
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "3182 Primary west wall — added window sill wall",
+   "index": 3182,
+   "own": true,
+   "y": [
+    0.0,
+    3.0
+   ],
+   "outline": [
+    [
+     -0.225,
+     10.257
+    ],
+    [
+     0.225,
+     10.257
+    ],
+    [
+     0.225,
+     12.757
+    ],
+    [
+     -0.225,
+     12.757
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "3183 Primary west wall — added window header",
+   "index": 3183,
+   "own": true,
+   "y": [
+    7.0,
+    8.0
+   ],
+   "outline": [
+    [
+     -0.225,
+     10.257
+    ],
+    [
+     0.225,
+     10.257
+    ],
+    [
+     0.225,
+     12.757
+    ],
+    [
+     -0.225,
+     12.757
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "3300 Centered front entrance — west wall",
+   "index": 3300,
+   "own": true,
+   "y": [
+    0.0,
+    10.12
+   ],
+   "outline": [
+    [
+     15.265,
+     46.2217
+    ],
+    [
+     16.186,
+     46.2217
+    ],
+    [
+     16.186,
+     46.6716
+    ],
+    [
+     15.265,
+     46.6716
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Entry wall band over the transom",
+   "index": 3300,
+   "own": false,
+   "y": [
+    9.0,
+    10.12
+   ],
+   "outline": [
+    [
+     16.186,
+     46.222
+    ],
+    [
+     20.477,
+     46.222
+    ],
+    [
+     20.477,
+     46.672
+    ],
+    [
+     16.186,
+     46.672
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Foyer front corner above 8 ft (east)",
+   "index": 3300,
+   "own": false,
+   "y": [
+    8.0,
+    10.12
+   ],
+   "outline": [
+    [
+     21.398,
+     46.447
+    ],
+    [
+     21.578,
+     46.447
+    ],
+    [
+     21.578,
+     46.672
+    ],
+    [
+     21.398,
+     46.672
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Foyer front corner above 8 ft (west)",
+   "index": 3300,
+   "own": false,
+   "y": [
+    8.0,
+    10.12
+   ],
+   "outline": [
+    [
+     15.085,
+     46.447
+    ],
+    [
+     15.265,
+     46.447
+    ],
+    [
+     15.265,
+     46.672
+    ],
+    [
+     15.085,
+     46.672
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "3301 Centered front entrance — east wall",
+   "index": 3301,
+   "own": true,
+   "y": [
+    0.0,
+    10.12
+   ],
+   "outline": [
+    [
+     20.477,
+     46.2217
+    ],
+    [
+     21.398,
+     46.2217
+    ],
+    [
+     21.398,
+     46.6716
+    ],
+    [
+     20.477,
+     46.6716
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "3312 Garage interior access — north infill wall",
+   "index": 3312,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     21.2177,
+     31.2379
+    ],
+    [
+     21.5778,
+     31.2379
+    ],
+    [
+     21.5778,
+     31.718
+    ],
+    [
+     21.2177,
+     31.718
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Foyer corner infill (garage west wall / kitchen wall)",
+   "index": 3312,
+   "own": false,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     21.2177,
+     31.0579
+    ],
+    [
+     21.3978,
+     31.0579
+    ],
+    [
+     21.3978,
+     31.2379
+    ],
+    [
+     21.2177,
+     31.2379
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Wall stub at the refrigerator",
+   "index": 3312,
+   "own": false,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     21.218,
+     28.362
+    ],
+    [
+     21.635,
+     28.362
+    ],
+    [
+     21.635,
+     31.058
+    ],
+    [
+     21.218,
+     31.058
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "3313 Garage interior access — south wall",
+   "index": 3313,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     21.2177,
+     34.718
+    ],
+    [
+     21.5778,
+     34.718
+    ],
+    [
+     21.5778,
+     46.447
+    ],
+    [
+     21.2177,
+     46.447
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Foyer east wall above 8 ft",
+   "index": 3313,
+   "own": false,
+   "y": [
+    8.0,
+    10.12
+   ],
+   "outline": [
+    [
+     21.218,
+     28.362
+    ],
+    [
+     21.578,
+     28.362
+    ],
+    [
+     21.578,
+     46.447
+    ],
+    [
+     21.218,
+     46.447
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Garage interior access — south wall (beside the entry recess)",
+   "index": 3313,
+   "own": false,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     21.218,
+     46.447
+    ],
+    [
+     21.578,
+     46.447
+    ],
+    [
+     21.578,
+     52.5597
+    ],
+    [
+     21.218,
+     52.5597
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Garage wall base — west",
+   "index": 3313,
+   "own": false,
+   "y": [
+    -0.917,
+    0.0
+   ],
+   "outline": [
+    [
+     21.398,
+     31.238
+    ],
+    [
+     21.578,
+     31.238
+    ],
+    [
+     21.578,
+     52.56
+    ],
+    [
+     21.398,
+     52.56
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "3314 Garage interior access — header",
+   "index": 3314,
+   "own": true,
+   "y": [
+    6.67,
+    8.0
+   ],
+   "outline": [
+    [
+     21.2177,
+     31.718
+    ],
+    [
+     21.5778,
+     31.718
+    ],
+    [
+     21.5778,
+     34.718
+    ],
+    [
+     21.2177,
+     34.718
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "3338 Bedroom 4 revised 32 inch entry north jamb",
+   "index": 3338,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     15.0847,
+     31.389
+    ],
+    [
+     15.4447,
+     31.389
+    ],
+    [
+     15.4447,
+     33.264
+    ],
+    [
+     15.0847,
+     33.264
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Foyer drop wall on the hall line (8 ft to 10 ft)",
+   "index": 3338,
+   "own": false,
+   "y": [
+    8.0,
+    10.12
+   ],
+   "outline": [
+    [
+     15.265,
+     28.242
+    ],
+    [
+     21.398,
+     28.242
+    ],
+    [
+     21.398,
+     28.362
+    ],
+    [
+     15.265,
+     28.362
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Laundry closet door header",
+   "index": 3338,
+   "own": false,
+   "y": [
+    6.67,
+    8.0
+   ],
+   "outline": [
+    [
+     15.085,
+     29.055
+    ],
+    [
+     15.445,
+     29.055
+    ],
+    [
+     15.445,
+     31.389
+    ],
+    [
+     15.085,
+     31.389
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Laundry closet door wall north return",
+   "index": 3338,
+   "own": false,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     15.085,
+     28.5423
+    ],
+    [
+     15.445,
+     28.5423
+    ],
+    [
+     15.445,
+     29.055
+    ],
+    [
+     15.085,
+     29.055
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Laundry closet south wall",
+   "index": 3338,
+   "own": false,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     12.085,
+     31.722
+    ],
+    [
+     15.085,
+     31.722
+    ],
+    [
+     15.085,
+     32.139
+    ],
+    [
+     12.085,
+     32.139
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Laundry closet west wall",
+   "index": 3338,
+   "own": false,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     11.725,
+     29.5
+    ],
+    [
+     12.085,
+     29.5
+    ],
+    [
+     12.085,
+     32.139
+    ],
+    [
+     11.725,
+     32.139
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Laundry closet west wall (above the outlet box)",
+   "index": 3338,
+   "own": false,
+   "y": [
+    4.1,
+    8.0
+   ],
+   "outline": [
+    [
+     11.725,
+     28.84
+    ],
+    [
+     12.085,
+     28.84
+    ],
+    [
+     12.085,
+     29.5
+    ],
+    [
+     11.725,
+     29.5
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Laundry closet west wall (behind the outlet box)",
+   "index": 3338,
+   "own": false,
+   "y": [
+    3.5,
+    4.1
+   ],
+   "outline": [
+    [
+     11.725,
+     28.84
+    ],
+    [
+     11.845,
+     28.84
+    ],
+    [
+     11.845,
+     29.5
+    ],
+    [
+     11.725,
+     29.5
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Laundry closet west wall (below the outlet box)",
+   "index": 3338,
+   "own": false,
+   "y": [
+    0.0,
+    3.5
+   ],
+   "outline": [
+    [
+     11.725,
+     28.84
+    ],
+    [
+     12.085,
+     28.84
+    ],
+    [
+     12.085,
+     29.5
+    ],
+    [
+     11.725,
+     29.5
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Laundry closet west wall (north of the outlet box)",
+   "index": 3338,
+   "own": false,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     11.725,
+     28.722
+    ],
+    [
+     12.085,
+     28.722
+    ],
+    [
+     12.085,
+     28.84
+    ],
+    [
+     11.725,
+     28.84
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "3339 Bedroom 4 revised 32 inch entry south jamb",
+   "index": 3339,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     15.0847,
+     35.93
+    ],
+    [
+     15.4447,
+     35.93
+    ],
+    [
+     15.4447,
+     36.4301
+    ],
+    [
+     15.0847,
+     36.4301
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "3340 Bedroom 4 revised 32 inch entry header",
+   "index": 3340,
+   "own": true,
+   "y": [
+    6.67,
+    8.0
+   ],
+   "outline": [
+    [
+     15.0847,
+     33.264
+    ],
+    [
+     15.4447,
+     33.264
+    ],
+    [
+     15.4447,
+     35.93
+    ],
+    [
+     15.0847,
+     35.93
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "3345 Suite 3 services / hall wall",
+   "index": 3345,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     15.0847,
+     36.4301
+    ],
+    [
+     15.4447,
+     36.4301
+    ],
+    [
+     15.4447,
+     42.389
+    ],
+    [
+     15.0847,
+     42.389
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "3346 Bedroom 3 entry south jamb",
+   "index": 3346,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     15.0847,
+     45.055
+    ],
+    [
+     15.4447,
+     45.055
+    ],
+    [
+     15.4447,
+     46.447
+    ],
+    [
+     15.0847,
+     46.447
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "3347 Bedroom 3 entry header",
+   "index": 3347,
+   "own": true,
+   "y": [
+    6.67,
+    8.0
+   ],
+   "outline": [
+    [
+     15.0847,
+     42.389
+    ],
+    [
+     15.4447,
+     42.389
+    ],
+    [
+     15.4447,
+     45.055
+    ],
+    [
+     15.0847,
+     45.055
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "3352 Bedroom 3 / recessed porch exterior",
+   "index": 3352,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     15.0847,
+     46.447
+    ],
+    [
+     15.5347,
+     46.447
+    ],
+    [
+     15.5347,
+     52.2797
+    ],
+    [
+     15.0847,
+     52.2797
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "3353 Ensuite / walk-in closet partition",
+   "index": 3353,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     8.475,
+     36.639
+    ],
+    [
+     8.835,
+     36.639
+    ],
+    [
+     8.835,
+     41.639
+    ],
+    [
+     8.475,
+     41.639
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "3354 Suite service wall west end",
+   "index": 3354,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     0.0,
+     41.6387
+    ],
+    [
+     5.808,
+     41.6387
+    ],
+    [
+     5.808,
+     42.0547
+    ],
+    [
+     0.0,
+     42.0547
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "3355 Suite service wall middle",
+   "index": 3355,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     8.142,
+     41.6387
+    ],
+    [
+     9.627,
+     41.6387
+    ],
+    [
+     9.627,
+     42.0547
+    ],
+    [
+     8.142,
+     42.0547
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "3356 Suite service wall east end",
+   "index": 3356,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     14.293,
+     41.6387
+    ],
+    [
+     15.2647,
+     41.6387
+    ],
+    [
+     15.2647,
+     42.0547
+    ],
+    [
+     14.293,
+     42.0547
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "3359 Ensuite pocket header",
+   "index": 3359,
+   "own": true,
+   "y": [
+    6.67,
+    8.0
+   ],
+   "outline": [
+    [
+     5.808,
+     41.6387
+    ],
+    [
+     8.142,
+     41.6387
+    ],
+    [
+     8.142,
+     42.0547
+    ],
+    [
+     5.808,
+     42.0547
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "3366 Walk-in closet pocket header",
+   "index": 3366,
+   "own": true,
+   "y": [
+    6.67,
+    8.0
+   ],
+   "outline": [
+    [
+     9.627,
+     41.6387
+    ],
+    [
+     14.293,
+     41.6387
+    ],
+    [
+     14.293,
+     42.0547
+    ],
+    [
+     9.627,
+     42.0547
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "3371 Ensuite privacy window preceding pier",
+   "index": 3371,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     -0.225,
+     36.4301
+    ],
+    [
+     0.225,
+     36.4301
+    ],
+    [
+     0.225,
+     37.639
+    ],
+    [
+     -0.225,
+     37.639
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "3372 Ensuite privacy window sill wall",
+   "index": 3372,
+   "own": true,
+   "y": [
+    0.0,
+    2.0
+   ],
+   "outline": [
+    [
+     -0.225,
+     37.639
+    ],
+    [
+     0.225,
+     37.639
+    ],
+    [
+     0.225,
+     40.639
+    ],
+    [
+     -0.225,
+     40.639
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "3373 Ensuite privacy window head wall",
+   "index": 3373,
+   "own": true,
+   "y": [
+    7.0,
+    8.0
+   ],
+   "outline": [
+    [
+     -0.225,
+     37.639
+    ],
+    [
+     0.225,
+     37.639
+    ],
+    [
+     0.225,
+     40.639
+    ],
+    [
+     -0.225,
+     40.639
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "3389 Bedroom 3 front extension west pier",
+   "index": 3389,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     -0.225,
+     40.639
+    ],
+    [
+     0.225,
+     40.639
+    ],
+    [
+     0.225,
+     52.055
+    ],
+    [
+     -0.225,
+     52.055
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "4045 Bedroom 4 service wall — west solid",
+   "index": 4045,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     0.0,
+     36.2217
+    ],
+    [
+     1.067,
+     36.2217
+    ],
+    [
+     1.067,
+     36.6386
+    ],
+    [
+     0.0,
+     36.6386
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Bedroom 4 service wall (back of the shower niche)",
+   "index": 4045,
+   "own": false,
+   "y": [
+    4.3,
+    5.25
+   ],
+   "outline": [
+    [
+     1.067,
+     36.222
+    ],
+    [
+     2.383,
+     36.222
+    ],
+    [
+     2.383,
+     36.389
+    ],
+    [
+     1.067,
+     36.389
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Bedroom 4 service wall — west solid (above the shower niche)",
+   "index": 4045,
+   "own": false,
+   "y": [
+    5.25,
+    8.0
+   ],
+   "outline": [
+    [
+     1.067,
+     36.2217
+    ],
+    [
+     2.383,
+     36.2217
+    ],
+    [
+     2.383,
+     36.6386
+    ],
+    [
+     1.067,
+     36.6386
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Bedroom 4 service wall — west solid (below the shower niche)",
+   "index": 4045,
+   "own": false,
+   "y": [
+    0.0,
+    4.3
+   ],
+   "outline": [
+    [
+     1.067,
+     36.2217
+    ],
+    [
+     2.383,
+     36.2217
+    ],
+    [
+     2.383,
+     36.6386
+    ],
+    [
+     1.067,
+     36.6386
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Bedroom 4 service wall — west solid (east of the shower niche)",
+   "index": 4045,
+   "own": false,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     2.383,
+     36.2217
+    ],
+    [
+     9.627,
+     36.2217
+    ],
+    [
+     9.627,
+     36.6386
+    ],
+    [
+     2.383,
+     36.6386
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "4046 Bedroom 4 service wall — east jamb",
+   "index": 4046,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     14.293,
+     36.2217
+    ],
+    [
+     15.2647,
+     36.2217
+    ],
+    [
+     15.2647,
+     36.6386
+    ],
+    [
+     14.293,
+     36.6386
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "4047 Bedroom 4 reach-in opening header",
+   "index": 4047,
+   "own": true,
+   "y": [
+    6.67,
+    8.0
+   ],
+   "outline": [
+    [
+     9.627,
+     36.2217
+    ],
+    [
+     14.293,
+     36.2217
+    ],
+    [
+     14.293,
+     36.6386
+    ],
+    [
+     9.627,
+     36.6386
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "4048 Separate back wall between Bedroom 4 and Bedroom 3 clos",
+   "index": 4048,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     8.835,
+     38.9297
+    ],
+    [
+     15.0847,
+     38.9297
+    ],
+    [
+     15.0847,
+     39.3466
+    ],
+    [
+     8.835,
+     39.3466
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "4133 Bedroom 3 gable infill",
+   "index": 4133,
+   "own": true,
+   "y": [
+    8.0,
+    11.096
+   ],
+   "outline": [
+    [
+     0.225,
+     41.847
+    ],
+    [
+     15.085,
+     41.847
+    ],
+    [
+     15.085,
+     42.055
+    ],
+    [
+     0.225,
+     42.055
+    ]
+   ],
+   "prism": false,
+   "mesh": {
+    "v": [
+     [
+      7.655,
+      11.096,
+      41.847
+     ],
+     [
+      15.085,
+      8.0,
+      41.847
+     ],
+     [
+      0.225,
+      8.0,
+      41.847
+     ],
+     [
+      0.225,
+      8.0,
+      42.055
+     ],
+     [
+      15.085,
+      8.0,
+      42.055
+     ],
+     [
+      7.655,
+      11.096,
+      42.055
+     ]
+    ],
+    "t": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3,
+      4,
+      5
+     ],
+     [
+      2,
+      1,
+      4
+     ],
+     [
+      2,
+      4,
+      3
+     ],
+     [
+      1,
+      0,
+      5
+     ],
+     [
+      1,
+      5,
+      4
+     ],
+     [
+      0,
+      2,
+      3
+     ],
+     [
+      0,
+      3,
+      5
+     ]
+    ]
+   }
+  },
+  {
+   "name": "4136 Entry transom structural band",
+   "index": 4136,
+   "own": true,
+   "y": [
+    7.0625,
+    7.5
+   ],
+   "outline": [
+    [
+     16.186,
+     46.2217
+    ],
+    [
+     20.477,
+     46.2217
+    ],
+    [
+     20.477,
+     46.6716
+    ],
+    [
+     16.186,
+     46.6716
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "4137 Bedroom 3 front wall beside bay",
+   "index": 4137,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     -0.225,
+     52.055
+    ],
+    [
+     2.655,
+     52.055
+    ],
+    [
+     2.469,
+     52.505
+    ],
+    [
+     -0.225,
+     52.505
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Bedroom 3 bay east canted wall",
+   "index": 4137,
+   "own": false,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     12.4225,
+     52.2875
+    ],
+    [
+     12.655,
+     52.055
+    ],
+    [
+     12.8412,
+     52.5052
+    ],
+    [
+     12.7407,
+     52.6057
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Bedroom 3 bay east canted wall (above W09 east)",
+   "index": 4137,
+   "own": false,
+   "y": [
+    7.0,
+    8.0
+   ],
+   "outline": [
+    [
+     10.655,
+     54.055
+    ],
+    [
+     12.4225,
+     52.2875
+    ],
+    [
+     12.7407,
+     52.6057
+    ],
+    [
+     10.9732,
+     54.3732
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Bedroom 3 bay east canted wall (below W09 east)",
+   "index": 4137,
+   "own": false,
+   "y": [
+    0.0,
+    2.0
+   ],
+   "outline": [
+    [
+     10.655,
+     54.055
+    ],
+    [
+     12.4225,
+     52.2875
+    ],
+    [
+     12.7407,
+     52.6057
+    ],
+    [
+     10.9732,
+     54.3732
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Bedroom 3 bay east canted wall (south-west of W09 east)",
+   "index": 4137,
+   "own": false,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     10.655,
+     54.055
+    ],
+    [
+     10.9732,
+     54.3732
+    ],
+    [
+     10.8412,
+     54.5052
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Bedroom 3 bay front wall",
+   "index": 4137,
+   "own": false,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     4.469,
+     54.505
+    ],
+    [
+     4.655,
+     54.055
+    ],
+    [
+     4.655,
+     54.505
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Bedroom 3 bay front wall (above W09)",
+   "index": 4137,
+   "own": false,
+   "y": [
+    7.0,
+    8.0
+   ],
+   "outline": [
+    [
+     4.655,
+     54.055
+    ],
+    [
+     10.655,
+     54.055
+    ],
+    [
+     10.655,
+     54.505
+    ],
+    [
+     4.655,
+     54.505
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Bedroom 3 bay front wall (below W09)",
+   "index": 4137,
+   "own": false,
+   "y": [
+    0.0,
+    2.0
+   ],
+   "outline": [
+    [
+     4.655,
+     54.055
+    ],
+    [
+     10.655,
+     54.055
+    ],
+    [
+     10.655,
+     54.505
+    ],
+    [
+     4.655,
+     54.505
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Bedroom 3 bay front wall (east of W09)",
+   "index": 4137,
+   "own": false,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     10.655,
+     54.055
+    ],
+    [
+     10.841,
+     54.505
+    ],
+    [
+     10.655,
+     54.505
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Bedroom 3 bay west canted wall",
+   "index": 4137,
+   "own": false,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     2.4688,
+     52.5052
+    ],
+    [
+     2.655,
+     52.055
+    ],
+    [
+     2.8875,
+     52.2875
+    ],
+    [
+     2.5693,
+     52.6057
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Bedroom 3 bay west canted wall (above W09 west)",
+   "index": 4137,
+   "own": false,
+   "y": [
+    7.0,
+    8.0
+   ],
+   "outline": [
+    [
+     2.5693,
+     52.6057
+    ],
+    [
+     2.8875,
+     52.2875
+    ],
+    [
+     4.655,
+     54.055
+    ],
+    [
+     4.3368,
+     54.3732
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Bedroom 3 bay west canted wall (below W09 west)",
+   "index": 4137,
+   "own": false,
+   "y": [
+    0.0,
+    2.0
+   ],
+   "outline": [
+    [
+     2.5693,
+     52.6057
+    ],
+    [
+     2.8875,
+     52.2875
+    ],
+    [
+     4.655,
+     54.055
+    ],
+    [
+     4.3368,
+     54.3732
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Bedroom 3 bay west canted wall (south-east of W09 west)",
+   "index": 4137,
+   "own": false,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     4.3368,
+     54.3732
+    ],
+    [
+     4.655,
+     54.055
+    ],
+    [
+     4.4688,
+     54.5052
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "4138 Bedroom 3 front wall beside bay",
+   "index": 4138,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     12.655,
+     52.055
+    ],
+    [
+     15.085,
+     52.055
+    ],
+    [
+     15.085,
+     52.505
+    ],
+    [
+     12.841,
+     52.505
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Bedroom 3 front wall beside bay (corner at the entry recess)",
+   "index": 4138,
+   "own": false,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     15.085,
+     52.28
+    ],
+    [
+     15.535,
+     52.28
+    ],
+    [
+     15.535,
+     52.505
+    ],
+    [
+     15.085,
+     52.505
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "4139 Bedroom 3 bay opening header",
+   "index": 4139,
+   "own": true,
+   "y": [
+    7.6,
+    8.0
+   ],
+   "outline": [
+    [
+     2.655,
+     52.0547
+    ],
+    [
+     12.655,
+     52.0547
+    ],
+    [
+     12.655,
+     52.5047
+    ],
+    [
+     2.655,
+     52.5047
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "4203 Kitchen east wall beside arch",
+   "index": 4203,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     39.1947,
+     20.314
+    ],
+    [
+     39.6447,
+     20.314
+    ],
+    [
+     39.6447,
+     23.725
+    ],
+    [
+     39.1947,
+     23.725
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Kitchen east wall over the arch of W08",
+   "index": 4203,
+   "own": false,
+   "y": [
+    6.0,
+    8.0
+   ],
+   "outline": [
+    [
+     39.195,
+     23.725
+    ],
+    [
+     39.645,
+     23.725
+    ],
+    [
+     39.645,
+     28.725
+    ],
+    [
+     39.195,
+     28.725
+    ]
+   ],
+   "prism": false,
+   "mesh": {
+    "v": [
+     [
+      39.195,
+      6.0,
+      23.725
+     ],
+     [
+      39.195,
+      6.0587,
+      23.7881
+     ],
+     [
+      39.195,
+      8.0,
+      23.7881
+     ],
+     [
+      39.195,
+      8.0,
+      23.725
+     ],
+     [
+      39.195,
+      6.1159,
+      23.8526
+     ],
+     [
+      39.195,
+      8.0,
+      23.8526
+     ],
+     [
+      39.195,
+      6.1715,
+      23.9185
+     ],
+     [
+      39.195,
+      8.0,
+      23.9185
+     ],
+     [
+      39.195,
+      6.2256,
+      23.9856
+     ],
+     [
+      39.195,
+      8.0,
+      23.9856
+     ],
+     [
+      39.195,
+      6.278,
+      24.0541
+     ],
+     [
+      39.195,
+      8.0,
+      24.0541
+     ],
+     [
+      39.195,
+      6.3288,
+      24.1237
+     ],
+     [
+      39.195,
+      8.0,
+      24.1237
+     ],
+     [
+      39.195,
+      6.378,
+      24.1945
+     ],
+     [
+      39.195,
+      8.0,
+      24.1945
+     ],
+     [
+      39.195,
+      6.4254,
+      24.2665
+     ],
+     [
+      39.195,
+      8.0,
+      24.2665
+     ],
+     [
+      39.195,
+      6.4711,
+      24.3396
+     ],
+     [
+      39.195,
+      8.0,
+      24.3396
+     ],
+     [
+      39.195,
+      6.5151,
+      24.4138
+     ],
+     [
+      39.195,
+      8.0,
+      24.4138
+     ],
+     [
+      39.195,
+      6.5573,
+      24.4889
+     ],
+     [
+      39.195,
+      8.0,
+      24.4889
+     ],
+     [
+      39.195,
+      6.5976,
+      24.5651
+     ],
+     [
+      39.195,
+      8.0,
+      24.5651
+     ],
+     [
+      39.195,
+      6.6362,
+      24.6422
+     ],
+     [
+      39.195,
+      8.0,
+      24.6422
+     ],
+     [
+      39.195,
+      6.6729,
+      24.7202
+     ],
+     [
+      39.195,
+      8.0,
+      24.7202
+     ],
+     [
+      39.195,
+      6.7078,
+      24.7991
+     ],
+     [
+      39.195,
+      8.0,
+      24.7991
+     ],
+     [
+      39.195,
+      6.7407,
+      24.8787
+     ],
+     [
+      39.195,
+      8.0,
+      24.8787
+     ],
+     [
+      39.195,
+      6.7718,
+      24.9591
+     ],
+     [
+      39.195,
+      8.0,
+      24.9591
+     ],
+     [
+      39.195,
+      6.8009,
+      25.0403
+     ],
+     [
+      39.195,
+      8.0,
+      25.0403
+     ],
+     [
+      39.195,
+      6.8281,
+      25.1221
+     ],
+     [
+      39.195,
+      8.0,
+      25.1221
+     ],
+     [
+      39.195,
+      6.8534,
+      25.2045
+     ],
+     [
+      39.195,
+      8.0,
+      25.2045
+     ],
+     [
+      39.195,
+      6.8767,
+      25.2875
+     ],
+     [
+      39.195,
+      8.0,
+      25.2875
+     ],
+     [
+      39.195,
+      6.898,
+      25.371
+     ],
+     [
+      39.195,
+      8.0,
+      25.371
+     ],
+     [
+      39.195,
+      6.9173,
+      25.455
+     ],
+     [
+      39.195,
+      8.0,
+      25.455
+     ],
+     [
+      39.195,
+      6.9346,
+      25.5395
+     ],
+     [
+      39.195,
+      8.0,
+      25.5395
+     ],
+     [
+      39.195,
+      6.9499,
+      25.6243
+     ],
+     [
+      39.195,
+      8.0,
+      25.6243
+     ],
+     [
+      39.195,
+      6.9632,
+      25.7095
+     ],
+     [
+      39.195,
+      8.0,
+      25.7095
+     ],
+     [
+      39.195,
+      6.9744,
+      25.795
+     ],
+     [
+      39.195,
+      8.0,
+      25.795
+     ],
+     [
+      39.195,
+      6.9836,
+      25.8807
+     ],
+     [
+      39.195,
+      8.0,
+      25.8807
+     ],
+     [
+      39.195,
+      6.9908,
+      25.9666
+     ],
+     [
+      39.195,
+      8.0,
+      25.9666
+     ],
+     [
+      39.195,
+      6.9959,
+      26.0526
+     ],
+     [
+      39.195,
+      8.0,
+      26.0526
+     ],
+     [
+      39.195,
+      6.999,
+      26.1388
+     ],
+     [
+      39.195,
+      8.0,
+      26.1388
+     ],
+     [
+      39.195,
+      7.0,
+      26.225
+     ],
+     [
+      39.195,
+      8.0,
+      26.225
+     ],
+     [
+      39.195,
+      6.999,
+      26.3112
+     ],
+     [
+      39.195,
+      8.0,
+      26.3112
+     ],
+     [
+      39.195,
+      6.9959,
+      26.3974
+     ],
+     [
+      39.195,
+      8.0,
+      26.3974
+     ],
+     [
+      39.195,
+      6.9908,
+      26.4834
+     ],
+     [
+      39.195,
+      8.0,
+      26.4834
+     ],
+     [
+      39.195,
+      6.9836,
+      26.5693
+     ],
+     [
+      39.195,
+      8.0,
+      26.5693
+     ],
+     [
+      39.195,
+      6.9744,
+      26.655
+     ],
+     [
+      39.195,
+      8.0,
+      26.655
+     ],
+     [
+      39.195,
+      6.9632,
+      26.7405
+     ],
+     [
+      39.195,
+      8.0,
+      26.7405
+     ],
+     [
+      39.195,
+      6.9499,
+      26.8257
+     ],
+     [
+      39.195,
+      8.0,
+      26.8257
+     ],
+     [
+      39.195,
+      6.9346,
+      26.9105
+     ],
+     [
+      39.195,
+      8.0,
+      26.9105
+     ],
+     [
+      39.195,
+      6.9173,
+      26.995
+     ],
+     [
+      39.195,
+      8.0,
+      26.995
+     ],
+     [
+      39.195,
+      6.898,
+      27.079
+     ],
+     [
+      39.195,
+      8.0,
+      27.079
+     ],
+     [
+      39.195,
+      6.8767,
+      27.1625
+     ],
+     [
+      39.195,
+      8.0,
+      27.1625
+     ],
+     [
+      39.195,
+      6.8534,
+      27.2455
+     ],
+     [
+      39.195,
+      8.0,
+      27.2455
+     ],
+     [
+      39.195,
+      6.8281,
+      27.3279
+     ],
+     [
+      39.195,
+      8.0,
+      27.3279
+     ],
+     [
+      39.195,
+      6.8009,
+      27.4097
+     ],
+     [
+      39.195,
+      8.0,
+      27.4097
+     ],
+     [
+      39.195,
+      6.7718,
+      27.4909
+     ],
+     [
+      39.195,
+      8.0,
+      27.4909
+     ],
+     [
+      39.195,
+      6.7407,
+      27.5713
+     ],
+     [
+      39.195,
+      8.0,
+      27.5713
+     ],
+     [
+      39.195,
+      6.7078,
+      27.6509
+     ],
+     [
+      39.195,
+      8.0,
+      27.6509
+     ],
+     [
+      39.195,
+      6.6729,
+      27.7298
+     ],
+     [
+      39.195,
+      8.0,
+      27.7298
+     ],
+     [
+      39.195,
+      6.6362,
+      27.8078
+     ],
+     [
+      39.195,
+      8.0,
+      27.8078
+     ],
+     [
+      39.195,
+      6.5976,
+      27.8849
+     ],
+     [
+      39.195,
+      8.0,
+      27.8849
+     ],
+     [
+      39.195,
+      6.5573,
+      27.9611
+     ],
+     [
+      39.195,
+      8.0,
+      27.9611
+     ],
+     [
+      39.195,
+      6.5151,
+      28.0362
+     ],
+     [
+      39.195,
+      8.0,
+      28.0362
+     ],
+     [
+      39.195,
+      6.4711,
+      28.1104
+     ],
+     [
+      39.195,
+      8.0,
+      28.1104
+     ],
+     [
+      39.195,
+      6.4254,
+      28.1835
+     ],
+     [
+      39.195,
+      8.0,
+      28.1835
+     ],
+     [
+      39.195,
+      6.378,
+      28.2555
+     ],
+     [
+      39.195,
+      8.0,
+      28.2555
+     ],
+     [
+      39.195,
+      6.3288,
+      28.3263
+     ],
+     [
+      39.195,
+      8.0,
+      28.3263
+     ],
+     [
+      39.195,
+      6.278,
+      28.3959
+     ],
+     [
+      39.195,
+      8.0,
+      28.3959
+     ],
+     [
+      39.195,
+      6.2256,
+      28.4644
+     ],
+     [
+      39.195,
+      8.0,
+      28.4644
+     ],
+     [
+      39.195,
+      6.1715,
+      28.5315
+     ],
+     [
+      39.195,
+      8.0,
+      28.5315
+     ],
+     [
+      39.195,
+      6.1159,
+      28.5974
+     ],
+     [
+      39.195,
+      8.0,
+      28.5974
+     ],
+     [
+      39.195,
+      6.0587,
+      28.6619
+     ],
+     [
+      39.195,
+      8.0,
+      28.6619
+     ],
+     [
+      39.195,
+      6.0,
+      28.725
+     ],
+     [
+      39.195,
+      8.0,
+      28.725
+     ],
+     [
+      39.645,
+      6.0,
+      23.725
+     ],
+     [
+      39.645,
+      6.0587,
+      23.7881
+     ],
+     [
+      39.645,
+      8.0,
+      23.7881
+     ],
+     [
+      39.645,
+      8.0,
+      23.725
+     ],
+     [
+      39.645,
+      6.1159,
+      23.8526
+     ],
+     [
+      39.645,
+      8.0,
+      23.8526
+     ],
+     [
+      39.645,
+      6.1715,
+      23.9185
+     ],
+     [
+      39.645,
+      8.0,
+      23.9185
+     ],
+     [
+      39.645,
+      6.2256,
+      23.9856
+     ],
+     [
+      39.645,
+      8.0,
+      23.9856
+     ],
+     [
+      39.645,
+      6.278,
+      24.0541
+     ],
+     [
+      39.645,
+      8.0,
+      24.0541
+     ],
+     [
+      39.645,
+      6.3288,
+      24.1237
+     ],
+     [
+      39.645,
+      8.0,
+      24.1237
+     ],
+     [
+      39.645,
+      6.378,
+      24.1945
+     ],
+     [
+      39.645,
+      8.0,
+      24.1945
+     ],
+     [
+      39.645,
+      6.4254,
+      24.2665
+     ],
+     [
+      39.645,
+      8.0,
+      24.2665
+     ],
+     [
+      39.645,
+      6.4711,
+      24.3396
+     ],
+     [
+      39.645,
+      8.0,
+      24.3396
+     ],
+     [
+      39.645,
+      6.5151,
+      24.4138
+     ],
+     [
+      39.645,
+      8.0,
+      24.4138
+     ],
+     [
+      39.645,
+      6.5573,
+      24.4889
+     ],
+     [
+      39.645,
+      8.0,
+      24.4889
+     ],
+     [
+      39.645,
+      6.5976,
+      24.5651
+     ],
+     [
+      39.645,
+      8.0,
+      24.5651
+     ],
+     [
+      39.645,
+      6.6362,
+      24.6422
+     ],
+     [
+      39.645,
+      8.0,
+      24.6422
+     ],
+     [
+      39.645,
+      6.6729,
+      24.7202
+     ],
+     [
+      39.645,
+      8.0,
+      24.7202
+     ],
+     [
+      39.645,
+      6.7078,
+      24.7991
+     ],
+     [
+      39.645,
+      8.0,
+      24.7991
+     ],
+     [
+      39.645,
+      6.7407,
+      24.8787
+     ],
+     [
+      39.645,
+      8.0,
+      24.8787
+     ],
+     [
+      39.645,
+      6.7718,
+      24.9591
+     ],
+     [
+      39.645,
+      8.0,
+      24.9591
+     ],
+     [
+      39.645,
+      6.8009,
+      25.0403
+     ],
+     [
+      39.645,
+      8.0,
+      25.0403
+     ],
+     [
+      39.645,
+      6.8281,
+      25.1221
+     ],
+     [
+      39.645,
+      8.0,
+      25.1221
+     ],
+     [
+      39.645,
+      6.8534,
+      25.2045
+     ],
+     [
+      39.645,
+      8.0,
+      25.2045
+     ],
+     [
+      39.645,
+      6.8767,
+      25.2875
+     ],
+     [
+      39.645,
+      8.0,
+      25.2875
+     ],
+     [
+      39.645,
+      6.898,
+      25.371
+     ],
+     [
+      39.645,
+      8.0,
+      25.371
+     ],
+     [
+      39.645,
+      6.9173,
+      25.455
+     ],
+     [
+      39.645,
+      8.0,
+      25.455
+     ],
+     [
+      39.645,
+      6.9346,
+      25.5395
+     ],
+     [
+      39.645,
+      8.0,
+      25.5395
+     ],
+     [
+      39.645,
+      6.9499,
+      25.6243
+     ],
+     [
+      39.645,
+      8.0,
+      25.6243
+     ],
+     [
+      39.645,
+      6.9632,
+      25.7095
+     ],
+     [
+      39.645,
+      8.0,
+      25.7095
+     ],
+     [
+      39.645,
+      6.9744,
+      25.795
+     ],
+     [
+      39.645,
+      8.0,
+      25.795
+     ],
+     [
+      39.645,
+      6.9836,
+      25.8807
+     ],
+     [
+      39.645,
+      8.0,
+      25.8807
+     ],
+     [
+      39.645,
+      6.9908,
+      25.9666
+     ],
+     [
+      39.645,
+      8.0,
+      25.9666
+     ],
+     [
+      39.645,
+      6.9959,
+      26.0526
+     ],
+     [
+      39.645,
+      8.0,
+      26.0526
+     ],
+     [
+      39.645,
+      6.999,
+      26.1388
+     ],
+     [
+      39.645,
+      8.0,
+      26.1388
+     ],
+     [
+      39.645,
+      7.0,
+      26.225
+     ],
+     [
+      39.645,
+      8.0,
+      26.225
+     ],
+     [
+      39.645,
+      6.999,
+      26.3112
+     ],
+     [
+      39.645,
+      8.0,
+      26.3112
+     ],
+     [
+      39.645,
+      6.9959,
+      26.3974
+     ],
+     [
+      39.645,
+      8.0,
+      26.3974
+     ],
+     [
+      39.645,
+      6.9908,
+      26.4834
+     ],
+     [
+      39.645,
+      8.0,
+      26.4834
+     ],
+     [
+      39.645,
+      6.9836,
+      26.5693
+     ],
+     [
+      39.645,
+      8.0,
+      26.5693
+     ],
+     [
+      39.645,
+      6.9744,
+      26.655
+     ],
+     [
+      39.645,
+      8.0,
+      26.655
+     ],
+     [
+      39.645,
+      6.9632,
+      26.7405
+     ],
+     [
+      39.645,
+      8.0,
+      26.7405
+     ],
+     [
+      39.645,
+      6.9499,
+      26.8257
+     ],
+     [
+      39.645,
+      8.0,
+      26.8257
+     ],
+     [
+      39.645,
+      6.9346,
+      26.9105
+     ],
+     [
+      39.645,
+      8.0,
+      26.9105
+     ],
+     [
+      39.645,
+      6.9173,
+      26.995
+     ],
+     [
+      39.645,
+      8.0,
+      26.995
+     ],
+     [
+      39.645,
+      6.898,
+      27.079
+     ],
+     [
+      39.645,
+      8.0,
+      27.079
+     ],
+     [
+      39.645,
+      6.8767,
+      27.1625
+     ],
+     [
+      39.645,
+      8.0,
+      27.1625
+     ],
+     [
+      39.645,
+      6.8534,
+      27.2455
+     ],
+     [
+      39.645,
+      8.0,
+      27.2455
+     ],
+     [
+      39.645,
+      6.8281,
+      27.3279
+     ],
+     [
+      39.645,
+      8.0,
+      27.3279
+     ],
+     [
+      39.645,
+      6.8009,
+      27.4097
+     ],
+     [
+      39.645,
+      8.0,
+      27.4097
+     ],
+     [
+      39.645,
+      6.7718,
+      27.4909
+     ],
+     [
+      39.645,
+      8.0,
+      27.4909
+     ],
+     [
+      39.645,
+      6.7407,
+      27.5713
+     ],
+     [
+      39.645,
+      8.0,
+      27.5713
+     ],
+     [
+      39.645,
+      6.7078,
+      27.6509
+     ],
+     [
+      39.645,
+      8.0,
+      27.6509
+     ],
+     [
+      39.645,
+      6.6729,
+      27.7298
+     ],
+     [
+      39.645,
+      8.0,
+      27.7298
+     ],
+     [
+      39.645,
+      6.6362,
+      27.8078
+     ],
+     [
+      39.645,
+      8.0,
+      27.8078
+     ],
+     [
+      39.645,
+      6.5976,
+      27.8849
+     ],
+     [
+      39.645,
+      8.0,
+      27.8849
+     ],
+     [
+      39.645,
+      6.5573,
+      27.9611
+     ],
+     [
+      39.645,
+      8.0,
+      27.9611
+     ],
+     [
+      39.645,
+      6.5151,
+      28.0362
+     ],
+     [
+      39.645,
+      8.0,
+      28.0362
+     ],
+     [
+      39.645,
+      6.4711,
+      28.1104
+     ],
+     [
+      39.645,
+      8.0,
+      28.1104
+     ],
+     [
+      39.645,
+      6.4254,
+      28.1835
+     ],
+     [
+      39.645,
+      8.0,
+      28.1835
+     ],
+     [
+      39.645,
+      6.378,
+      28.2555
+     ],
+     [
+      39.645,
+      8.0,
+      28.2555
+     ],
+     [
+      39.645,
+      6.3288,
+      28.3263
+     ],
+     [
+      39.645,
+      8.0,
+      28.3263
+     ],
+     [
+      39.645,
+      6.278,
+      28.3959
+     ],
+     [
+      39.645,
+      8.0,
+      28.3959
+     ],
+     [
+      39.645,
+      6.2256,
+      28.4644
+     ],
+     [
+      39.645,
+      8.0,
+      28.4644
+     ],
+     [
+      39.645,
+      6.1715,
+      28.5315
+     ],
+     [
+      39.645,
+      8.0,
+      28.5315
+     ],
+     [
+      39.645,
+      6.1159,
+      28.5974
+     ],
+     [
+      39.645,
+      8.0,
+      28.5974
+     ],
+     [
+      39.645,
+      6.0587,
+      28.6619
+     ],
+     [
+      39.645,
+      8.0,
+      28.6619
+     ],
+     [
+      39.645,
+      6.0,
+      28.725
+     ],
+     [
+      39.645,
+      8.0,
+      28.725
+     ]
+    ],
+    "t": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      0,
+      2,
+      3
+     ],
+     [
+      130,
+      133,
+      132
+     ],
+     [
+      130,
+      132,
+      131
+     ],
+     [
+      1,
+      4,
+      5
+     ],
+     [
+      1,
+      5,
+      2
+     ],
+     [
+      131,
+      132,
+      135
+     ],
+     [
+      131,
+      135,
+      134
+     ],
+     [
+      4,
+      6,
+      7
+     ],
+     [
+      4,
+      7,
+      5
+     ],
+     [
+      134,
+      135,
+      137
+     ],
+     [
+      134,
+      137,
+      136
+     ],
+     [
+      6,
+      8,
+      9
+     ],
+     [
+      6,
+      9,
+      7
+     ],
+     [
+      136,
+      137,
+      139
+     ],
+     [
+      136,
+      139,
+      138
+     ],
+     [
+      8,
+      10,
+      11
+     ],
+     [
+      8,
+      11,
+      9
+     ],
+     [
+      138,
+      139,
+      141
+     ],
+     [
+      138,
+      141,
+      140
+     ],
+     [
+      10,
+      12,
+      13
+     ],
+     [
+      10,
+      13,
+      11
+     ],
+     [
+      140,
+      141,
+      143
+     ],
+     [
+      140,
+      143,
+      142
+     ],
+     [
+      12,
+      14,
+      15
+     ],
+     [
+      12,
+      15,
+      13
+     ],
+     [
+      142,
+      143,
+      145
+     ],
+     [
+      142,
+      145,
+      144
+     ],
+     [
+      14,
+      16,
+      17
+     ],
+     [
+      14,
+      17,
+      15
+     ],
+     [
+      144,
+      145,
+      147
+     ],
+     [
+      144,
+      147,
+      146
+     ],
+     [
+      16,
+      18,
+      19
+     ],
+     [
+      16,
+      19,
+      17
+     ],
+     [
+      146,
+      147,
+      149
+     ],
+     [
+      146,
+      149,
+      148
+     ],
+     [
+      18,
+      20,
+      21
+     ],
+     [
+      18,
+      21,
+      19
+     ],
+     [
+      148,
+      149,
+      151
+     ],
+     [
+      148,
+      151,
+      150
+     ],
+     [
+      20,
+      22,
+      23
+     ],
+     [
+      20,
+      23,
+      21
+     ],
+     [
+      150,
+      151,
+      153
+     ],
+     [
+      150,
+      153,
+      152
+     ],
+     [
+      22,
+      24,
+      25
+     ],
+     [
+      22,
+      25,
+      23
+     ],
+     [
+      152,
+      153,
+      155
+     ],
+     [
+      152,
+      155,
+      154
+     ],
+     [
+      24,
+      26,
+      27
+     ],
+     [
+      24,
+      27,
+      25
+     ],
+     [
+      154,
+      155,
+      157
+     ],
+     [
+      154,
+      157,
+      156
+     ],
+     [
+      26,
+      28,
+      29
+     ],
+     [
+      26,
+      29,
+      27
+     ],
+     [
+      156,
+      157,
+      159
+     ],
+     [
+      156,
+      159,
+      158
+     ],
+     [
+      28,
+      30,
+      31
+     ],
+     [
+      28,
+      31,
+      29
+     ],
+     [
+      158,
+      159,
+      161
+     ],
+     [
+      158,
+      161,
+      160
+     ],
+     [
+      30,
+      32,
+      33
+     ],
+     [
+      30,
+      33,
+      31
+     ],
+     [
+      160,
+      161,
+      163
+     ],
+     [
+      160,
+      163,
+      162
+     ],
+     [
+      32,
+      34,
+      35
+     ],
+     [
+      32,
+      35,
+      33
+     ],
+     [
+      162,
+      163,
+      165
+     ],
+     [
+      162,
+      165,
+      164
+     ],
+     [
+      34,
+      36,
+      37
+     ],
+     [
+      34,
+      37,
+      35
+     ],
+     [
+      164,
+      165,
+      167
+     ],
+     [
+      164,
+      167,
+      166
+     ],
+     [
+      36,
+      38,
+      39
+     ],
+     [
+      36,
+      39,
+      37
+     ],
+     [
+      166,
+      167,
+      169
+     ],
+     [
+      166,
+      169,
+      168
+     ],
+     [
+      38,
+      40,
+      41
+     ],
+     [
+      38,
+      41,
+      39
+     ],
+     [
+      168,
+      169,
+      171
+     ],
+     [
+      168,
+      171,
+      170
+     ],
+     [
+      40,
+      42,
+      43
+     ],
+     [
+      40,
+      43,
+      41
+     ],
+     [
+      170,
+      171,
+      173
+     ],
+     [
+      170,
+      173,
+      172
+     ],
+     [
+      42,
+      44,
+      45
+     ],
+     [
+      42,
+      45,
+      43
+     ],
+     [
+      172,
+      173,
+      175
+     ],
+     [
+      172,
+      175,
+      174
+     ],
+     [
+      44,
+      46,
+      47
+     ],
+     [
+      44,
+      47,
+      45
+     ],
+     [
+      174,
+      175,
+      177
+     ],
+     [
+      174,
+      177,
+      176
+     ],
+     [
+      46,
+      48,
+      49
+     ],
+     [
+      46,
+      49,
+      47
+     ],
+     [
+      176,
+      177,
+      179
+     ],
+     [
+      176,
+      179,
+      178
+     ],
+     [
+      48,
+      50,
+      51
+     ],
+     [
+      48,
+      51,
+      49
+     ],
+     [
+      178,
+      179,
+      181
+     ],
+     [
+      178,
+      181,
+      180
+     ],
+     [
+      50,
+      52,
+      53
+     ],
+     [
+      50,
+      53,
+      51
+     ],
+     [
+      180,
+      181,
+      183
+     ],
+     [
+      180,
+      183,
+      182
+     ],
+     [
+      52,
+      54,
+      55
+     ],
+     [
+      52,
+      55,
+      53
+     ],
+     [
+      182,
+      183,
+      185
+     ],
+     [
+      182,
+      185,
+      184
+     ],
+     [
+      54,
+      56,
+      57
+     ],
+     [
+      54,
+      57,
+      55
+     ],
+     [
+      184,
+      185,
+      187
+     ],
+     [
+      184,
+      187,
+      186
+     ],
+     [
+      56,
+      58,
+      59
+     ],
+     [
+      56,
+      59,
+      57
+     ],
+     [
+      186,
+      187,
+      189
+     ],
+     [
+      186,
+      189,
+      188
+     ],
+     [
+      58,
+      60,
+      61
+     ],
+     [
+      58,
+      61,
+      59
+     ],
+     [
+      188,
+      189,
+      191
+     ],
+     [
+      188,
+      191,
+      190
+     ],
+     [
+      60,
+      62,
+      63
+     ],
+     [
+      60,
+      63,
+      61
+     ],
+     [
+      190,
+      191,
+      193
+     ],
+     [
+      190,
+      193,
+      192
+     ],
+     [
+      62,
+      64,
+      65
+     ],
+     [
+      62,
+      65,
+      63
+     ],
+     [
+      192,
+      193,
+      195
+     ],
+     [
+      192,
+      195,
+      194
+     ],
+     [
+      64,
+      66,
+      67
+     ],
+     [
+      64,
+      67,
+      65
+     ],
+     [
+      194,
+      195,
+      197
+     ],
+     [
+      194,
+      197,
+      196
+     ],
+     [
+      66,
+      68,
+      69
+     ],
+     [
+      66,
+      69,
+      67
+     ],
+     [
+      196,
+      197,
+      199
+     ],
+     [
+      196,
+      199,
+      198
+     ],
+     [
+      68,
+      70,
+      71
+     ],
+     [
+      68,
+      71,
+      69
+     ],
+     [
+      198,
+      199,
+      201
+     ],
+     [
+      198,
+      201,
+      200
+     ],
+     [
+      70,
+      72,
+      73
+     ],
+     [
+      70,
+      73,
+      71
+     ],
+     [
+      200,
+      201,
+      203
+     ],
+     [
+      200,
+      203,
+      202
+     ],
+     [
+      72,
+      74,
+      75
+     ],
+     [
+      72,
+      75,
+      73
+     ],
+     [
+      202,
+      203,
+      205
+     ],
+     [
+      202,
+      205,
+      204
+     ],
+     [
+      74,
+      76,
+      77
+     ],
+     [
+      74,
+      77,
+      75
+     ],
+     [
+      204,
+      205,
+      207
+     ],
+     [
+      204,
+      207,
+      206
+     ],
+     [
+      76,
+      78,
+      79
+     ],
+     [
+      76,
+      79,
+      77
+     ],
+     [
+      206,
+      207,
+      209
+     ],
+     [
+      206,
+      209,
+      208
+     ],
+     [
+      78,
+      80,
+      81
+     ],
+     [
+      78,
+      81,
+      79
+     ],
+     [
+      208,
+      209,
+      211
+     ],
+     [
+      208,
+      211,
+      210
+     ],
+     [
+      80,
+      82,
+      83
+     ],
+     [
+      80,
+      83,
+      81
+     ],
+     [
+      210,
+      211,
+      213
+     ],
+     [
+      210,
+      213,
+      212
+     ],
+     [
+      82,
+      84,
+      85
+     ],
+     [
+      82,
+      85,
+      83
+     ],
+     [
+      212,
+      213,
+      215
+     ],
+     [
+      212,
+      215,
+      214
+     ],
+     [
+      84,
+      86,
+      87
+     ],
+     [
+      84,
+      87,
+      85
+     ],
+     [
+      214,
+      215,
+      217
+     ],
+     [
+      214,
+      217,
+      216
+     ],
+     [
+      86,
+      88,
+      89
+     ],
+     [
+      86,
+      89,
+      87
+     ],
+     [
+      216,
+      217,
+      219
+     ],
+     [
+      216,
+      219,
+      218
+     ],
+     [
+      88,
+      90,
+      91
+     ],
+     [
+      88,
+      91,
+      89
+     ],
+     [
+      218,
+      219,
+      221
+     ],
+     [
+      218,
+      221,
+      220
+     ],
+     [
+      90,
+      92,
+      93
+     ],
+     [
+      90,
+      93,
+      91
+     ],
+     [
+      220,
+      221,
+      223
+     ],
+     [
+      220,
+      223,
+      222
+     ],
+     [
+      92,
+      94,
+      95
+     ],
+     [
+      92,
+      95,
+      93
+     ],
+     [
+      222,
+      223,
+      225
+     ],
+     [
+      222,
+      225,
+      224
+     ],
+     [
+      94,
+      96,
+      97
+     ],
+     [
+      94,
+      97,
+      95
+     ],
+     [
+      224,
+      225,
+      227
+     ],
+     [
+      224,
+      227,
+      226
+     ],
+     [
+      96,
+      98,
+      99
+     ],
+     [
+      96,
+      99,
+      97
+     ],
+     [
+      226,
+      227,
+      229
+     ],
+     [
+      226,
+      229,
+      228
+     ],
+     [
+      98,
+      100,
+      101
+     ],
+     [
+      98,
+      101,
+      99
+     ],
+     [
+      228,
+      229,
+      231
+     ],
+     [
+      228,
+      231,
+      230
+     ],
+     [
+      100,
+      102,
+      103
+     ],
+     [
+      100,
+      103,
+      101
+     ],
+     [
+      230,
+      231,
+      233
+     ],
+     [
+      230,
+      233,
+      232
+     ],
+     [
+      102,
+      104,
+      105
+     ],
+     [
+      102,
+      105,
+      103
+     ],
+     [
+      232,
+      233,
+      235
+     ],
+     [
+      232,
+      235,
+      234
+     ],
+     [
+      104,
+      106,
+      107
+     ],
+     [
+      104,
+      107,
+      105
+     ],
+     [
+      234,
+      235,
+      237
+     ],
+     [
+      234,
+      237,
+      236
+     ],
+     [
+      106,
+      108,
+      109
+     ],
+     [
+      106,
+      109,
+      107
+     ],
+     [
+      236,
+      237,
+      239
+     ],
+     [
+      236,
+      239,
+      238
+     ],
+     [
+      108,
+      110,
+      111
+     ],
+     [
+      108,
+      111,
+      109
+     ],
+     [
+      238,
+      239,
+      241
+     ],
+     [
+      238,
+      241,
+      240
+     ],
+     [
+      110,
+      112,
+      113
+     ],
+     [
+      110,
+      113,
+      111
+     ],
+     [
+      240,
+      241,
+      243
+     ],
+     [
+      240,
+      243,
+      242
+     ],
+     [
+      112,
+      114,
+      115
+     ],
+     [
+      112,
+      115,
+      113
+     ],
+     [
+      242,
+      243,
+      245
+     ],
+     [
+      242,
+      245,
+      244
+     ],
+     [
+      114,
+      116,
+      117
+     ],
+     [
+      114,
+      117,
+      115
+     ],
+     [
+      244,
+      245,
+      247
+     ],
+     [
+      244,
+      247,
+      246
+     ],
+     [
+      116,
+      118,
+      119
+     ],
+     [
+      116,
+      119,
+      117
+     ],
+     [
+      246,
+      247,
+      249
+     ],
+     [
+      246,
+      249,
+      248
+     ],
+     [
+      118,
+      120,
+      121
+     ],
+     [
+      118,
+      121,
+      119
+     ],
+     [
+      248,
+      249,
+      251
+     ],
+     [
+      248,
+      251,
+      250
+     ],
+     [
+      120,
+      122,
+      123
+     ],
+     [
+      120,
+      123,
+      121
+     ],
+     [
+      250,
+      251,
+      253
+     ],
+     [
+      250,
+      253,
+      252
+     ],
+     [
+      122,
+      124,
+      125
+     ],
+     [
+      122,
+      125,
+      123
+     ],
+     [
+      252,
+      253,
+      255
+     ],
+     [
+      252,
+      255,
+      254
+     ],
+     [
+      124,
+      126,
+      127
+     ],
+     [
+      124,
+      127,
+      125
+     ],
+     [
+      254,
+      255,
+      257
+     ],
+     [
+      254,
+      257,
+      256
+     ],
+     [
+      126,
+      128,
+      129
+     ],
+     [
+      126,
+      129,
+      127
+     ],
+     [
+      256,
+      257,
+      259
+     ],
+     [
+      256,
+      259,
+      258
+     ],
+     [
+      0,
+      130,
+      131
+     ],
+     [
+      0,
+      131,
+      1
+     ],
+     [
+      2,
+      132,
+      133
+     ],
+     [
+      2,
+      133,
+      3
+     ],
+     [
+      3,
+      133,
+      130
+     ],
+     [
+      3,
+      130,
+      0
+     ],
+     [
+      1,
+      131,
+      134
+     ],
+     [
+      1,
+      134,
+      4
+     ],
+     [
+      5,
+      135,
+      132
+     ],
+     [
+      5,
+      132,
+      2
+     ],
+     [
+      4,
+      134,
+      136
+     ],
+     [
+      4,
+      136,
+      6
+     ],
+     [
+      7,
+      137,
+      135
+     ],
+     [
+      7,
+      135,
+      5
+     ],
+     [
+      6,
+      136,
+      138
+     ],
+     [
+      6,
+      138,
+      8
+     ],
+     [
+      9,
+      139,
+      137
+     ],
+     [
+      9,
+      137,
+      7
+     ],
+     [
+      8,
+      138,
+      140
+     ],
+     [
+      8,
+      140,
+      10
+     ],
+     [
+      11,
+      141,
+      139
+     ],
+     [
+      11,
+      139,
+      9
+     ],
+     [
+      10,
+      140,
+      142
+     ],
+     [
+      10,
+      142,
+      12
+     ],
+     [
+      13,
+      143,
+      141
+     ],
+     [
+      13,
+      141,
+      11
+     ],
+     [
+      12,
+      142,
+      144
+     ],
+     [
+      12,
+      144,
+      14
+     ],
+     [
+      15,
+      145,
+      143
+     ],
+     [
+      15,
+      143,
+      13
+     ],
+     [
+      14,
+      144,
+      146
+     ],
+     [
+      14,
+      146,
+      16
+     ],
+     [
+      17,
+      147,
+      145
+     ],
+     [
+      17,
+      145,
+      15
+     ],
+     [
+      16,
+      146,
+      148
+     ],
+     [
+      16,
+      148,
+      18
+     ],
+     [
+      19,
+      149,
+      147
+     ],
+     [
+      19,
+      147,
+      17
+     ],
+     [
+      18,
+      148,
+      150
+     ],
+     [
+      18,
+      150,
+      20
+     ],
+     [
+      21,
+      151,
+      149
+     ],
+     [
+      21,
+      149,
+      19
+     ],
+     [
+      20,
+      150,
+      152
+     ],
+     [
+      20,
+      152,
+      22
+     ],
+     [
+      23,
+      153,
+      151
+     ],
+     [
+      23,
+      151,
+      21
+     ],
+     [
+      22,
+      152,
+      154
+     ],
+     [
+      22,
+      154,
+      24
+     ],
+     [
+      25,
+      155,
+      153
+     ],
+     [
+      25,
+      153,
+      23
+     ],
+     [
+      24,
+      154,
+      156
+     ],
+     [
+      24,
+      156,
+      26
+     ],
+     [
+      27,
+      157,
+      155
+     ],
+     [
+      27,
+      155,
+      25
+     ],
+     [
+      26,
+      156,
+      158
+     ],
+     [
+      26,
+      158,
+      28
+     ],
+     [
+      29,
+      159,
+      157
+     ],
+     [
+      29,
+      157,
+      27
+     ],
+     [
+      28,
+      158,
+      160
+     ],
+     [
+      28,
+      160,
+      30
+     ],
+     [
+      31,
+      161,
+      159
+     ],
+     [
+      31,
+      159,
+      29
+     ],
+     [
+      30,
+      160,
+      162
+     ],
+     [
+      30,
+      162,
+      32
+     ],
+     [
+      33,
+      163,
+      161
+     ],
+     [
+      33,
+      161,
+      31
+     ],
+     [
+      32,
+      162,
+      164
+     ],
+     [
+      32,
+      164,
+      34
+     ],
+     [
+      35,
+      165,
+      163
+     ],
+     [
+      35,
+      163,
+      33
+     ],
+     [
+      34,
+      164,
+      166
+     ],
+     [
+      34,
+      166,
+      36
+     ],
+     [
+      37,
+      167,
+      165
+     ],
+     [
+      37,
+      165,
+      35
+     ],
+     [
+      36,
+      166,
+      168
+     ],
+     [
+      36,
+      168,
+      38
+     ],
+     [
+      39,
+      169,
+      167
+     ],
+     [
+      39,
+      167,
+      37
+     ],
+     [
+      38,
+      168,
+      170
+     ],
+     [
+      38,
+      170,
+      40
+     ],
+     [
+      41,
+      171,
+      169
+     ],
+     [
+      41,
+      169,
+      39
+     ],
+     [
+      40,
+      170,
+      172
+     ],
+     [
+      40,
+      172,
+      42
+     ],
+     [
+      43,
+      173,
+      171
+     ],
+     [
+      43,
+      171,
+      41
+     ],
+     [
+      42,
+      172,
+      174
+     ],
+     [
+      42,
+      174,
+      44
+     ],
+     [
+      45,
+      175,
+      173
+     ],
+     [
+      45,
+      173,
+      43
+     ],
+     [
+      44,
+      174,
+      176
+     ],
+     [
+      44,
+      176,
+      46
+     ],
+     [
+      47,
+      177,
+      175
+     ],
+     [
+      47,
+      175,
+      45
+     ],
+     [
+      46,
+      176,
+      178
+     ],
+     [
+      46,
+      178,
+      48
+     ],
+     [
+      49,
+      179,
+      177
+     ],
+     [
+      49,
+      177,
+      47
+     ],
+     [
+      48,
+      178,
+      180
+     ],
+     [
+      48,
+      180,
+      50
+     ],
+     [
+      51,
+      181,
+      179
+     ],
+     [
+      51,
+      179,
+      49
+     ],
+     [
+      50,
+      180,
+      182
+     ],
+     [
+      50,
+      182,
+      52
+     ],
+     [
+      53,
+      183,
+      181
+     ],
+     [
+      53,
+      181,
+      51
+     ],
+     [
+      52,
+      182,
+      184
+     ],
+     [
+      52,
+      184,
+      54
+     ],
+     [
+      55,
+      185,
+      183
+     ],
+     [
+      55,
+      183,
+      53
+     ],
+     [
+      54,
+      184,
+      186
+     ],
+     [
+      54,
+      186,
+      56
+     ],
+     [
+      57,
+      187,
+      185
+     ],
+     [
+      57,
+      185,
+      55
+     ],
+     [
+      56,
+      186,
+      188
+     ],
+     [
+      56,
+      188,
+      58
+     ],
+     [
+      59,
+      189,
+      187
+     ],
+     [
+      59,
+      187,
+      57
+     ],
+     [
+      58,
+      188,
+      190
+     ],
+     [
+      58,
+      190,
+      60
+     ],
+     [
+      61,
+      191,
+      189
+     ],
+     [
+      61,
+      189,
+      59
+     ],
+     [
+      60,
+      190,
+      192
+     ],
+     [
+      60,
+      192,
+      62
+     ],
+     [
+      63,
+      193,
+      191
+     ],
+     [
+      63,
+      191,
+      61
+     ],
+     [
+      62,
+      192,
+      194
+     ],
+     [
+      62,
+      194,
+      64
+     ],
+     [
+      65,
+      195,
+      193
+     ],
+     [
+      65,
+      193,
+      63
+     ],
+     [
+      64,
+      194,
+      196
+     ],
+     [
+      64,
+      196,
+      66
+     ],
+     [
+      67,
+      197,
+      195
+     ],
+     [
+      67,
+      195,
+      65
+     ],
+     [
+      66,
+      196,
+      198
+     ],
+     [
+      66,
+      198,
+      68
+     ],
+     [
+      69,
+      199,
+      197
+     ],
+     [
+      69,
+      197,
+      67
+     ],
+     [
+      68,
+      198,
+      200
+     ],
+     [
+      68,
+      200,
+      70
+     ],
+     [
+      71,
+      201,
+      199
+     ],
+     [
+      71,
+      199,
+      69
+     ],
+     [
+      70,
+      200,
+      202
+     ],
+     [
+      70,
+      202,
+      72
+     ],
+     [
+      73,
+      203,
+      201
+     ],
+     [
+      73,
+      201,
+      71
+     ],
+     [
+      72,
+      202,
+      204
+     ],
+     [
+      72,
+      204,
+      74
+     ],
+     [
+      75,
+      205,
+      203
+     ],
+     [
+      75,
+      203,
+      73
+     ],
+     [
+      74,
+      204,
+      206
+     ],
+     [
+      74,
+      206,
+      76
+     ],
+     [
+      77,
+      207,
+      205
+     ],
+     [
+      77,
+      205,
+      75
+     ],
+     [
+      76,
+      206,
+      208
+     ],
+     [
+      76,
+      208,
+      78
+     ],
+     [
+      79,
+      209,
+      207
+     ],
+     [
+      79,
+      207,
+      77
+     ],
+     [
+      78,
+      208,
+      210
+     ],
+     [
+      78,
+      210,
+      80
+     ],
+     [
+      81,
+      211,
+      209
+     ],
+     [
+      81,
+      209,
+      79
+     ],
+     [
+      80,
+      210,
+      212
+     ],
+     [
+      80,
+      212,
+      82
+     ],
+     [
+      83,
+      213,
+      211
+     ],
+     [
+      83,
+      211,
+      81
+     ],
+     [
+      82,
+      212,
+      214
+     ],
+     [
+      82,
+      214,
+      84
+     ],
+     [
+      85,
+      215,
+      213
+     ],
+     [
+      85,
+      213,
+      83
+     ],
+     [
+      84,
+      214,
+      216
+     ],
+     [
+      84,
+      216,
+      86
+     ],
+     [
+      87,
+      217,
+      215
+     ],
+     [
+      87,
+      215,
+      85
+     ],
+     [
+      86,
+      216,
+      218
+     ],
+     [
+      86,
+      218,
+      88
+     ],
+     [
+      89,
+      219,
+      217
+     ],
+     [
+      89,
+      217,
+      87
+     ],
+     [
+      88,
+      218,
+      220
+     ],
+     [
+      88,
+      220,
+      90
+     ],
+     [
+      91,
+      221,
+      219
+     ],
+     [
+      91,
+      219,
+      89
+     ],
+     [
+      90,
+      220,
+      222
+     ],
+     [
+      90,
+      222,
+      92
+     ],
+     [
+      93,
+      223,
+      221
+     ],
+     [
+      93,
+      221,
+      91
+     ],
+     [
+      92,
+      222,
+      224
+     ],
+     [
+      92,
+      224,
+      94
+     ],
+     [
+      95,
+      225,
+      223
+     ],
+     [
+      95,
+      223,
+      93
+     ],
+     [
+      94,
+      224,
+      226
+     ],
+     [
+      94,
+      226,
+      96
+     ],
+     [
+      97,
+      227,
+      225
+     ],
+     [
+      97,
+      225,
+      95
+     ],
+     [
+      96,
+      226,
+      228
+     ],
+     [
+      96,
+      228,
+      98
+     ],
+     [
+      99,
+      229,
+      227
+     ],
+     [
+      99,
+      227,
+      97
+     ],
+     [
+      98,
+      228,
+      230
+     ],
+     [
+      98,
+      230,
+      100
+     ],
+     [
+      101,
+      231,
+      229
+     ],
+     [
+      101,
+      229,
+      99
+     ],
+     [
+      100,
+      230,
+      232
+     ],
+     [
+      100,
+      232,
+      102
+     ],
+     [
+      103,
+      233,
+      231
+     ],
+     [
+      103,
+      231,
+      101
+     ],
+     [
+      102,
+      232,
+      234
+     ],
+     [
+      102,
+      234,
+      104
+     ],
+     [
+      105,
+      235,
+      233
+     ],
+     [
+      105,
+      233,
+      103
+     ],
+     [
+      104,
+      234,
+      236
+     ],
+     [
+      104,
+      236,
+      106
+     ],
+     [
+      107,
+      237,
+      235
+     ],
+     [
+      107,
+      235,
+      105
+     ],
+     [
+      106,
+      236,
+      238
+     ],
+     [
+      106,
+      238,
+      108
+     ],
+     [
+      109,
+      239,
+      237
+     ],
+     [
+      109,
+      237,
+      107
+     ],
+     [
+      108,
+      238,
+      240
+     ],
+     [
+      108,
+      240,
+      110
+     ],
+     [
+      111,
+      241,
+      239
+     ],
+     [
+      111,
+      239,
+      109
+     ],
+     [
+      110,
+      240,
+      242
+     ],
+     [
+      110,
+      242,
+      112
+     ],
+     [
+      113,
+      243,
+      241
+     ],
+     [
+      113,
+      241,
+      111
+     ],
+     [
+      112,
+      242,
+      244
+     ],
+     [
+      112,
+      244,
+      114
+     ],
+     [
+      115,
+      245,
+      243
+     ],
+     [
+      115,
+      243,
+      113
+     ],
+     [
+      114,
+      244,
+      246
+     ],
+     [
+      114,
+      246,
+      116
+     ],
+     [
+      117,
+      247,
+      245
+     ],
+     [
+      117,
+      245,
+      115
+     ],
+     [
+      116,
+      246,
+      248
+     ],
+     [
+      116,
+      248,
+      118
+     ],
+     [
+      119,
+      249,
+      247
+     ],
+     [
+      119,
+      247,
+      117
+     ],
+     [
+      118,
+      248,
+      250
+     ],
+     [
+      118,
+      250,
+      120
+     ],
+     [
+      121,
+      251,
+      249
+     ],
+     [
+      121,
+      249,
+      119
+     ],
+     [
+      120,
+      250,
+      252
+     ],
+     [
+      120,
+      252,
+      122
+     ],
+     [
+      123,
+      253,
+      251
+     ],
+     [
+      123,
+      251,
+      121
+     ],
+     [
+      122,
+      252,
+      254
+     ],
+     [
+      122,
+      254,
+      124
+     ],
+     [
+      125,
+      255,
+      253
+     ],
+     [
+      125,
+      253,
+      123
+     ],
+     [
+      124,
+      254,
+      256
+     ],
+     [
+      124,
+      256,
+      126
+     ],
+     [
+      127,
+      257,
+      255
+     ],
+     [
+      127,
+      255,
+      125
+     ],
+     [
+      126,
+      256,
+      258
+     ],
+     [
+      126,
+      258,
+      128
+     ],
+     [
+      128,
+      258,
+      259
+     ],
+     [
+      128,
+      259,
+      129
+     ],
+     [
+      129,
+      259,
+      257
+     ],
+     [
+      129,
+      257,
+      127
+     ]
+    ]
+   }
+  },
+  {
+   "name": "4204 Kitchen east wall beside arch",
+   "index": 4204,
+   "own": true,
+   "y": [
+    0.0,
+    8.0
+   ],
+   "outline": [
+    [
+     39.1947,
+     28.725
+    ],
+    [
+     39.6447,
+     28.725
+    ],
+    [
+     39.6447,
+     31.2379
+    ],
+    [
+     39.1947,
+     31.2379
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "4205 Kitchen wall below arched window",
+   "index": 4205,
+   "own": true,
+   "y": [
+    0.0,
+    2.99
+   ],
+   "outline": [
+    [
+     39.1947,
+     23.725
+    ],
+    [
+     39.6447,
+     23.725
+    ],
+    [
+     39.6447,
+     28.725
+    ],
+    [
+     39.1947,
+     28.725
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "Kitchen wall below arched window (under the frame of W08)",
+   "index": 4205,
+   "own": false,
+   "y": [
+    2.99,
+    3.0
+   ],
+   "outline": [
+    [
+     39.27,
+     23.725
+    ],
+    [
+     39.645,
+     23.725
+    ],
+    [
+     39.645,
+     28.725
+    ],
+    [
+     39.27,
+     28.725
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "5359 Bedroom 3 solid front gable plaster",
+   "index": 5359,
+   "own": true,
+   "y": [
+    8.0,
+    11.096
+   ],
+   "outline": [
+    [
+     0.225,
+     52.055
+    ],
+    [
+     15.085,
+     52.055
+    ],
+    [
+     15.085,
+     52.28
+    ],
+    [
+     0.225,
+     52.28
+    ]
+   ],
+   "prism": false,
+   "mesh": {
+    "v": [
+     [
+      7.655,
+      11.096,
+      52.055
+     ],
+     [
+      15.085,
+      8.0,
+      52.055
+     ],
+     [
+      0.225,
+      8.0,
+      52.055
+     ],
+     [
+      0.225,
+      8.0,
+      52.28
+     ],
+     [
+      15.085,
+      8.0,
+      52.28
+     ],
+     [
+      7.655,
+      11.096,
+      52.28
+     ]
+    ],
+    "t": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3,
+      4,
+      5
+     ],
+     [
+      2,
+      1,
+      4
+     ],
+     [
+      2,
+      4,
+      3
+     ],
+     [
+      1,
+      0,
+      5
+     ],
+     [
+      1,
+      5,
+      4
+     ],
+     [
+      0,
+      2,
+      3
+     ],
+     [
+      0,
+      3,
+      5
+     ]
+    ]
+   }
+  }
+ ],
+ "slabs": [
+  {
+   "name": "0004 Oak floor substrate",
+   "index": 4,
+   "own": true,
+   "y": [
+    -0.03,
+    0.0
+   ],
+   "outline": [
+    [
+     -0.0001,
+     0.0001
+    ],
+    [
+     39.4196,
+     0.0001
+    ],
+    [
+     39.4196,
+     20.8621
+    ],
+    [
+     -0.0001,
+     21.0154
+    ]
+   ],
+   "prism": true,
+   "group": "floor"
+  },
+  {
+   "name": "0827 Oak floor substrate",
+   "index": 827,
+   "own": true,
+   "y": [
+    -0.03,
+    0.0
+   ],
+   "outline": [
+    [
+     15.2647,
+     21.0153
+    ],
+    [
+     39.4197,
+     20.862
+    ],
+    [
+     39.4197,
+     29.1274
+    ],
+    [
+     15.2647,
+     28.5423
+    ]
+   ],
+   "prism": true,
+   "group": "floor"
+  },
+  {
+   "name": "1050 Oak floor substrate",
+   "index": 1050,
+   "own": true,
+   "y": [
+    -0.03,
+    0.0
+   ],
+   "outline": [
+    [
+     -0.0001,
+     28.5423
+    ],
+    [
+     39.4196,
+     29.1274
+    ],
+    [
+     39.4196,
+     31.2379
+    ],
+    [
+     -0.0001,
+     30.5916
+    ]
+   ],
+   "prism": true,
+   "group": "floor"
+  },
+  {
+   "name": "1327 Oak floor substrate",
+   "index": 1327,
+   "own": true,
+   "y": [
+    -0.03,
+    0.0
+   ],
+   "outline": [
+    [
+     0.0001,
+     30.5916
+    ],
+    [
+     21.3978,
+     30.9424
+    ],
+    [
+     21.3978,
+     42.722
+    ],
+    [
+     0.0001,
+     42.722
+    ]
+   ],
+   "prism": true,
+   "group": "floor"
+  },
+  {
+   "name": "1607 Oak floor substrate",
+   "index": 1607,
+   "own": true,
+   "y": [
+    -0.03,
+    0.0
+   ],
+   "outline": [
+    [
+     0.0,
+     42.722
+    ],
+    [
+     15.2647,
+     42.722
+    ],
+    [
+     15.2647,
+     49.4466
+    ],
+    [
+     0.0,
+     49.4466
+    ]
+   ],
+   "prism": true,
+   "group": "floor"
+  },
+  {
+   "name": "1764 Primary ensuite porcelain floor",
+   "index": 1764,
+   "own": true,
+   "y": [
+    0.0,
+    0.028
+   ],
+   "outline": [
+    [
+     -0.0001,
+     18.765
+    ],
+    [
+     9.9047,
+     18.765
+    ],
+    [
+     9.9047,
+     28.5423
+    ],
+    [
+     -0.0001,
+     28.5423
+    ]
+   ],
+   "prism": true,
+   "group": "floor"
+  },
+  {
+   "name": "1765 Shared bathroom porcelain floor",
+   "index": 1765,
+   "own": true,
+   "y": [
+    0.0,
+    0.028
+   ],
+   "outline": [
+    [
+     9.9047,
+     21.0153
+    ],
+    [
+     15.2647,
+     21.0153
+    ],
+    [
+     15.2647,
+     28.5423
+    ],
+    [
+     9.9047,
+     28.5423
+    ]
+   ],
+   "prism": true,
+   "group": "floor"
+  },
+  {
+   "name": "1775 Garage concrete",
+   "index": 1775,
+   "own": true,
+   "y": [
+    -1.2503,
+    -0.917
+   ],
+   "outline": [
+    [
+     21.3978,
+     31.2379
+    ],
+    [
+     39.4196,
+     31.2379
+    ],
+    [
+     39.4196,
+     52.5597
+    ],
+    [
+     21.3978,
+     52.5597
+    ]
+   ],
+   "prism": true,
+   "group": "floor"
+  },
+  {
+   "name": "1904 Garage ceiling",
+   "index": 1904,
+   "own": true,
+   "y": [
+    8.0,
+    8.12
+   ],
+   "outline": [
+    [
+     21.3978,
+     31.2379
+    ],
+    [
+     39.4196,
+     31.2379
+    ],
+    [
+     39.4196,
+     52.5597
+    ],
+    [
+     21.3978,
+     52.5597
+    ]
+   ],
+   "prism": true,
+   "group": "ceiling"
+  },
+  {
+   "name": "3391 Bedroom 3 front extension substrate",
+   "index": 3391,
+   "own": true,
+   "y": [
+    -0.02,
+    0.0
+   ],
+   "outline": [
+    [
+     0.0,
+     49.4466
+    ],
+    [
+     15.3097,
+     49.4466
+    ],
+    [
+     15.3097,
+     52.2797
+    ],
+    [
+     0.0,
+     52.2797
+    ]
+   ],
+   "prism": true,
+   "group": "floor"
+  },
+  {
+   "name": "3458 Hall in enclosed porch substrate",
+   "index": 3458,
+   "own": true,
+   "y": [
+    -0.02,
+    0.0
+   ],
+   "outline": [
+    [
+     15.2647,
+     42.722
+    ],
+    [
+     21.3978,
+     42.722
+    ],
+    [
+     21.3978,
+     46.4466
+    ],
+    [
+     15.2647,
+     46.4466
+    ]
+   ],
+   "prism": true,
+   "group": "floor"
+  },
+  {
+   "name": "3490 Suite 3 warm stone floor",
+   "index": 3490,
+   "own": true,
+   "y": [
+    0.0225,
+    0.0975
+   ],
+   "outline": [
+    [
+     0.225,
+     36.6386
+    ],
+    [
+     8.475,
+     36.6386
+    ],
+    [
+     8.475,
+     41.6387
+    ],
+    [
+     0.225,
+     41.6387
+    ]
+   ],
+   "prism": true,
+   "group": "floor"
+  },
+  {
+   "name": "4125 Original house ceiling west of addition",
+   "index": 4125,
+   "own": true,
+   "y": [
+    8.0,
+    8.12
+   ],
+   "outline": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     15.1406,
+     0.0
+    ],
+    [
+     15.1406,
+     28.5423
+    ],
+    [
+     0.0,
+     28.5423
+    ]
+   ],
+   "prism": false,
+   "group": "ceiling"
+  },
+  {
+   "name": "4126 Original house ceiling central panel",
+   "index": 4126,
+   "own": true,
+   "y": [
+    8.0,
+    8.12
+   ],
+   "outline": [
+    [
+     13.5165,
+     0.0
+    ],
+    [
+     28.4144,
+     0.0
+    ],
+    [
+     28.4144,
+     28.242
+    ],
+    [
+     15.1235,
+     28.242
+    ]
+   ],
+   "prism": true,
+   "group": "ceiling"
+  },
+  {
+   "name": "4131 Bedroom 3 vaulted ceiling — west slope",
+   "index": 4131,
+   "own": true,
+   "y": [
+    8.0,
+    11.216
+   ],
+   "outline": [
+    [
+     0.225,
+     41.847
+    ],
+    [
+     7.655,
+     41.847
+    ],
+    [
+     7.655,
+     52.28
+    ],
+    [
+     0.225,
+     52.28
+    ]
+   ],
+   "prism": false,
+   "group": "ceiling"
+  },
+  {
+   "name": "4132 Bedroom 3 vaulted ceiling — east slope",
+   "index": 4132,
+   "own": true,
+   "y": [
+    8.0,
+    11.216
+   ],
+   "outline": [
+    [
+     7.655,
+     41.847
+    ],
+    [
+     15.085,
+     41.847
+    ],
+    [
+     15.085,
+     52.28
+    ],
+    [
+     7.655,
+     52.28
+    ]
+   ],
+   "prism": false,
+   "group": "ceiling"
+  },
+  {
+   "name": "4134 Service rooms flat ceiling under addition roof",
+   "index": 4134,
+   "own": true,
+   "y": [
+    8.0,
+    8.12
+   ],
+   "outline": [
+    [
+     0.0,
+     36.4301
+    ],
+    [
+     15.2647,
+     36.4301
+    ],
+    [
+     15.2647,
+     41.8466
+    ],
+    [
+     0.0,
+     41.8466
+    ]
+   ],
+   "prism": true,
+   "group": "ceiling"
+  },
+  {
+   "name": "4135 Bedroom hall flat ceiling",
+   "index": 4135,
+   "own": true,
+   "y": [
+    10.0,
+    10.12
+   ],
+   "outline": [
+    [
+     15.265,
+     28.362
+    ],
+    [
+     21.398,
+     28.362
+    ],
+    [
+     21.398,
+     46.447
+    ],
+    [
+     15.265,
+     46.447
+    ]
+   ],
+   "prism": false,
+   "group": "ceiling"
+  },
+  {
+   "name": "4140 Bedroom 3 bay oak floor",
+   "index": 4140,
+   "own": true,
+   "y": [
+    -0.02,
+    0.0
+   ],
+   "outline": [
+    [
+     2.5618,
+     52.28
+    ],
+    [
+     12.7482,
+     52.28
+    ],
+    [
+     10.7482,
+     54.28
+    ],
+    [
+     4.5618,
+     54.28
+    ]
+   ],
+   "prism": true,
+   "group": "floor"
+  },
+  {
+   "name": "4142 Bedroom 3 bay flat soffit",
+   "index": 4142,
+   "own": true,
+   "y": [
+    7.6,
+    7.72
+   ],
+   "outline": [
+    [
+     2.7868,
+     52.505
+    ],
+    [
+     12.5232,
+     52.505
+    ],
+    [
+     10.7482,
+     54.28
+    ],
+    [
+     4.5618,
+     54.28
+    ]
+   ],
+   "prism": true,
+   "group": "ceiling"
+  }
+ ],
+ "base": [
+  {
+   "name": "0000 Foundation",
+   "index": 0,
+   "own": true,
+   "y": [
+    -0.42,
+    -0.02
+   ],
+   "outline": [
+    [
+     -0.0001,
+     -0.0001
+    ],
+    [
+     39.4196,
+     -0.0001
+    ],
+    [
+     39.4196,
+     31.2379
+    ],
+    [
+     -0.0001,
+     30.5916
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "0001 Foundation",
+   "index": 1,
+   "own": true,
+   "y": [
+    -0.42,
+    -0.02
+   ],
+   "outline": [
+    [
+     0.0001,
+     30.5916
+    ],
+    [
+     21.3978,
+     30.7225
+    ],
+    [
+     21.3978,
+     42.722
+    ],
+    [
+     0.0001,
+     42.722
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "0002 Foundation",
+   "index": 2,
+   "own": true,
+   "y": [
+    -0.42,
+    -0.02
+   ],
+   "outline": [
+    [
+     0.0,
+     42.722
+    ],
+    [
+     15.2647,
+     42.722
+    ],
+    [
+     15.2647,
+     52.2797
+    ],
+    [
+     0.0,
+     52.2797
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "0003 Foundation",
+   "index": 3,
+   "own": true,
+   "y": [
+    -1.6503,
+    -1.2503
+   ],
+   "outline": [
+    [
+     21.3978,
+     31.2379
+    ],
+    [
+     39.4196,
+     31.2379
+    ],
+    [
+     39.4196,
+     52.5597
+    ],
+    [
+     21.3978,
+     52.5597
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "3390 Front hall infill foundation",
+   "index": 3390,
+   "own": true,
+   "y": [
+    -0.42,
+    -0.02
+   ],
+   "outline": [
+    [
+     15.2647,
+     42.722
+    ],
+    [
+     21.3978,
+     42.722
+    ],
+    [
+     21.3978,
+     46.4466
+    ],
+    [
+     15.2647,
+     46.4466
+    ]
+   ],
+   "prism": true
+  },
+  {
+   "name": "4141 Bedroom 3 bay foundation",
+   "index": 4141,
+   "own": true,
+   "y": [
+    -0.38,
+    -0.01
+   ],
+   "outline": [
+    [
+     2.5618,
+     52.28
+    ],
+    [
+     12.7482,
+     52.28
+    ],
+    [
+     10.7482,
+     54.28
+    ],
+    [
+     4.5618,
+     54.28
+    ]
+   ],
+   "prism": true
+  }
+ ],
+ "leaves": [
+  {
+   "name": "Bedroom 2 closet sliding panel north",
+   "y": [
+    0.03,
+    6.6
+   ],
+   "c": [
+    17.552,
+    12.6
+   ],
+   "size": [
+    3.0,
+    0.081
+   ],
+   "rot": 0.0
+  },
+  {
+   "name": "Bedroom 2 closet sliding panel south",
+   "y": [
+    0.03,
+    6.6
+   ],
+   "c": [
+    17.251,
+    12.71
+   ],
+   "size": [
+    3.0,
+    0.081
+   ],
+   "rot": 0.0
+  },
+  {
+   "name": "Bedroom 2 entry door leaf",
+   "y": [
+    0.02,
+    6.6
+   ],
+   "c": [
+    12.1055,
+    11.1295
+   ],
+   "size": [
+    2.587,
+    0.115
+   ],
+   "rot": -1.570796
+  },
+  {
+   "name": "Bedroom 3 bath door leaf",
+   "y": [
+    0.115,
+    6.6
+   ],
+   "c": [
+    8.0375,
+    40.41
+   ],
+   "size": [
+    2.254,
+    0.115
+   ],
+   "rot": -1.570796
+  },
+  {
+   "name": "Bedroom 3 closet sliding panel north",
+   "y": [
+    0.03,
+    6.6
+   ],
+   "c": [
+    12.827,
+    41.792
+   ],
+   "size": [
+    2.5,
+    0.081
+   ],
+   "rot": 0.0
+  },
+  {
+   "name": "Bedroom 3 closet sliding panel south",
+   "y": [
+    0.03,
+    6.6
+   ],
+   "c": [
+    13.044,
+    41.902
+   ],
+   "size": [
+    2.5,
+    0.081
+   ],
+   "rot": 0.0
+  },
+  {
+   "name": "Bedroom 3 entry door leaf",
+   "y": [
+    0.02,
+    6.6
+   ],
+   "c": [
+    13.74,
+    42.4935
+   ],
+   "size": [
+    2.586,
+    0.115
+   ],
+   "rot": 0.0
+  },
+  {
+   "name": "Bedroom 4 closet sliding panel north",
+   "y": [
+    0.03,
+    6.6
+   ],
+   "c": [
+    12.827,
+    36.3755
+   ],
+   "size": [
+    2.5,
+    0.081
+   ],
+   "rot": 0.0
+  },
+  {
+   "name": "Bedroom 4 closet sliding panel south",
+   "y": [
+    0.03,
+    6.6
+   ],
+   "c": [
+    13.044,
+    36.4855
+   ],
+   "size": [
+    2.5,
+    0.081
+   ],
+   "rot": 0.0
+  },
+  {
+   "name": "Bedroom 4 entry door leaf",
+   "y": [
+    0.02,
+    6.6
+   ],
+   "c": [
+    13.74,
+    35.8255
+   ],
+   "size": [
+    2.586,
+    0.115
+   ],
+   "rot": 0.0
+  },
+  {
+   "name": "Front door leaf",
+   "y": [
+    0.025,
+    6.99
+   ],
+   "c": [
+    20.342,
+    44.805
+   ],
+   "size": [
+    3.0,
+    0.146
+   ],
+   "rot": -1.570796
+  },
+  {
+   "name": "Garage entry door leaf",
+   "y": [
+    0.033,
+    6.6
+   ],
+   "c": [
+    20.8482,
+    30.3223
+   ],
+   "size": [
+    2.92,
+    0.115
+   ],
+   "rot": -1.396263
+  },
+  {
+   "name": "Garage side door leaf",
+   "y": [
+    -0.897,
+    5.5835
+   ],
+   "c": [
+    38.0285,
+    38.012
+   ],
+   "size": [
+    2.333,
+    0.145
+   ],
+   "rot": 0.0
+  },
+  {
+   "name": "Laundry closet door leaf",
+   "y": [
+    0.033,
+    6.6
+   ],
+   "c": [
+    16.2433,
+    30.5044
+   ],
+   "size": [
+    2.254,
+    0.115
+   ],
+   "rot": 0.785398
+  },
+  {
+   "name": "Living rear door leaf",
+   "y": [
+    0.02,
+    6.6665
+   ],
+   "c": [
+    23.924,
+    1.5585
+   ],
+   "size": [
+    2.667,
+    0.125
+   ],
+   "rot": -1.570796
+  },
+  {
+   "name": "Primary bath door leaf (open)",
+   "y": [
+    0.055,
+    6.6
+   ],
+   "c": [
+    9.2515,
+    20.257
+   ],
+   "size": [
+    2.42,
+    0.115
+   ],
+   "rot": -1.570796
+  },
+  {
+   "name": "Primary closet door leaf (open)",
+   "y": [
+    0.02,
+    6.6
+   ],
+   "c": [
+    5.6675,
+    14.847
+   ],
+   "size": [
+    2.42,
+    0.115
+   ],
+   "rot": -1.570796
+  },
+  {
+   "name": "Primary suite entry door leaf (open)",
+   "y": [
+    0.02,
+    6.6
+   ],
+   "c": [
+    9.9625,
+    17.9905
+   ],
+   "size": [
+    2.587,
+    0.115
+   ],
+   "rot": 0.0
+  },
+  {
+   "name": "Shared bath door leaf",
+   "y": [
+    0.045,
+    6.575
+   ],
+   "c": [
+    14.6475,
+    22.424
+   ],
+   "size": [
+    2.254,
+    0.115
+   ],
+   "rot": -1.570796
+  }
+ ],
+ "garage_door": [
+  22.9113,
+  37.7447,
+  -0.887,
+  6.0,
+  52.21,
+  52.335
+ ],
+ "skylights": [
+  {
+   "name": "Dining skylight glass",
+   "box": [
+    29.111,
+    32.611,
+    11.5925,
+    13.0708,
+    16.392,
+    19.892
+   ]
+  },
+  {
+   "name": "Foyer skylight east glass",
+   "box": [
+    18.67,
+    20.17,
+    11.7054,
+    12.3452,
+    37.305,
+    40.805
+   ]
+  },
+  {
+   "name": "Foyer skylight west glass",
+   "box": [
+    16.493,
+    17.993,
+    11.7054,
+    12.3451,
+    37.305,
+    40.805
+   ]
+  },
+  {
+   "name": "Primary bath skylight glass",
+   "box": [
+    0.972,
+    2.472,
+    9.1604,
+    9.8054,
+    20.572,
+    22.738
+   ]
+  }
+ ],
+ "indices": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  827,
+  1050,
+  1327,
+  1607,
+  1764,
+  1765,
+  1775,
+  1777,
+  1779,
+  1786,
+  1787,
+  1788,
+  1789,
+  1796,
+  1797,
+  1798,
+  1807,
+  1809,
+  1815,
+  1817,
+  1823,
+  1824,
+  1825,
+  1826,
+  1833,
+  1834,
+  1835,
+  1836,
+  1837,
+  1838,
+  1842,
+  1843,
+  1844,
+  1845,
+  1846,
+  1850,
+  1851,
+  1852,
+  1853,
+  1854,
+  1855,
+  1856,
+  1857,
+  1873,
+  1875,
+  1882,
+  1883,
+  1884,
+  1885,
+  1886,
+  1887,
+  1888,
+  1895,
+  1896,
+  1897,
+  1898,
+  1900,
+  1902,
+  1903,
+  1904,
+  3153,
+  3154,
+  3155,
+  3165,
+  3166,
+  3180,
+  3181,
+  3182,
+  3183,
+  3226,
+  3227,
+  3228,
+  3229,
+  3230,
+  3231,
+  3232,
+  3233,
+  3234,
+  3235,
+  3236,
+  3237,
+  3300,
+  3301,
+  3312,
+  3313,
+  3314,
+  3338,
+  3339,
+  3340,
+  3345,
+  3346,
+  3347,
+  3352,
+  3353,
+  3354,
+  3355,
+  3356,
+  3359,
+  3366,
+  3371,
+  3372,
+  3373,
+  3389,
+  3390,
+  3391,
+  3458,
+  3490,
+  3933,
+  3935,
+  3936,
+  3937,
+  3938,
+  3943,
+  3944,
+  3945,
+  3946,
+  3947,
+  3948,
+  3949,
+  3950,
+  3951,
+  3956,
+  3957,
+  3958,
+  3959,
+  3960,
+  3961,
+  3962,
+  3963,
+  3964,
+  3965,
+  3966,
+  3967,
+  3968,
+  3969,
+  3978,
+  3979,
+  3980,
+  3981,
+  3982,
+  3983,
+  3984,
+  3985,
+  3989,
+  3990,
+  3991,
+  3992,
+  3993,
+  3994,
+  3995,
+  3996,
+  3997,
+  3999,
+  4000,
+  4001,
+  4018,
+  4020,
+  4021,
+  4036,
+  4037,
+  4045,
+  4046,
+  4047,
+  4048,
+  4125,
+  4126,
+  4131,
+  4132,
+  4133,
+  4134,
+  4135,
+  4136,
+  4137,
+  4138,
+  4139,
+  4140,
+  4141,
+  4142,
+  4203,
+  4204,
+  4205,
+  5321,
+  5339,
+  5340,
+  5341,
+  5359,
+  5360
+ ]
+}

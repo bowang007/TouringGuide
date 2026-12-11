@@ -1,12 +1,14 @@
-"""Zone: hall_entry_garage -- front hall + entry vault, common hall circulation, garage.
+"""Zone: hall_entry_garage -- foyer, common hall circulation, garage.
 
 Design (1077 W McKinley language): calm white walls, light oak floor (shell), a black console
 with woven-cane fronts under a round black-framed mirror, ceramic vases with flowering branches,
-large abstract art on the long hall walls, a three-ring LED pendant in the entry vault, flush
-ring + 4in can lighting along the halls. The garage is a clean finished garage: white walls,
+large abstract art on the long hall walls, a three-ring LED pendant under the foyer's 10 ft ceiling,
+flush ring + 4in can lighting along the halls. (The foyer's own pieces are built after the warp, in plan
+feet: hall_entry_garage_foyer.py.) The garage is a clean finished garage: white walls,
 sealed concrete (shell) with saw-cut control joints, wall-hung light-grey cabinet system with a
-white-oak worktop, slatwall with shelf and bins, EV wall charger, tankless water heater and
-4ft LED linear ceiling fixtures. Room for two cars is kept clear.
+white-oak worktop, slatwall with shelf and bins, EV wall charger and 4ft LED linear ceiling
+fixtures; its floor lies 11 in below the house floor and its floor tank water heater is built after
+the warp (bl/garage.py). Room for two cars is kept clear.
 
 All coordinates are SCENE feet. See hall_entry_garage_lib.Frame for the wall-local (u, v, n).
 """
@@ -339,16 +341,25 @@ def _hair_material(name, color, rough=0.5, radial=0.8):
     return m
 
 
-def bunny_tails(ctx, M, mouth, coll, seed=9, n=10, wall_z=None):
+def bunny_tails(ctx, M, mouth, coll, seed=9, n=10, wall_z=None, rise=0.38):
     """Dried bunny-tail grass (Lagurus ovatus) loosely gathered in a bottle vase.
 
-    Each stem is a thin straw that leans out of the neck and droops progressively toward the tip
+    `mouth` is a point on the vase's axis in its neck, a little under the rim. Each stem is a thin straw that
+    stands 0.35 ft below `mouth` inside the vase, runs straight up through the neck for `rise` (to 0.03 ft above
+    `mouth`, within 0.012 ft of the axis, so that it leaves the vase through its mouth and not through its
+    shoulder), then leans out and droops progressively toward the tip
     (curvature grows along the stem, 6-18 deg of total bend), with +/-25% length variation and an
     uneven, one-sided spray rather than a symmetric fan. Each head is an egg-shaped plume (widest
     about a third of the way up, tapering to a soft point; 1.4-2.6in long) of fine hair-curve
     fibres whose lengths follow a lumpy per-plume envelope, plus a scatter of longer awns that
     break the silhouette, so the heads read as fluff rather than as cotton swabs.
-    wall_z: SCENE z of the wall behind the vase (stems are kept in front of it)."""
+    wall_z: SCENE z of the wall behind the vase (stems are kept in front of it).
+
+    Every stem (a curve object) and the fluff (one hair-curves object) has its object origin at `mouth`, the
+    middle of the vase's mouth. bl/warp.py takes a non-mesh object's origin for its place on the plan, so the
+    stems and the fluff fall into the vase's cluster and are carried to the architect's plan with the vase by
+    one shift. Each plume core (a mesh at its stem's tip) is its stem's child: the warp leaves an object with a
+    parent alone, and the core moves with the stem."""
     import numpy as np
     rng = random.Random(seed)
     nrng = np.random.default_rng(seed)
@@ -365,6 +376,7 @@ def bunny_tails(ctx, M, mouth, coll, seed=9, n=10, wall_z=None):
         me.shade_smooth()
         me.materials.append(M['plume'])
     mx, my, mz = mouth
+    origin = ft2bl(mx, my, mz)                          # the object origin of every stem and of the fluff
     up = Vector((0.0, 1.0, 0.0))
     fibres, radii = [], []
     # uneven spray: azimuths cluster loosely around a 'front' direction (away from the wall) with a
@@ -377,20 +389,23 @@ def bunny_tails(ctx, M, mouth, coll, seed=9, n=10, wall_z=None):
         bend = math.radians(rng.uniform(10.0, 24.0))
         L_ = 1.18 * rng.uniform(0.75, 1.25)             # from 0.35 ft inside the neck to the plume base
         wob = Vector((-math.sin(a), 0.0, math.cos(a))) * rng.uniform(-0.03, 0.03)
-        p = Vector((mx + rng.uniform(-0.012, 0.012), my - 0.35, mz + rng.uniform(-0.012, 0.012)))
-        pts = [tuple(p)]
+        foot = Vector((mx + rng.uniform(-0.012, 0.012), my - 0.35, mz + rng.uniform(-0.012, 0.012)))
+        p = foot + up * rise                            # straight up inside the vase, through its neck
+        pts = [tuple(foot), tuple(p)]
         steps = 16
         for i in range(1, steps + 1):
             s_ = i / steps
             th = th0 + bend * s_ ** 1.7                 # droop grows toward the tip
             d = (up * math.cos(th) + out * math.sin(th) + wob * s_).normalized()
-            p = p + d * (L_ / steps)
+            p = p + d * ((L_ - rise) / steps)
             if wall_z is not None and p.z < wall_z + 0.12:
                 p.z = wall_z + 0.12
             pts.append(tuple(p))
         rad0 = rng.uniform(0.0038, 0.005)
-        L.tube(ctx, f'grass stem {k}', pts, [rad0 * (1 - 0.45 * i / steps) for i in range(steps + 1)], coll,
-               M['stem'], 2)
+        stem = L.tube(ctx, f'grass stem {k}', pts, [rad0] + [rad0 * (1 - 0.45 * i / steps) for i in range(steps + 1)],
+                      coll, M['stem'], 2)
+        stem.data.transform(Matrix.Translation(-origin))    # the curve's points are written from the mouth ...
+        stem.location = origin                              # ... and the object stands at the mouth
         # plume axis: stem tangent at the tip, nodding a little further
         ax_v = (Vector(pts[-1]) - Vector(pts[-3])).normalized()
         nod = math.radians(rng.uniform(2.0, 9.0))
@@ -401,7 +416,8 @@ def bunny_tails(ctx, M, mouth, coll, seed=9, n=10, wall_z=None):
         base = Vector(pts[-1]) - ax_v * 0.012
         # small core well inside the fluff (gives the head some density, never seen as a solid)
         ob = bpy.data.objects.new('grass plume core', me)
-        ob.location = ft2bl(*(base + ax_v * plen * 0.42))
+        ob.parent = stem                                # the core goes wherever its stem goes (see the docstring)
+        ob.location = ft2bl(*(base + ax_v * plen * 0.42)) - origin     # written from the stem's origin, the mouth
         dirb = Vector((ax_v.x, -ax_v.z, ax_v.y))
         ob.rotation_euler = dirb.to_track_quat('Z', 'Y').to_euler()
         ob.scale = (pw * 0.8, pw * 0.8, plen * 0.72)     # mesh is a 1 ft sphere
@@ -455,147 +471,25 @@ def bunny_tails(ctx, M, mouth, coll, seed=9, n=10, wall_z=None):
     N = fib.shape[0]
     hc = bpy.data.hair_curves.new('heg bunny tail fluff')
     hc.add_curves([4] * N)
-    bl = np.stack([fib[..., 0] * FT, -fib[..., 2] * FT, fib[..., 1] * FT], -1).astype(np.float32)
-    hc.position_data.foreach_set('vector', bl.ravel())
+    bl = (np.stack([fib[..., 0] * FT, -fib[..., 2] * FT, fib[..., 1] * FT], -1) - np.array(origin)).astype(np.float32)
+    hc.position_data.foreach_set('vector', bl.ravel())  # the fibres' points, written from the mouth
     rad = hc.attributes.new('radius', 'FLOAT', 'POINT')
     rad.data.foreach_set('value', np.array(radii, np.float32).ravel())
     hc.materials.append(_hair_material('plume_hair', (0.76, 0.69, 0.56), rough=0.5, radial=0.9))
     ob = bpy.data.objects.new('heg bunny tail fluff', hc)
+    ob.location = origin
     ctx.coll(coll).objects.link(ob)
     return n
 
 
-def vault_infill(ctx, A, cnt):
-    """The original data leaves an open strip between the 8 ft hall side walls and the entry
-    vault eaves (~9.05 ft) that looks straight into the attic. Close it with knee walls in the
-    wall plane -- only if the strip is still open (so a later shell fix cannot double it)."""
-    made = 0
-    for side, xf, xo, dx in (('W', A['hall_w'], 13.89, -1.0), ('E', A['hall_e'], 20.91, 1.0)):
-        bpy.context.view_layer.update()
-        dg = bpy.context.evaluated_depsgraph_get()
-        hit, loc, *_ = bpy.context.scene.ray_cast(dg, ft2bl(17.38, 8.6, 41.5), Vector((dx, 0, 0)))
-        if hit and abs(loc.x / FT - xf) < 0.2:
-            continue
-        # stepped top that follows the vault ceiling along z (a flat top at the highest point poked
-        # through the sloping entry roof, visible from the air)
-        x0, x1 = sorted((xf, xo))
-        zs = [40.80 + (46.90 - 40.80) * k / 24 for k in range(25)]
-        ceil = [L.ceiling_y(xf - dx * 0.05, z, y0=8.2)[0] for z in zs]      # (all rays before any box)
-        for k in range(24):
-            top = min(max(ceil[k], ceil[k + 1]) + 0.06, 9.8)
-            ctx.box(f'entry vault knee wall {side} {k:02d}', x0, x1, 8.0, top, zs[k], zs[k + 1], 'paint_wall', C_ENTRY)
-        made += 1
-    cnt['vault_infill'] = made
-
-
 # ----------------------------------------------------------------------------- entry
 def build_entry(ctx, M, A, cnt):
-    W = WEST_FACING_EAST(A['hall_w'])          # u = -z
-    E = EAST_FACING_WEST(A['hall_e'])          # u = +z
-    fy = floor_y(17.0, 40.0, 0.016)
-    lac, legm = M['lacquer'], 'black_metal'
-
-    # --- console: black lacquer case, three woven-cane doors, black metal legs -------------
-    z0c, z1c = 38.15, 42.65
-    u0, u1 = -z1c, -z0c
-    n0, n1 = 0.06, 1.31
-    hleg, top = 0.36, 2.50
-    for uu in (u0 + 0.16, u1 - 0.16):
-        for nn in (n0 + 0.13, n1 - 0.13):
-            W.box(ctx, 'console leg', uu - 0.045, uu + 0.045, fy, fy + hleg + 0.01, nn - 0.045, nn + 0.045, legm, C_ENTRY, 0.008, 2)
-    W.box(ctx, 'console bottom', u0, u1, fy + hleg, fy + hleg + 0.06, n0, n1, lac, C_ENTRY, 0.006, 2)
-    W.box(ctx, 'console top', u0, u1, top - 0.085, top, n0, n1, lac, C_ENTRY, 0.012, 3)
-    W.box(ctx, 'console side N', u1 - 0.06, u1, fy + hleg + 0.06, top - 0.085, n0, n1, lac, C_ENTRY, 0.006, 2)
-    W.box(ctx, 'console side S', u0, u0 + 0.06, fy + hleg + 0.06, top - 0.085, n0, n1, lac, C_ENTRY, 0.006, 2)
-    W.box(ctx, 'console back', u0 + 0.06, u1 - 0.06, fy + hleg + 0.06, top - 0.085, n0, n0 + 0.04, lac, C_ENTRY)
-    cane = ART.cane_material()
-    span0, span1, gap = u0 + 0.072, u1 - 0.072, 0.014
-    dw = (span1 - span0 - 2 * gap) / 3
-    dv0, dv1 = fy + hleg + 0.075, top - 0.098
-    fn0, fn1 = n1 - 0.07, n1 - 0.008
-    st = 0.105
-    for k in range(3):
-        a = span0 + k * (dw + gap)
-        b = a + dw
-        W.box(ctx, f'console door {k} stile L', a, a + st, dv0, dv1, fn0, fn1, lac, C_ENTRY, 0.007, 2)
-        W.box(ctx, f'console door {k} stile R', b - st, b, dv0, dv1, fn0, fn1, lac, C_ENTRY, 0.007, 2)
-        W.box(ctx, f'console door {k} rail B', a + st, b - st, dv0, dv0 + st, fn0, fn1, lac, C_ENTRY, 0.007, 2)
-        W.box(ctx, f'console door {k} rail T', a + st, b - st, dv1 - st, dv1, fn0, fn1, lac, C_ENTRY, 0.007, 2)
-        W.box(ctx, f'console door {k} cane', a + st - 0.01, b - st + 0.01, dv0 + st - 0.01, dv1 - st + 0.01,
-              fn1 - 0.04, fn1 - 0.03, cane, C_ENTRY)
-        W.box(ctx, f'console door {k} back', a + st - 0.01, b - st + 0.01, dv0 + st - 0.01, dv1 - st + 0.01,
-              fn0, fn0 + 0.012, lac, C_ENTRY)
-    cnt['console'] = 1
-
-    # --- round mirror with thin black metal rim ---------------------------------------------
-    mu, mv, mr = -40.4, 4.78, 1.30
-    disc_on_wall(ctx, W, 'mirror round glass', mu, mv, 0, mr - 0.02, 0.03, 0.055, ctx.mat('mirror'), C_ENTRY)
-    disc_on_wall(ctx, W, 'mirror round rim', mu, mv, mr - 0.035, mr + 0.012, 0.012, 0.075, ctx.mat('black_metal'), C_ENTRY)
-    disc_on_wall(ctx, W, 'mirror round back', mu, mv, 0, mr - 0.03, 0.0, 0.03, M['lacquer'], C_ENTRY)
-
-    # --- console styling: tall vase + flowering branches, round vase, books ----------------
-    xw = A['hall_w']
-    vz, vn = 39.12, 0.66
-    vx = xw + vn
-    tall = place_asset(ctx, 'ceramic_vase_01', 1.22, vx, top, vz, 0.6, C_DECOR)
-    if tall is None:
-        tall_ob = L.lathe(ctx, 'vase tall', [(0.17, 0), (0.25, 0.25), (0.27, 0.55), (0.2, 0.9), (0.09, 1.1),
-                                             (0.1, 1.22)], C_DECOR, [M['ceramic_cream']])
-        tall_ob.location = ft2bl(vx, top, vz)
-        mouth_y = top + 1.22
-    else:
-        mouth_y = world_bbox_ft(tall)[3]
-    nb = flowering_branches(ctx, M, (vx, mouth_y - 0.35, vz), C_DECOR, seed=5, n_main=4,
-                            wall_x=xw + 0.1, wall_dir=1, height=2.05, spread=0.9)
-    cnt['blossoms'] = nb
-    rz = 41.12
-    rnd = place_asset(ctx, 'ceramic_vase_02', 0.62, xw + 0.62, top, rz, 1.9, C_DECOR)
-    if rnd is None:
-        o = L.lathe(ctx, 'vase round', [(0.12, 0), (0.25, 0.15), (0.28, 0.32), (0.2, 0.52), (0.13, 0.62)],
-                    C_DECOR, [M['ceramic_cream']])
-        o.location = ft2bl(xw + 0.62, top, rz)
-    ytop = books(ctx, M, xw + 0.66, top, 42.02, math.pi / 2 + 0.05, C_DECOR,
-                 [(0.95, 0.74, 0.09, M['book_b']), (0.86, 0.66, 0.075, M['book_a'])])
-    bowl = L.lathe(ctx, 'bowl black', [(0.07, 0), (0.16, 0.02), (0.22, 0.08), (0.24, 0.13), (0.225, 0.135),
-                                       (0.2, 0.09), (0.12, 0.04), (0.0, 0.035)], C_DECOR, [M['ceramic_blk']], cap_bottom=True)
-    bowl.location = ft2bl(xw + 0.66, ytop, 42.02)
-
-    # --- art: gestural black line on the east wall (visible past the open front door) ------
-    canvas(ctx, M, E, 'entry scribble', 41.45, 4.9, 2.4, 3.3, ART.art_material('scribble', 'scribble'), C_ENTRY)
-
-    # --- switch plates ----------------------------------------------------------------------
-    S = SOUTH_FACING_NORTH(A['front'])        # u = -x
-    switch_plate(ctx, M, S, 'front door', -15.38, 4.0, 2, C_ENTRY)
-    switch_plate(ctx, M, E, 'garage door hall', A['d02'][0] - 0.42, 4.0, 1, C_ENTRY)
-
-    # --- statement pendant in the entry vault: three cascading LED rings ------------------
-    entry_pendant(ctx, M, 17.38, 43.55)
-
-
-def entry_pendant(ctx, M, x, z):
-    ridge = min(L.ceiling_y(x + 0.02, z)[0], L.ceiling_y(x - 0.02, z)[0])
-    can_top = ridge + 0.06
-    canopy = ctx.cylinder('pendant canopy', (x, ridge - 0.12, z), 0.21, 0.36, 'black_metal', C_LIGHT, verts=48)
-    hub_y = ridge - 0.30
-    rings = [(1.22, 7.95, 0.0, 22.0), (0.90, 8.42, 0.7, 14.0), (0.58, 8.88, 1.4, 8.0)]
-    for i, (r, y, a0, watts) in enumerate(rings):
-        ob = L.ring_mesh(ctx, f'pendant ring {i}', r, 0.075, 0.12, C_LIGHT, [ctx.mat('black_metal'), M['ring_led']])
-        ob.location = ft2bl(x, y, z)
-        for k in range(3):
-            a = a0 + 2 * math.pi * k / 3
-            px, pz = x + (r - 0.01) * math.cos(a), z + (r - 0.01) * math.sin(a)
-            L.cyl_between(ctx, f'pendant cable {i}.{k}', (px, y + 0.06, pz), (x, hub_y, z), 0.0065, C_LIGHT, 'stainless', 8)
-        ld = bpy.data.lights.new(f'pendant ring light {i}', 'AREA')
-        ld.shape = 'DISK'
-        ld.size = 2 * r * FT
-        ld.energy = watts
-        ld.color = lighting.kelvin_rgb(PENDANT_K)
-        lo = bpy.data.objects.new(ld.name, ld)
-        lo.location = ft2bl(x, y - 0.07, z)
-        lo.visible_glossy = False
-        ctx.coll(C_LIGHT).objects.link(lo)
-    ctx.cylinder('pendant hub', (x, hub_y + 0.03, z), 0.035, 0.08, 'black_metal', C_LIGHT, verts=16)
-    ctx.cylinder('pendant stem', (x, (hub_y + ridge) / 2, z), 0.012, ridge - hub_y, 'black_metal', C_LIGHT, verts=12)
+    """The foyer. Nothing of it is built here, on the concept plan: since the nineteenth round its console, mirror,
+    decor, art, switch plates and ceiling lights are built AFTER the warp, in plan feet, by
+    hall_entry_garage_foyer.fit_out (run by the step laundry_fit_out of bl/revisions.py), where the new doors,
+    the 10 ft ceiling and the two skylight wells stand (V19-SOUTH-32, -27; numbers: revision_spec.V19_FOYER_*).
+    The knee walls this zone stood under the old entry vault are not built either: the vault is gone."""
+    cnt['entry'] = 'fitted out after the warp (hall_entry_garage_foyer.fit_out)'
 
 
 def flush_ring(ctx, M, x, z, ceil=8.0, r=0.82, watts=70.0, name='flush ring'):
@@ -630,20 +524,24 @@ def slot_diffuser(ctx, M, x, z, length, ceil=8.0, slots=2):
                 zc - 0.022, zc + 0.022, M['lacquer'], C_LIGHT)
 
 
-def smoke_detector(ctx, x, z, ceil=8.0):
-    ctx.cylinder('smoke detector', (x, ceil - 0.065, z), 0.23, 0.13, 'paint_trim', C_LIGHT, verts=40)
-    ctx.cylinder('smoke detector rim', (x, ceil - 0.135, z), 0.15, 0.012, 'paint_trim', C_LIGHT, verts=32)
+def smoke_detector(ctx, x, z, ceil=8.0, suffix=''):
+    """A smoke detector on the ceiling: `smoke detector<suffix>` (the body) and `smoke detector rim<suffix>`."""
+    ctx.cylinder('smoke detector' + suffix, (x, ceil - 0.065, z), 0.23, 0.13, 'paint_trim', C_LIGHT, verts=40)
+    ctx.cylinder('smoke detector rim' + suffix, (x, ceil - 0.135, z), 0.15, 0.012, 'paint_trim', C_LIGHT, verts=32)
 
 
 # ----------------------------------------------------------------------------- halls
 def build_halls(ctx, M, A, cnt):
-    E = EAST_FACING_WEST(A['hall_e'])
+    """The common hall north of the foyer's ceiling line (plan z 28.362): the art, the walnut ledge with what
+    stands on it, thermostat, the two-gang switch plate, four cans, the flush ring and the junction's smoke
+    detector. Concept feet; bl/warp.py carries them.
+    Nothing of the foyer is built here: its canvas `art hall arches`, its three cans, its smoke detector and its
+    slot diffuser are built after the warp, at their plan places under the 10 ft ceiling, by
+    hall_entry_garage_foyer.fit_out (V19-SOUTH-32, -27)."""
     CW = WEST_FACING_EAST(A['corr_w'])         # u = -z
     NJ = NORTH_FACING_SOUTH(A['junc_n'])       # u = +x
 
     # art
-    canvas(ctx, M, E, 'hall arches', 33.9, 4.9, 2.2, 2.9, ART.art_material('arches', 'arches'), C_HALL,
-           frame_mat=M['lacquer'])
     canvas(ctx, M, CW, 'corridor plaster', -25.3, 4.85, 3.0, 4.0, ART.plaster_relief_material(), C_HALL,
            depth=0.14)
     canvas(ctx, M, NJ, 'junction horizon', 19.45, 4.95, 4.2, 2.8, ART.art_material('horizon', 'horizon'), C_HALL)
@@ -665,21 +563,23 @@ def build_halls(ctx, M, A, cnt):
 
     # thermostat (matte black glass square) and switch plates
     CW.box(ctx, 'thermostat', -22.1 - 0.17, -22.1 + 0.17, 4.9 - 0.17, 4.9 + 0.17, 0.0, 0.07, M['glass_blk'], C_HALL, 0.02, 3)
-    switch_plate(ctx, M, NJ, 'junction', 15.52, 4.0, 2, C_HALL)
+    # the hall's two-gang plate hangs on the hall's north wall 6 in east of the corner where the hall leg in front
+    # of Bedroom 2's door opens (plan x 14.918; V19-NORTH-02): its middle is plan x 15.418, carried back through
+    # the hall's x map, so the warp lands the plate on x 15.228 .. 15.608
+    from ..warp import R
+    from ..revision_spec import V19_ROOMS
+    switch_plate(ctx, M, NJ, 'junction', R.inv(R.X_HALL, V19_ROOMS['hall_leg']['x'][1] + 0.5), 4.0, 2, C_HALL)
 
-    # lighting: cans along the front hall, along the corridor to the foyer, flush ring at the junction
-    xh = (A['hall_w'] + A['hall_e']) / 2
-    for zc in (31.6, 35.2, 38.8):
-        lighting.can(ctx, xh, zc, coll=C_LIGHT, kelvin=HALL_K)
+    # lighting: cans along the corridor to the foyer and at the junction, flush ring at the junction
     for zc in (21.9, 25.3, 28.7):
         lighting.can(ctx, 19.4, zc, coll=C_LIGHT, kelvin=HALL_K)
     lighting.can(ctx, 19.4, 18.15, coll=C_LIGHT, kelvin=HALL_K)
     flush_ring(ctx, M, 15.45, 18.15, name='junction flush ring')
-    smoke_detector(ctx, xh, 33.4)
-    slot_diffuser(ctx, M, xh, 37.0, 3.4)
-    # junction detector: in the corridor toward the foyer, ~6 ft clear of the flush ring and between cans
-    smoke_detector(ctx, 18.0, 23.6)
-    cnt['cans'] = cnt.get('cans', 0) + 7
+    # junction detector: in the corridor toward the foyer, ~6 ft clear of the flush ring and between cans. It
+    # keeps the names it has in the live model, `smoke detector.001` and `smoke detector rim.001`; the plain names
+    # are the foyer's detector's, which hall_entry_garage_foyer.fit_out builds after the warp
+    smoke_detector(ctx, 18.0, 23.6, suffix='.001')
+    cnt['cans'] = cnt.get('cans', 0) + 4
 
 
 # ----------------------------------------------------------------------------- garage
@@ -723,50 +623,58 @@ def cabinet(ctx, M, fr, name, u0, u1, v0, v1, n0, n1, doors=2, drawer=False, pul
 
 
 def build_garage(ctx, M, A, cnt):
+    """The garage's fit-out, in concept feet (the warp carries it). Nineteenth round (V19-OUTSIDE-22): the garage
+    floor lies 11 in below the house floor (bl/garage_spec.FLOOR_Y; bl/garage.py lowers the slab after the warp),
+    so every height here is written above THAT floor: the cabinets, the worktop, the charger and the slat wall
+    keep their heights above the floor they stand over; the ceiling and its strip lights stay at 8 ft above the
+    house floor. The cabinet run is the three base and three wall cabinets under one worktop: the tall cabinets at
+    its two ends went, where the step at the foyer door and the water heater stand. The charger hangs between the
+    slat wall and the vehicle door, clear of the side door. The water heater, the light switch and the opener's
+    button at the foyer door, the charger's cable and the hose coil are built after the warp, on plan numbers, by
+    bl/garage.py (fit_out)."""
+    from .. import garage_spec as GS
+    from ..warp import R
     GN = NORTH_FACING_SOUTH(A['gar_n'])      # u = x, n = z - 31.77
     GE = EAST_FACING_WEST(A['gar_e'])        # u = z
-    GW = WEST_FACING_EAST(A['gar_w'])        # u = -z
-    fy = floor_y(30.0, 41.0, 0.025)
+    g = GS.FLOOR_Y                           # the garage floor: carries every height below onto it
+    fy = g
 
-    # --- cabinet wall (north): full-width wall-hung system, uppers over the worktop -------------
+    # --- cabinet wall (north): wall-hung system, uppers over the worktop ------------------------
+    # (the run keeps the numbers of the seven-unit run it was: units 2, 3, 4 are the ones that stay)
     n0 = 0.006
     xs = [21.1, 23.5, 25.9, 29.4, 32.9, 36.4, 38.8, A['gar_e'] - 0.11]
-    kinds = ['T', 'T', 'B', 'B', 'B', 'T', 'T']
+    kinds = ['-', '-', 'B', 'B', 'B', '-', '-']
     for i, kd in enumerate(kinds):
         a, b = xs[i], xs[i + 1]
-        if kd == 'T':
-            cabinet(ctx, M, GN, f'gar tall {i}', a, b, 0.5, 7.5, n0, 2.0, doors=2 if b - a > 2.0 else 1)
-        else:
-            cabinet(ctx, M, GN, f'gar base {i}', a, b, 0.5, 2.98, n0, 2.0, doors=2, drawer=True, pull='v_high')
-            cabinet(ctx, M, GN, f'gar wall {i}', a, b, 5.0, 7.5, n0, 1.17, doors=2, pull='v_low')
+        if kd == 'B':
+            cabinet(ctx, M, GN, f'gar base {i}', a, b, g + 0.5, g + 2.98, n0, 2.0, doors=2, drawer=True, pull='v_high')
+            cabinet(ctx, M, GN, f'gar wall {i}', a, b, g + 5.0, g + 7.5, n0, 1.17, doors=2, pull='v_low')
     wt0, wt1 = xs[2], xs[5]
-    GN.box(ctx, 'gar worktop oak', wt0, wt1, 2.98, 3.11, n0, 2.08, 'white_oak_veneer', C_GAR, 0.012, 3)
-    GN.box(ctx, 'gar undercab led', wt0 + 0.1, wt1 - 0.1, 4.975, 5.0, 0.95, 1.05, M['undercab_led'], C_GAR)
+    GN.box(ctx, 'gar worktop oak', wt0, wt1, g + 2.98, g + 3.11, n0, 2.08, 'white_oak_veneer', C_GAR, 0.012, 3)
+    GN.box(ctx, 'gar undercab led', wt0 + 0.1, wt1 - 0.1, g + 4.975, g + 5.0, 0.95, 1.05, M['undercab_led'], C_GAR)
     # a single tool case on the worktop
-    GN.box(ctx, 'gar toolcase', 26.6, 27.9, 3.11, 3.48, 0.35, 1.25, M['plastic_dk'], C_GAR, 0.04, 3)
-    GN.box(ctx, 'gar toolcase latch', 27.1, 27.4, 3.3, 3.4, 1.25, 1.28, M['plastic_blk'], C_GAR, 0.01, 2)
-    cnt['garage_cabinets'] = len(kinds) + 3
+    GN.box(ctx, 'gar toolcase', 26.6, 27.9, g + 3.11, g + 3.48, 0.35, 1.25, M['plastic_dk'], C_GAR, 0.04, 3)
+    GN.box(ctx, 'gar toolcase latch', 27.1, 27.4, g + 3.3, g + 3.4, 1.25, 1.28, M['plastic_blk'], C_GAR, 0.01, 2)
+    cnt['garage_cabinets'] = 2 * kinds.count('B')
 
     # --- EV charger on the east wall -----------------------------------------------------------
-    eu, ev0, ev1 = 36.0, 3.7, 4.95
+    # between the slat wall and the vehicle door (the side door D20 stands where it hung): its body's middle is
+    # carried back from the plan (GS.CHARGER_Z) through the garage's z map, so the warp lands it there
+    eu, ev0, ev1 = R.inv(R.Z_RIGHT, sum(GS.CHARGER_Z) / 2.0), g + 3.7, g + 4.95
     GE.box(ctx, 'ev charger body', eu - 0.27, eu + 0.27, ev0, ev1, 0.0, 0.2, M['plastic_w'], C_GAR, 0.06, 4)
     GE.box(ctx, 'ev charger face', eu - 0.22, eu + 0.22, ev0 + 0.08, ev1 - 0.08, 0.2, 0.215, M['glass_blk'], C_GAR, 0.03, 3)
     GE.box(ctx, 'ev charger status', eu - 0.12, eu + 0.12, ev1 - 0.25, ev1 - 0.23, 0.215, 0.22, M['status_led'], C_GAR)
-    GE.box(ctx, 'ev holster', eu + 0.62, eu + 0.86, 3.95, 4.2, 0.0, 0.16, M['plastic_w'], C_GAR, 0.03, 3)
-    GE.box(ctx, 'ev connector', eu + 0.66, eu + 0.82, 3.5, 4.02, 0.06, 0.2, M['rubber_blk'], C_GAR, 0.04, 3)
-    pts_l = [(eu, ev0 + 0.02, 0.1), (eu, 3.0, 0.13), (eu + 0.08, 2.35, 0.17), (eu + 0.3, 2.08, 0.19),
-             (eu + 0.58, 2.2, 0.17), (eu + 0.72, 2.8, 0.14), (eu + 0.74, 3.3, 0.13), (eu + 0.74, 3.5, 0.13)]
-    cab = L.catmull([GE.pt(*p) for p in pts_l], 6)
-    L.tube(ctx, 'ev cable', cab, [0.04] * len(cab), C_GAR, M['rubber_blk'], 3)
+    GE.box(ctx, 'ev holster', eu + 0.62, eu + 0.86, g + 3.95, g + 4.2, 0.0, 0.16, M['plastic_w'], C_GAR, 0.03, 3)
+    GE.box(ctx, 'ev connector', eu + 0.66, eu + 0.82, g + 3.5, g + 4.02, 0.06, 0.2, M['rubber_blk'], C_GAR, 0.04, 3)
     L.cyl_between(ctx, 'ev conduit', GE.pt(eu, ev1 - 0.05, 0.05), GE.pt(eu, 8.0, 0.05), 0.04, C_GAR, M['conduit'], 12)
 
-    # --- slatwall with shelf, bins and a hose on the east wall ---------------------------------
-    s0, s1, sv0 = 38.2, 46.2, 3.5
+    # --- slatwall with shelf, bins and a hose hanger on the east wall ---------------------------
+    s0, s1, sv0 = 38.2, 46.2, g + 3.5
     GE.box(ctx, 'slatwall backer', s0, s1, sv0, sv0 + 4.0, 0.0, 0.025, M['slat_back'], C_GAR)
     for k in range(16):
         a = sv0 + k * 0.25
         GE.box(ctx, f'slat {k}', s0, s1, a + 0.012, a + 0.238, 0.025, 0.065, M['slat'], C_GAR, 0.008, 2)
-    sh0, sh1, shv = 39.0, 42.2, 6.05
+    sh0, sh1, shv = 39.0, 42.2, g + 6.05
     GE.box(ctx, 'slat shelf', sh0, sh1, shv - 0.05, shv, 0.065, 1.1, M['steel_grey'], C_GAR, 0.01, 2)
     GE.box(ctx, 'slat shelf lip', sh0, sh1, shv - 0.05, shv + 0.08, 1.07, 1.1, M['steel_grey'], C_GAR, 0.006, 2)
     for uu in (sh0 + 0.3, sh1 - 0.3):
@@ -777,46 +685,15 @@ def build_garage(ctx, M, A, cnt):
         GE.box(ctx, f'bin {i}', a, a + bw, shv, shv + 0.66, 0.14, 1.02, M['plastic_dk'], C_GAR, 0.035, 3)
         GE.box(ctx, f'bin {i} lid', a - 0.02, a + bw + 0.02, shv + 0.66, shv + 0.74, 0.12, 1.04, M['plastic_blk'], C_GAR, 0.03, 3)
         GE.box(ctx, f'bin {i} label', a + bw / 2 - 0.18, a + bw / 2 + 0.18, shv + 0.3, shv + 0.45, 1.02, 1.025, M['canvas_edge'], C_GAR)
-    # hose hanger + coiled hose
-    hu, hv = 44.3, 5.55
+    # hose hanger (the coiled hose on it is a curve: bl/garage.curves hangs it after the warp)
+    hu, hv = 44.3, g + 5.55
     GE.box(ctx, 'hose hanger', hu - 0.25, hu + 0.25, hv + 0.15, hv + 0.45, 0.065, 0.12, M['steel_grey'], C_GAR, 0.02, 2)
     GE.box(ctx, 'hose hanger arm', hu - 0.22, hu + 0.22, hv + 0.15, hv + 0.2, 0.065, 0.55, M['steel_grey'], C_GAR, 0.015, 2)
-    pts = []
-    turns = 7
-    rngh = random.Random(4)
-    radii = [0.52 + rngh.uniform(-0.05, 0.07) for _ in range(turns + 1)]
-    for i in range(turns * 40 + 1):
-        t = i / 40.0
-        k = int(t)
-        f = t - k
-        r = radii[k] * (1 - f) + radii[min(k + 1, turns)] * f
-        a = 2 * math.pi * t
-        sag = 0.06 * (1 - math.cos(a)) * (0.5 + 0.5 * math.sin(1.3 * k))
-        pts.append(GE.pt(hu + r * math.sin(a) * (1 + 0.04 * math.sin(2 * a)),
-                         hv + 0.17 - r * (1 - math.cos(a)) - sag, 0.12 + 0.058 * t))
-    L.tube(ctx, 'hose coil', pts, [0.032] * len(pts), C_GAR, M['hose'], 2)
 
-    # --- tankless water heater on the west wall ------------------------------------------------
-    wu, wv0, wv1 = -46.6, 4.4, 6.3
-    GW.box(ctx, 'water heater', wu - 0.58, wu + 0.58, wv0, wv1, 0.02, 0.72, M['plastic_w'], C_GAR, 0.04, 3)
-    GW.box(ctx, 'water heater display', wu - 0.18, wu + 0.18, 5.55, 5.85, 0.72, 0.73, M['glass_blk'], C_GAR, 0.01, 2)
-    L.cyl_between(ctx, 'water heater vent', GW.pt(wu, wv1 - 0.02, 0.38), GW.pt(wu, 8.0, 0.38), 0.13, C_GAR, M['conduit'], 24)
-    for j, (du, m) in enumerate(((-0.3, M['copper']), (0.0, M['steel_grey']), (0.3, M['copper']))):
-        L.cyl_between(ctx, f'water heater pipe {j}', GW.pt(wu + du, wv0 + 0.02, 0.36), GW.pt(wu + du, 3.6, 0.36),
-                      0.035, C_GAR, m, 12)
-        L.cyl_between(ctx, f'water heater pipe {j} in', GW.pt(wu + du, 3.6, 0.40), GW.pt(wu + du, 3.6, 0.0),
-                      0.035, C_GAR, m, 12)
-        L.cyl_between(ctx, f'water heater valve {j}', GW.pt(wu + du - 0.07, 3.95, 0.36), GW.pt(wu + du + 0.07, 3.95, 0.36),
-                      0.05, C_GAR, M['plastic_blk'] if j != 1 else M['copper'], 12)
+    # (no water heater here: the set's floor tank stands in the north-east corner, bl/garage.water_heater; the
+    # light switch and the opener's button stand beside the foyer door, bl/garage.switches)
 
-    # --- door-side switch + opener button (garage face of the west wall) -----------------------
-    switch_plate(ctx, M, GW, 'garage lights', -(A['d02'][0] - 0.42), 4.0, 2, C_GAR)
-    GW.box(ctx, 'opener button', -(A['d02'][0] - 0.95) - 0.11, -(A['d02'][0] - 0.95) + 0.11, 3.85, 4.2, 0.0, 0.05,
-           M['plastic_w'], C_GAR, 0.015, 2)
-    GW.box(ctx, 'opener button key', -(A['d02'][0] - 0.95) - 0.07, -(A['d02'][0] - 0.95) + 0.07, 3.9, 4.06, 0.05, 0.065,
-           M['plastic_w'], C_GAR, 0.01, 2)
-
-    # --- saw-cut control joints in the slab -----------------------------------------------------
+    # --- saw-cut control joints in the slab (they lie on the lowered slab) ----------------------
     xm = (A['gar_w'] + A['gar_e']) / 2
     zm = (A['gar_n'] + 50.83) / 2
     ctx.box('gar saw joint NS', xm - 0.012, xm + 0.012, fy, fy + 0.002, A['gar_n'] + 0.06, 50.77, M['joint'], C_GAR)
@@ -870,7 +747,6 @@ def build(ctx):
     M = mats(ctx)
     cnt = {}
     build_entry(ctx, M, A, cnt)
-    vault_infill(ctx, A, cnt)
     build_halls(ctx, M, A, cnt)
     build_garage(ctx, M, A, cnt)
     bpy.context.view_layer.update()

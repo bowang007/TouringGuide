@@ -11,8 +11,10 @@ mapped corner by corner, so rooms take their new sizes; movable things (furnitur
 landscape) are translated, keeping their size. It always starts from the concept data, so it can be re-run
 after relayout.py changes, and it REPLACES scene.json and measurements.json: everything later tools add
 (owner's changes, new sweeps, the laundry closet) must be re-applied afterwards. The sequence is
-apply_relayout.py, apply_revisions_web.py, extract_scene.py (a check), tools/web/dimension_plan.py,
-tools/web/build_site_data.py.
+apply_relayout.py, apply_revisions_web.py, place_sweeps.py --keep, apply_sweeps.py, extract_scene.py (a check),
+tools/web/dimension_plan.py, tools/web/build_site_data.py. Since the nineteenth round apply_revisions_web.py takes
+the scene's wall boxes and door leaves from the built model (tools/render/data/shell.json): after a build that
+changes a wall or a door, run tools/render/dump_shell.py in Blender first.
 """
 import argparse
 import json
@@ -210,8 +212,13 @@ def main():
                 au['target_ft'] = [au['width_ft'], au['depth_ft']]
     ex = scene['extent']
     scene['extent'] = [round(R.X_REAR(ex[0]), 6), round(R.Z_LEFT(ex[1]), 6)]
+    # The rooms that stayed are on SKA002; since the nineteenth round relayout.py puts the south-west wing's chain
+    # of rooms and the entry wall on sheet A2.1 of sizes/latestDesign.pdf (the rest of that sheet is built by the
+    # later tools, as the Blender build does it after the warp).
     scene.setdefault('layout_revision', {})['architect_plan'] = {
-        'source': 'sizes/sizes.pdf, sheet SKA002 (N) FLOOR PLAN, Option A (HW Architecture, Nov 13 2026)',
+        'source': 'sizes/sizes.pdf, sheet SKA002 (N) FLOOR PLAN, Option A (HW Architecture, Nov 13 2026); the '
+                  'south-west wing\'s room depths and the entry wall: sizes/latestDesign.pdf, sheet A2.1 (N) FLOOR '
+                  'PLAN (HW Architecture, 08 DEC 2026)',
         'method': 'tools/render/relayout.py: old wall faces mapped to the plan\'s clear dimensions',
         'outer_width_ft': 39.87,
     }

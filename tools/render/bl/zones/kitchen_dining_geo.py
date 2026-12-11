@@ -370,3 +370,120 @@ def srgb(h):
     h = h.lstrip('#')
     c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
     return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)
+
+
+# ------------------------------------------------------------ feet on the architect's plan -> concept feet
+# The kitchen's own files (kitchen_dining_kitchen.py, _window.py, _kitchen_decor.py and the lights, runner and
+# cans of kitchen_dining.py) are written in feet on the ARCHITECT'S plan: every number in them is the built
+# one. The zone is still built before bl/warp.py runs, so plan_to_concept() carries what those files built back
+# onto the concept plan, in the way that the warp undoes exactly:
+#   * a piece the warp reshapes (its name matches warp.FITTED and not warp.LOOSE) has every vertex carried back
+#     through the inverse of the kitchen's maps (relayout.X_HALL, Z_RIGHT), so each vertex lands where it was
+#     built, whatever breakpoint of a map runs through the piece;
+#   * a piece the warp moves rigidly (everything else: appliances, stools, lamps, decor, lights) is translated,
+#     together with the pieces it forms a cluster with (the warp's own touching rule), by the offset that the
+#     warp's shift of that cluster takes away again.
+# A loose piece of ANOTHER file that stands within 0.12 ft (in plan, at any height) of one of these joins its
+# cluster in the warp and shifts it by up to 4 % of its distance from the cluster's middle: the result of
+# plan_to_concept() names the clusters, and the built places are measured on a dump of the build.
+def _plan_maps(name='kitchen + dining'):
+    from .. import warp as W
+    r = W.R.region_named(name)
+    return W, r[4], r[5]
+
+
+def _inv_all(f, v):
+    """numpy version of relayout.inv: the concept coordinates that the map `f` carries to the plan values v."""
+    import numpy as np
+    ps = f.pairs
+    cs = np.array([p[0] for p in ps])
+    ns = np.array([p[1] for p in ps])
+    out = np.interp(v, ns, cs)
+    out = np.where(v <= ns[0], cs[0] + (v - ns[0]), out)
+    return np.where(v >= ns[-1], cs[-1] + (v - ns[-1]), out)
+
+
+def _rigid_offset(R, fx, fz, box):
+    """(miss, dx, dz) for a rigid group with the plan box (x0, x1, z0, z1): built at box + (dx, dz), the warp's
+    relayout.shift_box moves it back onto box, to within `miss` (0 when a rule holds). The warp shifts by the
+    middle, or by an edge that lies within relayout.TOUCH of a wall face: each rule is tried and the one that
+    holds for its own result is taken."""
+    x0, x1, z0, z1 = box
+    best = None
+    for dx in [R.inv(fx, v) - v for v in (x0, x1, (x0 + x1) / 2)]:
+        for dz in [R.inv(fz, v) - v for v in (z0, z1, (z0 + z1) / 2)]:
+            sx, sz = R.shift_box(x0 + dx, x1 + dx, z0 + dz, z1 + dz)
+            err = max(abs(sx + dx), abs(sz + dz))
+            if best is None or err < best[0] - 1e-9:
+                best = (err, dx, dz)
+    return best
+
+
+def plan_to_concept(objs, region='kitchen + dining'):
+    """Carry `objs` (built in feet on the architect's plan) onto the concept plan so that bl/warp.py puts them
+    back where they were built. Returns {'fitted', 'loose', 'clusters', 'worst_ft', 'groups'}; `worst_ft` is
+    the largest distance by which the warp, run on these pieces alone, would miss a plan place (0 when every
+    rule held). Raises when a piece lies outside the band the kitchen's maps carry."""
+    W, fx, fz = _plan_maps(region)
+    R = W.R
+    bpy.context.view_layer.update()
+    fitted, loose = [], []
+    for ob in objs:
+        if ob.parent is not None or ob.type == 'CAMERA':
+            continue
+        if ob.type == 'MESH' and len(ob.data.vertices) and (
+                W.FORCE_FITTED.search(ob.name) or W.FITTED.search(ob.name) and not W.LOOSE.search(ob.name)):
+            fitted.append(ob)
+        else:
+            loose.append(ob)
+
+    def same_maps(r, x0, x1, z0, z1):
+        """True when region r carries the concept box as the kitchen's maps do."""
+        return all(abs(r[4](x) - fx(x)) < 1e-6 for x in (x0, x1)) and all(abs(r[5](z) - fz(z)) < 1e-6 for z in (z0, z1))
+
+    for ob in fitted:
+        if ob.data.users > 1:
+            ob.data = ob.data.copy()
+        w, mw = W._world_co(ob)
+        cx = _inv_all(fx, w[:, 0] / FT)
+        cz = _inv_all(fz, -w[:, 1] / FT)
+        r = R.pinned_region(ob.name) or R.region((cx.min() + cx.max()) / 2, (cz.min() + cz.max()) / 2)
+        if not same_maps(r, cx.min(), cx.max(), cz.min(), cz.max()):
+            raise ValueError(f'{ob.name}: the warp would carry it with the maps of "{r[6]}", not with the kitchen\'s')
+        w[:, 0] = cx * FT
+        w[:, 1] = -cz * FT
+        W._set_world_co(ob, w, mw)
+
+    boxes = [W._bbox_ft(ob) for ob in loose]                       # plan boxes (x0, x1, z0, z1)
+    own = [_rigid_offset(R, fx, fz, b) for b in boxes]              # each piece on its own, to find the clusters
+    groups = None
+    for _ in range(4):
+        at = [(b[0] + d[1], b[1] + d[1], b[2] + d[2], b[3] + d[2]) for b, d in zip(boxes, own)]
+        new = sorted(sorted(g) for g in W._clusters([(None, a) for a in at]))
+        if new == groups:
+            break
+        groups = new
+        for g in groups:                                            # one offset per cluster, from its plan box
+            box = (min(boxes[i][0] for i in g), max(boxes[i][1] for i in g),
+                   min(boxes[i][2] for i in g), max(boxes[i][3] for i in g))
+            d = _rigid_offset(R, fx, fz, box)
+            for i in g:
+                own[i] = d
+    worst, report = 0.0, []
+    for g in groups or []:
+        err, dx, dz = own[g[0]]
+        box = (min(boxes[i][0] for i in g), max(boxes[i][1] for i in g),
+               min(boxes[i][2] for i in g), max(boxes[i][3] for i in g))
+        r = R.region((box[0] + box[1]) / 2 + dx, (box[2] + box[3]) / 2 + dz)
+        if not same_maps(r, box[0] + dx, box[1] + dx, box[2] + dz, box[3] + dz):
+            raise ValueError(f'{loose[g[0]].name}: the warp would move it with the maps of "{r[6]}", not with the kitchen\'s')
+        worst = max(worst, err)
+        for i in g:
+            W._translate(loose[i], dx, dz)
+        if len(g) > 1 or err > 1e-6:
+            names = sorted({loose[i].name for i in g})
+            report.append({'n': len(g), 'box': [round(v, 3) for v in box], 'miss_ft': round(err, 4),
+                           'first': names[:3], 'last': names[-1]})
+    bpy.context.view_layer.update()
+    return {'fitted': len(fitted), 'loose': len(loose), 'clusters': len(groups or []), 'worst_ft': round(worst, 4),
+            'groups': report}

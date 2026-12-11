@@ -200,9 +200,12 @@ BATH_GLASS_STAY = (0.058, 0.0625)                     # v18 bath: the round nick
 # With 'west' bl/revisions.bath_window cuts the recess and the south wall stays whole.
 # v17 bath: the niche is in the shower's SOUTH wall again (the wall to Bedroom 4), at the eleventh round's place,
 # centred on the shower's 3 ft and facing the room's door: x0, x1, y0, y1, depth (the tuple's first two numbers are x
-# again). With 'south' bl/revisions.bath_window leaves the west wall whole and
-# bl/zones/baths_primary._niche_recess cuts the recess.
-BATH_SHOWER_NICHE = (7.525, 8.925, 4.03, 5.23, 0.25)            # v17 bath (twelfth to sixteenth round, west wall: z 26.162..27.562)
+# again). With 'south' bl/revisions.bath_window left the west wall whole and
+# bl/zones/baths_primary._niche_recess cut the recess.
+# v19 bath: these four names are the eighteenth round's and are not built from any more. The niche is in the west
+# wall, at the twelfth round's place: V19_BATH_SHOWER_NICHE and V19_BATH_SHOWER_NICHE_WALL below;
+# bl/revisions.bath_window cuts the recess, and nothing cuts the south wall.
+BATH_SHOWER_NICHE = (7.525, 8.925, 4.03, 5.23, 0.25)           # v17 bath (twelfth to sixteenth round, west wall: z 26.162..27.562)
 BATH_SHOWER_NICHE_WALL = 'south'                                # v17 bath (twelfth to sixteenth round: 'west'; eleventh: 'south')
 BATH_NICHE_LIGHT = (1.333, 3500, 0.5)                           # v18 bath: the warm LED strip tucked under the niche's head: its length (1'-4", centred on the niche), its colour in kelvin (the house's LED accents), the watts of the one area lamp that stands for it (light only: no tape is modelled, the lamp shows neither to the camera nor in reflections)
 BATH_SHOWER_NICHE_V12 = (26.162, 27.562, 4.03, 5.23, 0.25)      # v17 bath: the twelfth to sixteenth rounds' niche in the west wall (z0, z1, ...)
@@ -359,6 +362,122 @@ BATH_VANITY_V8 = (7.975, 9.725, 18.945, 25.362)       # v9 bath: where it stood 
 BATH_STONE_WALL = 'north'                             # v17 bath: the vanity's wall (twelfth to sixteenth round: 'east'; tenth / eleventh round: 'north'; ninth round: 'east')
 BATH_STONE_WALL_V12 = 'east'                          # v17 bath: where the stone was from the twelfth to the sixteenth round
 BATH_STONE_WALL_V10 = 'north'                         # v12 bath: where the stone was in the tenth and eleventh rounds
+# ---------------------------------------------------------------------------------------------------------------------
+# Nineteenth round (2026-12-10, "v19 bath"; DESIGN_V19 section 0.4 "Primary bathroom"; items V19-SUITE-14 to -21 of
+# v19/spec_suite.md). The owner: "update the model and the design based on that design layout exactly", and, asked
+# what wins over the earlier rounds: "The PDF everywhere". The primary bath is laid out as sheet A2.1 of
+# sizes/latestDesign.pdf draws it: the twelfth round's arrangement with the sheet's own numbers. Every place is the
+# sheet's offset from the bath's own inside faces (PRIMARY_BATH_CLEAR, which stays: 9'-6" x 9'-5").
+#   * east wall: the double vanity 6'-5" x 1'-9" from the south wall, its free north end 3'-0" from the north wall,
+#     on the stacked stone under the timber beam; the fifteenth round's cabinet with its bays re-spaced under the
+#     basins, which stand at the drawn centres (1'-7" and 5'-0" from the south wall);
+#   * north-east corner: the closed box the sheet draws (1'-7" x 1'-10") is a built-in linen cabinet with a flush
+#     white front in the plane of the east wall (the open niche of the tenth to eighteenth rounds is closed);
+#   * north wall, west of the door: a floor-standing one-piece toilet with a tank, facing south, its centre line
+#     4'-7 9/16" from the west wall; the shelf over it, the paper holder east of the tank, the switch at the door;
+#   * north-west corner: the freestanding tub, 2'-7" x 4'-10", lengthwise along the west wall, 2 1/2 in off it and
+#     3 1/2 in off the north wall, under the window W13 ("3050 CASE": 3'-0" x 5'-0" from a 2'-0" sill, one casement
+#     hinged on its north jamb, satin obscure glass, no bars) and the skylight W20, both centred on the tub;
+#   * south-west corner: the shower, 3'-0" x 4'-0", with a centre point drain, frameless glass on its two drawn
+#     lines (north: one fixed panel; east: a fixed panel and a 2'-4" glass door hung on that panel), the exposed set
+#     on the south wall, the lit niche in the west wall, the fan grille over it;
+#   * south wall, between the shower and the vanity: the towel rail with two folded bath towels and two robe hooks.
+# Of the eighteenth round's fittings the wall paper holder, the towel rail, the niche's light, the fan grille over
+# the shower and the outlet in the vanity's upstand are kept, each at its place in this layout; the cistern ledge
+# with the wall-hung bowl, the rail under the window, the frosted lower lites, the glass stay and the slot drain are
+# not built.
+# bl/revisions.py (bath_window, _bath_linen_niche, primary_bath_fit_out) and bl/zones/baths_primary.py build from the
+# V19_BATH_* names below. The BATH_* constants above this block hold the eighteenth round's layout and the history
+# before it; they are left as they are for the data tools (apply_revisions_web.py, place_sweeps.py), which quote them
+# in the earlier rounds' texts until the data stage has rewritten those. Still read by the build because this round
+# does not change them: PRIMARY_BATH_CLEAR, BATH_TUB_AXIS, BATH_TUB_RIM_Y, BATH_VANITY_SETBACK, BATH_NICHE_LIGHT,
+# BATH_LIGHT_CLEAR. (The cans are V19_BATH_CANS below: one of the four of BATH_CANS has moved.)
+# The door D08 (the suite's rooms build it: V19_DOORS['D08'] below, repeated here because this block stands before the
+# schedules): the wall cut, the outer edges of its jamb liners (0.03 ft each side of the cut: the tile base ends
+# there), and the staged leaf, hung on the east jamb at the bath face and open 90 degrees into the bath.
+V19_BATH_DOOR_X = (6.856, 9.356)                      # the cut: 2'-6", 6'-7 9/16" from the west face, 4 7/16 in from the east wall line
+V19_BATH_DOOR_FRAME = (6.826, 9.386)                  # outer edges of its jamb liners (west, east)
+V19_BATH_DOOR_LEAF = (9.194, 9.309, 0.055, 6.600, 19.047, 21.467)   # the staged leaf's box: x0, x1, y0, y1, z0, z1
+V19_BATH_DOOR_PIVOT = (9.321, 19.042)                 # the hinge pins' axis (x, z): the liner's edge less half the hinge joint; the tiled face's liner (0.085 proud) plus the pin's 0.012
+V19_BATH_SWITCH_OFF = 0.35                            # the light switch on the north wall, on the latch side: its middle this far west of the door's frame (plate x 6.286..6.666, y 4.000..4.380)
+# The window W13 (V19_WINDOWS['W13']): the wall opening along the west wall, sill and head, the glass, the hinge jamb.
+V19_BATH_WIN_Z = (20.157, 23.157)                     # 3'-0": 1'-2 9/16" to 4'-2 9/16" south of the bath's north face
+V19_BATH_WIN_Y = (2.0, 7.0)                           # sill 2'-0", head 7'-0"
+V19_BATH_WIN_GLASS = 'glass_frosted'                  # one pane of satin obscure glass (bl/materials.py key)
+V19_BATH_WIN_HINGE = 'north'
+# The linen cabinet's recess (V19_ROOMS['linen_recess']): x0 (the east wall's bath face), x1 (the hall wall's west
+# face), z0 (the bath's north wall), z1 (the shared bath's north wall, which the north area builds 5 in thick on this
+# face: z 20.778..21.195, so the recess is 1'-10" and not the 1'-10 11/16" of BATH_LINEN_NICHE). Its mouth is closed
+# in the plane x0 by a white front from the floor to the head: a pair of flush doors without handles that meet in
+# the middle of the mouth, over a flush plinth.
+V19_BATH_LINEN = (9.725, 11.308, 18.945, 20.778)
+V19_BATH_LINEN_HEAD = 6.67                            # 6'-8": the underside of the wall piece over the mouth
+V19_BATH_LINEN_PLINTH_Y = 0.36                        # top of the flush plinth: 4 in above the floor (the vanity's plinth height)
+V19_BATH_LINEN_JOINT = 0.125 / 12                     # 1/8 in: between the two doors and between the doors and the plinth
+V19_BATH_LINEN_SCRIBE = 0.005                         # 1/16 in: the shadow joint to the two walls and to the head
+V19_BATH_LINEN_FRONT_T = 0.0625                       # 3/4 in fronts, their bath-side faces in the plane x0
+# The vanity wall. V19_BATH_VANITY = x0 (its front), x1 (the east wall), z0 (its free north end), z1 (the south wall).
+# V19_BATH_VANITY_BAYS_Z = the cabinet's bay lines from the free end: north sink bay | drawer bay (1'-0 1/2", standing
+# BATH_VANITY_SETBACK back) | south sink bay (2'-4 1/2") | a 4 3/4 in filler to the south wall. Each pair of doors is
+# centred on its basin and as wide as in the fifteenth round, so the north bay's stile at the free end is 2 3/4 in
+# wider than the others. V19_BATH_BASINS_Z = the basin centres: by the south wall, by the free end.
+V19_BATH_STONE_WALL = 'east'                          # the stone and the wall beam are on the vanity's wall
+V19_BATH_VANITY = (7.975, 9.725, 21.945, 28.362)
+V19_BATH_VANITY_BAYS_Z = (21.945, 24.549, 25.591, 27.966)
+V19_BATH_BASINS_Z = (26.779, 23.362)                  # 1'-7" and 5'-0" from the south wall
+V19_BATH_VANITY_OUTLET_Z = 25.070                     # the outlet lying on its side in the marble upstand, midway between the basins (centre z; y 2.997)
+V19_BATH_OUTLET = (8.770, 3.60)                       # the outlet on the south wall over the top's south end: its centre (x, y); plate x 8.655..8.885, y 3.41..3.79
+V19_BATH_RUG_IN = 0.15                                # the woven rug's east edge lies this far behind the vanity's front line, in the toe space (x 6.225..8.125)
+# The toilet: centre line (x) on the north wall; the bowl's front stands no further south than V19_BATH_TOILET_FRONT_Z
+# (the drawn outline is 2'-4" deep). The paper: a wall holder on the north wall east of the tank: the roll's middle
+# (x) and its axis' height; the bar's open end points west, toward the bowl.
+V19_BATH_TOILET_X = 4.854                             # 4'-7 9/16" from the west face
+V19_BATH_TOILET_WALL = 'north'
+V19_BATH_TOILET_LENGTH = 2.25                         # baths_kit.skirted_wc's length, from the tile base
+V19_BATH_TOILET_FRONT_Z = 21.280                      # 2'-4" from the north wall
+V19_BATH_PAPER = (5.900, 2.17)
+# The tub: x0, x1, z0, z1 at the rim; the flat bottom's oval (the drain at its centre, x 1.7225, z 21.655); the
+# floor-standing filler on its east side toward its south end (the twelfth round's offsets: 0.191 ft off the rim,
+# 0.847 ft south of mid-length), the spout reaching west; the towel bar on the north wall over its north end,
+# centred on the tub: the bar's height (50 in: the towel's hem hangs above the rim).
+V19_BATH_TUB = (0.434, 3.011, 19.238, 24.072)
+V19_BATH_TUB_BASIN = (0.876, 2.568, 20.325, 22.985)
+V19_BATH_TUB_FILLER = (3.202, 22.502)
+V19_BATH_TOWEL_BAR_Y = 50.0 / 12
+# The shower: x0 (the west wall), x1 (the centre line of its east glass), z0 (the centre line of its north glass), z1
+# (the south wall). The glass door in the east side: its width; it hangs on the fixed panel north of it and closes
+# on the south wall's tile. The drain: the house's 5 in square point drain at the drawn centre. The niche: z0, z1,
+# y0, y1 and its depth from the west wall's bath face. The fan grille: over the drain.
+V19_BATH_SHOWER = (0.225, 3.225, 24.362, 28.362)      # 3'-0" x 4'-0"
+V19_BATH_SHOWER_DOOR_W = 2.333                        # 2'-4": z 25.914..28.247
+V19_BATH_SHOWER_DRAIN = (1.725, 26.362)               # 1'-6" from the west wall, 2'-0" from the south wall
+V19_BATH_SHOWER_NICHE = (26.162, 27.562, 4.03, 5.23, 0.25)
+V19_BATH_SHOWER_NICHE_WALL = 'west'
+V19_BATH_EXHAUST = (1.725, 26.362)
+# The south wall between the shower and the vanity: the towel rail (the bar's two ends in x, its axis' height, 3'-4",
+# and its axis' distance from the wall, 3 in) with two bath towels folded in half lengthwise; the two robe hooks (x
+# of each, their height).
+# The rail stands clear of the shower's glass door at every angle of its swing. The door's free edge turns on a
+# radius of 2.333 ft about its hinge edge (x 3.225, z 25.914) and, 3 in off the south wall where the bar is, comes
+# to x 4.077. The rail is centred on the wall between the glass line and the vanity's front line (x 3.225 .. 7.975,
+# middle 5.600): the bar starts at x 4.350, 1 3/8 in outside the arc, and the west towel hangs 1 1/4 in outside it
+# (measured on the built towel; the corner of its box is 5/8 in outside). v19/spec_suite.md, item 20, wrote the bar
+# at x 3.950 .. 6.450 and the hooks at x 6.800 and 7.400 and said that both are clear of the door at every angle;
+# with those numbers the door met the bar's west end at 18 degrees. So the rail is 0.400 ft further east than
+# written, and the two hooks stand in the 1.125 ft of wall between the rail's end and the vanity's front line,
+# 5 3/8 in apart.
+# V19_BATH_SHOWER_DOOR_CLEAR = how near the arc of the door's free edge a piece's box may stand (1/2 in; the south
+# wall's tile, on which the door closes, is 0.050 ft from it): baths_primary._fit_check holds the built room to it.
+V19_BATH_TOWEL_RAIL = (4.350, 6.850, 3.33, 0.25)
+V19_BATH_HOOKS = ((7.150, 7.600), 5.6)
+V19_BATH_SHOWER_DOOR_CLEAR = 0.04
+# The four ceiling cans (x, z). Three are where BATH_CANS has them since the twelfth round. The third stood at
+# (3.25, 26.86), just outside the glass over the shower door: from there the rain head (x 1.725, z 26.817, y 6.66)
+# threw its shadow on the west wall right over the niche's head, where it read as an arched top to the niche. It
+# stands inside the shower now, on the shower's centre line (the drain's, the grille's and the riser's x) over the
+# pan's north half, 0.94 ft south of the north glass and 1.06 ft north of the grille's middle: the rain head's
+# shadow falls on the south wall behind the riser. BATH_CANS above is left as it is for the data tools.
+V19_BATH_CANS = ((4.18, 22.2), (7.58, 22.2), (1.725, 25.30), (7.58, 26.86))
 # Repair, not a design change: the garage's west wall (x 21.218..21.578) starts at z 31.238 and the kitchen / garage
 # wall (z 31.058..31.418) at x 21.398, each on the other's centre line, which leaves a 0.18 x 0.18 ft notch, floor to
 # ceiling, in the outside corner where the foyer's east wall turns into the kitchen's south wall (beside the
@@ -992,3 +1111,795 @@ WINDOW_MULLION_CENTRE = (r'^\d+ Bedroom 2 — rear wall$', r'^\d+ Ensuite privac
 # 2.4 degrees off its canted sides since the conversion; W10's and W12's cassettes reached 0.003 ft into the bars).
 WINDOW_SHADES = r'^(.*\bshade\b.*?) (cassette|fabric|hem bar|bar)$'
 WINDOW_HOUSE_CENTRE = (20.0, 27.0)        # a point inside the house (plan x, z): tells a pane's room side
+
+
+# =====================================================================================================================
+# nineteenth round (sizes/latestDesign.pdf)
+#
+# The whole house on the architect's set of 08 DEC 2026 (HW Architecture, "FOR DESIGN DEVELOPMENT": A2.0 site / roof
+# plan, A2.1 floor plan, A3.0 elevations, SKA004 perspective). The owner, 2026-12-10: "update the model and the
+# design based on that design layout exactly"; asked what wins over earlier requests: "The PDF everywhere".
+#
+# This block is the round's numbers as data: the room table, the walls the round builds or moves, the schedules of
+# doors, windows and skylights, and the levels. Plain tuples and dicts, no bpy; every name starts with V19_.
+# The build reads it (bl/rev19/, bl/revisions.white_windows, the suite's and the outside's code); check_holes.py
+# reads V19_FLOORS and V19_CEILINGS; the data stage will read it for the web data. Nothing above this block was
+# renamed or removed: place_sweeps.py and apply_revisions_web.py still read the earlier rounds' constants.
+#
+# Plan feet in the model's frame: x west to east, y up (0 = the house floor), z north (rear, garden) to south
+# (street). A BOX is (x0, x1, y0, y1, z0, z1). A plan RECTANGLE is (x0, x1, z0, z1). A pair like (20.778, 21.195) is
+# two faces, the lower coordinate first.
+#
+# MEANS, the one way a face or a wall reaches its place (keys `means` and `area` below):
+#   'stays'  the live model has it there already (relayout.py's maps as they were, or an earlier revision that still
+#            runs); nothing is built or moved for it
+#   'map'    relayout.py's maps carry it there since this round (Z_LEFT for the wing's chain, Z_MID for the entry
+#            wall): shell, zones written in concept feet and the web data move together
+#   'after'  built after the warp, in plan feet, by the area named in `area` ('suite', 'north', 'great', 'south',
+#            'outside'): a copy of a wall reshaped (bl/rev19/kit.py), a hole, a ceiling
+# A room row's `means` tells how its faces that MOVE reach their place; faces that stay are not named again.
+
+V19_WALL_NEW = 5.0 / 12.0           # 0.4167: a partition this round builds or moves (the sheet draws every wall 5 in)
+V19_WALL_OUTER = 0.45               # an outer wall, also one this round builds or moves
+V19_WALL_OLD = 0.36                 # a partition that stays keeps this
+V19_STUCCO = 0.065                  # the stucco skin outside the wall box on the street-facing walls
+V19_CEILING = 8.0                   # the house's flat ceiling, underside
+V19_FOYER_CEILING = 10.0            # the foyer's, underside (slab 10.00 .. 10.12)
+V19_FOYER_WALL_TOP = 10.12          # the foyer's side walls and the entry wall rise to here inside (outside builds on)
+V19_DOOR_HEAD = 6.67                # every interior door's head, 6'-8"
+# The house's interior door kit (Part 6 rule 4), as the suite's and the laundry closet's doors are built: painted
+# liners this far into the cut, proud of a plain wall face and of a tiled one; the joint between the leaf's hinge
+# edge and its liner; the hinge pins' axis proud of the leaf's face on the swing side; the flush slab leaf.
+V19_DOOR_KIT = dict(liner=0.03, liner_proud=0.035, liner_proud_tiled=0.085, hinge_gap=0.01, hinge_pin=0.012,
+                    leaf_t=0.115, leaf_y=(0.02, 6.60), hinge_y=(0.75, 3.30, 5.85), lever=(0.23, 3.0))
+# The house's one-sash casement kit (rule 5: W11, W13, W14, W15): its glass stands this far inside the wall opening
+# at the jambs, and at sill and head (liners and sash: SUITE_WIN_LINERS, SUITE_WIN_SASH above).
+V19_CASEMENT_KIT_GLASS = (0.150, 0.175)
+
+# ---- levels (Part 6 section 6, last paragraph). y of the surface a person stands on.
+V19_LEVELS = {
+    'house': 0.0,                   # the house floor
+    'garage': -0.917,               # the garage floor, -0'-11"
+    'garage_step': -0.458,          # the step at the foyer door, -0'-5 1/2"
+    'porch': -0.417,                # the porch slab in the entry recess, -0'-5"
+    'landing': -0.583,              # both rear landings, -0'-7"
+    'grade_street': -0.917,         # the ground for z at or south of V19_GRADE_BREAK_Z
+    'grade_rear': -1.167,           # the ground at the rear wall's outer face and beyond
+    'screed': -0.417,               # the stucco ends on this line; the concrete band shows below it
+}
+V19_GRADE_BREAK_Z = 11.608          # south of it the ground is level at grade_street; north of it it falls in a
+V19_GRADE_REAR_Z = -0.225           # straight line to grade_rear at this z (the rear wall's outer face)
+# The floors that are not at the house's level: (name, y of the top, plan rectangle). The first rectangle that
+# holds a point gives its level; elsewhere the floor is at 0. check_holes.py reads this.
+V19_FLOORS = (
+    ('garage step', -0.458, (21.578, 22.578, 31.418, 35.085)),
+    ('garage', -0.917, (21.578, 39.195, 31.418, 52.335)),
+    ('porch slab', -0.417, (15.535, 21.218, 46.672, 52.570)),
+    ('rear landing, primary', -0.583, (2.106, 9.106, -3.225, -0.225)),
+    ('rear landing, living', -0.583, (23.299, 27.799, -3.225, -0.225)),
+)
+# The ceilings that are not flat at 8 ft: (name, kind, plan rectangle, heights). kind 'flat': heights = (underside,);
+# kind 'vault': heights = (springing at the two long walls, ridge), the ridge along z on the rectangle's middle x.
+# check_holes.py accepts a ceiling surface at these heights over these rectangles.
+V19_CEILINGS = (
+    ('foyer', 'flat', (15.445, 21.218, 28.362, 46.222), (10.0,)),
+    ('bedroom 3', 'vault', (0.225, 15.085, 42.055, 52.055), (8.0, 11.096)),
+    ('bedroom 3 bay', 'flat', (2.655, 12.655, 52.055, 54.055), (7.6,)),
+)
+
+# ---- room table (Part 6 section 6 with Part 0 section 0.7: the hall is z 15.110 .. 20.778). Inside faces.
+# One dict per row, in the table's order. Keys:
+#   key      short name used by the code          kind   'room', 'space' (open floor without a tour room) or 'wall'
+#   id       the tour's room id, or None          name   the tour's name       sheet  the label on A2.1, or None
+#   x, z     the inside faces (x0, x1), (z0, z1); for a wall its two faces and its length
+#   size     the inside size as the sheet's string reads          ceiling  underside in ft, or a word
+#   means, area   see MEANS above                 how    which faces move and by what
+#   t        (walls) thickness
+V19_ROOM_TABLE = (
+    dict(key='primary_bedroom', kind='room', id='M01', name='Primary bedroom', sheet='(N) PRI. BEDROOM',
+         x=(0.225, 11.308), z=(0.225, 13.225), size='11\'-1" x 13\'-0"', ceiling=8.0, means='stays', area='suite',
+         how='as built since the ninth round: the suite\'s step suite_rooms moves the south wall after the warp'),
+    dict(key='walk_in_closet', kind='room', id='M05', name='Walk-in closet', sheet='(N) W.I.C',
+         x=(0.225, 6.225), z=(13.585, 18.585), size='6\'-0" x 5\'-0"', ceiling=8.0, means='after', area='suite',
+         how='the east face moves 1 in west with the wall beside it'),
+    dict(key='closet_vestibule_wall', kind='wall', id=None, name='Closet / vestibule wall', sheet=None,
+         x=(6.225, 6.642), z=(13.585, 18.585), t=V19_WALL_NEW, means='after', area='suite',
+         how='suite_rooms builds it 1 in further west (SUITE_CLOSET_WALL_X)'),
+    dict(key='vestibule', kind='room', id='M14', name='Vestibule', sheet=None,
+         x=(6.642, 11.308), z=(13.225, 18.585), size='4\'-8" x 5\'-4 5/16"', ceiling=8.0, means='after', area='suite',
+         how='the west face moves with the wall; no attic hatch'),
+    dict(key='primary_bath', kind='room', id='M03', name='Primary bathroom', sheet='(N) PRI. BATH',
+         x=(0.225, 9.725), z=(18.945, 28.362), size='9\'-6" x 9\'-5"', ceiling=8.0, means='stays', area='suite',
+         how='as built'),
+    dict(key='linen_recess', kind='space', id=None, name='Linen cabinet recess of the primary bath', sheet=None,
+         x=(9.725, 11.308), z=(18.945, 20.778), size='1\'-7" x 1\'-10"', ceiling=6.67, means='after', area='suite',
+         how='the south face moves 11/16 in north with the shared bath\'s north wall; closed by a front at x 9.725'),
+    dict(key='bedroom2', kind='room', id='M02', name='Bedroom 2', sheet='(E) BEDROOM #1',
+         x=(11.668, 22.168), z=(0.225, 12.475), size='10\'-6" x 12\'-3"', ceiling=8.0, means='after', area='north',
+         how='the south wall runs the room\'s full width; the entry alcove leaves the room'),
+    dict(key='bedroom2_closet', kind='room', id=None, name='Bedroom 2 closet', sheet='(E) CLO. #1',
+         x=(15.335, 22.168), z=(12.835, 14.750), size='6\'-10" x 1\'-11"', ceiling=8.0, means='after', area='north',
+         how='the west face moves 2\'-1" west with its wall'),
+    dict(key='bedroom2_closet_west_wall', kind='wall', id=None, name='Bedroom 2 closet, west wall', sheet=None,
+         x=(14.918, 15.335), z=(12.835, 15.110), t=V19_WALL_NEW, means='after', area='north',
+         how='the map X_REAR still carries the concept\'s wall to x 17.058 .. 17.418; north takes that one away'),
+    dict(key='hall_leg', kind='space', id=None, name='Hall leg in front of the Bedroom 2 door', sheet=None,
+         x=(11.668, 14.918), z=(12.835, 15.110), size='3\'-3" x 2\'-3 5/16"', ceiling=8.0, means='after', area='north',
+         how='open to the hall: the header 1902 goes'),
+    dict(key='hall', kind='room', id=None, name='Hall', sheet=None,
+         x=(11.668, 22.528), z=(15.110, 20.778), size='10\'-10 5/16" x 5\'-8"', ceiling=8.0, means='after',
+         area='north', how='the south face moves 11/16 in north: the shared bath\'s north wall is built thicker on '
+                           'its hall face; the maps\' breakpoint 20.835 stays'),
+    dict(key='hall_south_run', kind='space', id=None, name='Hall, south run to the foyer', sheet=None,
+         x=(15.445, 22.528), z=(20.778, 28.362), size=None, ceiling=8.0, means='stays', area='north',
+         how='as built; it starts on the hall\'s new south line'),
+    dict(key='shared_bath_north_wall', kind='wall', id=None, name='Shared bath north wall', sheet=None,
+         x=(9.725, 15.445), z=(20.778, 21.195), t=V19_WALL_NEW, means='after', area='north',
+         how='north: shell 1845, 1846, 1850 from x 10.075 to 15.445; suite: the stub x 9.725 .. 10.075'),
+    dict(key='shared_bath', kind='room', id='M04', name='Shared bathroom', sheet='(E) BATH #1',
+         x=(10.085, 15.085), z=(21.195, 28.362), size='5\'-0" x 7\'-2"', ceiling=8.0, means='stays', area='north',
+         how='as built'),
+    dict(key='great_room', kind='room', id=None, name='Great room', sheet='(E) LIVING ROOM, (N) DINING ROOM, (N) KITCHEN',
+         x=(22.528, 39.195), z=(0.225, 31.058), size='16\'-8" x 30\'-10"', ceiling=8.0, means='stays', area='great',
+         how='as built; its openings are cut again after the warp'),
+    dict(key='chimney_breast', kind='wall', id=None, name='Chimney breast', sheet=None,
+         x=(38.862, 39.195), z=(11.642, 16.642), t=0.333, means='after', area='great', how='new, floor to ceiling'),
+    dict(key='fridge_stub', kind='wall', id=None, name='Wall stub at the refrigerator', sheet=None,
+         x=(21.218, 21.635), z=(28.362, 31.058), t=V19_WALL_NEW, means='after', area='great', how='new, to 8 ft'),
+    dict(key='bedroom4', kind='room', id='M07', name='Bedroom 4', sheet='(N) BEDROOM #2 / OFFICE',
+         x=(0.225, 15.085), z=(28.722, 36.222), size='14\'-10 3/8" x 7\'-6"', ceiling=8.0, means='map', area='south',
+         how='the south face: Z_LEFT 37.472 -> 36.222. Less the laundry closet and its walls, x 11.725 .. 15.085, '
+             'z 28.722 .. 32.139'),
+    dict(key='laundry', kind='room', id='M13', name='Laundry closet', sheet='W / D',
+         x=(12.085, 15.085), z=(28.722, 31.722), size='3\'-0" x 3\'-0"', ceiling=8.0, means='after', area='south',
+         how='the south face moves 2 in south; its south wall is 5 in, z 31.722 .. 32.139'),
+    dict(key='partition_b4', kind='wall', id=None, name='Partition, Bedroom 4 to the bath / closet band', sheet=None,
+         x=(0.0, 15.265), z=(36.222, 36.639), t=V19_WALL_NEW, means='map', area='south',
+         how='Z_LEFT 37.472 / 37.832 -> 36.222 / 36.639; its holes and the niche recess: south, after the warp'),
+    dict(key='bed3_bath', kind='room', id='M09', name='Bedroom 3 bathroom', sheet='(N) BATH #2',
+         x=(0.225, 8.475), z=(36.639, 41.639), size='8\'-3" x 5\'-0"', ceiling=8.0, means='map', area='south',
+         how='both faces by Z_LEFT'),
+    dict(key='bed4_closet', kind='room', id='M12', name='Bedroom 4 reach-in closet', sheet='(N) CLO. #2',
+         x=(8.835, 15.085), z=(36.639, 38.930), size='6\'-3" x 2\'-3 1/2"', ceiling=8.0, means='map', area='south',
+         how='both faces by Z_LEFT'),
+    dict(key='closet_divider', kind='wall', id=None, name='Divider between the two closets', sheet=None,
+         x=(8.835, 15.085), z=(38.930, 39.347), t=V19_WALL_NEW, means='map', area='south',
+         how='Z_LEFT 39.832 / 40.192 -> 38.930 / 39.347'),
+    dict(key='bed3_closet', kind='room', id='M10', name='Bedroom 3 closet', sheet='(N) CLO. #3',
+         x=(8.835, 15.085), z=(39.347, 41.639), size='6\'-3" x 2\'-3 1/2"', ceiling=8.0, means='map', area='south',
+         how='both faces by Z_LEFT'),
+    dict(key='partition_b3', kind='wall', id=None, name='Partition, the bath / closet band to Bedroom 3', sheet=None,
+         x=(0.0, 15.265), z=(41.639, 42.055), t=V19_WALL_NEW, means='map', area='south',
+         how='Z_LEFT 42.832 / 43.192 -> 41.639 / 42.055; its holes: south, after the warp'),
+    dict(key='bedroom3', kind='room', id='M08', name='Bedroom 3', sheet='(N) BEDROOM #3',
+         x=(0.225, 15.085), z=(42.055, 52.055), size='14\'-10 3/8" x 10\'-0"', ceiling='vault', means='map',
+         area='south', how='both faces by Z_LEFT; the vault (8.000 at the walls, 11.096 at the ridge on x 7.655): '
+                           'south, after the warp'),
+    dict(key='bay', kind='space', id=None, name='Bay of Bedroom 3', sheet=None,
+         x=(2.655, 12.655), z=(52.055, 54.055), size='mouth 10\'-0", front 6\'-0", 2\'-0" deep', ceiling=7.6,
+         means='after', area='south', how='the concept\'s glazed bay is taken away and the bay built new; front '
+                                           'x 4.655 .. 10.655'),
+    dict(key='wing_street_wall', kind='wall', id=None, name='Wing street wall', sheet=None,
+         x=(-0.225, 15.535), z=(52.055, 52.505), t=V19_WALL_OUTER, means='map', area='south',
+         how='Z_LEFT 53.832 / 54.282 -> 52.055 / 52.505 (stucco face 52.570); the mouth of the bay: south'),
+    dict(key='foyer', kind='room', id='M11', name='Foyer', sheet='(N) FOYER',
+         x=(15.445, 21.218), z=(28.722, 46.222), size='5\'-9 1/4" x 17\'-6"', ceiling=10.0, means='map', area='south',
+         how='the south face: Z_MID 46.722 -> 46.222; the 10 ft ceiling from z 28.362: south, after the warp'),
+    dict(key='entry_wall', kind='wall', id=None, name='Entry wall', sheet=None,
+         x=(15.265, 21.398), z=(46.222, 46.672), t=V19_WALL_OUTER, means='map', area='south',
+         how='Z_MID 46.722 / 47.082 -> 46.222 / 46.672; its openings and its height to 10.12: south, after the warp'),
+    dict(key='wing_recess_wall', kind='wall', id=None, name='Wing\'s east wall beside the entry recess', sheet=None,
+         x=(15.085, 15.535), z=(46.447, 52.280), t=V19_WALL_OUTER, means='after', area='south',
+         how='shell 3352: x stays, the south end comes by Z_LEFT (52.280); the north end is cut back to 46.447 by south'),
+    dict(key='entry_recess', kind='space', id=None, name='Entry recess', sheet=None,
+         x=(15.535, 21.218), z=(46.672, 52.570), size='5\'-8 3/16" wide', ceiling='open', means='after',
+         area='outside', how='open to z 52.570 on the west side and 52.850 on the east; slab at -0.417'),
+    dict(key='garage', kind='room', id=None, name='Garage', sheet='(E) GARAGE',
+         x=(21.578, 39.195), z=(31.418, 52.335), size='17\'-7 3/8" x 20\'-11"', ceiling=8.0, means='after',
+         area='outside', how='the walls stay; the floor drops to -0.917'),
+)
+V19_ROOMS = {r['key']: r for r in V19_ROOM_TABLE}       # the same rows by key
+
+# ---- the walls this round builds or moves, as boxes (x0, x1, y0, y1, z0, z1). A hole in a wall is in V19_DOORS /
+# V19_WINDOWS; `shell` names the live shell pieces the wall is made of or replaces (index and name's start).
+# Keys: box, t (thickness), means, area, item, shell, note.
+# A box is the wall's OUTLINE, as its item writes it. Where two of these walls meet, both boxes hold the corner
+# (bedroom2_closet_west and hall_north share x 14.918 .. 15.335, z 14.750 .. 15.110; laundry_south and laundry_west
+# share x 11.725 .. 12.085, z 31.722 .. 32.139). Build one piece up to the other's face, as the live build does;
+# two full boxes in one corner would put coplanar faces on top of each other.
+V19_WALLS = {
+    # suite
+    'closet_vestibule': dict(box=(6.225, 6.642, 0.0, 8.0, 13.585, 18.585), t=V19_WALL_NEW, means='after', area='suite',
+                             item='V19-SUITE-02', shell=('Primary closet east wall',), note='1 in west of the live wall'),
+    'shared_bath_north_stub': dict(box=(9.725, 10.075, 0.0, 8.0, 20.778, 21.195), t=V19_WALL_NEW, means='after',
+                                   area='suite', item='V19-SUITE-21', shell=('Primary bath east wall north extension',),
+                                   note='the west end of the shared bath\'s north wall; its north face on z 20.778'),
+    # north
+    'bedroom2_south': dict(box=(11.668, 22.168, 0.0, 8.0, 12.475, 12.835), t=V19_WALL_OLD, means='after', area='north',
+                           item='V19-NORTH-02', shell=('1837', '1838', '1842'),
+                           note='the live wall (x 17.238 .. 22.168) carried west on its two faces; solid x 11.668 .. '
+                                '12.001, 14.668 .. 15.751, 21.751 .. 22.168; over D12 and D13 from 6.67'),
+    'bedroom2_closet_west': dict(box=(14.918, 15.335, 0.0, 8.0, 12.835, 15.110), t=V19_WALL_NEW, means='after',
+                                 area='north', item='V19-NORTH-04', shell=('1843',),
+                                 note='was x 17.058 .. 17.418, z 12.655 .. 14.930'),
+    'hall_north': dict(box=(14.918, 22.348, 0.0, 8.0, 14.750, 15.110), t=V19_WALL_OLD, means='after', area='north',
+                       item='V19-NORTH-02', shell=('1884', '1844', '1902'),
+                       note='shortened at its west end (was from x 14.618); the header 1902 on x 11.668 .. 14.618 goes '
+                            'or is re-used over D12'),
+    'shared_bath_north': dict(box=(10.075, 15.445, 0.0, 8.0, 20.778, 21.195), t=V19_WALL_NEW, means='after',
+                              area='north', item='V19-NORTH-09', shell=('1845', '1846', '1850'),
+                              note='5 in on its hall face (was z 20.835); the bath face 21.195 stays; D07\'s hole; the '
+                                   'notch at x 15.265 .. 15.445 closed'),
+    # great
+    'fridge_stub': dict(box=(21.218, 21.635, 0.0, 8.0, 28.362, 31.058), t=V19_WALL_NEW, means='after', area='great',
+                        item='V19-GREAT-04', shell=(), note='new'),
+    'chimney_breast': dict(box=(38.862, 39.195, 0.0, 8.0, 11.642, 16.642), t=0.333, means='after', area='great',
+                           item='V19-GREAT-08', shell=(), note='new; plain, painted like the wall'),
+    # south: the wing's chain (the maps carry the faces; south cuts the holes)
+    'partition_b4': dict(box=(0.0, 15.265, 0.0, 8.0, 36.222, 36.639), t=V19_WALL_NEW, means='map', area='south',
+                         item='V19-SOUTH-01', shell=('4045', '4046', '4047'),
+                         note='solid x 0.0 .. 9.627 and 14.293 .. 15.265; D16; the shower niche\'s recess on its bath '
+                              'face, x 1.067 .. 2.383, y 4.30 .. 5.25, 0.250 deep'),
+    'closet_divider': dict(box=(8.835, 15.085, 0.0, 8.0, 38.930, 39.347), t=V19_WALL_NEW, means='map', area='south',
+                           item='V19-SOUTH-01', shell=('4048',), note=''),
+    'partition_b3': dict(box=(0.0, 15.265, 0.0, 8.0, 41.639, 42.055), t=V19_WALL_NEW, means='map', area='south',
+                         item='V19-SOUTH-01', shell=('3354', '3355', '3356', '3357', '3358', '3359', '3364', '3365', '3366'),
+                         note='solid x 0.0 .. 5.808, 8.142 .. 9.627, 14.293 .. 15.265; D05 and D06'),
+    'wing_street': dict(box=(-0.225, 15.535, 0.0, 8.0, 52.055, 52.505), t=V19_WALL_OUTER, means='map', area='south',
+                        item='V19-SOUTH-01', shell=('4137', '4138', '4139'),
+                        note='solid x -0.225 .. 2.655 and 12.655 .. 15.535; a header y 7.60 .. 8.00 over the bay\'s '
+                             'mouth; stucco face z 52.570'),
+    'bath_closet_partition': dict(box=(8.475, 8.835, 0.0, 8.0, 36.639, 41.639), t=V19_WALL_OLD, means='map',
+                                  area='south', item='V19-SOUTH-01', shell=('3353',), note='x stays; it follows the band'),
+    'wing_recess': dict(box=(15.085, 15.535, 0.0, 8.0, 46.447, 52.280), t=V19_WALL_OUTER, means='after', area='south',
+                        item='V19-SOUTH-01', shell=('3352',),
+                        note='from the entry wall\'s centre line to the street wall\'s; its Bedroom 3 baseboard 4018 '
+                             'runs z 46.447 .. 52.055; the skirting 4019 on the recess face goes'),
+    'entry': dict(box=(15.265, 21.398, 0.0, 10.12, 46.222, 46.672), t=V19_WALL_OUTER, means='map', area='south',
+                  item='V19-SOUTH-02', shell=('3300', '3301', '4136', '5308', '5309', '5310', '5311'),
+                  note='piers x 15.265 .. 16.186 and 20.477 .. 21.398; bands y 7.0625 .. 7.50 and 9.00 .. 10.12 over '
+                       'x 16.186 .. 20.477; the maps give its z faces, south its openings and its height'),
+    'laundry_south': dict(box=(11.725, 15.085, 0.0, 8.0, 31.722, 32.139), t=V19_WALL_NEW, means='after', area='south',
+                          item='V19-SOUTH-08', shell=('Laundry closet south wall',), note='was z 31.553 .. 31.913'),
+    'laundry_west': dict(box=(11.725, 12.085, 0.0, 8.0, 28.722, 32.139), t=V19_WALL_OLD, means='after', area='south',
+                         item='V19-SOUTH-08', shell=('Laundry closet west wall',), note='0.226 longer at its south end'),
+    'bay_front': dict(box=(4.469, 10.841, 0.0, 8.0, 54.055, 54.505), t=V19_WALL_OUTER, means='after', area='south',
+                      item='V19-SOUTH-19', shell=(), note='inside face x 4.655 .. 10.655 on z 54.055; solid below 2.00 '
+                                                          'and above 7.00; stucco face z 54.570'),
+    'bay_cant_west': dict(inside=((2.655, 52.055), (4.655, 54.055)), outside=((2.469, 52.505), (4.469, 54.505)),
+                          y=(0.0, 8.0), t=V19_WALL_OUTER, means='after', area='south', item='V19-SOUTH-19', shell=(),
+                          note='45 degrees; plan points (x, z) of the inside and the outside face'),
+    'bay_cant_east': dict(inside=((12.655, 52.055), (10.655, 54.055)), outside=((12.841, 52.505), (10.841, 54.505)),
+                          y=(0.0, 8.0), t=V19_WALL_OUTER, means='after', area='south', item='V19-SOUTH-19', shell=(),
+                          note='the mirror image about x 7.655'),
+    # south: the foyer above 8 ft
+    'foyer_west_raised': dict(box=(15.085, 15.445, 8.0, 10.12, 28.362, 46.447), t=V19_WALL_OLD, means='after',
+                              area='south', item='V19-SOUTH-26', shell=(), note='on the wall below; foyer face x 15.445'),
+    'foyer_east_raised': dict(box=(21.218, 21.578, 8.0, 10.12, 28.362, 46.447), t=V19_WALL_OLD, means='after',
+                              area='south', item='V19-SOUTH-26', shell=(),
+                              note='on the wall below and, north of z 31.058, over the stub; foyer face x 21.218'),
+    'foyer_drop': dict(box=(15.445, 21.218, 8.0, 10.0, 28.362, 28.362), t=0.0, means='after', area='south',
+                       item='V19-SOUTH-26', shell=(), note='a plain wall face on z 28.362 looking south, between the '
+                                                           'hall\'s 8 ft ceiling and the foyer\'s 10 ft ceiling'),
+    'foyer_garage': dict(box=(21.218, 21.578, 0.0, 8.0, 31.058, 46.447), t=V19_WALL_OLD, means='after', area='south',
+                         item='V19-SOUTH-30', shell=('3312', '3313', '3314'),
+                         note='the wall stays; D02 is cut at z 31.718 .. 34.718 and the old opening z 36.937 .. 40.229 '
+                              'is closed'),
+    # outside (its own files; listed so that every wall is in one place)
+    'chimney': dict(box=(39.645, 41.562, None, 11.0, 11.642, 16.642), t=None, means='after', area='outside',
+                    item='V19-OUTSIDE-12', shell=(), note='outside the east wall, from the ground to 11\'-0"'),
+}
+
+# ---- schedule of doors (Part 6 section 3). One dict per id. Keys:
+#   between  the two sides (room keys of V19_ROOMS, or words)
+#   kind     'hinged' (the house's interior door kit), 'unit' (an outside door in its drawn frame), 'bypass' (two
+#            sliding panels inside the wall's thickness), 'open' (no door, no header), 'sectional' (the vehicle door)
+#   axis     the axis the opening runs along: 'x' (the wall lies on a z line) or 'z' (the wall lies on an x line)
+#   wall     the wall's two faces across the opening, lower first; c = its centre line
+#   cut      the wall opening along `axis`. Interior doors: the cut is the leaf's nominal width (Part 6 rule 1: the
+#            kit's liners stand 0.03 inside it). Outside doors D01, D14, D15, D20: the cut is the outer edge of the
+#            drawn frame (rule 2)
+#   y        (foot, head) of the wall opening
+#   leaf     (width, height) of one leaf or panel, nominal
+#   hinge    the jamb the leaf hangs on ('north', 'south', 'east', 'west'), or None
+#   face     (side, coordinate): the wall face the leaf hangs on and swings from
+#   swing    the compass direction the leaf swings to (into the room named in `into`)
+#   deg      the angle the leaf is staged at (90; 45 for D17; 170 for D02, folded back along the wall north of it so
+#            that the foyer is open to the eye, Part 0 section 0.8 ruling F; 0 = shown closed; None = no leaf)
+#   staged   plan rectangle (x0, x1, z0, z1) of the staged leaf: for 'hinged' the door kit's box (rule 4: 0.08 shorter
+#            than the cut, 0.047 .. 0.162 inside the cut's hinge-side edge, 0.052 off a plain wall face, 0.102 off a
+#            tiled one); for 'unit' the leaf its item gives
+#   tiled    True where the leaf hangs on a tiled face (the liners stand 0.085 proud there, the leaf 0.102 off it)
+#   panels   ('bypass') ((side, (a0, a1)), ...): each panel's range along the wall, the panel's track side
+#   was      what the live model has there, in words
+#   item, area   the build item and the area that builds the door
+V19_DOORS = {
+    'D01': dict(between=('foyer', 'entry_recess'), kind='unit', tag='3070 DOOR +1070 SIDELITE', axis='x',
+                wall=(46.222, 46.672), c=46.447, cut=(16.186, 20.477), y=(0.0, 7.0625), leaf=(3.0, 7.0),
+                leaf_range=(17.415, 20.415), hinge='east', face=('foyer', 46.222), swing='north', into='foyer',
+                deg=90.0, staged=(20.269, 20.415, 43.305, 46.305), tiled=False, sidelite='W24',
+                was='a 3\'-0" door centred between the walls', item='V19-SOUTH-28', area='south'),
+    'D02': dict(between=('foyer', 'garage'), kind='hinged', axis='z', wall=(21.218, 21.578), c=21.398,
+                cut=(31.718, 34.718), y=(0.0, 6.67), leaf=(3.0, 6.667), hinge='north', face=('foyer', 21.218),
+                swing='west', into='foyer', deg=170.0, staged=(20.538, 21.158, 28.875, 31.770), tiled=False,
+                was='an opening at z 36.937 .. 40.229, swinging into the garage', item='V19-SOUTH-30', area='south'),
+    'D03': dict(between=('foyer', 'bedroom3'), kind='hinged', axis='z', wall=(15.085, 15.445), c=15.265,
+                cut=(42.389, 45.055), y=(0.0, 6.67), leaf=(2.667, 6.667), hinge='north', face=('bedroom3', 15.085),
+                swing='west', into='bedroom3', deg=90.0, staged=(12.446, 15.033, 42.436, 42.551), tiled=False,
+                was='moved in place', item='V19-SOUTH-23', area='south'),
+    'D04': dict(between=('foyer', 'bedroom4'), kind='hinged', axis='z', wall=(15.085, 15.445), c=15.265,
+                cut=(33.264, 35.930), y=(0.0, 6.67), leaf=(2.667, 6.667), hinge='south', face=('bedroom4', 15.085),
+                swing='west', into='bedroom4', deg=90.0, staged=(12.446, 15.033, 35.768, 35.883), tiled=False,
+                was='moved in place', item='V19-SOUTH-06', area='south'),
+    'D05': dict(between=('bedroom3', 'bed3_bath'), kind='hinged', axis='x', wall=(41.639, 42.055), c=41.847,
+                cut=(5.808, 8.142), y=(0.0, 6.67), leaf=(2.333, 6.667), hinge='east', face=('bed3_bath', 41.639),
+                swing='north', into='bed3_bath', deg=90.0, staged=(7.980, 8.095, 39.284, 41.537), tiled=True,
+                was='a pocket door', item='V19-SOUTH-14', area='south'),
+    'D06': dict(between=('bedroom3', 'bed3_closet'), kind='bypass', axis='x', wall=(41.639, 42.055), c=41.847,
+                cut=(9.627, 14.293), y=(0.0, 6.67), leaf=(2.5, 6.667), hinge=None, face=None, swing=None, into=None,
+                deg=None, staged=None, tiled=False,
+                panels=(('bed3_closet', (11.577, 14.077)), ('bedroom3', (11.794, 14.294))),
+                was='a pocket door', item='V19-SOUTH-11', area='south'),
+    'D07': dict(between=('hall', 'shared_bath'), kind='hinged', axis='x', wall=(20.778, 21.195), c=20.987,
+                cut=(12.418, 14.752), y=(0.0, 6.67), leaf=(2.333, 6.667), hinge='east', face=('shared_bath', 21.195),
+                swing='south', into='shared_bath', deg=90.0, staged=(14.590, 14.705, 21.297, 23.550), tiled=True,
+                was='a framed opening x 12.237 .. 14.588', item='V19-NORTH-09', area='north'),
+    'D08': dict(between=('vestibule', 'primary_bath'), kind='hinged', axis='x', wall=(18.585, 18.945), c=18.765,
+                cut=(6.856, 9.356), y=(0.0, 6.67), leaf=(2.5, 6.667), hinge='east', face=('primary_bath', 18.945),
+                swing='south', into='primary_bath', deg=90.0, staged=(9.194, 9.309, 19.047, 21.467), tiled=True,
+                was='hinged on the west jamb, swinging into the vestibule', item='V19-SUITE-14', area='suite'),
+    'D09': dict(between=('hall', 'vestibule'), kind='hinged', axis='z', wall=(11.308, 11.668), c=11.488,
+                cut=(15.428, 18.095), y=(0.0, 6.67), leaf=(2.667, 6.667), hinge='south', face=('vestibule', 11.308),
+                swing='west', into='vestibule', deg=90.0, staged=(8.669, 11.256, 17.933, 18.048), tiled=False,
+                was='the same cut; the leaf on the hall face', item='V19-SUITE-12', area='suite'),
+    'D10': dict(between=('primary_bedroom', 'vestibule'), kind='open', axis='x', wall=(13.225, 13.225), c=13.225,
+                cut=(6.642, 11.308), y=(0.0, 8.0), leaf=None, hinge=None, face=None, swing=None, into=None, deg=None,
+                staged=None, tiled=False, was='4\'-7" wide', item='V19-SUITE-02', area='suite'),
+    'D12': dict(between=('hall_leg', 'bedroom2'), kind='hinged', axis='x', wall=(12.475, 12.835), c=12.655,
+                cut=(12.001, 14.668), y=(0.0, 6.67), leaf=(2.667, 6.667), hinge='west', face=('bedroom2', 12.475),
+                swing='north', into='bedroom2', deg=90.0, staged=(12.048, 12.163, 9.836, 12.423), tiled=False,
+                was='a framed opening on the line z 14.750 .. 15.110', item='V19-NORTH-03', area='north'),
+    'D13': dict(between=('bedroom2', 'bedroom2_closet'), kind='bypass', axis='x', wall=(12.475, 12.835), c=12.655,
+                cut=(15.751, 21.751), y=(0.0, 6.67), leaf=(3.0, 6.667), hinge=None, face=None, swing=None, into=None,
+                deg=None, staged=None, tiled=False,
+                panels=(('bedroom2_closet', (15.751, 18.751)), ('bedroom2', (16.052, 19.052))),
+                was='', item='V19-NORTH-05', area='north'),
+    'D14': dict(between=('great_room', 'rear landing'), kind='unit', tag='2868 DOOR', axis='x', wall=(-0.225, 0.225),
+                c=0.0, cut=(23.695, 26.695), y=(0.0, 6.833), leaf=(2.667, 6.667), hinge='west',
+                face=('great_room', 0.225), swing='south', into='great_room', deg=90.0,
+                staged=(23.861, 23.986, 0.225, 2.892), tiled=False, was='a glazed hinged door',
+                item='V19-GREAT-05', area='great'),
+    'D15': dict(between=('garage', 'driveway'), kind='sectional', axis='x', wall=(52.335, 52.785), c=52.560,
+                cut=(22.828, 37.828), y=(-0.917, 6.083), leaf=(14.833, 6.917), hinge=None, face=None, swing=None,
+                into=None, deg=0.0, staged=None, tiled=False, was='x 22.958 .. 37.815, head 7.000',
+                item='V19-OUTSIDE-21', area='outside'),
+    'D16': dict(between=('bedroom4', 'bed4_closet'), kind='bypass', axis='x', wall=(36.222, 36.639), c=36.431,
+                cut=(9.627, 14.293), y=(0.0, 6.67), leaf=(2.5, 6.667), hinge=None, face=None, swing=None, into=None,
+                deg=None, staged=None, tiled=False,
+                panels=(('bedroom4', (11.577, 14.077)), ('bed4_closet', (11.794, 14.294))),
+                was='', item='V19-SOUTH-10', area='south'),
+    'D17': dict(between=('foyer', 'laundry'), kind='hinged', axis='z', wall=(15.085, 15.445), c=15.265,
+                cut=(29.055, 31.389), y=(0.0, 6.67), leaf=(2.333, 6.667), hinge='south', face=('foyer', 15.445),
+                swing='east', into='foyer', deg=45.0, staged=(15.406, 17.081, 29.667, 31.342), tiled=False,
+                free_edge=((17.000, 29.667), (17.081, 29.748)), was='a pair of leaves',
+                item='V19-SOUTH-09', area='south'),
+    'D18': dict(between=('primary_bedroom', 'walk_in_closet'), kind='hinged', axis='x', wall=(13.225, 13.585),
+                c=13.405, cut=(3.272, 5.772), y=(0.0, 6.67), leaf=(2.5, 6.667), hinge='east',
+                face=('walk_in_closet', 13.585), swing='south', into='walk_in_closet', deg=90.0,
+                staged=(5.610, 5.725, 13.637, 16.057), tiled=False, was='a pocket door', item='V19-SUITE-09',
+                area='suite'),
+    'D20': dict(between=('garage', 'east side yard'), kind='unit', tag='2868 DOOR', axis='z', wall=(39.195, 39.645),
+                c=39.420, cut=(35.585, 38.251), y=(-0.917, 5.750), leaf=(2.333, 6.5), hinge='south',
+                face=('garage', 39.195), swing='west', into='garage', deg=90.0,
+                staged=(36.862, 39.195, 37.94, 38.085), tiled=False, was='new', item='V19-OUTSIDE-20',
+                area='outside'),
+}
+V19_DOORS_RETIRED = ('D19',)        # the ninth round's hall closet door; D11 was never used
+
+# ---- schedule of windows and glazed doors (Part 6 section 4). One dict per id. Keys:
+#   room     room key           tag    the sheet's tag
+#   axis     the axis the unit runs along: 'x' (rear wall, entry wall, bay front) or 'z' (west and east walls)
+#   wall     the wall's two faces across the unit, lower first; c = its centre line
+#   range    the wall opening along `axis` = the outer edge of the drawn frame (Part 6 rule 2)
+#   y        (sill, head) of the wall opening
+#   kind     'slider_door', 'casements_over_fixed', 'fixed_over_panel', 'slider', 'fixed', 'arched_over_slider',
+#            'bay', 'casement_kit' (rule 5: W11, W13, W14, W15, the house's one-sash casement), 'transom', 'sidelite'
+#   division the unit in words, as A3.0 draws it
+#   glass    the panes: ((name, a0, a1, y0, y1), ...), a0 .. a1 along `axis`, in the wall's plane
+#   hinge    the hinge jamb of each casement: {pane name: jamb}; {} when nothing is hinged
+#   bars     None, or the grid bars as drawn: dict(name=<the bars' object name>, panes=<pane names>, cols, rows,
+#            verticals=<centre lines along `axis`>, horizontals=<centre lines in y>). Only W08 and W09 have bars
+#   glass_kind  'clear' or 'obscure' (satin obscure glass: W11, W13)
+#   sections the member widths A3.0 draws where the unit is built new (rule 5): frame, sash (W01: stile and
+#            bottom_rail); None for the casement kit and for the sidelite inside D01's frame
+#   item, area
+V19_WINDOWS = {
+    'W01': dict(room='primary_bedroom', tag='6068 SLD DOOR', axis='x', wall=(-0.225, 0.225), c=0.0,
+                range=(2.439, 8.772), y=(0.0, 6.833), clear=(2.606, 8.606, 0.0, 6.667), kind='slider_door',
+                division='two panels 3\'-2": the east panel fixed on the outer track, the west panel slides east on '
+                         'the inner track; shown closed',
+                glass=(('west', 2.939, 5.439, 0.500, 6.333), ('east', 5.772, 8.272, 0.500, 6.333)), hinge={},
+                bars=None, glass_kind='clear', sections=dict(frame=0.167, stile=0.333, bottom_rail=0.5),
+                item='V19-SUITE-05', area='suite'),
+    'W02': dict(room='bedroom2', tag='6060 CASE', axis='x', wall=(-0.225, 0.225), c=0.0, range=(13.866, 19.866),
+                y=(1.0, 7.0), kind='casements_over_fixed',
+                division='two casements (y 3.000 .. 7.000) over two fixed lites (y 1.000 .. 3.000), meeting on '
+                         'x 16.866',
+                glass=(('casement west', 14.116, 16.699, 3.250, 6.750), ('casement east', 17.033, 19.616, 3.250, 6.750),
+                       ('fixed west', 14.116, 16.699, 1.250, 2.750), ('fixed east', 17.033, 19.616, 1.250, 2.750)),
+                hinge={'casement west': 'west', 'casement east': 'east'}, bars=None, glass_kind='clear',
+                sections=dict(frame=0.083, sash=0.167), meet=16.866, transom_y=3.0,
+                item='V19-NORTH-01', area='north'),
+    'W03': dict(room='great_room', tag='5054 FIXED', axis='x', wall=(-0.225, 0.225), c=0.0, range=(26.945, 31.945),
+                y=(0.0, 6.667), kind='fixed_over_panel',
+                division='a fixed lite over a closed white slatted panel (y 0.083 .. 1.125) and a rail '
+                         '(y 1.125 .. 1.250)',
+                glass=(('lite', 27.028, 31.862, 1.250, 6.583),), hinge={}, bars=None, glass_kind='clear',
+                sections=dict(frame=0.083), panel_y=(0.083, 1.125), rail_y=(1.125, 1.250),
+                item='V19-GREAT-06', area='great'),
+    'W04': dict(room='great_room', tag='5054 FIXED', axis='x', wall=(-0.225, 0.225), c=0.0, range=(32.528, 37.528),
+                y=(0.0, 6.667), kind='fixed_over_panel',
+                division='the same as W03',
+                glass=(('lite', 32.611, 37.445, 1.250, 6.583),), hinge={}, bars=None, glass_kind='clear',
+                sections=dict(frame=0.083), panel_y=(0.083, 1.125), rail_y=(1.125, 1.250),
+                item='V19-GREAT-06', area='great'),
+    'W05': dict(room='great_room', tag='6020 SLD', axis='z', wall=(39.195, 39.645), c=39.420, range=(0.368, 6.368),
+                y=(4.667, 6.667), kind='slider',
+                division='two sashes 3\'-0": the north one fixed on the outer track, the south one slides on the '
+                         'room-side track; shown closed',
+                glass=(('north', 0.619, 3.285, 4.917, 6.417), ('south', 3.452, 6.119, 4.917, 6.417)), hinge={},
+                bars=None, glass_kind='clear', sections=dict(frame=0.083, sash=0.167),
+                item='V19-GREAT-07', area='great'),
+    'W07': dict(room='great_room', tag='3070 FULL HEIGHT FIXED', axis='z', wall=(39.195, 39.645), c=39.420,
+                range=(17.314, 20.314), y=(0.0, 7.0), kind='fixed', division='one fixed lite',
+                glass=(('lite', 17.564, 20.064, 0.250, 6.750),), hinge={}, bars=None, glass_kind='clear',
+                sections=dict(frame=0.083, sash=0.167), item='V19-GREAT-09', area='great'),
+    'W08': dict(room='great_room', tag='5040 CASE (drawn arched)', axis='z', wall=(39.195, 39.645), c=39.420,
+                range=(23.725, 28.725), y=(3.0, 7.0), kind='arched_over_slider',
+                division='a fixed arched lite over a rail at 6\'-0" and a two-sash slider: the north sash fixed on the '
+                         'outer track, the south one slides; shown closed. The jambs run to 6\'-0"; the head is an arc '
+                         'with its crown at 7\'-0"',
+                arch=dict(jamb_top=6.0, crown=7.0, radius=3.625, centre=(26.225, 3.375), glass_radius=3.375,
+                          glass_crown=6.750),
+                glass=(('sash north', 23.975, 26.142, 3.250, 5.792), ('sash south', 26.308, 28.475, 3.250, 5.792)),
+                arched_glass='arched lite', hinge={},
+                bars=dict(name='W08 window grid bars', panes=('sash north', 'sash south'), cols=2, rows=3,
+                          verticals=(25.058, 27.392), horizontals=(4.099, 4.948)),
+                glass_kind='clear', sections=dict(frame=0.083, sash=0.167), item='V19-GREAT-10', area='great'),
+    'W09': dict(room='bay', tag='2650 CASE, 6050 FIXED, 2650 CASE', axis='x', wall=(54.055, 54.505), c=54.280,
+                range=(4.655, 10.655), y=(2.0, 7.0), kind='bay',
+                division='the centre unit fixed, 6\'-0" x 5\'-0", in the bay\'s front wall; two casements 2\'-6" x '
+                         '5\'-0" on the cants, shown closed. `range`, `glass` and `bars` are the centre unit\'s',
+                glass=(('centre', 4.905, 10.405, 2.250, 6.750),),
+                cants=dict(west=dict(opening=((2.887, 52.288), (4.655, 54.055)), glass_w=2.0, glass_y=(2.250, 6.750),
+                                     hinge_at=(2.887, 52.288)),
+                           east=dict(opening=((12.423, 52.288), (10.655, 54.055)), glass_w=2.0, glass_y=(2.250, 6.750),
+                                     hinge_at=(12.423, 52.288))),
+                hinge={'west': 'wall-side jamb', 'east': 'wall-side jamb'},
+                bars=dict(name='W09b window grid bars', panes=('centre',), cols=3, rows=3,
+                          verticals=(6.738, 8.572), horizontals=(3.750, 5.250)),
+                glass_kind='clear', sections=dict(frame=0.083, sash=0.167), item='V19-SOUTH-20', area='south'),
+    'W11': dict(room='bed3_bath', tag='3050 CASE', axis='z', wall=(-0.225, 0.225), c=0.0, range=(37.639, 40.639),
+                y=(2.0, 7.0), kind='casement_kit', division='one casement, shown closed',
+                glass=(('sash', 37.789, 40.489, 2.175, 6.825),), hinge={'sash': 'south'}, bars=None,
+                glass_kind='obscure', sections=None, item='V19-SOUTH-13', area='south'),
+    'W12': dict(room='bedroom4', tag='5060 CASE', axis='z', wall=(-0.225, 0.225), c=0.0, range=(30.222, 35.222),
+                y=(1.0, 7.0), kind='casements_over_fixed',
+                division='two casements (y 3.000 .. 7.000) over one fixed lite (y 1.000 .. 3.000), meeting on '
+                         'z 32.722',
+                glass=(('casement north', 30.472, 32.555, 3.250, 6.750), ('casement south', 32.889, 34.972, 3.250, 6.750),
+                       ('fixed', 30.472, 34.972, 1.250, 2.750)),
+                hinge={'casement north': 'north', 'casement south': 'south'}, bars=None, glass_kind='clear',
+                sections=dict(frame=0.083, sash=0.167), meet=32.722, transom_y=3.0,
+                item='V19-SOUTH-05', area='south'),
+    'W13': dict(room='primary_bath', tag='3050 CASE', axis='z', wall=(-0.225, 0.225), c=0.0, range=(20.157, 23.157),
+                y=(2.0, 7.0), kind='casement_kit', division='one casement, shown closed',
+                glass=(('sash', 20.307, 23.007, 2.175, 6.825),), hinge={'sash': 'north'}, bars=None,
+                glass_kind='obscure', sections=None, item='V19-SUITE-15', area='suite'),
+    'W14': dict(room='primary_bedroom', tag='2640 CASE', axis='z', wall=(-0.225, 0.225), c=0.0, range=(10.257, 12.757),
+                y=(3.0, 7.0), kind='casement_kit', division='one casement, shown closed (it stays)',
+                glass=(('sash', 10.407, 12.607, 3.175, 6.825),), hinge={'sash': 'south'}, bars=None,
+                glass_kind='clear', sections=None, item='V19-SUITE-04', area='suite'),
+    'W15': dict(room='primary_bedroom', tag='2640 CASE', axis='z', wall=(-0.225, 0.225), c=0.0, range=(0.694, 3.194),
+                y=(3.0, 7.0), kind='casement_kit', division='one casement, shown closed (it stays)',
+                glass=(('sash', 0.844, 3.044, 3.175, 6.825),), hinge={'sash': 'north'}, bars=None,
+                glass_kind='clear', sections=None, item='V19-SUITE-04', area='suite'),
+    'W17': dict(room='foyer', tag='transom over the front door', axis='x', wall=(46.222, 46.672), c=46.447,
+                range=(16.186, 20.477), y=(7.5, 9.0), kind='transom', division='one fixed lite',
+                glass=(('lite', 16.436, 20.227, 7.750, 8.750),), hinge={}, bars=None, glass_kind='clear',
+                sections=dict(frame=0.083, sash=0.167), item='V19-SOUTH-29', area='south'),
+    'W24': dict(room='foyer', tag='+1070 SIDELITE', axis='x', wall=(46.222, 46.672), c=46.447, range=(16.248, 17.248),
+                y=(0.0, 7.0), kind='sidelite', division='one fixed lite inside D01\'s frame, west of the leaf',
+                glass=(('lite', 16.290, 17.206, 0.104, 6.958),), hinge={}, bars=None, glass_kind='clear',
+                sections=None, item='V19-SOUTH-28', area='south'),
+}
+V19_WINDOWS_RETIRED = {'W06': 'it and W05 are the one high slider that keeps the id W05 (V19-GREAT-07)',
+                       'W10': 'Bedroom 3\'s west wall is solid (V19-SOUTH-18)',
+                       'W16': 'retired earlier', 'W18': 'retired earlier', 'W19': 'retired earlier'}
+# The only grid bars of the house: object name -> window id. bl/revisions.white_windows builds exactly these.
+V19_GRID_BARS = {w['bars']['name']: k for k, w in V19_WINDOWS.items() if w['bars']}
+
+# ---- schedule of skylights (Part 6 section 5). Plan rectangles (x0, x1, z0, z1). Keys:
+#   over     room key
+#   frame    the roof unit's frame, outer edge: the rectangle A2.1 draws in blue dashes
+#   well     the pane and the clear well, 2 in inside the frame all round: what bl/skylights.py is given
+#   ceiling  the underside of the ceiling the well starts at
+#   roof     the roof plane, in words; roof_y = the roof surface over the well's two edges across the slope,
+#            (west edge, east edge)
+#   items    (the well's item, the roof unit's item); areas = (who sets the well and the lights, who cuts and builds)
+V19_SKYLIGHTS = {
+    'W20': dict(over='primary_bath', frame=(0.806, 2.639, 20.405, 22.905), well=(0.972, 2.472, 20.572, 22.738),
+                ceiling=8.0, roof='main roof, west plane (5 in 12)', roof_y=(9.040, 9.665),
+                items=('V19-SUITE-16', 'V19-OUTSIDE-09'), areas=('suite', 'outside')),
+    'W21': dict(over='great_room', frame=(28.945, 32.778, 16.225, 20.058), well=(29.111, 32.611, 16.392, 19.892),
+                ceiling=8.0, roof='main roof, east plane (5 in 12)', roof_y=(12.931, 11.472),
+                items=('V19-GREAT-12', 'V19-OUTSIDE-10'), areas=('great', 'outside')),
+    'W22': dict(over='foyer', frame=(18.503, 20.337, 37.139, 40.972), well=(18.670, 20.170, 37.305, 40.805),
+                ceiling=10.0, roof='foyer roof, east plane (4.96 in 12)', roof_y=(12.205, 11.585),
+                items=('V19-SOUTH-27', 'V19-OUTSIDE-11'), areas=('south', 'outside')),
+    'W23': dict(over='foyer', frame=(16.326, 18.160, 37.139, 40.972), well=(16.493, 17.993, 37.305, 40.805),
+                ceiling=10.0, roof='foyer roof, west plane (4.96 in 12)', roof_y=(11.585, 12.205),
+                items=('V19-SOUTH-27', 'V19-OUTSIDE-11'), areas=('south', 'outside')),
+}
+# The wells of the earlier rounds, which are not cut any more (bath, dining, foyer).
+V19_SKYLIGHTS_OLD_WELLS = ((0.725, 2.725, 21.05, 24.55), (27.67, 33.67, 14.15, 18.15), (18.75, 20.75, 35.8, 39.8))
+# Things centred on a room (Part 6 rule 10): the bay, Bedroom 3's vault ridge and the wing roof's ridge; the front
+# door's frame, the pair of foyer skylights and the foyer roof's ridge.
+V19_WING_CENTRE_X = 7.655
+V19_FOYER_CENTRE_X = 18.3315
+
+# ---- nineteenth round, the south-west wing's walls (bl/rev19/south.py). Numbers the tables above do not hold.
+# The shower niche of the Bedroom 3 bathroom (V19-SOUTH-17): a recess in the bath face (z 36.639) of the partition
+# between Bedroom 4 and the bath, V19_WALLS['partition_b4']. x and y are the opening in the wall's face; `depth` is
+# how far it goes into the 5 in wall, `back_z` the face of the 2 in of wall left to Bedroom 4. bl/rev19/south.py
+# builds the recess in the wall; the tile, the lining, the light and the bottles are the bath's fit-out.
+V19_BED3_SHOWER_NICHE = dict(x=(1.067, 2.383), y=(4.30, 5.25), depth=0.250, back_z=36.389)
+
+# ---- nineteenth round, the Bedroom 3 bathroom's fit-out (V19-SOUTH-12 to -17; bl/zones/baths_suite3.py builds it
+# after the warp, called by the step bedroom3_bath_fit_out of bl/revisions.py). Plan feet.
+# The room moved north with the band and is laid out as sheet A2.1 draws it: the shower over the west 3'-0", the
+# toilet on the north wall in the middle of the 2'-6" strip, the vanity 2'-9" x 1'-9" in the north-east corner, the
+# hinged door D05 at the east end of the south wall. The BED3_BATH_* constants further up hold the sixteenth
+# round's room (z 37.082 .. 42.082, the vanity on the pocket door's axis, a wall-hung toilet on the east wall) for
+# the data tools; the build does not read them any more.
+V19_BED3_BATH_CLEAR = V19_ROOMS['bed3_bath']['x'] + V19_ROOMS['bed3_bath']['z']     # 0.225 8.475 36.639 41.639: 8'-3" x 5'-0"
+V19_BED3_BATH_FLOOR_Y = 0.10                         # the wall finishes start here (the stone floor's top is 0.0975)
+V19_BED3_BATH_TILE = 0.0715                          # the light porcelain on the west, north (in the shower) and east walls: tile faces x 0.2965, z 36.7105, x 8.4035
+V19_BED3_BATH_TILE_SOUTH = 0.065                     # the same tile on the door wall: face z 41.574; D05's liners stand 0.085 proud of the wall
+V19_BED3_BATH_FLUTED = (0.0605, 0.0385, 0.10)        # the black fluted tile on the north wall east of the glass line: bed, rib depth, rib pitch; rib crests z 36.738
+V19_BED3_BATH_WIN_Z = V19_WINDOWS['W11']['range']    # 37.639 .. 40.639: W11's wall opening (it was BED3_BATH_WIN_Z 38.089 .. 41.087)
+V19_BED3_BATH_WIN_Y = V19_WINDOWS['W11']['y']        # 2.0 .. 7.0 (it was BED3_BATH_WIN_Y 3.0 .. 7.5)
+V19_BED3_BATH_WIN_LINER = (0.09, 0.11)               # the unit's painted liners inside that opening: at the jambs, at sill and head (bl/rev19/kit.py)
+V19_BED3_BATH_WIN_RETURN_X = (0.12, 0.17)            # the tiled returns start here, clear of the sash's lock; the stone sill here, clear of its crank
+V19_BED3_BATH_DOOR_X = V19_DOORS['D05']['cut']       # 5.808 .. 8.142: the wall's cut (it was BED3_BATH_DOOR_X 3.630 .. 6.130)
+V19_BED3_BATH_DOOR_TRIM_Y = 6.73                     # top of D05's head trim: the door wall's tile is cut to the liners' outer faces and to this
+V19_BED3_BATH_SHOWER = (0.225, 3.225, 36.639, 41.639)   # the shower's floor, wall face to wall face: 3'-0" x 5'-0"; x1 is the glass line
+V19_BED3_BATH_DRAIN = (1.725, 39.139)                # the point drain: the middle of that rectangle
+V19_BED3_BATH_FITTINGS_X = 1.725                     # niche, valve and rain head: the middle of the 3'-0", on the drain's line
+V19_BED3_BATH_VALVE_Y = 3.65
+V19_BED3_BATH_RAIN = (6.72, 1.1, 0.70)               # the rain head's arm: height, length off the tile; the head's diameter
+V19_BED3_BATH_GLASS = dict(x=3.207, z=(36.920, 39.117), y=(0.135, 6.75))    # the fixed panel: its middle plane, 2.197 long, beginning 0.18 off the fluted tile
+V19_BED3_BATH_TOILET_X = 4.475                       # centre line: 4'-3" from the west face, the middle of the 2'-6" strip
+V19_BED3_BATH_TOILET_FRONT_Z = 38.972                # the bowl's front: 2'-4" from the north wall's face
+# The paper holder stands between toilet and vanity. `on` = 'vanity': its rose on the vanity's west side panel (face
+# x 5.725) at `at` = z, the bar and the roll running south from it, beside the seat; it ends 0.02 ft behind the
+# vanity's front, so the roll slides off toward the user. `on` = 'north wall' with `at` = 5.235 is the place
+# V19-SOUTH-15 wrote (the rose on the north wall at x 5.235, the roll hanging east of it, 0.07 ft from the vanity's
+# side and behind the seated user): the south wing's review found it out of reach (finding SW-03).
+V19_BED3_BATH_PAPER = dict(on='vanity', at=37.85, y=2.25)
+V19_BED3_BATH_VANITY = (5.725, 8.475, 36.639, 38.389)    # 2'-9" x 1'-9" in the north-east corner: x0, x1 (the wall), z0 (the wall), z1 (the front)
+V19_BED3_BATH_VANITY_Y = (1.30, 2.675, 2.80)         # the floating body's underside, the top's underside, the top
+V19_BED3_BATH_BASIN = (7.100, 1.51, 36.925, 38.107)  # the basin's opening in the top: centre x, width; z0, z1 (1.18 front to back)
+V19_BED3_BATH_MIRROR = (7.100, 5.0, 1.55, 2.6)       # the pill mirror: centre x, centre y, width, height
+V19_BED3_BATH_OUTLET = (37.79, 3.55)                 # the outlet on the east wall over the counter: z (1.15 from the north face), y
+V19_BED3_BATH_TOWEL_BAR = (3.624, 5.244, 3.95)       # the towel bar on the south wall between the glass line and the door: x0, x1 of the bar, y
+V19_BED3_BATH_CANS = ((1.725, 37.84), (5.850, 39.477))   # the two ceiling cans: over the rain head, over the room
+V19_BED3_BATH_EXHAUST = (4.818, 40.381)              # the exhaust grille's centre (0.78 square: x 4.428 .. 5.208, z 39.991 .. 40.771)
+
+
+# ---- nineteenth round, the laundry closet's contents and the foyer's fit-out (V19-SOUTH-08, -27, -32). Plan feet.
+# Read by bl/laundry.py (fit_out) and bl/zones/hall_entry_garage_foyer.py (fit_out); the step laundry_fit_out of
+# bl/revisions.py runs both after the warp. The LAUNDRY_* and FOYER_* constants further up hold the earlier rounds'
+# numbers (a closet 2'-10" wide behind a pair of leaves; one foyer skylight) for the data tools. Of them the build
+# still reads what did not change: the stacked pair's make (LAUNDRY_UNIT_W / _D / _H, LAUNDRY_STACK_TRIM) and the
+# recess for the washer's outlet box in the closet's back wall (LAUNDRY_HOOKUP_RECESS).
+#
+# The laundry closet (V19-SOUTH-08; inside V19_ROOMS['laundry'], x 12.085 .. 15.085, z 28.722 .. 31.722). The stacked
+# washer and dryer stand at the drawn place: their backs 2 1/8 in off the back (west) wall, their sides 4 3/4 in off
+# the closet's north face and 4 1/4 in off its south face, fronts to the east.
+V19_LAUNDRY_UNIT_BACK_X = 12.264
+V19_LAUNDRY_UNIT_Z = (29.118, 31.368)
+# the flush ceiling light (x, z): 0.45 ft inside the door wall, on the closet's north-south middle
+V19_LAUNDRY_LIGHT = (14.635, 30.222)
+
+
+def v19_laundry_units():
+    """Nineteenth round. Body boxes (x0, x1, y0, y1, z0, z1) of the stacked pair at the drawn place: washer below,
+    dryer above. The fronts are the x1 faces and look east; the cabinets end 0.045 ft behind them (x 14.739) and the
+    round doors stand about 0.09 ft proud of them."""
+    x0 = V19_LAUNDRY_UNIT_BACK_X
+    x1 = x0 + LAUNDRY_UNIT_D
+    z0, z1 = V19_LAUNDRY_UNIT_Z
+    h, tr = LAUNDRY_UNIT_H, LAUNDRY_STACK_TRIM
+    return {'washer': (x0, x1, 0.0, h, z0, z1), 'dryer': (x0, x1, h + tr, 2 * h + tr, z0, z1)}
+
+
+# The foyer (V19-SOUTH-32, -27; inside V19_ROOMS['foyer'], x 15.445 .. 21.218, z 28.722 .. 46.222). The sheet draws
+# no furniture, art or light there: what stood in the foyer stays, and moves only as far as the new doors and the
+# 10 ft ceiling ask.
+# The console on the west wall, 4.50 long, 1.25 deep, 0.06 off the wall: centred on the free wall between the
+# sheet's frames of D04 and D03 (z 36.097 .. 42.222). The round mirror hangs over its middle; the vases, the
+# branches, the books and the bowl stand on it where they stood, measured from its middle.
+V19_FOYER_CONSOLE_X = (15.505, 16.755)
+V19_FOYER_CONSOLE_Z = (36.910, 41.410)
+V19_FOYER_MIRROR = (39.160, 4.78, 1.30)                # centre z, centre y, radius
+# Art on the east wall: (centre z, centre y, canvas width, canvas height). Each canvas stands in a floater frame
+# that is 0.07 ft wider all round.
+V19_FOYER_ART_ARCHES = (37.564, 4.90, 2.20, 2.90)      # over all z 36.394 .. 38.734 (it hung where D02 is now)
+V19_FOYER_ART_SCRIBBLE = (41.513, 4.90, 2.40, 3.30)    # over all z 40.243 .. 42.783 (where it hung)
+# Switch plates, 4'-0" to their middle. The garage door's on the east wall on D02's latch (south) side, 0.76 ft
+# south of its casing: z 35.510 .. 35.755. The front door's two-gang plate on the entry wall's west pier, beside
+# the sidelite: x 15.625 .. 16.005.
+V19_FOYER_SWITCH_Y = 4.0
+V19_FOYER_SWITCH_GARAGE_Z = 35.6325
+V19_FOYER_SWITCH_FRONT_X = 15.815
+# Ceiling fittings, all on the 10 ft ceiling (V19_FOYER_CEILING). Three 4 in cans (x, z): the two north ones where
+# they were, the third south of the two skylight wells (the strip of ceiling between the wells is 0.437 wide).
+V19_FOYER_CANS = ((18.330, 30.847), (18.330, 34.745), (18.331, 41.730))
+V19_FOYER_DIFFUSER = (18.303, 33.80, 3.40)             # the slot diffuser: centre x, centre z, length across the foyer
+V19_FOYER_DETECTOR = (18.330, 32.796)                  # the smoke detector (x, z)
+V19_FOYER_PENDANT = (18.351, 43.787)                   # the three-ring pendant (x, z); its canopy sits on the ceiling
+V19_FOYER_LIGHT_CLEAR = 0.30                           # a ceiling fitting stands at least this far off a well's lining
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# nineteenth round, the primary suite's rooms (V19-SUITE-01 to -14): primary bedroom, walk-in closet, vestibule, the
+# three doors D08 / D09 / D18, the open connection D10 and the sliding door W01. Read by bl/zones/primary_suite_rooms.py
+# (walls, doors, baseboards), bl/zones/primary_suite.py (bed, closet fit-out, vestibule, shades) and
+# bl/revisions.primary_slider. Every number is taken from the tables above where they hold it.
+#
+# The SUITE_* and SLIDER_* constants further up keep the eighteenth round's values (the closet 6'-1" wide behind a
+# wall at x 6.308 / 6.725, a pocket door at x 3.000 .. 5.333, the bath door at x 6.925 .. 9.425 swinging into the
+# vestibule, the suite entry's leaf on the hall face, the slider x 2.45 .. 9.10 to a 7'-0" head): place_sweeps.py and
+# apply_revisions_web.py still read them, and the build does not read them for these things any more. What did not
+# change is still read from them: the walls that stay (SUITE_NORTH_WALL_Z, SUITE_BATH_WALL_Z, SUITE_ENTRY_WALL_X,
+# SUITE_ENTRY_Z), the door kit's numbers (SUITE_*_LINER, SUITE_*_LINER_PROUD, SUITE_DOOR_*, SUITE_*_LEVER, the heads)
+# and the two west casements (SUITE_WIN_*).
+V19_SUITE_CLOSET_CLEAR = V19_ROOMS['walk_in_closet']['x'] + V19_ROOMS['walk_in_closet']['z']     # 0.225 6.225 13.585 18.585: 6'-0" x 5'-0"
+V19_SUITE_CLOSET_WALL_X = V19_ROOMS['closet_vestibule_wall']['x']      # 6.225 / 6.642: the closet's east wall (5 in), 1 in west of where it stood
+V19_SUITE_VESTIBULE_CLEAR = V19_ROOMS['vestibule']['x'] + V19_ROOMS['vestibule']['z']            # 6.642 11.308 13.225 18.585: 4'-8" x 5'-4 5/16"
+V19_SUITE_BED_OPENING_X = V19_DOORS['D10']['cut']                      # 6.642 .. 11.308 on the line z 13.225: open to the ceiling, no header
+# D18, bedroom -> closet: a hinged door in the bedroom's south wall (it was a pocket door at x 3.000 .. 5.333)
+V19_SUITE_CLOSET_DOOR_X = V19_DOORS['D18']['cut']                      # 3.272 .. 5.772 (2'-6"): west (latch) jamb, east (hinge) jamb
+V19_SUITE_CLOSET_DOOR_HINGE = V19_DOORS['D18']['hinge']                # 'east'
+V19_SUITE_CLOSET_DOOR_FACE = 'closet'                                  # the leaf hangs on the wall's closet face, z 13.585
+V19_SUITE_CLOSET_DOOR_SWING = V19_DOORS['D18']['swing']                # 'south', into the closet
+V19_SUITE_CLOSET_DOOR_OPEN_DEG = V19_DOORS['D18']['deg']               # 90: the leaf stands along the closet's east wall, 6 in off it
+V19_SUITE_CLOSET_LEAF_W = (V19_SUITE_CLOSET_DOOR_X[1] - V19_SUITE_CLOSET_DOOR_X[0] - 2 * SUITE_CLOSET_DOOR_LINER
+                           - 2 * SUITE_DOOR_HINGE_GAP)                 # 2.42
+V19_SUITE_CLOSET_LEVER = V19_DOOR_KIT['lever']                         # a lever on each face: inset from the free edge, height
+# D08, vestibule -> bath: the same 2'-6" door, 13/16 in further west, hung the other way round
+V19_SUITE_BATH_DOOR_X = V19_DOORS['D08']['cut']                        # 6.856 .. 9.356: west (latch) jamb, east (hinge) jamb
+V19_SUITE_BATH_DOOR_HINGE = V19_DOORS['D08']['hinge']                  # 'east'
+V19_SUITE_BATH_DOOR_FACE = 'bath'                                      # the leaf hangs on the wall's bath face, z 18.945 (tiled: liners 0.085 proud)
+V19_SUITE_BATH_DOOR_SWING = V19_DOORS['D08']['swing']                  # 'south', into the bath
+V19_SUITE_BATH_DOOR_OPEN_DEG = V19_DOORS['D08']['deg']                 # 90: the leaf stands 5 in before the linen cabinet's front
+# D09, hall -> vestibule: the cut stays (SUITE_ENTRY_Z), the leaf hangs on the other face of the wall
+V19_SUITE_ENTRY_FACE = 'vestibule'                                     # x 11.308 (it was the hall face)
+V19_SUITE_ENTRY_SWING = V19_DOORS['D09']['swing']                      # 'west', into the vestibule
+V19_SUITE_ENTRY_OPEN_DEG = V19_DOORS['D09']['deg']                     # 90: the leaf stands along the bath wall, 0.54 ft off it
+# the vestibule's mirror on the closet wall's vestibule face (it hung on the south wall, where the suite entry's
+# leaf now stands open): centred on the suite entry's axis; (z0, z1), (y0, y1)
+V19_SUITE_MIRROR_Z = ((SUITE_ENTRY_Z[0] + SUITE_ENTRY_Z[1]) / 2 - 0.625, (SUITE_ENTRY_Z[0] + SUITE_ENTRY_Z[1]) / 2 + 0.625)    # 16.137 .. 17.387
+V19_SUITE_MIRROR_Y = (0.60, 6.90)
+V19_SUITE_VESTIBULE_CAN = (9.0165, 17.2)                               # the vestibule's ceiling can (x, z): where it was
+# the bed as A2.1 draws it (x0, x1, z0, z1): the frame (the upholstered platform rail) to the drawn outline, 6'-9 1/2"
+# wide, its foot 7'-0 7/8" from the west wall; the mattress inside it, 0.100 from each long side and 0.050 from the
+# foot, as it lay in the frame before. Headboard and nightstands stay.
+V19_SUITE_BED_FRAME = (0.660, 7.298, 2.954, 9.746)
+V19_SUITE_MATTRESS = (0.700, 7.248, 3.054, 9.646)
+# the closet's hanging: rod axes. The west rods stay; the south rod stands 11 in off the south wall (it was 17.485).
+# The south run's east upright (x 6.163 .. 6.223) and the fronts of its shelves (z 17.200) stay where they were:
+# the upright stands against the moved wall now, and the wall's closet-face baseboard ends on it.
+V19_SUITE_CLOSET_ROD_WEST_X = 1.325
+V19_SUITE_CLOSET_ROD_SOUTH_Z = V19_SUITE_CLOSET_CLEAR[3] - 11.0 / 12.0  # 17.668
+V19_SUITE_CLOSET_SOUTH_RUN_X1 = 6.223
+V19_SUITE_CLOSET_SOUTH_RUN_Z0 = 17.200
+# W01, the rear sliding door "6068 SLD DOOR": the wall opening is the frame's outer edge (Part 6 rule 2)
+V19_SLIDER_X = V19_WINDOWS['W01']['range']                             # 2.439 .. 8.772 (6'-4")
+V19_SLIDER_HEAD = V19_WINDOWS['W01']['y'][1]                           # 6.833 (6'-10"): the wall's header starts here
+V19_SLIDER_FRAME = 2.0 / 12.0                                          # frame members: jambs and head, 2 in (clear 6'-0" x 6'-8")
+V19_SLIDER_STILE = 4.0 / 12.0                                          # the panels' stiles and top rails, 4 in
+V19_SLIDER_BOTTOM_RAIL_Y = 0.5                                         # the panels' bottom rails end 6 in above the floor
+V19_SLIDER_SILL_Y = 0.06                                               # the threshold's top
+V19_SLIDER_LAP = 4.0 / 12.0                                            # the two panels lap by one stile at the middle
+V19_SLIDER_OUTER = 'east'                                              # the panel on the outer track: the fixed one. The west one slides east, on the inner track
+V19_SLIDER_PULL_Y = (3.0, 4.6)                                         # the pull on the sliding panel's west stile, room face
+V19_SLIDER_SHADE_HEAD = 0.12                                           # the roller shade's cassette: its top this far under the wall opening's head
+
+
+def v19_suite_closet_walls():
+    """Nineteenth round. The wall pieces the suite's revision ADDS round the walk-in closet [(name, x0, x1, y0, y1,
+    z0, z1)]: its east wall (one plain piece, 5 in, 1 in west of the eighteenth round's) and the two pieces of its
+    north wall beside the hinged door D18: the header over the door and the wall east of it. The wall WEST of the
+    door is the shell piece SUITE_NORTH_WALL itself, cut back to the door's west jamb: v19_suite_existing_walls()."""
+    x0, x1 = V19_SUITE_CLOSET_WALL_X
+    z0, z1 = V19_SUITE_CLOSET_CLEAR[2:]
+    n0, n1 = SUITE_NORTH_WALL_Z
+    d0, d1 = V19_SUITE_CLOSET_DOOR_X
+    return [('Primary closet east wall', x0, x1, 0.0, SUITE_CEILING, z0, z1),
+            ('Primary closet north wall door header', d0, d1, SUITE_CLOSET_DOOR_HEAD, SUITE_CEILING, n0, n1),
+            ('Primary closet north wall east of the door', d1, x1, 0.0, SUITE_CEILING, n0, n1)]
+
+
+def v19_suite_bath_walls():
+    """Nineteenth round. The closet / bath wall [(name, x0, x1, y0, y1, z0, z1)]: the wall west of the bath door
+    D08 (shell piece 1885), the header over the door (1903), the wall east of it to the hall wall, and the piece
+    that carries the bath's east wall north to it (the bath's step _bath_linen_niche cuts that one to its stub)."""
+    z0, z1 = SUITE_BATH_WALL_Z
+    d0, d1 = V19_SUITE_BATH_DOOR_X
+    top = SUITE_CEILING
+    ex0, ex1 = SUITE_BATH_EAST_WALL_X
+    return [(SUITE_BATH_WALL_OLD[0], 0.0, d0, 0.0, top, z0, z1),
+            (SUITE_BATH_WALL_OLD[1], d0, d1, SUITE_BATH_DOOR_HEAD, top, z0, z1),
+            ('Primary bath north wall east of the door', d1, SUITE_BATH_WALL_X1, 0.0, top, z0, z1),
+            (SUITE_BATH_EAST_WALL_EXT, ex0, ex1, 0.0, top, z1, SUITE_BATH_EAST_WALL_OLD_Z0)]
+
+
+def v19_suite_existing_walls():
+    """Nineteenth round. Existing shell wall objects the suite's revision reshapes: {name: (x0, x1, y0, y1, z0, z1)}
+    as they are afterwards. SUITE_NORTH_WALL ends at D18's west jamb. The suite / hall wall's three pieces are as
+    suite_hall_walls() gives them (the cut of D09 did not move). The shared bath's north wall is given as the suite
+    leaves it; the north area then builds it 5 in thick on its hall face."""
+    n0, n1 = SUITE_NORTH_WALL_Z
+    out = {SUITE_NORTH_WALL: (0.0, V19_SUITE_CLOSET_DOOR_X[0], 0.0, SUITE_CEILING, n0, n1),
+           'Shared bathroom north / walk-in south': (SUITE_BATH_EAST_WALL_X[1] - 0.01, 12.237, 0.0, SUITE_CEILING) + SUITE_BATH_WALL_OLD_Z}
+    for row in v19_suite_bath_walls()[:2] + suite_hall_walls():
+        out[row[0]] = row[1:]
+    return out
+
+
+def v19_suite_closet_leaf(open_deg=None):
+    """Nineteenth round. The closet door's leaf (D18) at `open_deg` (default 90; 0 = closed): hinged on the east
+    jamb at the closet face of the bedroom's south wall, swinging south into the closet. Open, it stands along the
+    closet's east wall. The dict of _suite_swing_leaf."""
+    a = V19_SUITE_CLOSET_DOOR_OPEN_DEG if open_deg is None else open_deg
+    pivot = (V19_SUITE_CLOSET_DOOR_X[1] - SUITE_CLOSET_DOOR_LINER - SUITE_DOOR_HINGE_GAP / 2,
+             SUITE_NORTH_WALL_Z[1] + SUITE_CLOSET_DOOR_LINER_PROUD + SUITE_DOOR_HINGE_PIN)
+    return _suite_swing_leaf('Primary closet door leaf (open)' if a else 'Primary closet door leaf', pivot,
+                             (-1.0, 0.0), (0.0, -1.0), V19_SUITE_CLOSET_LEAF_W, a)
+
+
+def v19_suite_bath_leaf(open_deg=None):
+    """Nineteenth round. The bath door's leaf (D08) at `open_deg` (default 90; 0 = closed): hinged on the east jamb
+    at the bath face of the closet / bath wall (a tiled face: the liners stand 0.085 proud of it), swinging south
+    into the bath. Open, it stands in front of the linen cabinet. The dict of _suite_swing_leaf."""
+    a = V19_SUITE_BATH_DOOR_OPEN_DEG if open_deg is None else open_deg
+    pivot = (V19_SUITE_BATH_DOOR_X[1] - SUITE_BATH_DOOR_LINER - SUITE_DOOR_HINGE_GAP / 2,
+             SUITE_BATH_WALL_Z[1] + SUITE_BATH_DOOR_LINER_PROUD[1] + SUITE_DOOR_HINGE_PIN)
+    return _suite_swing_leaf('Primary bath door leaf (open)' if a else 'Primary bath door leaf', pivot,
+                             (-1.0, 0.0), (0.0, -1.0), SUITE_BATH_LEAF_W, a, y=SUITE_BATH_LEAF_Y)
+
+
+def v19_suite_entry_leaf(open_deg=None):
+    """Nineteenth round. The suite entry's leaf (D09) at `open_deg` (default 90; 0 = closed): hinged on the south
+    jamb at the VESTIBULE face of the suite / hall wall, swinging west into the vestibule. Open, it stands along
+    the bath wall. The dict of _suite_swing_leaf."""
+    a = V19_SUITE_ENTRY_OPEN_DEG if open_deg is None else open_deg
+    pivot = (SUITE_ENTRY_WALL_X[0] - SUITE_ENTRY_LINER_PROUD - SUITE_DOOR_HINGE_PIN,
+             SUITE_ENTRY_Z[1] - SUITE_ENTRY_LINER - SUITE_DOOR_HINGE_GAP / 2)
+    return _suite_swing_leaf('Primary suite entry door leaf (open)' if a else 'Primary suite entry door leaf', pivot,
+                             (0.0, -1.0), (1.0, 0.0), SUITE_ENTRY_LEAF_W, a)
+
+
+def v19_suite_staged():
+    """Nineteenth round. The three staged leaves against the schedule: {door id: (the kit's plan box (x0, x1, z0,
+    z1), the schedule's `staged` box, the largest difference in ft)}. The suite's revision raises when a leaf is
+    more than 0.02 ft off (Part 6 rule 4)."""
+    out = {}
+    for sid, leaf in (('D18', v19_suite_closet_leaf()), ('D08', v19_suite_bath_leaf()), ('D09', v19_suite_entry_leaf())):
+        b = leaf['aabb']
+        box = (b[0], b[1], b[4], b[5])
+        want = V19_DOORS[sid]['staged']
+        out[sid] = (tuple(round(v, 3) for v in box), want, round(max(abs(p - q) for p, q in zip(box, want)), 4))
+    return out

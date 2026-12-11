@@ -1231,6 +1231,86 @@ def _rug(g, key):
     return g.finish(g.bsdf(base, 0.97, 0.0, nrm, **{'Sheen Weight': 0.6, 'Sheen Roughness': 0.5}))
 
 
+# ------------------------------------------------- nineteenth round: the roof and the chimney (bl/roof.py)
+def _roof_shingle(g, cap=False):
+    """Laminated asphalt shingles in the roof's charcoal, courses of 5 5/8 in exposure.
+    On a roof plane the courses are level lines: the distance up the slope is the height divided by the
+    slope's sine, and the sine is the horizontal length of the normal, so every plane of any pitch gets
+    the same exposure and the courses of two planes meet on a hip or in a valley. Each course is cut
+    into tabs of random width with a narrow slot between them in its lower part.
+    cap=True (ridge and hip caps): one tab per course, laid across the joint and lapped along the
+    object's local x (bl/roof.strip puts the object's x on the joint).
+    A tab's tone and thickness vary; the butt edge of the course above throws a shadow line; granules
+    give the fine grain."""
+    fr = g.frame()
+    expo = 5.625 * IN
+    if cap:
+        tc = g.new('ShaderNodeTexCoord')
+        t, s, _oz = g.sep(tc.outputs['Object'])
+    else:
+        t = g.div(fr['pz'], g.mx(fr['hl'], 0.08))
+        s = fr['u']
+    ct = g.div(t, expo)
+    row = g.floor(ct)
+    ft = g.sub(ct, row)                      # 0 on the course's own butt edge, 1 where the next course covers it
+    _, rr = g.white(g.vec(row, 3.3, 7.7))
+    r_row, _, _ = g.sep(rr)
+    if cap:
+        tone_id, slot = g.vec(row, 5.0, 1.0), 0.0
+    else:
+        w = 13.0 * IN                        # the tabs' module; every course starts at a random place
+        cs = g.div(g.mad(r_row, 3.0, s), w)
+        col = g.floor(cs)
+        fc = g.sub(cs, col)
+        _, rc = g.white(g.vec(col, row, 1.7))
+        r0, _, _ = g.sep(rc)
+        sp = g.mad(r0, 0.4, 0.3)             # each module is cut once more, at a random point
+        part = g.gt(fc, sp)
+        d_edge = g.mul(g.mn(g.mn(fc, g.sub(1.0, fc)), g.absf(g.sub(fc, sp))), w)
+        tone_id = g.vec(col, g.mad(row, 2.0, part), 9.1)
+        slot = g.mul(g.sub(1.0, g.ss(d_edge, 0.0012, 0.0035)), g.sub(1.0, g.ss(ft, 0.6, 0.75)))
+    _, rt = g.white(tone_id)
+    t0, t1, _ = g.sep(rt)
+    grain, _ = g.noise(fr['P'], 420.0, detail=2.0, rough=0.6)
+    blotch, _ = g.noise(fr['P'], 3.0, detail=2.0)
+    tone = g.mul(g.remap(t0, 0.0, 1.0, 0.90, 1.11), g.remap(grain, 0.25, 0.75, 0.88, 1.12))
+    tone = g.mul(tone, g.remap(blotch, 0.3, 0.7, 0.96, 1.04))
+    tone = g.mul(tone, g.lerp(1.0, 0.55, g.ss(ft, 0.86, 1.0)))
+    tone = g.mul(tone, g.lerp(1.0, 0.7, slot))
+    base = g.vscale(_keycol('roof_shingle'), tone)
+    thick = g.remap(t1, 0.0, 1.0, 0.65, 1.0)
+    height = g.add(g.mul(g.sub(1.0, ft), thick), g.mul(grain, 0.08))
+    height = g.sub(height, g.mul(slot, 0.4))
+    nrm = g.normal(height=height, dist=0.007)
+    rough = g.add(_keyrough('roof_shingle'), g.mul(g.sub(grain, 0.5), 0.1))
+    # No mirror lobe at all: the face of a shingle is loose mineral granules, which scatter the light every way.
+    # With a lobe (the level was 0.3) a plane seen at a flat angle, as every plane is from the ground, mirrored
+    # the sky and the sun and read a warm mid-grey beside the charcoal fascia (from the rear lawn 140/129/113
+    # against 73/66/59 without it; 0.03 still gave 98/89/78), while from above it read charcoal.
+    return g.finish(g.bsdf(base, rough, 0.0, nrm, **{'Specular IOR Level': 0.0}))
+
+
+def _brick_painted(g):
+    """Brick in running bond under the stucco's warm white paint: bricks 8 x 2 1/4 in with 3/8 in joints,
+    every other course half a brick along. The joints lie a little back and a little darker (the coursing
+    shows through the paint); each brick's face is slightly uneven."""
+    a, b, _A, _B = g.planar()
+    length, course, joint_w = 8.375 * IN, 2.625 * IN, 0.375 * IN
+    tid, d, _la, _lb = _grid(g, a, b, length, course, offset=0.5)
+    fr = g.frame()
+    joint = g.sub(1.0, g.ss(d, joint_w * 0.35, joint_w * 0.75))
+    _, rc = g.white(tid)
+    r0, r1, _ = g.sep(rc)
+    face, _ = g.noise(fr['P'], 55.0, detail=3.0, rough=0.6)
+    paint, _ = g.noise(fr['P'], 420.0, detail=2.0)
+    tone = g.mul(g.remap(r0, 0.0, 1.0, 0.975, 1.02), g.lerp(1.0, 0.86, joint))
+    base = g.vscale(_keycol('brick_painted'), tone)
+    height = g.add(g.mul(g.sub(1.0, joint), g.remap(r1, 0.0, 1.0, 0.85, 1.0)), g.add(g.mul(face, 0.18), g.mul(paint, 0.03)))
+    nrm = g.normal(height=height, dist=0.004)
+    rough = g.add(_keyrough('brick_painted'), g.mul(g.sub(face, 0.5), 0.08))
+    return g.finish(g.bsdf(base, rough, 0.0, nrm))
+
+
 # ================================================================================ dispatch table
 def _maker(key):
     T = _textured
@@ -1291,6 +1371,12 @@ def _maker(key):
         'ipe_deck': _ipe_deck,
         'fence_charcoal': _fence,
         'concrete_paver': lambda g: _concrete(g, 'concrete_paver', 0.3, 0.8, ramp=0.3, nstr=0.7),
+        'roof_shingle': _roof_shingle,
+        'roof_shingle_cap': lambda g: _roof_shingle(g, cap=True),
+        'brick_painted': _brick_painted,
+        # plain painted sheet metal (no standing seams) and smooth painted boards, both of bl/roof.py
+        'flashing_charcoal': lambda g: _powder(g, 'flashing_charcoal', 0.5, metal=0.08),
+        'board_painted': lambda g: _paint(g, 'board_painted', peel=1.2),
     }
     return table.get(key)
 

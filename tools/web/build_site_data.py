@@ -8,7 +8,10 @@ and writes (only when the bytes change):
 
   assets/data/tour.json          what the viewer needs of the scene, without its objects (about 13 kB)
   assets/data/measurements.json  the dimension schedule (rooms, windows, doors, source, precision,
-                                 basis_legend) plus `audit`, the room table of the About sheet
+                                 basis_legend; since the nineteenth round also `spaces`, what the plan shows
+                                 without a room tag, with its floor level, `overall`, the outside sizes and
+                                 the levels, and `retired`, the ids that left) plus `audit`, the room table
+                                 of the About sheet
   assets/data/design.json        the Design window: order, views {label, title, text, refs, node, opening,
                                  image}, references, and `owner_changes` [{round, date, changes}]
 
@@ -16,7 +19,8 @@ tour.json (SCENE feet: x west -> east, y up, z rear/north -> street/south):
   version    release label, also in the other two files. --version V sets it; otherwise the version of the
              existing tour.json is kept (first run: today's date + 'a').
   title, subtitle, units 'ft', angles 'deg'
-  eye        camera height of the sweeps
+  eye        camera height of the sweeps above the floor a visitor stands on (the median of the indoor sweeps:
+             the eye on the house floor)
   extent     [x, z] size of the scene's interior box (scene.extent)
   start      id of the first sweep
   footprint  [[x0, z0, x1, z1], ...] non-overlapping rectangles, largest first, whose union is the outline
@@ -26,23 +30,44 @@ tour.json (SCENE feet: x west -> east, y up, z rear/north -> street/south):
              Bedroom 3 bay) becomes a staircase of strips, cut as finely as the engine's limit of 16
              rectangles allows (FOOT_MAX in assets/js/tour/engine.js): the page clips walls and floors to
              these rectangles in the dollhouse and the floor plan, so coarse steps show.
+             Two known differences from the model's finished faces, both a rule of this derivation and both
+             in the releases before the nineteenth round too. The two sides of the entry recess are a
+             foundation edge grown by half an exterior wall: x 15.490 and 21.173, where the model's faces
+             stand at 15.535 and 21.218, 0.045 ft further east. And the street edges are the faces of the
+             wall boxes: z 52.505 (wing), 52.788 (garage) and 54.505 (bay), without the 0.065 ft of stucco
+             that the model, the plan drawing and the schedule's `overall` have outside them (52.570,
+             52.850, 54.570).
   sweeps     [{id, label, room, p [x, y, z], floor, yaw, pitch, links, visible, outdoor}] from scene.tour:
              yaw / pitch in DEGREES (the scene's nodes hold radians; yaw 0 looks toward -z, positive
              clockwise seen from above); links = tour.edges in both directions; visible, floor, outdoor are
              copied when the node has them, else visible = links, floor = 0.02, outdoor = false;
-             room = id of the entry of `rooms` the sweep stands in (the smallest one containing it, else the
-             nearest), 'outside' for outdoor sweeps. A room nobody can stand in (the laundry closet) owns
+             room = id of the entry of `rooms` the sweep stands in (the smallest one containing it),
+             'outside' for outdoor sweeps. A sweep that stands in no room stands in a doorway, in the
+             thickness of the wall between two rooms (Y0 and Z0 in the doors of Bedrooms 3 and 4 since
+             the nineteenth round): it belongs to the room it is named after when that is one of the
+             two, else to the nearest. A room nobody can stand in (the laundry closet) owns
              the sweep in front of it: the stop it names, unless that is another room's own stop or a
              stop named after another place (the hall closet behind its closed door names the hall's
              sweep H3, which stays the hall's; a click on the closet still enters there, looking at it).
+             p[1] is the sweep's own eye height, `eye` above the level it stands on (since the
+             nineteenth round the garage floor is 11 in below the house floor, the porch slab of the
+             entry recess 5 in and the rear landing 7 in), and floor is the surface under the stop,
+             where the page draws its ring.
   rooms      [{id, label, bounds [x0, z0, x1, z1], at [x, z], sweep, tag}]: the measured rooms of the
              schedule (tag = its M-number, bounds = clear interior, at = centre of the bounds, sweep = the
-             sweep to enter the room) followed by the open spaces the schedule does not measure (living,
-             kitchen + dining, hall, garage; tag null; bounds from scene_classification.json). An open
+             sweep to enter the room) followed by the open spaces the schedule does not measure (living +
+             dining, kitchen, hall, garage; tag null; bounds from scene_classification.json). An open
              space is entered on its card of the highlight reel when it has one: the stop of
-             scene.tour.highlights that carries the room's name and stands in it (the living room's is
-             L8 since the seventh round), else the stop OPEN_ROOMS names. So a click on a room's name
-             on the floor plan opens the picture the reel shows for that room.
+             scene.tour.highlights that carries the card's caption (the room's own name, or the caption
+             OPEN_ROOMS gives it) and stands in the room, else the stop OPEN_ROOMS names. So a click on a
+             room's name on the floor plan opens the picture the reel shows for that room: "Living +
+             dining" opens the card "Living room" (L7 since the nineteenth round), "Kitchen" the card
+             "Kitchen" (K0).
+             Since the nineteenth round the dining table stands between the living room and the island,
+             north of the line the kitchen's rectangle begins at (z 20.567): the space that holds the
+             living room and the dining area is "Living + dining", and the kitchen's, which holds the
+             island and no dining table any more, is "Kitchen" (it was "Living room" and "Kitchen +
+             dining" while the table stood at the island's west end).
              The bounds are rectangles and may lie inside one another: the laundry closet is cut out of
              Bedroom 4's rectangle, and an open space's rectangle reaches over its neighbours. A point
              belongs to the SMALLEST room that contains it: room_of() here, roomAt() in
@@ -86,17 +111,22 @@ import sitedata  # noqa: E402
 TITLE = '1095 W McKinley'
 SUBTITLE = 'Proposed remodel · 4 bedrooms · 3 full bathrooms'
 FLOOR = 0.02
-# the old page's `roomIDs`: the stops of its room list, in its order
-HIGHLIGHTS = ['E0', 'L0', 'D0', 'K0', 'P0', 'B2', 'B3', 'B4', 'A0', 'A1', 'A3', 'S0', 'C0', 'C3', 'G0']
-# spaces the schedule does not measure: (id, label, scene_classification room keys, preferred sweep).
-# The preferred sweep is the fallback: a space with a card of its own name in the reel is entered there.
-OPEN_ROOMS = [('living', 'Living room', ('living', 'dining'), 'L0'),
-              ('kitchen', 'Kitchen + dining', ('kitchen',), 'K0'),
-              ('hall', 'Hall', ('common_hall',), 'H2'),
-              ('garage', 'Garage', ('garage',), 'G0')]
+# the reel when the scene names none: the tour's highlights as of the nineteenth round (scene.tour.highlights,
+# apply_revisions_web.py HIGHLIGHTS)
+HIGHLIGHTS = ['E0', 'L7', 'D0', 'K0', 'P0', 'B2', 'B3', 'B4', 'LC', 'A0', 'A1', 'A3', 'S0', 'C0', 'G0']
+# spaces the schedule does not measure: (id, label, scene_classification room keys, preferred sweep, caption of
+# the space's card in the reel when that is not its label). The preferred sweep is the fallback: a space with a
+# card in the reel is entered there. Nineteenth round: the dining table stands in the first space, between the
+# living room and the island, so the labels are "Living + dining" and "Kitchen" (they were "Living room" and
+# "Kitchen + dining"); the sweeps keep their labels, and the reel's card of the first space is still "Living room".
+OPEN_ROOMS = [('living', 'Living + dining', ('living', 'dining'), 'L0', 'Living room'),
+              ('kitchen', 'Kitchen', ('kitchen',), 'K0', None),
+              ('hall', 'Hall', ('common_hall',), 'H2', None),
+              ('garage', 'Garage', ('garage',), 'G0', None)]
 MAX_RECTS = 16      # footprint rectangles the engine's shaders accept (FOOT_MAX in assets/js/tour/engine.js)
 MIN_STRIP = 0.1     # ft: the strips that approximate a foundation that is not a rectangle (the bay) get no finer
 TOL = 0.06          # ft: tolerance of the footprint checks
+DOORWAY = 0.5       # ft: a sweep in no room is in a doorway of a room this near (a wall is at most 5 1/2 in thick)
 MODEL = 'assets/model/house.glb'                        # fetched by the page with its content hash (tour.json `files`)
 CODE = ('assets/js/tour', 'assets/css/tour.css')        # the page's code: stamped with the release label by index.html
 
@@ -336,7 +366,7 @@ def build_rooms(scene, meas, cls, sweep_ids, sweep_xz, cards=None):
         rooms.append({'id': rid, 'label': r['name'].split(' · ')[0], 'bounds': bounds, 'at': at,
                       'sweep': nearest(bounds, at, r.get('node')), 'tag': r['id']})
     meta = (cls or {}).get('meta', {}).get('rooms', {})
-    for rid, label, keys, prefer in OPEN_ROOMS:
+    for rid, label, keys, prefer, caption in OPEN_ROOMS:
         bs = [meta[k]['bounds_ft_x0x1z0z1'] for k in keys if k in meta and meta[k].get('bounds_ft_x0x1z0z1')]
         if not bs:
             notes.append('open space %s: no bounds in scene_classification.json, left out' % rid)
@@ -345,7 +375,7 @@ def build_rooms(scene, meas, cls, sweep_ids, sweep_xz, cards=None):
         z0, z1 = min(b[2] for b in bs), max(b[3] for b in bs)
         bounds = [r4(x0), r4(z0), r4(x1), r4(z1)]
         at = [r4((x0 + x1) / 2), r4((z0 + z1) / 2)]
-        card = (cards or {}).get(label)                 # the reel's card of this room, when it stands in it
+        card = (cards or {}).get(caption or label)      # the reel's card of this room, when it stands in it
         if card in sweep_ids and bounds[0] <= sweep_xz[card][0] <= bounds[2] and bounds[1] <= sweep_xz[card][1] <= bounds[3]:
             prefer = card
         rooms.append({'id': rid, 'label': label, 'bounds': bounds, 'at': at,
@@ -353,8 +383,10 @@ def build_rooms(scene, meas, cls, sweep_ids, sweep_xz, cards=None):
     return rooms, notes
 
 
-def room_of(rooms, x, z):
-    """Id of the smallest room containing (x, z); else the nearest room."""
+def room_of(rooms, x, z, label=None):
+    """Id of the smallest room containing (x, z). A point in no room is in a doorway, in the thickness of
+    the wall between two rooms: it belongs to the room named `label` (the sweep's own name) when that room
+    is within DOORWAY of it, else to the nearest room."""
     def area(r):
         b = r['bounds']
         return (b[2] - b[0]) * (b[3] - b[1])
@@ -365,6 +397,9 @@ def room_of(rooms, x, z):
     within = [r for r in rooms if dist(r) == 0]
     if within:
         return min(within, key=area)['id']
+    named = [r for r in rooms if label and r['label'] == label and dist(r) <= DOORWAY]
+    if named:
+        return min(named, key=dist)['id']
     return min(rooms, key=dist)['id'] if rooms else None
 
 
@@ -395,7 +430,8 @@ def build_tour(scene, meas, cls, version):
         outdoor = bool(n.get('outdoor', False))
         sweeps.append({
             'id': nid, 'label': n.get('label') or n.get('name') or nid,
-            'room': (n.get('room') or 'outside') if outdoor else room_of(rooms, *xz[nid]),
+            'room': (n.get('room') or 'outside') if outdoor
+            else room_of(rooms, *xz[nid], label=n.get('label') or n.get('name')),
             'p': [r4(v) for v in n['p']], 'floor': r4(n.get('floor', FLOOR)),
             'yaw': round(math.degrees(n.get('yaw') or 0.0), 2), 'pitch': round(math.degrees(n.get('pitch') or 0.0), 2),
             'links': links[nid],
@@ -571,7 +607,7 @@ def main():
             notes.append('design view %s: image %s does not exist' % (key, v['image']))
     files = [(tour_path, dump(tour, ('footprint', 'sweeps', 'rooms'))),
              (out / Path(sitedata.FILES['site_measurements']).name,
-              dump(build_measurements(scene, meas, version), ('rooms', 'windows', 'doors', 'audit'))),
+              dump(build_measurements(scene, meas, version), ('rooms', 'windows', 'doors', 'spaces', 'audit'))),
              (out / Path(sitedata.FILES['site_design']).name,
               dump(build_design(scene, design, version), ('views', 'references', 'owner_changes')))]
     if not a.quiet:

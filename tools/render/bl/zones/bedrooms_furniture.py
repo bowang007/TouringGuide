@@ -60,9 +60,15 @@ GARMENTS = ['#f2f0ea', '#2f3a4a', '#c8b59a', '#7d8576', '#2b2a29', '#e3ddd2', '#
 BED_STYLES = {
     # headboard (width extra over mattress, top y, thickness, base y), rails (top y, base y, overhang),
     # mattress (bottom y, thickness)
-    'channel': dict(hb_extra=0.85, hb_top=4.05, hb_t=0.42, hb_y0=0.12, rail_top=1.06, rail_y0=0.3,
+    # 'channel' is Bedroom 2's bed (bedrooms.build_bed2): with a 5.0 x 6.67 mattress the headboard is 5'-6" wide and
+    # the frame's foot stands 7.19 ft from the bed's origin, which stands 0.06 ft off the wall: the outline sheet
+    # A2.1 draws, 7'-3" x 5'-6". (Until the nineteenth round: hb_extra 0.85, hb_t 0.42.)
+    'channel': dict(hb_extra=0.50, hb_top=4.05, hb_t=0.30, hb_y0=0.12, rail_top=1.06, rail_y0=0.3,
                     over=0.17, m_y0=0.96, m_t=0.82, plinth='paint_black'),
-    'low_linen': dict(hb_extra=0.9, hb_top=2.42, hb_t=0.45, hb_y0=0.2, rail_top=0.94, rail_y0=0.22,
+    # 'low_linen' is Bedroom 3's bed (bedrooms.build_bed3): with a 5.0 x 6.67 mattress the headboard is 5'-6" wide
+    # and the frame's foot stands 7.19 from the headboard's back, the outline sheet A2.1 draws (7'-3" x 5'-6" with
+    # the baseboard's 0.06 behind the headboard). Until the nineteenth round: hb_extra 0.9, hb_t 0.45.
+    'low_linen': dict(hb_extra=0.50, hb_top=2.42, hb_t=0.30, hb_y0=0.2, rail_top=0.94, rail_y0=0.22,
                       over=0.17, m_y0=0.84, m_t=0.8, plinth='white_oak_veneer'),
     'oak': dict(hb_extra=0.55, hb_top=2.4, hb_t=0.2, hb_y0=0.02, rail_top=0.9, rail_y0=0.36,
                 over=0.12, m_y0=0.8, m_t=0.78, plinth=None),
@@ -121,9 +127,16 @@ def bed(kit, M, fr, tag, style, W_m=5.0, L_m=6.67, upholstery=None, bedding=None
     t_d, r_d = 0.11, 0.31
     top_d = m_y1 + t_d + 0.03
     hem_d = st['rail_top'] - 0.38 if style != 'oak' else st['rail_top'] - 0.3
+    # bedding['duvet_tuck'] = (to, ramp), for a bed with nightstands tight against its frame (Bedroom 3): from the
+    # duvet's head end to `to` (measured from the bed's origin toward the foot) its two long sides do not hang over
+    # the frame; they turn down beside the mattress (0.04 ft off it) and end on the frame's ledge. Over the next
+    # `ramp` they ease out into the full drape. Without the key the sides hang over their whole length.
+    tuck = bed_m.get('duvet_tuck')
+    if tuck:
+        tuck = (tuck[0] - (z_m0 + 0.12), tuck[1], t_d + 0.04, st['rail_top'] + 0.03)
     kit.drape(f'{tag} duvet', fr, (0, 0, z_m0 + 0.12), W_m, L_m - 0.12, top_d, r_d, hem_d,
               bed_m.get('duvet', M['linen_white']), 'lrf', t_d, folds=0.022, seed=sum(map(ord, tag)) % 97,
-              wrinkle=0.011)
+              wrinkle=0.011, tuck=tuck or None)
     # ---- throw across the foot
     throw = bed_m.get('throw')
     if throw is not None:
@@ -539,6 +552,81 @@ def side_chair(kit, M, fr, tag, seat_mat=None):
     K.Kit.soften(ob, 0.015, 2, 0)
 
 
+def desk_armchair(kit, M, fr, tag, seat_mat=None, w=1.94, d=1.69):
+    """White-oak desk armchair with a rounded back and short arms (Bedroom 4, the office: the chair sheet A2.1
+    draws at the desk): one bent rail runs round the back and forward into the two arms, low over the arms and a
+    hand high behind the sitter; it stands on turned spindles and two arm posts on a rounded seat frame with an
+    upholstered pad; four tapered legs. Seat top 18 in, as the side chair's.
+    Over all `w` wide and `d` deep: the rail's outer face at the sides and at the back, the seat's front edge at
+    the front. fr origin = the middle of that outline on the floor, +z = the direction the sitter faces."""
+    sy = 1.5                                  # seat top (18 in)
+    oak = 'white_oak_veneer'
+    rt = 0.085                                # the rail's thickness in plan
+    zf, zb = d / 2, -d / 2                    # the seat's front edge; the rail's outer face at the back
+    z_s = zb + 0.70                           # the line on which the round back runs into the straight arms
+    z_tip = z_s + 0.40                        # the arms' tips: short arms, 0.6 ft behind the seat's front
+    a_c, b_c = w / 2 - rt / 2, z_s - zb - rt / 2      # the rail's centre line: half width, depth behind z_s
+    y_seat0, y_seat1 = sy - 0.30, sy - 0.20   # the oak seat frame under the pad
+
+    def lift(th):                             # 0 over the arms .. 1 behind the sitter
+        return max(0.0, math.sin(th)) ** 1.5
+
+    # ---- the bent rail: stations along its centre line from the left arm's tip round the back to the right one's
+    path = [(-a_c, z_tip - (z_tip - z_s) * k / 4, -1.0, 0.0, 0.0) for k in range(4)]
+    n_arc = 28
+    for k in range(n_arc + 1):
+        th = math.pi - math.pi * k / n_arc
+        x, z = a_c * math.cos(th), z_s - b_c * math.sin(th)
+        nx, nz = x / a_c ** 2, (z - z_s) / b_c ** 2
+        nl = math.hypot(nx, nz)
+        path.append((x, z, nx / nl, nz / nl, lift(th)))
+    path += [(a_c, z_s + (z_tip - z_s) * k / 4, 1.0, 0.0, 0.0) for k in range(1, 5)]
+    verts, faces = [], []
+    for (x, z, nx, nz, f_) in path:
+        lo, hi = sy + 0.60 + 0.13 * f_, sy + 0.72 + 0.40 * f_
+        for s in (0.5, -0.5):                 # outer face, inner face
+            for y in (lo, hi):
+                verts.append((x + nx * rt * s, y, z + nz * rt * s))
+    n = len(path) - 1
+    for k in range(n):
+        o, p = k * 4, (k + 1) * 4
+        faces += [(o, p, p + 1, o + 1), (o + 2, o + 3, p + 3, p + 2), (o + 1, p + 1, p + 3, o + 3), (o, o + 2, p + 2, p)]
+    faces += [(0, 1, 3, 2), (n * 4, n * 4 + 2, n * 4 + 3, n * 4 + 1)]
+    v, f = K._merge(verts, faces)
+    ob = kit.mesh(f'{tag} back rail', v, f, oak, fr.p(0, 0, 0), fr.r())
+    K.Kit.soften(ob, 0.02, 3, 0)
+
+    # ---- the seat: a rounded oak frame as wide as the rail, the pad inside the spindles
+    def seat_outline(inset, front_inset, rc):
+        a, b = a_c + 0.035 - inset, b_c + 0.035 - inset
+        pts = [(a * math.cos(math.pi * k / 24), z_s - b * math.sin(math.pi * k / 24)) for k in range(25)]
+        z1 = zf - front_inset
+        for cx, a0 in ((-a + rc, 180.0), (a - rc, 90.0)):          # the two front corners, rounded
+            for k in range(7):
+                t = math.radians(a0 - 90.0 * k / 6)
+                pts.append((cx + rc * math.cos(t), z1 - rc + rc * math.sin(t)))
+        return pts
+    kit.prism(f'{tag} seat base', fr, (0, 0, 0), seat_outline(0.0, 0.0, 0.16), y_seat0, y_seat1, oak, bevel=0.02, seg=2)
+    kit.prism(f'{tag} seat', fr, (0, 0, 0), seat_outline(0.10, 0.03, 0.14), y_seat1, sy, seat_mat or oak,
+              bevel=0.06, seg=3, sub=1)
+    # ---- apron and four tapered legs under the seat frame
+    ax, az0, az1 = a_c - 0.20, z_s - 0.34, zf - 0.12
+    kit.box(f'{tag} apron', fr, (0, y_seat0 - 0.06, (az0 + az1) / 2), (2 * ax, 0.12, az1 - az0), oak, 0.01, 2)
+    for i, (lx, lz) in enumerate(((-ax + 0.05, az1 - 0.05), (ax - 0.05, az1 - 0.05), (-ax + 0.07, az0 + 0.05), (ax - 0.07, az0 + 0.05))):
+        v, f = K.frustum_geo(0.085, 0.085, 0.12, 0.12, y_seat0)
+        ob = kit.mesh(f'{tag} leg {i}', v, f, oak, fr.p(lx, 0, lz), fr.r())
+        kit.ctx.add_bevel(ob, 0.01, 2)
+    # ---- what carries the rail: five spindles round the back, one at the root of each arm, a post under each tip
+    stations = [(a_c * math.cos(math.radians(t)), z_s - b_c * math.sin(math.radians(t)), lift(math.radians(t)), 0.026)
+                for t in (0, 30, 60, 90, 120, 150, 180)]
+    for i, (x, z, f_, r) in enumerate(stations):
+        top = sy + 0.60 + 0.13 * f_ + 0.02
+        kit.cyl(f'{tag} spindle {i}', fr, (x, (y_seat1 + top) / 2, z), r, top - y_seat1, oak, 16)
+    for i, sx in enumerate((-1, 1)):
+        top = sy + 0.60 + 0.02
+        kit.cyl(f'{tag} arm post {i}', fr, (sx * a_c, (y_seat1 + top) / 2, z_tip - 0.06), 0.032, top - y_seat1, oak, 20)
+
+
 # ------------------------------------------------------------------------------ ceiling fixtures
 def vault_y(x, x_w=0.225, x_r=7.036, x_e=13.892, eave=8.0, ridge=11.5):
     """Underside height of the bedroom 3/4 vaulted ceilings at SCENE x."""
@@ -547,10 +635,17 @@ def vault_y(x, x_w=0.225, x_r=7.036, x_e=13.892, eave=8.0, ridge=11.5):
     return eave + (ridge - eave) * (x_e - x) / (x_e - x_r)
 
 
-def slope_can(kit, x, z, watts=3.0, tag='slope can', lens=16.0):
-    """4in recessed LED downlight set into the vault slope (trim follows the slope)."""
-    y = vault_y(x)
-    slope = (11.5 - 8.0) / (7.036 - 0.225) if x < 7.036 else -(11.5 - 8.0) / (13.892 - 7.036)
+def slope_can(kit, x, z, watts=3.0, tag='slope can', lens=16.0, vault=None):
+    """4in recessed LED downlight set into the vault slope (trim follows the slope).
+    vault: (x_w, x_r, x_e, eave, ridge) of the ceiling it sits in, the arguments of vault_y; None = the concept's
+    vault (ridge x 7.036 at 11.5). Bedroom 3 passes its built vault (bedrooms.B3_VAULT)."""
+    if vault is None:
+        y = vault_y(x)
+        slope = (11.5 - 8.0) / (7.036 - 0.225) if x < 7.036 else -(11.5 - 8.0) / (13.892 - 7.036)
+    else:
+        x_w, x_r, x_e, eave, ridge = vault
+        y = vault_y(x, *vault)
+        slope = (ridge - eave) / (x_r - x_w) if x < x_r else -(ridge - eave) / (x_e - x_r)
     ang = math.atan(slope)
     r = 4.0 / 24.0
     lens_strength = lens
@@ -574,17 +669,19 @@ def slope_can(kit, x, z, watts=3.0, tag='slope can', lens=16.0):
     kit.n += 2
 
 
-def ridge_canopy(kit, M, x, z, tag, radius=0.22, mat='paint_trim'):
-    """Round canopy whose top follows both vault slopes at the ridge (no gap, no intersection)."""
+def ridge_canopy(kit, M, x, z, tag, radius=0.22, mat='paint_trim', vault=None):
+    """Round canopy whose top follows both vault slopes at the ridge (no gap, no intersection).
+    vault: the arguments of vault_y after x for the ceiling it hangs from; None = the concept's vault."""
     import bmesh
+    va = vault or ()
     bm = bmesh.new()
     bmesh.ops.create_cone(bm, cap_ends=True, segments=32, radius1=radius * FT, radius2=radius * FT, depth=0.25 * FT)
     for v in bm.verts:
         if v.co.z > 0:
             wx = x + v.co.x / FT
-            v.co.z = (vault_y(wx) - 0.004) * FT
+            v.co.z = (vault_y(wx, *va) - 0.004) * FT
         else:
-            v.co.z = (vault_y(x) - 0.004 - 0.14 - radius * 0.52) * FT
+            v.co.z = (vault_y(x, *va) - 0.004 - 0.14 - radius * 0.52) * FT
     me = bpy.data.meshes.new(f'{tag} canopy')
     bm.to_mesh(me)
     bm.free()
@@ -599,13 +696,13 @@ def ridge_canopy(kit, M, x, z, tag, radius=0.22, mat='paint_trim'):
     me.materials.append(kit.mat(mat))
     kit.ctx.coll(kit.cname).objects.link(ob)
     kit.n += 1
-    return vault_y(x) - 0.14 - radius * 0.52
+    return vault_y(x, *va) - 0.14 - radius * 0.52
 
 
-def ring_pendant(kit, M, x, z, y_ring, tag, R=1.25, watts_strength=55.0):
+def ring_pendant(kit, M, x, z, y_ring, tag, R=1.25, watts_strength=55.0, vault=None):
     """Slim LED ring pendant (matte black outer, warm diffuser underneath) on three thin cables
-    from a ridge canopy."""
-    y_can = ridge_canopy(kit, M, x, z, f'{tag} pendant', 0.2, 'black_metal')
+    from a ridge canopy. vault: see ridge_canopy."""
+    y_can = ridge_canopy(kit, M, x, z, f'{tag} pendant', 0.2, 'black_metal', vault=vault)
     # build the ring as a lathe-like torus with a rectangular section
     segs = 128
     prof = [(R + 0.05, y_ring - 0.03), (R + 0.05, y_ring + 0.04), (R - 0.05, y_ring + 0.04), (R - 0.05, y_ring - 0.03)]
@@ -631,11 +728,11 @@ def ring_pendant(kit, M, x, z, y_ring, tag, R=1.25, watts_strength=55.0):
         kit.n += 1
 
 
-def globe_pendant(kit, M, x, z, y_c, tag, r=0.5, strength=2.2, watts=12.0):
+def globe_pendant(kit, M, x, z, y_c, tag, r=0.5, strength=2.2, watts=12.0, vault=None):
     """Opal glass globe on a brass stem from a ridge canopy. The globe glows warm-white (brighter
     toward its centre, see _opal) and a lamp inside lights the room; the glass casts no shadow so
-    the lamp reaches the room directly."""
-    y_can = ridge_canopy(kit, M, x, z, f'{tag} pendant', 0.2, M['brass'])
+    the lamp reaches the room directly. vault: see ridge_canopy (a flat ceiling has eave = ridge)."""
+    y_can = ridge_canopy(kit, M, x, z, f'{tag} pendant', 0.2, M['brass'], vault=vault)
     stem_top = y_can + 0.02
     stem_bot = y_c + r - 0.05
     kit.ctx.cylinder(f'{tag} pendant stem', (x, (stem_top + stem_bot) / 2, z), 0.022, stem_top - stem_bot,

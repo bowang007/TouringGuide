@@ -1,5 +1,8 @@
 """Television and media console for the living room's west wall (runs inside Blender).
 
+Since the nineteenth round (2026-12-10) the room has the television only: sheet A2.1 draws no console under it
+(V19-GREAT-25), so bl/zones/living.py no longer calls console(); the builder stays here.
+
 Plan feet, like bl/zones/living.py. Both pieces stand on a wall whose room face is at `wall_x` and look east (+x);
 `zc` is their centre line along the wall.
 
@@ -46,12 +49,15 @@ def body_material():
     return _principled('Z_living_tv_body', (0.012, 0.012, 0.013), 0.42)
 
 
-def tv(ctx, parent, wall_x, zc, yc, diag_in=75.0):
-    """Wall-mounted television centred on (zc, yc). Returns its extents: z0, z1, y0, y1 (outer edge of the
-    bezel) and face_x (the screen)."""
+def tv(ctx, parent, wall_x, zc, yc, diag_in=75.0, width_ft=None):
+    """Wall-mounted television centred on (zc, yc). Its size is the picture's diagonal `diag_in`, or, when
+    `width_ft` is given, the panel's width over its bezel (the picture is then 16:9 inside the bezel).
+    Returns its extents: z0, z1, y0, y1 (outer edge of the bezel), face_x (the screen) and diag_in."""
     k = math.hypot(16.0, 9.0)
-    w, h = diag_in * 16.0 / k / 12.0, diag_in * 9.0 / k / 12.0          # picture, ft
     bez, chin = 0.018, 0.032
+    if width_ft is not None:
+        diag_in = (width_ft - 2 * bez) * 12.0 * k / 16.0
+    w, h = diag_in * 16.0 / k / 12.0, diag_in * 9.0 / k / 12.0          # picture, ft
     z0, z1 = zc - w / 2 - bez, zc + w / 2 + bez
     y0, y1 = yc - h / 2 - chin, yc + h / 2 + bez
     xm, xh, xp = wall_x + 0.045, wall_x + 0.105, wall_x + 0.150          # mount / housing / panel fronts
@@ -69,7 +75,7 @@ def tv(ctx, parent, wall_x, zc, yc, diag_in=75.0):
     out.append(o)
     v, f = G.box_verts(xp - 0.002, face_x, yc - h / 2, yc + h / 2, zc - w / 2, zc + w / 2)
     out.append(G.obj(ctx, 'living tv screen', v, f, screen_material(), COLL, parent, smooth=False))
-    return {'z0': z0, 'z1': z1, 'y0': y0, 'y1': y1, 'face_x': face_x, 'objects': out}
+    return {'z0': z0, 'z1': z1, 'y0': y0, 'y1': y1, 'face_x': face_x, 'diag_in': diag_in, 'objects': out}
 
 
 def console(ctx, parent, wall_x, zc, L=7.5, D=1.4, top=1.7, leg_h=0.5, doors=4):

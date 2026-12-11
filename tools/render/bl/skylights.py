@@ -1,13 +1,15 @@
-"""v9 skylights. The house's skylights as the owner drew them on sizes/newOptionB.jpg (tenth round, 2026-11-30).
+"""The house's skylights. Since the nineteenth round (2026-12-10) they are the four of the architect's set
+sizes/latestDesign.pdf, sheets A2.0 and A2.1 (bl/revision_spec.py, V19_SKYLIGHTS; Part 6 section 5):
 
-The owner's marked plan shows exactly three skylights (blue boxes) and erases every other one, so the three the tour
-had go and three new ones come (binding numbers: bl/revision_spec.py, PRIMARY_BATH_SKY, DINING_SKY, FOYER_SKY):
+  * W20 primary bath   frame 1'-10" x 2'-6"   well x 0.972..2.472, z 20.572..22.738    main roof's west plane
+  * W21 dining area    frame 3'-10" square    well x 29.111..32.611, z 16.392..19.892  main roof's east plane
+  * W22 foyer, east    frame 1'-10" x 3'-10"  well x 18.670..20.170, z 37.305..40.805  foyer roof's east plane
+  * W23 foyer, west    frame 1'-10" x 3'-10"  well x 16.493..17.993, same z            foyer roof's west plane
 
-  * primary bath   2'-0" x 3'-6"   x 0.725..2.725, z 21.05..24.55    west roof plane of the bedroom wing; ADDED
-  * dining area    6'-0" x 4'-0"   x 27.67..33.67, z 14.15..18.15    east plane of the main hip; ADDED
-  * foyer          2'-0" x 4'-0"   x 18.75..20.75, z 35.8..39.8      east slope of the entry roof; ADDED
-  * kitchen, over the sink run (W16, x 34.9..38.4, z 23.6..27.6): REMOVED
-  * foyer north and vaulted entry (W18 z 31.4..34.4, W19 z 41.9..44.7): REMOVED
+The rectangle the sheets draw is the roof unit's FRAME, outer edge; the pane and the clear well are 2 in inside
+it all round (FRAME_OUT). build() is given the clear well. bl/revisions.outside_v19 calls it for the four rows
+after bl/roof.py has built the roof, because roof and ceiling are found by rays. The wells of the earlier
+rounds (primary_bath, kitchen_dining and foyer below, called by steps that are switched off) are not cut.
 
 A skylight is cut into the shell as built (bl/revisions.py calls this module after the warp, in plan feet), so a
 removed one needs no patch: its ceiling slab and roof plane are simply not cut and stay whole.
@@ -21,14 +23,20 @@ What build() makes of one plan rectangle (the CLEAR WELL, i.e. the daylight open
   lining    one white ring, PAD thick, from the ceiling's underside (its foot is the only surface in the ceiling's
             plane over the ring) up through the roof to CURB above the roofing, where it is the curb.
   curb flashing, flashing apron
-            the roof's metal wraps the curb from inside the roof slab up to the frame and lies APRON wide on the
-            roofing round it, so no white shows on the roof and the joint between curb and roofing is covered.
-  frame     black aluminium cap on the curb (the house's skylight frames are black; the seventh round's white
-            windows left them so): a glazing bead BEAD wide over the well's edge, a drip lip down the flashing.
-  glass     one clear pane parallel to the roof, exactly over the clear well, its edges inside the frame. The pane is
-            an object with its own transform (origin at its centre, local z pointing down into the well), so that
-            lighting.add_window_portals puts the pane's light portal on the glass, facing the room. (The portals of
-            the earlier rounds' skylights lay at the scene's origin: their panes had no transform.)
+            plain charcoal sheet metal (`flashing_charcoal`: no seams) wraps the curb from inside the roof slab up
+            to the frame and lies APRON wide on the roofing round it, so no white shows on the roof and the joint
+            between curb and roofing is covered. `apron` narrows the apron on single sides: the two foyer units
+            stand 2 in from the foyer roof's ridge, and each one's apron ends under the ridge cap.
+  frame     black aluminium cap on the curb (the house's skylight frames are black; white_windows leaves them
+            so). Its inner edge stands on the clear well's face (BEAD, a hairline, over it), its drip lip runs
+            down the flashing and the lip's outer face is the drawn rectangle: the member is 2 in wide in plan,
+            as A2.0 draws it, and the glass seen between the frame's inner edges is the drawn pane.
+  glass     one clear pane 6 mm thick, parallel to the roof, exactly over the clear well, its edges inside the
+            frame. The pane is an object with its own transform (origin at its centre, local z pointing down into
+            the well), so that lighting.add_window_portals puts the pane's light portal on the glass, facing the
+            room. (The portals of the earlier rounds' skylights lay at the scene's origin: their panes had no
+            transform.) The pane's edges are plumb, so its plan outline is the well's; an object dump, which
+            turns the pane's own box into plan axes, reads it 0.007 ft wider on the two sides across the slope.
 
 Every part overlaps its neighbour by a few thousandths of a foot instead of touching it, so no two faces share a
 plane anywhere a ray can reach. Nothing here removes a ceiling light: the callers move what stands in a new well.
@@ -45,15 +53,17 @@ from .common import FT, ft2bl
 
 COLL_OPEN = 'openings'
 PAD = 0.12          # lining thickness (the curb's framing and its drywall)
-CURB = 0.14         # the curb's top above the roofing, measured vertically: a low, deck-mounted unit (every one of
-#                     these roofs is pitched; with a 3 in curb the foyer unit's uphill rail stood 1 1/2 in above the
-#                     entry ridge's cap, 2 in away from it: with this one it is level with the cap)
+CURB = 0.09         # the curb's top above the roofing, measured vertically: a low, deck-mounted unit. The pane's
+#                     top is then 0.14 above the roofing (V19-OUTSIDE-09: the glass lies within 0.15 of the roof)
 SKIRT = 0.03        # curb flashing, proud of the curb
 APRON = 0.20        # width of the flashing on the roofing round the curb
-BEAD = 0.03         # the frame's glazing bead, over the edge of the clear well
+BEAD = 0.004        # the frame's inner edge over the edge of the clear well: a hairline, so that the glass seen is
+#                     the drawn pane (it was 0.03, which hid 3/8 in of the pane on every side)
 FRAME_H = 0.07      # frame above the curb's top
-LIP = 0.09          # the frame's drip lip, down the curb flashing
-GLASS = (0.02, 0.05)     # the pane's underside and top above the curb's top
+LIP = 0.05          # the frame's drip lip, down the curb flashing (its foot 0.03 above the roofing)
+FRAME_OUT = 2.0 / 12.0   # the frame's outer edge outside the clear well: the sheets' two rectangles are 2 in apart
+GLASS = (0.03, 0.05)     # the pane's underside and top above the curb's top: 6 mm of glass
+RIDGE_CLEAR = 0.045 # an apron beside a ridge ends this far short of the ridge line, under the ridge cap
 PLANE_TOL = 0.004   # the roof over a well must be one plane within this (ft)
 
 
@@ -106,6 +116,44 @@ def _ring(ctx, name, rect, profile, height, mat):
             q = (p + 1) % n
             faces.append((k * n + p, m * n + p, m * n + q, k * n + q))
     return _mesh(ctx, name, verts, faces, mat)
+
+
+def _apron(ctx, name, rect, inner, widths, roof, h0, h1):
+    """The flashing apron: a flat ring on the roofing from `inner` outside the plan rectangle `rect` to
+    inner + widths[side] ('W', 'E', 'N', 'S': each side has its own width), between the heights roof + h0 and
+    roof + h1."""
+    x0, x1, z0, z1 = rect
+    corners = [(x0, z0, -1, -1), (x1, z0, 1, -1), (x1, z1, 1, 1), (x0, z1, -1, 1)]
+    verts = []
+    for cx, cz, sx, sz in corners:
+        ox = inner + widths['W' if sx < 0 else 'E']
+        oz = inner + widths['N' if sz < 0 else 'S']
+        for dx, dz in ((inner, inner), (ox, oz)):
+            x, z = cx + sx * dx, cz + sz * dz
+            verts += [(x, roof(x, z) + h0, z), (x, roof(x, z) + h1, z)]
+    faces = []
+    for k in range(4):
+        a, b = 4 * k, 4 * ((k + 1) % 4)                    # per corner: inner low, inner high, outer low, outer high
+        faces += [(a + 1, b + 1, b + 3, a + 3), (a, a + 2, b + 2, b), (a + 2, a + 3, b + 3, b + 2), (a, b, b + 1, a + 1)]
+    return _mesh(ctx, name, verts, faces, 'flashing_charcoal')
+
+
+def apron_at_ridge(well, ridge_x):
+    """Apron widths for a unit that stands beside a ridge on the line x = ridge_x: the side toward the ridge
+    ends RIDGE_CLEAR short of the ridge line (under the ridge cap), the other sides keep APRON. None when the
+    full apron stays clear of the ridge."""
+    x0, x1 = well[0], well[1]
+    edge = PAD + SKIRT                                   # the apron begins here outside the well
+    widths = {'W': APRON, 'E': APRON, 'N': APRON, 'S': APRON}
+    if x1 < ridge_x < x1 + edge + APRON + RIDGE_CLEAR:
+        widths['E'] = ridge_x - RIDGE_CLEAR - (x1 + edge)
+    elif x0 - edge - APRON - RIDGE_CLEAR < ridge_x < x0:
+        widths['W'] = (x0 - edge) - (ridge_x + RIDGE_CLEAR)
+    else:
+        return None
+    if min(widths.values()) < 0.05:
+        raise RuntimeError(f'no room for a flashing apron between the well x {x0:.3f}..{x1:.3f} and the ridge x {ridge_x:.3f}')
+    return widths
 
 
 def _pane(ctx, name, rect, roof, h0, h1):
@@ -197,9 +245,13 @@ def _open_hole(ob, X0, X1, Z0, Z1, tol=2e-4):
     return n
 
 
-def build(ctx, name, x0, x1, z0, z1, ceiling_pat=r'ceiling'):
+def build(ctx, name, x0, x1, z0, z1, ceiling_pat=r'ceiling', apron=None):
     """One skylight over the clear well x0..x1, z0..z1 (SCENE feet): see the module text. The roof over it must be
-    one plane and the ceiling under it flat; anything else raises, so a wrong place shows as FAILED in the build."""
+    one plane and the ceiling under it flat; anything else raises, so a wrong place shows as FAILED in the build.
+    apron = {'W': .., 'E': .., 'N': .., 'S': ..}: the flashing apron's width on each side (default APRON all
+    round; apron_at_ridge() gives the widths of a unit beside a ridge)."""
+    widths = dict(W=APRON, E=APRON, N=APRON, S=APRON)
+    widths.update(apron or {})
     from . import revisions as R
     bpy.context.view_layer.update()
     X0, X1, Z0, Z1 = x0 - PAD, x1 + PAD, z0 - PAD, z1 + PAD      # the lining's outer outline = every hole
@@ -257,14 +309,13 @@ def build(ctx, name, x0, x1, z0, z1, ceiling_pat=r'ceiling'):
     rect = (x0, x1, z0, z1)
     hy = {'c': lambda x, z: ceil, 'r': roof}
     d0, d1 = PAD - 0.01, PAD + SKIRT                     # the curb flashing, its inner face inside the lining
-    e0, e1 = d1 - 0.005, d1 + 0.025                      # the frame's lip, its inner face inside the flashing
+    e0, e1 = d1 - 0.005, FRAME_OUT                       # the frame's lip: its inner face inside the flashing, its
+    #                                                      outer face on the drawn rectangle
     _ring(ctx, f'{name} lining', rect, [(0.0, 'c', 0.0), (PAD, 'c', 0.0), (PAD, 'r', CURB), (0.0, 'r', CURB)], hy,
           'paint_ceiling')
-    _ring(ctx, f'{name} curb flashing', rect, [(d0, 'r', -0.20), (d1, 'r', -0.20), (d1, 'r', CURB), (d0, 'r', CURB)],
-          hy, 'roof_metal')
-    _ring(ctx, f'{name} flashing apron', rect,
-          [(d1 - 0.01, 'r', -0.02), (d1 + APRON, 'r', -0.02), (d1 + APRON, 'r', 0.012), (d1 - 0.01, 'r', 0.012)], hy,
-          'roof_metal')
+    _ring(ctx, f'{name} curb flashing', rect,                          # (its top a hair under the lining's top)
+          [(d0, 'r', -0.20), (d1, 'r', -0.20), (d1, 'r', CURB - 0.003), (d0, 'r', CURB - 0.003)], hy, 'flashing_charcoal')
+    _apron(ctx, f'{name} flashing apron', rect, d1 - 0.01, {k: v + 0.01 for k, v in widths.items()}, roof, -0.02, 0.012)
     _ring(ctx, f'{name} frame', rect,
           [(-BEAD, 'r', CURB - 0.01), (e0, 'r', CURB - 0.01), (e0, 'r', CURB - 0.01 - LIP), (e1, 'r', CURB - 0.01 - LIP),
            (e1, 'r', CURB + FRAME_H), (-BEAD, 'r', CURB + FRAME_H)], hy, 'black_aluminum')
@@ -273,8 +324,8 @@ def build(ctx, name, x0, x1, z0, z1, ceiling_pat=r'ceiling'):
 
     corners = [roof(x, z) for x, z in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))]
     apron_off = {}                                       # the roofing just beyond the apron's edge, against the plane
-    for side, x, z in (('W', X0 - SKIRT - APRON - 0.01, (Z0 + Z1) / 2), ('E', X1 + SKIRT + APRON + 0.01, (Z0 + Z1) / 2),
-                       ('N', (X0 + X1) / 2, Z0 - SKIRT - APRON - 0.01), ('S', (X0 + X1) / 2, Z1 + SKIRT + APRON + 0.01)):
+    for side, x, z in (('W', X0 - SKIRT - widths['W'] - 0.01, (Z0 + Z1) / 2), ('E', X1 + SKIRT + widths['E'] + 0.01, (Z0 + Z1) / 2),
+                       ('N', (X0 + X1) / 2, Z0 - SKIRT - widths['N'] - 0.01), ('S', (X0 + X1) / 2, Z1 + SKIRT + widths['S'] + 0.01)):
         y = R.roof_y(x, z)
         apron_off[side] = None if y is None else round(y - roof(x, z), 4)
     gb = R.bbox(glass)
@@ -285,6 +336,8 @@ def build(ctx, name, x0, x1, z0, z1, ceiling_pat=r'ceiling'):
            'ceiling': round(ceil, 3), 'well depth': [round(min(corners) + CURB + GLASS[0] - ceil, 3),
                                                      round(max(corners) + CURB + GLASS[0] - ceil, 3)],
            'glass y': [round(gb[2], 3), round(gb[3], 3)], 'frame top above the roofing': round(CURB + FRAME_H, 3),
+           'frame, outer edge': [round(v, 3) for v in (x0 - FRAME_OUT, x1 + FRAME_OUT, z0 - FRAME_OUT, z1 + FRAME_OUT)],
+           'apron widths': {k: round(v, 3) for k, v in widths.items()},
            'roofing beyond the apron, off the plane': apron_off}
     print(f'[revisions] {name}: cut {len(targets)} ({", ".join(o.name for o in targets)}), roof y '
           f'{min(corners):.2f}-{max(corners):.2f}, ceiling {ceil:.2f}', flush=True)

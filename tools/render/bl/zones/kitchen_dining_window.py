@@ -1,51 +1,66 @@
-"""Sink window W08 dressed as in the owner's "kitchen window" references: a three-sash GRID window
-(6 x 4 lites), a painted casing with back band and a deep stool, two brass gooseneck sconces with
-brass dome shades on the brick piers, and cafe curtains (semi-sheer striped linen on brass clip
-rings and a brass rod) over the two outer sashes, leaving the centre sash clear over the faucet.
+"""Kitchen window W08's dressing, as in the owner's "kitchen window" references and on the opening that sheet
+A3.0 draws (specification item V19-GREAT-10): a white painted casing with a back band up both jambs and round
+the arched head, with its return into the reveal; two brass gooseneck sconces with brass dome shades on the
+brick tile beside it; cafe curtains (semi-sheer striped linen on brass clip rings and a brass rod) at both
+jambs, the middle 1'-8" open over the faucet.
 
-Seventh round (2026-11-21), the owner: "Set all windows to white color, and it should have grid line
-for these windows". The window was a black steel grid window in a cream casing. Now the frame and the
-grid are white: bl/revisions.white_windows recolours the shell's frame and builds the bars of every
-window in the house, this one with the 2 x 4 lites per sash it had (revision_spec.WINDOW_GRID_KEEP),
-so this module no longer builds bars. The casing and the stool are the same satin white as the frame
-(library `window_white`), so the whole window reads white against the whitewashed brick.
+The window itself (the arched hole in the east wall, the frame, the two sliding sashes with their grid bars and
+the arched lite) is built after the warp by bl/rev19/great.py. The unit's frame is 0.30 deep on the wall's
+centre line (bl/rev19/kit.py), so its room face stands on x 39.270. The window has no stool of its own: its sill
+is at the worktop's height and the marble worktop runs into the reveal to the frame; that and the brick tile
+round the hole are kitchen_dining_kitchen's, which reads the opening's numbers here.
 
-Shell geometry (bl/shell.py _kitchen_window, concept plan): east wall x 40.61-41.06, frame centre
-x 40.8367, frame depth 0.22, face width 0.16, mullions at z 25.387 / 27.387 (+-0.06), glass
-x 40.8217-40.8517, y 3.31-7.59. Wall face is clad with 0.06 thin brick (kitchen_dining_kitchen).
+ALL NUMBERS ARE FEET ON THE ARCHITECT'S PLAN (see kitchen_dining_kitchen.py): the opening from
+bl/revision_spec.V19_WINDOWS['W08'], the east wall's room face x 39.195, 0.06 of brick tile on it.
 """
 import math
 
 import bmesh
+import bpy
 
-from . import kitchen_dining_cabs as C
+from .. import revision_spec as RS
 from . import kitchen_dining_mats as KM
 from .kitchen_dining_geo import Geo, P
 
-WALL_E = 40.61
+_W = RS.V19_WINDOWS['W08']
+WALL_E = _W['wall'][0]                      # 39.195: the wall's room face
 SPL = 0.06
-Z0, Z1 = 23.387, 29.387
-SILL, HEAD = 3.15, 7.75
-XC = 40.8367
-FW, FD = 0.16, 0.22
-GY0, GY1 = SILL + FW, HEAD - FW            # visible glass
-GX0, GX1 = XC - 0.015, XC + 0.015
+Z0, Z1 = _W['range']                        # 23.725, 28.725: the opening's jambs
+SILL = _W['y'][0]                           # 3.000: the opening's sill, at the worktop's height
+SPRING = _W['arch']['jamb_top']             # 6.000: the jambs end, the arched head springs
+ARC_R = _W['arch']['radius']                # 3.625
+ARC_C = _W['arch']['centre']                # (z 26.225, y 3.375); the crown is at 7.000
+FRAME_X = _W['c'] - 0.15                    # 39.270: room face of the unit's frame
 CASE_W = 0.27                               # casing width (3-1/4in)
 CASE_T = 0.06
-FACE = WALL_E - SPL                         # brick face (casing sits on it)
-ROD_Y = 5.30
-CURTAIN_X = 40.415                          # mean plane of the cafe curtains
+BAND = (0.07, 0.03)                         # back band on the casing's outer edge: width, proud of the casing
+LINER_T = 0.081                             # the casing's return in the reveal (it covers the unit's own 0.079 liners)
+FACE = WALL_E - SPL                         # brick face (the casing lies on it)
+ROD_Y = 4.95                                # cafe rod's axis, level with the sashes' upper grid bar
+CURTAIN_X = 39.0                            # mean plane of the cafe curtains
+PANEL_W = 1.65                              # each curtain panel, from its jamb
 TOP = 3.0
-WHITE = 'window_white'                      # casing and stool: the frame's satin white (cream until the sixth round)
+WHITE = 'window_white'                      # casing: the frame's satin white
+SCONCE_Z = (Z0 - 0.995, Z1 + 0.995)         # 22.730 and 29.720: 1'-0" outside each jamb
+SCONCE_Y = 6.55                             # backplates' centre
 
 
-def sashes():
-    """Visible glass of each sash (z0, z1)."""
-    out = []
-    edges = [Z0 + FW, Z0 + 2.0 - 0.06, Z0 + 2.0 + 0.06, Z0 + 4.0 - 0.06, Z0 + 4.0 + 0.06, Z1 - FW]
-    for k in range(3):
-        out.append((edges[2 * k], edges[2 * k + 1]))
-    return out
+def arch(n=24):
+    """The opening's arched head as n chords: [(z, y)] from the north spring over the crown to the south spring."""
+    cz, cy = ARC_C
+    half = math.asin((Z1 - Z0) / 2 / ARC_R)
+    return [(cz + ARC_R * math.sin(-half + 2 * half * k / n), cy + ARC_R * math.cos(-half + 2 * half * k / n))
+            for k in range(n + 1)]
+
+
+def outline(n=24):
+    """The opening's edge from the sill up the north jamb, round the head and down the south jamb: [(z, y)]."""
+    return [(Z0, SILL)] + arch(n) + [(Z1, SILL)]
+
+
+def curtains():
+    """(z0, z1) of the two cafe curtain panels."""
+    return (Z0, Z0 + PANEL_W), (Z1 - PANEL_W, Z1)
 
 
 def build(ctx, g: Geo):
@@ -55,47 +70,75 @@ def build(ctx, g: Geo):
     _casing(g, WHITE, col)
     sc = _sconces(g, brass, col, lights)
     _cafe(g, brass, col)
-    return {'grid': 'bl/revisions.white_windows', 'casing': WHITE, 'sconces': sc, 'cafe_panels': 2}
+    return {'casing': WHITE, 'arch_crown_y': round(ARC_C[1] + ARC_R, 3), 'sconces': sc,
+            'sconces_z': [round(z, 3) for z in SCONCE_Z], 'rod_y': ROD_Y,
+            'cafe_panels_z': [[round(v, 3) for v in p] for p in curtains()]}
+
+
+def _sweep(g, name, path, profile, mat, col, bevel=0.006):
+    """Sweep a closed section along a path in the east wall's elevation. path: [(z, y), ...], walked with the
+    opening on the right-hand side (up the north jamb, over the head, down the south jamb). profile: [(n, w), ...]
+    with n = distance from the path away from the opening and w = distance from the brick face into the room.
+    Corners of the path are true mitres; both ends are closed."""
+    m = len(path)
+    norms = []
+    for (za, ya), (zb, yb) in zip(path, path[1:]):
+        L = math.hypot(zb - za, yb - ya)
+        norms.append((-(yb - ya) / L, (zb - za) / L))            # away from the opening
+    offs = []
+    for i in range(m):
+        if i == 0:
+            offs.append(norms[0])
+        elif i == m - 1:
+            offs.append(norms[-1])
+        else:
+            a, b = norms[i - 1], norms[i]
+            s = 1.0 + a[0] * b[0] + a[1] * b[1]
+            offs.append(((a[0] + b[0]) / s, (a[1] + b[1]) / s))
+    bm = bmesh.new()
+    rings = [[bm.verts.new(P(FACE - w, y + oy * n, z + oz * n)) for n, w in profile] for (z, y), (oz, oy) in zip(path, offs)]
+    k = len(profile)
+    for A, B in zip(rings, rings[1:]):
+        for i in range(k):
+            j = (i + 1) % k
+            bm.faces.new((A[i], A[j], B[j], B[i]))
+    bm.faces.new(rings[0])
+    bm.faces.new(list(reversed(rings[-1])))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(g._mat(mat))
+    me.shade_smooth()
+    try:
+        me.set_sharp_from_angle(angle=math.radians(40))
+    except Exception:
+        pass
+    ob = g._link(bpy.data.objects.new(name, me), col)
+    if bevel:
+        g.bevel_mod(ob, bevel, 2, harden=True)
+    return ob
 
 
 def _casing(g, paint, col):
-    """Flat casing with a back band on the brick face, jamb/head liners in the reveal, and a deep
-    stool with an apron over the backsplash ledge, all in `paint` (cream until the sixth round, now the frame's white)."""
-    F = C.Face('mx', FACE)
-    acc = C.Acc()
-    st_top = 3.17
-    za, zb = Z0 - CASE_W, Z1 + CASE_W
-    ytop = 8.0 - 0.006
-    acc.box(F, za, Z0, st_top, HEAD, 0.0, CASE_T)                 # north leg
-    acc.box(F, Z1, zb, st_top, HEAD, 0.0, CASE_T)                 # south leg
-    acc.box(F, za, zb, HEAD, ytop, 0.0, CASE_T)                   # head (to the ceiling)
-    bb = 0.07                                                      # back band (outer edge)
-    acc.box(F, za - bb, za, st_top, ytop, 0.0, CASE_T + 0.03)
-    acc.box(F, zb, zb + bb, st_top, ytop, 0.0, CASE_T + 0.03)
-    # liners in the reveal: from the casing face to the window frame
-    xi = XC - FD / 2
-    acc.wbox(FACE - CASE_T, xi, st_top, HEAD, Z0, Z0 + 0.03)
-    acc.wbox(FACE - CASE_T, xi, st_top, HEAD, Z1 - 0.03, Z1)
-    acc.wbox(FACE - CASE_T, xi, HEAD - 0.03, HEAD, Z0 + 0.03, Z1 - 0.03)
-    acc.done(g, 'kd W08 casing panel', paint, col, bevel=0.006)
-    # stool (horns past the casing) and apron down to the worktop
-    st = C.Acc()
-    xs, h0, h1 = FACE - CASE_T - 0.09, za - bb - 0.06, zb + bb + 0.06
-    st.poly_y([(xs, h0), (FACE, h0), (FACE, Z0), (xi - 0.001, Z0), (xi - 0.001, Z1), (FACE, Z1), (FACE, h1), (xs, h1)],
-              3.085, st_top)
-    st.wbox(FACE, WALL_E, TOP, 3.085, Z0, Z1)
-    st.done(g, 'kd W08 sill return', paint, col, bevel=0.008)
+    """Flat casing with a back band on the brick face, up both jambs from the worktop and round the arched head
+    (concentric with it, mitred at the springs), and its return in the reveal from the casing's face to the
+    unit's frame: one section swept along the opening's edge, all in `paint`."""
+    wf = FACE - FRAME_X                        # the frame's room face, behind the brick face
+    section = [(-LINER_T, wf), (-LINER_T, CASE_T), (CASE_W, CASE_T), (CASE_W, CASE_T + BAND[1]),
+               (CASE_W + BAND[0], CASE_T + BAND[1]), (CASE_W + BAND[0], 0.0), (0.0, 0.0), (0.0, wf)]
+    _sweep(g, 'kd W08 casing panel', outline(32), section, paint, col)
 
 
 def _sconces(g, brass, col, lights):
-    """Brass gooseneck sconces with brass dome shades (white inside) on the two brick piers."""
+    """Brass gooseneck sconces with brass dome shades (white inside) on the brick tile, one beside each jamb."""
     from ..lighting import emitter
     bulb = emitter('kd_sconce_bulb', 2700, 30.0)
     inner = KM.stoneware('shade_enamel', '#f1ede4', 0.3, 0.2)
     n = 0
-    for z in (22.52, 30.02):
+    for z in SCONCE_Z:
         x0 = FACE
-        yb = 6.55
+        yb = SCONCE_Y
         g.cyl_axis('kd sconce backplate', (x0, yb, z), (x0 - 0.035, yb, z), 0.15, brass, 40, col)
         g.cyl_axis('kd sconce knuckle', (x0 - 0.035, yb, z), (x0 - 0.10, yb, z), 0.035, brass, 20, col)
         R = 0.3
@@ -121,8 +164,8 @@ def _sconces(g, brass, col, lights):
 
 
 def _cafe(g, brass, col):
-    """Brass cafe rod on two brackets across the window, two gathered linen panels on clip rings
-    over the outer sashes (bottom hem just above the stool)."""
+    """Brass cafe rod on two brackets on the casing's legs, across the window; a gathered linen panel on clip
+    rings at each jamb, from the rod to 1in over the worktop."""
     sheer = KM.linen_sheer()
     rx = CURTAIN_X - 0.005
     zr0, zr1 = Z0 - CASE_W / 2 - 0.05, Z1 + CASE_W / 2 + 0.05
@@ -133,10 +176,9 @@ def _cafe(g, brass, col):
     for zz in (zr0, zr1):
         g.cyl_axis('kd cafe curtain rod finial', (rx, ROD_Y, zz), (rx, ROD_Y, zz + (0.05 if zz > Z1 else -0.05)),
                    0.032, brass, 20, col)
-    top, hem = ROD_Y - 0.085, 3.215
-    s = sashes()
+    top, hem = ROD_Y - 0.085, TOP + 1.0 / 12.0
     n = 8
-    for i, (za, zb) in enumerate(((s[0][0] - 0.12, s[0][1] + 0.06), (s[2][0] - 0.06, s[2][1] + 0.12))):
+    for i, (za, zb) in enumerate(curtains()):
         clips = [za + 0.05 + (zb - za - 0.1) * k / (n - 1) for k in range(n)]
         _panel(g, f'kd cafe curtain panel {i}', za, zb, top, hem, sheer, col, clips, seed=i)
         for zc in clips:
