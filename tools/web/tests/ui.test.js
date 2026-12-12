@@ -414,14 +414,14 @@ test('Design: the owner\'s rounds are listed newest first, each under its ordina
   await s.waitFor(() => document.getElementById('designChanges').open, { what: 'the list of changes to open' });
   const shown = await s.page.$$eval('#designChangeList h4', (hs) => hs.map((h) => ({ head: h.textContent.trim(), items: [...h.nextElementSibling.querySelectorAll('li')].map((li) => li.textContent) })));
   assert.equal(shown.length, rounds.length, 'one heading per round');
-  const words = ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth', 'Thirteenth', 'Fourteenth', 'Fifteenth', 'Sixteenth', 'Seventeenth', 'Eighteenth', 'Nineteenth'];
+  const words = ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth', 'Thirteenth', 'Fourteenth', 'Fifteenth', 'Sixteenth', 'Seventeenth', 'Eighteenth', 'Nineteenth', 'Twentieth'];
   rounds.slice().reverse().forEach((r, i) => {
     assert.equal(shown[i].head, (words[r.round] ? words[r.round] + ' round' : 'Round ' + r.round) + (r.date ? ' · ' + r.date : ''), 'heading of round ' + r.round);
     assert.deepEqual(shown[i].items, r.changes, 'the entries of round ' + r.round);
   });
   assert.deepEqual(shown.filter((x) => /^Round \d+ round/.test(x.head)).map((x) => x.head), [], 'headings that say "round" twice');
   assert.deepEqual(shown.filter((x) => /^Round \d/.test(x.head)).map((x) => x.head), [], 'headings without an ordinal word: every round up to the latest has one');
-  assert.match(shown[0].head, /^Nineteenth round · \d{4}-\d{2}-\d{2}$/, 'the newest round is the nineteenth, under its ordinal and its date');
+  assert.match(shown[0].head, /^Twentieth round · \d{4}-\d{2}-\d{2}$/, 'the newest round is the twentieth, under its ordinal and its date');
   // the newest round is readable: its heading and first entry are inside the sheet when scrolled to
   await s.page.$eval('#designChangeList h4', (h) => h.scrollIntoView({ block: 'start', behavior: 'instant' }));
   await s.frames(2);

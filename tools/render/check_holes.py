@@ -25,11 +25,12 @@ Lower than that, or nothing, prints as `floor`; a floor slab more than 0.15 ft t
 grid). The porch slab of the entry recess (-0.417) lies outside the house's front line and is scanned on
 its own, against the same collections and `ext_site`: its first surface from above must be at its level.
 
-Bedroom 3's bay lies outside the house's front line too (the house scan ends 0.1 ft inside the wing's street
-wall, relayout.OUTER). Its CEILING is scanned on its own, inside the outline of its two canted walls and its
-front (bl/revision_spec.py V19_WALLS), 0.1 ft off them: the flat ceiling at 7.600 (V19_CEILINGS) and the
-underside of the street wall's header over the mouth. The bay's windows stand in its walls' thickness and are
-not met by these rays.
+Bedroom 3's bay lies outside the house's front line too (the house scan ends 0.1 ft inside the line of the
+wing's street wall, relayout.OUTER, which is the bay's mouth: the room's whole width). Its CEILING is scanned on
+its own, on a 0.1 ft grid inside the outline of its two canted walls and its front (bl/revision_spec.py
+V19_WALLS), 0.1 ft off the mouth's line and off each wall: the underside of the header over the mouth and the
+flat ceiling in front of it, both at 7.600 (V19_CEILINGS). The bay's windows stand in its walls' thickness and
+are not met by these rays.
 
 Not scanned: the bay's floor (it is under the window seat, which is no shell piece), the walls' own thickness
 along the four outer walls and round the bay (so no window's glass), the two rear landings and everything
@@ -132,14 +133,16 @@ def main():
                 yield x, z
                 z += step
             x += step
-    # Bedroom 3's bay: the inside faces of its two canted walls, each from the mouth's corner to the front's corner
+    # Bedroom 3's bay: the inside faces of its two canted walls, each from the mouth's corner (the room's street
+    # corner) to the front's corner
     (wa, wb), (ea, eb) = (RS.V19_WALLS[k]['inside'] for k in ('bay_cant_west', 'bay_cant_east'))
+    off = 0.1 * ((wb[0] - wa[0]) ** 2 + (wb[1] - wa[1]) ** 2) ** 0.5 / (wb[1] - wa[1])    # 0.1 ft off a cant, along x
 
     def bay(step):                                  # inside the bay's outline, 0.1 ft off the mouth line, the cants
         z = wa[1] + 0.1                             # and the front wall
         while z < wb[1] - 0.1:
             f = (z - wa[1]) / (wb[1] - wa[1])
-            x, x1 = wa[0] + f * (wb[0] - wa[0]) + 0.15, ea[0] + f * (eb[0] - ea[0]) - 0.15
+            x, x1 = wa[0] + f * (wb[0] - wa[0]) + off, ea[0] + f * (eb[0] - ea[0]) - off
             while x < x1:
                 yield x, z
                 x += step
@@ -184,6 +187,12 @@ def main():
             return None                             # a well's lining; a wall's top; a drop face's underside
         return 'ceiling'
 
+    def bad_bay_ceiling(name, opening, y, x, z):    # the bay: only its tabled height counts. A surface at 8 ft there
+        if y is None:                               # is the bay's stucco top, seen through a missing ceiling slab
+            return 'ceiling'
+        want, words = ceiling_y(x, z)
+        return None if abs(y - want) <= TOL_CEIL else ('height', f'  want {words}')
+
     def bad_floor(name, opening, y, x, z):
         want = floor_y(x, z)
         if y is None or y < want - TOL_FLOOR:
@@ -202,7 +211,8 @@ def main():
         return ('level', f'  want {want:.3f} (porch slab)') if y > want + TOL_FLOOR else None
 
     scan(7.0, 1, bad_ceiling, house(0.2))
-    scan(7.0, 1, bad_ceiling, bay(0.2))             # the bay's flat ceiling (V19_CEILINGS: 7.600)
+    scan(7.0, 1, bad_bay_ceiling, bay(0.1))            # the bay's header and flat ceiling (V19_CEILINGS: 7.600); the
+    #                                                 bay is 1'-6" deep, so its grid is the finer one
     scan(1.0, -1, bad_floor, house(0.2))
     scan(1.0, -1, bad_seam, house(0.07))
     if porch:

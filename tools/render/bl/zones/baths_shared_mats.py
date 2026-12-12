@@ -7,6 +7,8 @@ The owner's references (styles/shared_bathroom_style.jpg, styles/shared bathroom
                 ends: warm mid-brown oak grain with grey weathering streaks, dark checks and pin knots.
   * floor     - light warm limestone-look porcelain, 24 x 48 in, honed (the wood wall wants a calm
                 light floor, not more wood).
+  * shower_floor - the same limestone look as a 2 x 2 in mosaic with 1/8 in joints: the shower's floor
+                (small tile for the falls to its centre drain).
   * travertine- vein-cut travertine / limestone for the vanity block: ivory-beige layered bands with
                 small filled pores, honed. 3D world-space field, so the bands run over the block's edges.
   * oak       - light oak veneer (vanity), grain up the fronts.
@@ -202,7 +204,7 @@ def woodtile(ctx):
 def floor(ctx, a0_ft, b0_ft):
     """Light warm limestone-look 24 x 48 in floor tile, long side north-south. The grid is placed in
     FINAL world space (a = SCENE x, b = -SCENE z, metres): a0_ft = SCENE x of a joint, b0_ft = SCENE z
-    of a joint (the build passes a tile centred on the room and a joint along the tub apron)."""
+    of a joint (the build passes a tile centred on the room and a joint under the shower's mosaic)."""
     def build(g, P):
         a, b, A, B = g.planar()
         tid, d, la, lb = P._grid(g, a, b, 24 * IN, 48 * IN, a0=a0_ft * FT, b0=-b0_ft * FT)
@@ -227,6 +229,39 @@ def floor(ctx, a0_ft, b0_ft):
         nrm = g.normal(s['pert'] if s else None, 0.25, height=g.ss(d, 0.0006, 0.002), dist=0.0008)
         return g.finish(g.bsdf(col, rough, 0.0, nrm))
     return _make('floor', 'tile_floor_bath', build, ('#c9b9a2', 0.5))
+
+
+# --------------------------------------------------------------------------- shower floor
+def shower_floor(ctx, a0_ft, b0_ft):
+    """The shower's floor: floor()'s limestone (the same stone, colour and joint colour) cut as a 2 x 2 in honed
+    mosaic with 1/8 in joints and a slight tone step from tile to tile. The grid is placed in FINAL world space
+    like floor()'s: a0_ft = SCENE x of a joint, b0_ft = SCENE z of a joint (the build passes the drain's centre
+    line, which is the room's middle, so the cut tiles at the two side walls are equal, and the shower's front
+    line, where the mosaic begins with a whole tile)."""
+    def build(g, P):
+        a, b, A, B = g.planar()
+        tw = 2.0 * IN
+        tid, d, _, _ = P._grid(g, a, b, tw, tw, a0=a0_ft * FT, b0=-b0_ft * FT)
+        _, rc = g.white(tid)
+        r0, r1, r2 = g.sep(rc)
+        target = P._hexlin('#c9b9a2')                # floor()'s light warm limestone
+        # every small tile is cut from another part of the stone; the stone's clouds are taken at about half of
+        # floor()'s contrast, or the small tiles would differ in tone like a mixed mosaic
+        s = g.sample('plastered_wall_04', g.mad(r0, 9.0, a), g.mad(r1, 9.0, b), A, B, 2.6,
+                     maps=('diffuse', 'nor_gl'))
+        col = g.grade(s['color'], s['mean'], target, 0.6, sat=0.45) if s else target
+        fr = g.frame()
+        Q = g.vadd(fr['P'], g.vscale(rc, 5.0))
+        sp, _ = g.noise(Q, 220.0, detail=2.0, rough=0.5)                                 # floor()'s fossil specks
+        col = g.cmix(col, P._hexlin('#b3a690'), g.mul(g.ss(sp, 0.66, 0.74), 0.5))
+        col = g.vscale(col, g.remap(r2, 0.0, 1.0, 0.97, 1.03))                           # tone step, tile to tile
+        col = g.cmix(col, g.vm('MULTIPLY', col, (1.03, 1.0, 0.95)), g.mul(r1, 0.4))      # some a little warmer
+        grout = g.sub(1.0, g.ss(d, 0.0013, 0.0018))
+        col = g.cmix(col, P._hexlin('#b0a693'), grout)
+        rough = g.lerp(0.52, 0.85, grout)
+        nrm = g.normal(s['pert'] if s else None, 0.25, height=g.ss(d, 0.0013, 0.0045), dist=0.0012)
+        return g.finish(g.bsdf(col, rough, 0.0, nrm))
+    return _make('shower_floor', 'tile_floor_bath', build, ('#c9b9a2', 0.52))
 
 
 # ----------------------------------------------------------------------------- travertine

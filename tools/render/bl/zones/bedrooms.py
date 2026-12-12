@@ -262,15 +262,19 @@ def _basket(kit, M, fr, tag, w, h, d):
 #                closet's opening D06 (x 9.627 .. 14.293; two bypass panels inside the wall, both parked at the east)
 #   east wall    the room door D03 at its north end (z 42.389 .. 45.055; its leaf stands open along the north
 #                wall, x 12.446 .. 15.033, z 42.436 .. 42.551)
-#   street wall  z 52.055, open to the bay over x 2.655 .. 12.655 under a header at 7.60
-#   bay          inside outline (2.655, 52.055), (4.655, 54.055), (10.655, 54.055), (12.655, 52.055); three windows
-#                from a 2'-0" sill to a 7'-0" head with stone sills (top 2.011); a flat ceiling at 7.60
+#   street side  z 52.055: open to the bay over the room's whole width, under a header at 7.60 (the set of
+#                09 DEC 2026, sizes/lastEdition.pdf: no wall stands beside the bay)
+#   bay          inside outline (0.225, 52.055), (4.655, 53.555), (10.655, 53.555), (15.085, 52.055): 1'-6" deep,
+#                a front of 6'-0" and two canted walls that start on the room's street corners; a fixed unit 5'-0"
+#                wide in the middle of the front and a casement 3'-0" wide in the middle of each cant, from a
+#                2'-0" sill to a 7'-0" head, with stone sills (top 2.011); a flat ceiling at 7.60
 #   ceiling      a vault: 8.000 on the west and east walls, 11.096 on the ridge x 7.655 (B3_VAULT)
 #   closet       inside x 8.835 .. 15.085, z 39.347 .. 41.639 (6'-3" x 2'-3 1/2"), behind D06
 # What stands on the floor is what the sheet draws: the bed and the two nightstands, at the drawn sizes and places
 # (the desk and its chair are gone, and what stood on the desk with them), and in the bay the built-in window seat.
 # Rug, art, plant, shades and lights are not drawn; they stay and are moved to suit.
-from ..revision_spec import V19_WING_CENTRE_X  # noqa: E402  (the wing's centre line, x 7.655: bay, vault ridge)
+from ..revision_spec import V19_WALLS, V19_WING_CENTRE_X  # noqa: E402  (the bay's walls; the wing's centre line,
+#                                                             x 7.655: bay, vault ridge)
 
 B3_ROOT = 'TG bedroom 3 root'
 B3_CLOSET_ROOT = 'TG bedroom 3 closet root'
@@ -278,7 +282,7 @@ B3_X, B3_Z = V19_ROOMS['bedroom3']['x'], V19_ROOMS['bedroom3']['z']     # inside
 B3_VAULT = (B3_X[0], V19_WING_CENTRE_X, B3_X[1], 8.0, 11.096)      # the vault's underside: F.vault_y's arguments after x
 B3_OFF = 0.06                                      # the bed stands this far off the west wall (the baseboard)
 B3_BED = (7.25, 5.5)                               # the bed as drawn: its foot 7'-3" from the west wall, 5'-6" wide,
-B3_BED_Z = (44.073, 49.573)                        # 2'-0 3/16" from the north wall, 2'-5 13/16" from the street wall
+B3_BED_Z = (44.073, 49.573)                        # 2'-0 3/16" from the north wall, 2'-5 13/16" from the bay's mouth
 B3_NIGHT = dict(w=2.0, d=1.667, h=1.78, off=0.01)  # nightstands as drawn: 2'-0" wide, 1'-8" deep, against the west wall:
 #                                                    the north one in the corner (z 42.055 .. 44.055), the south one at
 #                                                    the bed's south edge (z 49.573 .. 51.573); 1/8 in clear of wall and bed
@@ -288,20 +292,23 @@ B3_DUVET_TUCK = (1.97, 0.50)                       # the nightstands stand 0.10 
 #                                                    beside the mattress; they hang in full from x 2.47 on
 B3_RUG = (3.134, 11.506, 42.637, 51.009)           # 8.372 ft square, centred on the bed's axis (z 46.823)
 B3_ART_Z = 48.638                                  # the canvas on the east wall: the middle of the wall between the
-#                                                    frame of D03 (z 45.222) and the street wall
+#                                                    frame of D03 (z 45.222) and the bay's mouth (z 52.055)
 B3_PLANT = (14.478, 51.4365)                       # the planter in the south-east corner (box x 13.888 .. 15.068, z 50.846 .. 52.027)
 B3_PENDANT = (V19_WING_CENTRE_X, 47.291, 8.35)     # the ring pendant: its place under the ridge, the ring's height
 B3_SLOPE_CANS = ((3.568, 11.669), (44.338, 49.741))    # four cans in the vault's slopes: x of the west and the east
 #                                                    pair, z of the north and the south pair (2.283 / 2.314 from the walls)
-B3_BAY_X, B3_BAY_Z = V19_ROOMS['bay']['x'], V19_ROOMS['bay']['z']       # the mouth x 2.655 .. 12.655; z 52.055 .. 54.055
-B3_BAY_FRONT_X = V19_WINDOWS['W09']['range']       # the bay's front between its inside corners, x 4.655 .. 10.655
-B3_BAY_CAN = (V19_WING_CENTRE_X, 53.28)            # the can in the bay's ceiling (7.60)
+B3_BAY_X, B3_BAY_Z = V19_ROOMS['bay']['x'], V19_ROOMS['bay']['z']       # the mouth x 0.225 .. 15.085; z 52.055 .. 53.555
+B3_BAY_FRONT_X = tuple(V19_WALLS[f'bay_cant_{k}']['inside'][1][0] for k in ('west', 'east'))    # the bay's front
+#                                                    between its inside corners, x 4.655 .. 10.655
+B3_BAY_CAN = (V19_WING_CENTRE_X, 53.03)            # the can in the middle of the bay's ceiling (7.60), which runs
+#                                                    from the header's street face z 52.505 to the front wall
 B3_SEAT = dict(top=1.5, top_t=0.075, nose=0.03)    # the window seat: top at 1'-6"; the oak top's thickness and its
 #                                                    nosing into the room
-# The bay's three roller shades hang inside the window openings under the head liners (underside 6.921). The
-# reveals are only 0.075 ft deep (the units' frames are 0.30 deep on the walls' centre lines), so a cassette stands
-# with its back on the frame and 0.045 ft proud of the wall's face. `side` = what a cassette clears at each jamb
-# liner (0.079 wide); `drop` = the fabric below the cassette. The three shades are staged ROLLED UP (ruling B of
+# The bay's three roller shades hang inside the window openings (the centre unit's 5'-0", the casements' 3'-0")
+# under the head liners (underside 6.921). The reveals are only 0.075 ft deep (the units' frames are 0.30 deep on
+# the walls' centre lines), so a cassette stands with its back on the frame and 0.045 ft proud of the wall's face.
+# `side` = what a cassette clears at each jamb liner (0.079 wide); `drop` = the fabric below the cassette. The
+# three shades are staged ROLLED UP (ruling B of
 # Part 0 section 0.8): 1/2 in of fabric shows and the hem bar hangs directly under the cassette (cassette 6.701 ..
 # 6.921, fabric 6.661 .. 6.701, hem bar 6.601 .. 6.661), so that the street sees the centre unit's 3 x 3 lites.
 B3_SHADE = dict(depth=0.12, reveal=0.075, head=6.921, liner=0.079, side=0.02, drop=0.04)
@@ -324,8 +331,9 @@ def _adopt(ctx, before, root_name, coll):
 
 
 def _bay_outline(nose=0.0):
-    """Plan polygon of the bay's inside outline, from the mouth's west corner round the front to its east corner;
-    with `nose` the mouth's edge stands that far in front of the room's wall face (the seat top's nosing)."""
+    """Plan polygon of the bay's inside outline, from the mouth's west corner (the room's south-west corner) round
+    the front to its east corner; with `nose` the mouth's edge stands that far in front of the room's street face
+    (the seat top's nosing)."""
     (m0, m1), (z0, z1), (f0, f1) = B3_BAY_X, B3_BAY_Z, B3_BAY_FRONT_X
     poly = [(m0, z0), (f0, z1), (f1, z1), (m1, z0)]
     if nose:
@@ -366,9 +374,9 @@ def build_bed3(ctx, kit, M):
                      LIGHTS['B3']['lamp'], LIGHTS['B3']['bulb'])
     F.rug(kit, 'B3 rug', *B3_RUG, K.rug_material(
         'Z_bedrooms_rug_lattice', ['#cdc3b1', '#e8e1d4', '#ece6da'], 3.2, 'lattice'))
-    # sansevieria in the south-east corner, beside the bay
+    # sansevieria in the room's south-east corner, in front of the east end of the bay's window seat
     F.snake_plant(kit, M, Frame(B3_PLANT[0], B3_PLANT[1], 0.9), 'B3 plant', 'stoneware_dark', 0.42, 1.2, 13, 8)
-    # colour-field painting on the east wall, centred between the room door's frame and the street wall (it hung
+    # colour-field painting on the east wall, centred between the room door's frame and the bay's mouth (it hung
     # over the desk; it keeps its name)
     F.canvas_art(kit, Frame(B3_X[1], B3_ART_Z, EAST), 'B3 art desk', 3.0, 2.25, K.art_fields(900, 680, 7), y_c=4.85)
     # (no art on the west wall where the window W10 was, and none on the north wall between the two doors)
@@ -387,8 +395,9 @@ def build_bed3(ctx, kit, M):
 
 def _bay_window_seat(ctx, kit, M):
     """The bay's built-in window seat (V19-SOUTH-21) and its three roller shades.
-    Seat: a white body on the bay's inside outline, its front on the room's wall face (z 52.055) across the whole
-    mouth, and an oak top with its upper face at 1'-6", nosed 3/8 in into the room. No cushion, no pillows. It
+    Seat: a white body on the bay's inside outline, its front on the room's street face (z 52.055) from the west
+    wall to the east wall (14'-10 3/8"; 1'-6" deep at the front's 6'-0", running out to nothing at the room's two
+    corners), and an oak top with its upper face at 1'-6", nosed 3/8 in into the room. No cushion, no pillows. It
     stands on the deck bl/rev19/south.py lays in the bay (top 0.000, the house floor's level, since
     bl/revisions.floor_seam levels Bedroom 3's street-side slab); the room's baseboard runs across its front (the
     kit's board `Plinth block — Bedroom 3 bay seat front`). The windows' stone sills (underside 1.936) are 0.436 ft
@@ -403,15 +412,20 @@ def _bay_window_seat(ctx, kit, M):
     sh = B3_SHADE
     off = sh['depth'] + 0.02 - sh['reveal']              # F.roller_shade's origin, in front of the wall's inside face
     y_head, clear = sh['head'], sh['liner'] + sh['side']
-    f0, f1 = B3_BAY_FRONT_X
-    F.roller_shade(kit, M, Frame((f0 + f1) / 2, B3_BAY_Z[1] - off, SOUTH), 'B3 bay shade c', f1 - f0 - 2 * clear,
+    c0, c1 = V19_WINDOWS['W09']['range']                 # the centre unit's opening in the front wall
+    F.roller_shade(kit, M, Frame((c0 + c1) / 2, B3_BAY_Z[1] - off, SOUTH), 'B3 bay shade c', c1 - c0 - 2 * clear,
                    y_head, sh['drop'], sh['depth'])
-    for key, rot in (('west', 3 * PI / 4), ('east', -3 * PI / 4)):
+    for key in ('west', 'east'):
         (ax, az), (bx, bz) = V19_WINDOWS['W09']['cants'][key]['opening']     # along the cant's inside face
+        ln = math.hypot(bx - ax, bz - az)
+        nx, nz = (bz - az) / ln, -(bx - ax) / ln         # square to the cant, into the room (toward the north)
+        if nz > 0:
+            nx, nz = -nx, -nz
+        rot = math.atan2(nx, nz)                         # the yaw whose local +z is that direction
         fr = Frame((ax + bx) / 2, (az + bz) / 2, rot)
         x, _, z = fr.p(0.0, 0.0, off)
-        F.roller_shade(kit, M, Frame(x, z, rot), f'B3 bay shade {key[0]}', math.hypot(bx - ax, bz - az) - 2 * clear,
-                       y_head, sh['drop'], sh['depth'])
+        F.roller_shade(kit, M, Frame(x, z, rot), f'B3 bay shade {key[0]}', ln - 2 * clear, y_head, sh['drop'],
+                       sh['depth'])
 
 
 def _bed3_closet(ctx, kit, M):

@@ -471,7 +471,7 @@ def pebble_source(ctx, kind='river'):
 
 # ============================================================================ placement
 HOUSE_RECTS = [(L.HX0 - 0.08, L.HX1 + 0.08, L.HZ0 - 0.08, L.GARAGE_FRONT + 0.05),        # the house with the garage
-               (L.BAY[0][0], L.BAY[3][0], L.BED3_FRONT, L.BAY[1][1] + 0.05)]             # Bedroom 3's bay
+               (L.BAY[0][0], L.BAY[3][0], L.BAY[0][1], L.BAY[1][1] + 0.05)]              # Bedroom 3's bay (its box)
 
 
 def _check_clear(inst, x, z, eave=0.7):
@@ -486,14 +486,26 @@ def _check_clear(inst, x, z, eave=0.7):
     return inst
 
 
-BAY_ROW = 1.75            # the row of plants in front of Bedroom 3's bay: its line, this far off the bay's street face
+BAY_ROW = 1.75            # the row of plants in front of Bedroom 3's bay: its line follows the bay's outline (the two
+#                           canted walls and the front), this far off the stucco
 BAY_CLEAR = 0.5           # no blade or leaf of that row comes nearer the bay's stucco than this (6 in)
 
 
-def _bay_dist(x, z):
-    """Distance of the plan point (x, z) from the bay's outside outline (L.BAY), 0 inside it."""
+def _bay_face_z(x):
+    """Plan z of the bay's stucco face over the line x (L.BAY: the two canted walls and the front between them);
+    None beside the bay."""
     b = L.BAY
-    if b[0][1] <= z <= b[1][1] and b[0][0] + (z - b[0][1]) <= x <= b[3][0] - (z - b[0][1]):
+    for (ax, az), (bx, bz) in zip(b[:-1], b[1:]):
+        if min(ax, bx) <= x <= max(ax, bx):
+            return az + (x - ax) * (bz - az) / (bx - ax)
+    return None
+
+
+def _bay_dist(x, z):
+    """Distance of the plan point (x, z) from the bay's outside outline (L.BAY), 0 inside it (behind its face)."""
+    b = L.BAY
+    face = _bay_face_z(x)
+    if face is not None and z <= face:
         return 0.0
     best = 1e9
     for (ax, az), (bx, bz) in zip(b[:-1], b[1:]):
@@ -503,12 +515,24 @@ def _bay_dist(x, z):
     return best
 
 
+def _bay_row_z(x, off=BAY_ROW):
+    """Plan z of the point on the line x that stands `off` in front of the bay's outline: the row's line. In front
+    of the bay's front it is a straight line; in front of a canted wall it runs parallel to that wall."""
+    lo = _bay_face_z(x)
+    lo = min(p[1] for p in L.BAY) if lo is None else lo
+    hi = max(p[1] for p in L.BAY) + off
+    for _ in range(40):                                   # the distance grows with z in front of the outline
+        mid = (lo + hi) / 2.0
+        lo, hi = (mid, hi) if _bay_dist(x, mid) < off else (lo, mid)
+    return (lo + hi) / 2.0
+
+
 def _clear_of_bay(ob, x, z):
     """A plant of the row in front of the bay is made smaller, where it has to be, until nothing of it comes
-    nearer the bay than BAY_CLEAR: the clumps arch out up to 2 1/2 ft from their roots, the bed in front of the bay
-    is 3 ft deep, and before this round their blades stood through the bay's glass. A clump is measured by its
-    blades and a shrub by its leaves: how far the farthest stands from the root on the plan (half a shrub's
-    width is not enough: its farthest twig stood up to 3/4 in nearer the bay than 6 in)."""
+    nearer the bay than BAY_CLEAR: the clumps arch out up to 2 1/2 ft from their roots, the bed in front of the
+    bay's front is 3 1/2 ft deep, and at their full size their blades stand through the bay's glass. A clump is
+    measured by its blades and a shrub by its leaves: how far the farthest stands from the root on the plan (half
+    a shrub's width is not enough: its farthest twig stood up to 3/4 in nearer the bay than 6 in)."""
     import numpy as np
 
     def reach(me, ox=0.0, oy=0.0):
@@ -612,20 +636,20 @@ def build(ctx, surfaces):
             else:
                 place_proc(ctx, 'lomandra' if i % 2 else 'feather', xc + r.uniform(-0.15, 0.15), z,
                            scale=r.uniform(0.85, 1.0))
-    # front: bed along the wing's street face and round the bay, west corner bed, gravel strip beside the
-    # driveway, east beds. The rows are laid out as before the nineteenth round (exterior_layout.V18_*: the same
-    # draws from the one random sequence, so every plant the plan leaves keeps its place); the front bed's plants
-    # went north with the wing's face (they keep their distance from it), and those within 2 ft of the bay's mouth
-    # stand in the row in front of the bay, 1.19 ft off its street face.
+    # front: bed in front of the wing's street end, which is Bedroom 3's bay; west corner bed, gravel strip beside
+    # the driveway, east beds. The rows are laid out as before the nineteenth round (exterior_layout.V18_*: the
+    # same draws from the one random sequence, so every plant the plan leaves keeps its place); the front bed's
+    # plants went north with the wing's face, and those in front of the bay stand in a row that follows its
+    # outline, BAY_ROW off the stucco of its canted walls and of its front.
     fb = L.V18_FRONT_BED
-    bay0, bay1 = L.BAY[0][0] - 2.0, L.BAY[3][0] + 2.0
+    bay0, bay1 = L.BAY[0][0], L.BAY[3][0]
     for i, x in enumerate(_row(fb[0] + 0.8, L.V18_PIER_W_X0 - 0.6, 2.3, 0.2, r)):
         b3 = L.BED3_FRONT
         if abs(x + 2.6) < 1.6:
             place_proc(ctx, 'fescue', x, b3 + 1.65, scale=0.9)
             continue
         by_bay = bay0 < x < bay1
-        zz = b3 + 1.05 if not by_bay else L.BAY[1][1] + BAY_ROW
+        zz = b3 + 1.05 if not by_bay else _bay_row_z(x)
         if i % 3 == 0:
             ob = plant(ctx, 'searsia_lucida', 'e' if i % 2 else 'f', x, zz, height_ft=r.uniform(2.4, 3.0), res='2k',
                        leaf=sl)

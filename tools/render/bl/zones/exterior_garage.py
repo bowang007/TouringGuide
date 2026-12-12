@@ -39,6 +39,9 @@ PANELS_Y = tuple((a - Y0, b - Y0) for a, b in GS.VEHICLE_PANELS_Y)      # four h
 JOINTS_Y = tuple(y - Y0 for y in GS.VEHICLE_SECTIONS_Y)                 # the joints, in the middle of the rails
 PANEL_REC = GS.VEHICLE_PANEL_REC         # panel faces sit 3/8 in behind the frame's faces (both sides)
 CEDAR = '#987452'                        # warm honey-brown semi-transparent stain on western red cedar
+HOUSE_NUMBER_H = 4.5 / 12.0              # the digits of "1095" on the garage's west pier, under the west lantern
+HOUSE_NUMBER_Y = 3.85                    # their middle: 4'-9" above the landing in front of the pier; their tops
+#                                          5 1/2 in under the lantern's drop (4.51)
 FRAME_TONE = 0.84                        # stiles / rails take the stain a little darker
 
 
@@ -449,6 +452,9 @@ def lantern(ctx, name, x, yc, z, nx, nz, watts=30.0):
 
 
 def house_number(ctx, text, x, y, z, height=0.5, nx=0.0, nz=1.0):
+    """The house number in black metal digits `height` high on a wall face at plan z (outward normal (nx, nz)),
+    standing 3/4 in off the wall on two pins. On a street face the digits' box is centred on x (the font sets a
+    number a little off the point it is given: 0.048 ft to the east for "1095" at 6 in)."""
     cu = bpy.data.curves.new('ext house number', 'FONT')
     cu.body = text
     cu.size = height * FT * 1.38           # cap height ~ 0.72 of the em size
@@ -472,14 +478,20 @@ def house_number(ctx, text, x, y, z, height=0.5, nx=0.0, nz=1.0):
     me.materials.append(ctx.mat('black_metal'))
     coll(ctx, 'lights').objects.link(mo)
     bpy.data.objects.remove(ob, do_unlink=True)
-    # standoff pins: each stands behind a stroke of a digit. At x -+ 0.45 they stood in the gaps between the digits
-    # and showed as a dash between "1" and "0" and a nub on the "5". Strokes = where the digits cover the pin's
-    # whole height; a pin goes to the covered point nearest its old place. (A number turned off the street face
-    # keeps the old places.)
-    pins = [x - 0.45, x + 0.45]
+    # standoff pins: each stands behind a stroke of a digit. The pins, their places and their clearances are those
+    # of 6 in digits (0.03 ft square, at x -+ 0.45), scaled with the digits' height. At those places they stood in
+    # the gaps between the digits and showed as a dash between "1" and "0" and a nub on the "5". Strokes = where
+    # the digits cover the pin's whole height; a pin goes to the covered point nearest its place. (A number turned
+    # off the street face keeps those places.)
+    k = height / 0.5
+    r = 0.015 * k                                                 # half a pin's width and height
+    pins = [x - 0.45 * k, x + 0.45 * k]
     if abs(nx) < 1e-6:
         import numpy as np
         w = np.array([(mo.matrix_world @ v.co)[:] for v in me.vertices])
+        off = x * FT - (w[:, 0].min() + w[:, 0].max()) / 2.0      # the digits' box onto the line x
+        mo.location.x += off
+        w[:, 0] += off
         vx, vy = w[:, 0] / FT, w[:, 2] / FT
         me.calc_loop_triangles()
         tris = [tuple(t.vertices) for t in me.loop_triangles]
@@ -504,13 +516,13 @@ def house_number(ctx, text, x, y, z, height=0.5, nx=0.0, nz=1.0):
         def both(p, q):
             return [[max(a, c), min(b, d)] for a, b in p for c, d in q if min(b, d) - max(a, c) > 0]
 
-        solid = both(both(cover(y - 0.02), cover(y)), cover(y + 0.02))
-        solid = [(a + 0.022, b - 0.022) for a, b in solid if b - a > 0.05]
+        solid = both(both(cover(y - 0.02 * k), cover(y)), cover(y + 0.02 * k))
+        solid = [(a + r + 0.007 * k, b - r - 0.007 * k) for a, b in solid if b - a > 0.05 * k]
         if solid:
             pins = [min((min(max(p, a), b) for a, b in solid), key=lambda v: abs(v - p)) for p in pins]
     mb = MB()
     for px in pins:
-        mb.box(px - 0.015, px + 0.015, y - 0.015, y + 0.015, z, z + nz * 0.06 + 0.001)
+        mb.box(px - r, px + r, y - r, y + r, z, z + nz * 0.06 + 0.001)
     mb.obj(ctx, 'ext house number pins', 'black_metal', 'lights')
     return mo
 
@@ -546,7 +558,9 @@ def build(ctx):
     # door's frame, and on the 7 in of wall between the two fixed windows
     sconce(ctx, 'rear W', 23.091, 6.3, L.HZ0, 0.0, -1.0)
     sconce(ctx, 'rear E', 32.237, 6.3, L.HZ0, 0.0, -1.0)
-    # the house number: on the wing's street face between the bay and the recess (it hung on the pier)
-    # (the digits come out 0.048 ft east of the point they are set on: the box is x 13.541 .. 14.863, centre 14.202)
-    house_number(ctx, '1095', 14.202 - 0.048, 5.25, L.BED3_FRONT)
+    # the house number: on the garage's west pier beside the entry recess (x 21.218 .. 22.828, 1.61 ft of stucco
+    # between the recess and the vehicle door), under the west lantern and on its axis. 4 1/2 in digits: the
+    # number is 0.99 ft wide and leaves 2 1/2 in of stucco to the recess's corner and 5 in to the vehicle door.
+    # (The set draws no number; this is our place for it.)
+    house_number(ctx, '1095', xw, HOUSE_NUMBER_Y, gf, height=HOUSE_NUMBER_H)
     return {'door_sections': NSEC, 'panels': NSEC * len(PANELS_X), 'lanterns': 2, 'seated on the garage floor': seated}

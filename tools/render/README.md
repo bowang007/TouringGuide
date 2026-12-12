@@ -17,11 +17,15 @@ This folder builds everything the site shows from the measured model of the hous
 | Tour graph, rooms, dimension schedule, design text, plan drawing | the data tools below | `assets/data/*.json`, `assets/plans/dimension-plan.svg` |
 
 **Since the nineteenth round (2026-12-10) the architecture and every dimension follow the
-architect's set of 08 DEC 2026, `sizes/latestDesign.pdf` (sheets A2.0 site / roof plan, A2.1 floor
-plan, A3.0 elevations), in every room:** the owner's word was "The PDF everywhere", so the set
-wins over the owner's earlier requests wherever it draws something. What it does not draw
-(finishes, fixtures, lighting, decor, landscape) is ours and stays. The round is described in
-`DESIGN.md`, "Nineteenth round", and in "Architect's plan and the owner's changes" below.
+architect's set (sheets A2.0 site / roof plan, A2.1 floor plan, A3.0 elevations), in every
+room:** the owner's word was "The PDF everywhere", so the set wins over the owner's earlier
+requests wherever it draws something. What it does not draw (finishes, fixtures, lighting,
+decor, landscape) is ours and stays. That round built the set of 08 DEC 2026,
+`sizes/latestDesign.pdf` (`DESIGN.md`, "Nineteenth round"). **Since the twentieth round
+(2026-12-11) the set is its next edition, of 09 DEC 2026, `sizes/lastEdition.pdf`,** which
+differs in four places: Bedroom 3's bay, a shower in place of the shared bathroom's tub, a
+gable over the front door and a taller transom (`DESIGN.md`, "Twentieth round"). Both rounds
+are in "Architect's plan and the owner's changes" below.
 
 Until then the house followed the architect's first plan (`sizes/sizes.pdf`, sheet SKA002) plus
 the owner's changes; since the ninth round the primary suite followed the architect's second set,
@@ -56,8 +60,10 @@ tools/render/               this folder: Blender build, renders, bake, data tool
   .cache/                   everything generated (git-ignored): house.blend, panos/, heroes/, web/,
                             exterior/, logs/, polyhaven/, venv/
 tools/web/                  site data helper, publishers, dev harness, tests/
-sizes/latestDesign.pdf      the architect's set of 08 DEC 2026 (A2.0, A2.1, A3.0, SKA004): the whole house since
-                            the nineteenth round
+sizes/lastEdition.pdf       the architect's set of 09 DEC 2026 (A2.0, A2.1, A3.0, SKA005): the whole house since
+                            the twentieth round
+sizes/latestDesign.pdf      the set's edition of 08 DEC 2026 (A2.0, A2.1, A3.0, SKA004): the whole house in the
+                            nineteenth round; the newer edition differs from it in four places
 sizes/sizes.pdf             the architect's first plan (sheet SKA002, Option A): the house until the eighteenth round
 sizes/optionB.pdf           the architect's Option B (six sheets, SKA004 to SKA009): the primary suite, ninth round
 sizes/newOptionB.jpg        Option B's plan with the owner's hand marks (tenth round): the suite and three skylights
@@ -91,7 +97,8 @@ tools/render/data/concept/{scene,measurements,scene_classification}.json     fro
 tools/render/data/{scene,measurements,scene_classification}.json
   │  apply_revisions_web.py     the owner's rounds: the change lists of rounds 1 to 18 as text, then the
   │                             nineteenth round (revisions_web_v19.py): the schedule from bl/revision_spec.py,
-  │                             the scene's walls and leaves from data/shell.json, the room regions
+  │                             the scene's walls and leaves from data/shell.json, the room regions; and the
+  │                             twentieth round's change list (the same module, on the same tables)
   │  place_sweeps.py            (Blender, on the built model) writes data/sweeps.json when the model or a seed
   │                             stop changed: place_sweeps.py --keep <the live release's sweeps.json> --max-sweeps 50
   │  apply_sweeps.py            installs data/sweeps.json as the tour (scene.tour.nodes / edges)
@@ -121,7 +128,9 @@ reads the model's numbers only (`bl/roof.py`, `V19_SKYLIGHTS`), so its place in 
 not matter; `build_site_data.py` comes last because `tour.json` carries the plan drawing's
 hash. The nineteenth round's run of the whole sequence on `house_v19.blend`, twice in a row
 with the same checksums: 13 rooms, 18 doors, 15 windows, 4 skylights and 9 spaces in the
-schedule; 52 stops and 66 links in the tour.
+schedule; 52 stops and 66 links in the tour. The twentieth round's run on `house_v20.blend`,
+twice with the same checksums as well, has the same counts: its four changes add and remove
+no room, door, window or stop.
 
 * Every step is idempotent and writes only when the bytes change; the whole sequence run twice leaves
   the files as they were. All of them read and write through `tools/web/sitedata.py`.
@@ -143,7 +152,8 @@ schedule; 52 stops and 66 links in the tour.
   of a replaced layout or finish (its list `SUPERSEDED`, which each round brings up to date).
 * `data/shell.json` is written by `dump_shell.py` from the built model and never by hand.
   `apply_revisions_web.py` stops when it is missing, and before it writes anything it tests
-  1,926 points of the schedules on it (every door and window of `V19_DOORS` / `V19_WINDOWS` is
+  1,920 points of the schedules on it (1,926 until the twentieth round, whose bay has a
+  shorter front; every door and window of `V19_DOORS` / `V19_WINDOWS` is
   a hole with wall beside, above and below it; every wall of `V19_WALLS` stands), so a shell
   file of another build stops the tool.
 * The Blender build does not read `data/scene.json`: it builds on `data/concept/` and carries the
@@ -192,8 +202,10 @@ the 52 sweeps and one glimpse, the tenth's 42 that see a change and 6 that hardl
 * **Which build:** the sweeps in `data/sweeps.json` were placed on one particular build (the file's
   `generated_from`). If the build stage changes the model, re-run `place_sweeps.py` before rendering
   (with `--keep` when only part of the house changed). To render a build you already have, copy it
-  to `.cache/house.blend` and add `build` to `SKIP`. (The nineteenth round's build is
-  `.cache/house_v19.blend`, and `.cache/house.blend` is a copy of it. `house_v19_r0.blend` is the
+  to `.cache/house.blend` and add `build` to `SKIP`. (The twentieth round's build is
+  `.cache/house_v20.blend`, and `.cache/house.blend` is a copy of it. The nineteenth round's
+  build is `.cache/house_v19.blend`, the live release's until the twentieth round is
+  published. `house_v19_r0.blend` is the
   same build before two baseboard ends at the primary bedroom's sliding door were set back
   (`skirting_ends`): the stills, the bake, the exterior frames and 49 of the 52 panoramas were
   rendered from it, and none of them sees those two ends. `house_v18.blend` is the eighteenth
@@ -288,8 +300,9 @@ python3 tools/web/build_site_data.py --version <YYYY-MM-DDx>        # assets/dat
    * Built with the zones, under a root Empty that the warp skips: the living room
      (`living.py`, `TG living root`, since the seventh round), Bedrooms 2, 3 and 4 with their
      closets (`bedrooms.py`: `TG bedroom 2 root`, `TG bedroom 3 root`, `TG bedroom 3 closet
-     root`, `TG bedroom 4 root`) and the shared bath's basin corner (`baths_shared.py`,
-     `TG shared bath root`). A new piece must hang under its room's root.
+     root`, `TG bedroom 4 root`) and the shared bath's basin corner and, since the twentieth
+     round, its shower (`baths_shared.py`, `TG shared bath root`). A new piece must hang under
+     its room's root.
    * The kitchen (`kitchen_dining_kitchen.py`, `_window.py`, `_kitchen_decor.py`, the lights and
      the runner) is written in plan feet too; `kitchen_dining.build()` carries what they built
      back onto the concept plan (`kitchen_dining_geo.plan_to_concept`), so that the warp returns
@@ -341,7 +354,8 @@ lines a person can walk) and `visible` (line of sight, through clear glass). The
 deterministic and ids are stable; the rules are in `DESIGN.md`.
 
 On the nineteenth round's model (`house_v19.blend`): **52 sweeps (50 indoor, `OP`, `OD`), 66 links**,
-one component, 16 hops across, links 2.7 to 10.4 ft. The ids `C3`, `L8` and `L9` are gone with that
+one component, 16 hops across, links 2.7 to 10.4 ft; the twentieth round's model (`house_v20.blend`)
+keeps every one of them where it stands. The ids `C3`, `L8` and `L9` are gone with the nineteenth
 round (`GONE`, `RETIRED`), `K5`, `LA` and `X1` are new. From the seventh round to the eighteenth the
 tour had 52 sweeps and 67 links; the old ids `T1 T3 T4 T6 P1 L5` went earlier.
 
@@ -472,6 +486,13 @@ python3 tools/render/extract_scene.py && python3 tools/web/dimension_plan.py
   stands on that line. Every panorama is rendered again all the same: no room is as it was.
   The kept file is the LIVE release's, not the file the run overwrites: a run that keeps its
   own result reports 52 unchanged and changes nothing.
+  **Twentieth round** (Bedroom 3's bay over the room's whole street end, a walk-in shower in
+  the shared bath, a gable over the front door, a taller transom; placed on `house_v20.blend`
+  against the live release's `sweeps.json`): all 52 unchanged, none moved, none new, none
+  removed; 66 links, one component, and no link and no `visible` pair changed. Every
+  clearance reads as before: the nearest thing to Bedroom 3's `Y2` is still the window seat's
+  front, which stands on the same line, and the shared bath's `A1` stands 2.2 ft north of the
+  shower's front line.
 * **The walk-in closet's stop `C0` stands one step inside the closet's door** (`WALKIN`,
   `walkin_point`, `walkin_in`, `walkin_off`, `place_walkin`). Since the tenth round the closet
   has one door and is no longer the way into the bath; since the fourteenth round that pocket
@@ -540,6 +561,11 @@ python3 tools/render/extract_scene.py && python3 tools/web/dimension_plan.py
   the front door (180°), the doorway stops `Y0` (−120°) and `Z0` (−65°) are turned off their
   rooms' open leaves, `OD` (75°, 0°) looks along the house's rear face into the garden and not
   at its own door frame 2 ft away. `L8` is gone.
+  **Twentieth round: no entry changes.** The views that see one of that round's changes were
+  looked at again on test panoramas of the build: `A1` (−125°, −12°) shows the walk-in shower
+  behind its glass panel where the tub stood, `Y0` and `Y1` the bay with its three windows
+  and the seat over the room's whole width, `GA` and `H1` the front door under the taller
+  transom.
 * **Without `--keep`** the whole tour is laid out afresh from the seeds: fill sweeps may land
   elsewhere, and then every panorama has to be rendered again.
 * **More or fewer sweeps** (a fresh layout): `--min-sep` (default 4.0 ft between sweeps that see each
@@ -894,14 +920,18 @@ SKIP="build probe smooth" tools/render/final_run.sh                           # 
 
 ## Architect's plan and the owner's changes
 
-### Since the nineteenth round: the architect's set of 08 DEC 2026, in every room
+### Since the nineteenth round: the architect's set, in every room
 
-The tour follows the architect's set `sizes/latestDesign.pdf` (HW Architecture, "FOR DESIGN
-DEVELOPMENT", 08 DEC 2026): A2.0 site / roof plan, A2.1 floor plan, A3.0 elevations, and the
-perspective SKA004. The owner chose "The PDF everywhere": the set wins over every earlier round
-wherever it draws something; what it does not draw stays. How the set is read, what was decided
-where it is silent, the full room, door, window and skylight tables and the list of earlier
-choices it undoes: `DESIGN.md`, "Nineteenth round". In short:
+The tour follows the architect's set (HW Architecture, "FOR DESIGN DEVELOPMENT"): A2.0 site /
+roof plan, A2.1 floor plan, A3.0 elevations, and the perspective. The nineteenth round built
+the edition of 08 DEC 2026, `sizes/latestDesign.pdf` (perspective SKA004). The twentieth round
+brought the model to the edition of 09 DEC 2026, `sizes/lastEdition.pdf` (perspective SKA005),
+which is the same drawing with four places drawn again; they are listed after the bullets
+below, which describe the house as it stands. The owner chose "The PDF everywhere": the set
+wins over every earlier round wherever it draws something; what it does not draw stays. How
+the set is read, what was decided where it is silent, the full room, door, window and skylight
+tables and the list of earlier choices it undoes: `DESIGN.md`, "Nineteenth round" and
+"Twentieth round". In short:
 
 * **Frame.** A wall that stays keeps its place and thickness (partitions 4.32 in, outer walls
   5.4 in); a partition the round builds or moves is 5 in, as drawn. Every room's inside size
@@ -914,14 +944,18 @@ choices it undoes: `DESIGN.md`, "Nineteenth round". In short:
   10'-0"; M11 foyer 5'-9 1/4" × 17'-6". Without a tag: the great room (living room, dining
   area, kitchen) 16'-8" × 30'-10", the hall 5'-8" wide with a leg in front of Bedroom 2's door
   and a south run to the foyer, the garage 17'-7 3/8" × 20'-11", Bedroom 2's closet, the bay of
-  Bedroom 3 and the open entry recess.
+  Bedroom 3 (since the twentieth round the room's whole street end, 14'-10 3/8" at its mouth
+  and 1'-6" deep; 10'-0" and 2'-0" in the nineteenth) and the open entry recess.
 * **Doors** (`V19_DOORS`): 18, D01 to D20 without D11 and D19. Hinged leaves stand open 90
   degrees, the laundry door D17 45 degrees, the foyer / garage door D02 170 degrees (folded
   back along the wall); D06, D13 and D16 are pairs of bypass panels; D10 is an opening without
   a leaf; D15 is the vehicle door; D20, the garage's side door, is new.
 * **Windows** (`V19_WINDOWS`): 15, W01 to W24; W06 and W10 are retired, W24 (the front door's
   sidelite) is new. White frames; grid bars only in W08's two sashes and the bay's centre
-  unit; clear glass, satin obscure in the two bathroom casements W11 and W13.
+  unit; clear glass, satin obscure in the two bathroom casements W11 and W13. Since the
+  twentieth round the bay W09 is "3050 CASE, 5050 FIXED, 3050 CASE" (the fixed unit 5'-0" wide,
+  a 3'-0" casement in the middle of each canted wall; "2650 CASE, 6050 FIXED, 2650 CASE" in the
+  nineteenth) and the transom W17 runs from 7'-6" to 9'-6" (to 9'-0").
 * **Skylights** (`V19_SKYLIGHTS`): 4: W20 over the primary bath's tub, W21 over the dining
   area, W22 and W23 over the foyer.
 * **Levels** (`V19_LEVELS`, `V19_FLOORS`): house floor 0; garage floor -0.917 with a step at the
@@ -929,8 +963,21 @@ choices it undoes: `DESIGN.md`, "Nineteenth round". In short:
   -1.167 at the rear. **Ceilings** (`V19_CEILINGS`): 8 ft; the foyer 10 ft; Bedroom 3 vaulted,
   8.000 at the west and east walls, 11.096 at the ridge; its bay 7.6 ft.
 * **Roof** (`bl/roof.py`): 5 in 12; a hip over the main block (ridge 14'-7"), gables over the
-  wing (11'-9 7/8") and the garage (12'-4 9/16"), the foyer's raised roof with a hipped street
-  end (12'-4 1/8"); charcoal shingles; a painted brick chimney on the east wall; no gutters.
+  wing (11'-9 7/8") and the garage (12'-4 9/16"), the foyer's raised roof (12'-4 1/8") with a
+  gable at its street end since the twentieth round (a hip in the nineteenth); charcoal
+  shingles; a painted brick chimney on the east wall; no gutters. The wing's street rake
+  stands 2'-0" in front of its gable since the twentieth round, over the bay (`OVH_WING`;
+  1'-0" before), and the foyer's 2'-0" in front of the entry wall (`ENTRY_RAKE`).
+* **The twentieth round's four changes** (`DESIGN.md`, "Twentieth round"): Bedroom 3's bay
+  (inside outline (0.225, 52.055) - (4.655, 53.555) - (10.655, 53.555) - (15.085, 52.055),
+  walls to 8.000 with a flat stucco top, the wing's gable wall above it where it was, the
+  window seat from wall to wall); a walk-in shower on the rectangle the sheet draws at the
+  shared bathroom's south end (x 10.085 .. 15.085, z 25.362 .. 28.362: a level mosaic floor,
+  the drain at (12.585, 26.862), one fixed glass panel 2'-4 1/2" long, no door;
+  `V20_SHARED_BATH_SHOWER`); the foyer roof's gable with the entry wall rising to it as a
+  gable wall, clad in the entry's wood; the transom. The house number "1095" stands on the
+  garage's west pier beside the entry (its piece of street wall is gone). The `V19_*` tables
+  keep their names and hold the new values.
 
 How the build makes it:
 
@@ -956,7 +1003,9 @@ How the build makes it:
   its own transform.
 
 **The web data's side of the round** (what each tool of the data sequence writes; run on
-`house_v19.blend` twice in a row with the same checksums):
+`house_v19.blend` twice in a row with the same checksums; the numbers are the nineteenth
+round's, and what the twentieth round's run on `house_v20.blend` changed of them follows the
+list):
 
 * **`dump_shell.py`** (new; in Blender, read only): `data/shell.json`, the built shell in plan
   feet: 157 wall pieces (61 of them copies the build made, with names of their own), 20 floor
@@ -1019,6 +1068,30 @@ How the build makes it:
   appended names and the retired tags; "site data check: ok" without a warning.
 * **`tools/web/dimension_plan.py`**, **`tools/web/roof_drawing.py`**,
   **`tools/web/build_site_data.py`**: `tools/web/README.md`.
+
+**The twentieth round's run** (on `house_v20.blend`; what changed against the list above):
+
+* **`dump_shell.py`**: 156 wall pieces, 60 of them copies. The two pieces of street wall
+  beside the old bay are the wing's two corner pieces now, and one copy, the corner at the
+  entry recess, is gone. Slabs, foundations, leaves, panes and the 192 indices are as before.
+* **`apply_revisions_web.py`** with `revisions_web_v19.py`: the schedule comes out of the same
+  tables, which hold the new values (W09, W17, the notes of M08, M04 and `overall`). The row
+  of M04 carries `shower`: the drawn rectangle, the glass panel, the walk-in opening and the
+  drain, read from `bl/revision_spec.py` `V20_SHARED_BATH_SHOWER`; the plan drawing draws it.
+  `check_shell()` tests 1,920 points and leaves out a point of a wall's box that lies beyond a
+  canted wall's outer face. Scene objects: the nineteenth round's appended objects keep their
+  indices (`ROUND19`, as `LEGACY` keeps the thirteen before them); three of them are marked
+  removed (5413, 5421, 5422) and two are appended (5432, 5433), so 73 objects are appended
+  (5361 to 5433) and 88 are marked removed in all. The wing's two street corners 4137 and
+  4138, which the canted walls cut, are prism meshes on their own outline
+  (`mitre_meets_wall()`). The region `bed3_bay` is x 0.225 .. 15.085, z 52.055 .. 53.555.
+  `owner_changes_20` has five entries; the nineteenth round's list keeps its own words and
+  numbers (`NINETEENTH`), and five of its entries end with a sentence about the twentieth
+  round (`after_20()`). `SUPERSEDED` lists the words of the nineteenth round's bay, tub,
+  hipped end and set, and no longer "walk-in shower".
+* **`place_sweeps.py --keep`** and **`apply_sweeps.py`**: 52 stops unchanged, 66 links; no
+  entry of `OPENING` changes.
+* **The drawings and the site data**: `tools/web/README.md`.
 
 ### Rounds one to eighteen
 
@@ -1686,15 +1759,18 @@ The neighbouring houses' roof colours follow the aerial photo (`NEIGHBOUR_ROOFS`
   * `warp.py`: concept plan to architect's plan, inside Blender.
   * `revision_spec.py`, `revisions.py`, `laundry.py`, `skylights.py`,
     `zones/primary_suite_rooms.py`: the owner's changes (numbers, the nineteenth round's in the
-    block `V19_*`; geometry after the warp and the order of its steps; the laundry closet's
-    contents; the skylights, four since the nineteenth round; the primary suite's walls and
-    doors).
+    block `V19_*`, which holds the house as built, with the twentieth round's values and its
+    one new table `V20_SHARED_BATH_SHOWER`; geometry after the warp and the order of its steps;
+    the laundry closet's contents; the skylights, four since the nineteenth round; the primary
+    suite's walls and doors).
   * `rev19/` (nineteenth round): `kit.py` (shared helpers: wall copies and reshapes, holes, the
     door kit, window units, baseboards) and the area files `north.py`, `great.py`, `south.py`,
     `foyer.py`, each with `walls`, `ceilings`, `units`, `baseboards`: every wall, door and
     window outside the primary suite, built after the warp in plan feet.
   * `roof.py` (nineteenth round): the roof of the architect's set, after the warp; its numbers
-    are plain Python that the data tools can read without Blender.
+    are plain Python that the data tools can read without Blender. Since the twentieth round
+    the foyer's roof ends in a gable and the wing's street rake stands 2'-0" in front of its
+    gable (`ENTRY_RAKE`, `OVH_WING`).
   * `garage.py`, `garage_spec.py` (nineteenth round): the garage's floor 11 in down, the step,
     the side door, the corners and the entry recess; the numbers.
   * `lighting.py`: sky, sun, the sky check, portals, fixtures and balance.
@@ -1705,7 +1781,8 @@ The neighbouring houses' roof colours follow the aerial photo (`NEIGHBOUR_ROOFS`
     in plan feet, and so do `baths_suite3.py` (the whole Bedroom 3 bathroom since the
     nineteenth round) and `hall_entry_garage_foyer.py` (the foyer, nineteenth round);
     `living.py` is in plan feet too, under a root the warp skips, and since the nineteenth
-    round so are the bedrooms (`bedrooms.py`) and the shared bath's basin corner; the kitchen's
+    round so are the bedrooms (`bedrooms.py`) and the shared bath's basin corner (since the
+    twentieth round its shower too); the kitchen's
     files are written in plan feet and carried back to the concept plan before the warp
     ("Change a room's design").
 * **`data/`** (read and written through `tools/web/sitedata.py`):
@@ -1720,11 +1797,12 @@ The neighbouring houses' roof colours follow the aerial photo (`NEIGHBOUR_ROOFS`
   * `round18/measurements.json`: the schedule as release 2026-12-09a published it, frozen; the
     change lists of rounds 5 to 18 quote their sizes from it.
   * `hero_cameras.json`: cameras of the hero stills (all ten tested on the nineteenth round's
-    model; eight were set again: `DESIGN.md`, "Nineteenth round").
+    model; eight were set again: `DESIGN.md`, "Nineteenth round". The twentieth round set `A1`
+    again, for the walk-in shower, and widened `front` to 71.7 degrees).
   * `concept/`: the frozen concept plan (scene, measurements, classification, room inventory).
 * **Data tools:** `relayout.py` (the map), `dump_shell.py` (the built shell, in Blender),
   `apply_relayout.py`, `apply_revisions_web.py` with `revisions_web_v19.py` (the nineteenth
-  round, called by it), `apply_sweeps.py`, `extract_scene.py` (check). `classify_scene.py` is
+  round and the twentieth, called by it), `apply_sweeps.py`, `extract_scene.py` (check). `classify_scene.py` is
   the original scene audit that assigned rooms and roles; it reads and writes `data/concept/`
   only, writes only with `--write`, and is not part of the sequence.
 * **Render tools:** `build_scene.py`, `place_sweeps.py`, `render_panos.py`, `smooth_exposure.py`,

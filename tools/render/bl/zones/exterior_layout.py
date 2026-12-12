@@ -1,12 +1,13 @@
 """Site plan of the exterior zone (plan feet: x west -> east, z garden (north, -) -> street (south, +)).
 
-Nineteenth round: the site follows the architect's set sizes/latestDesign.pdf (sheets A2.0 site / roof plan and
-A3.0 elevations) where the set draws it, and stays as built where the specification leaves it (the house's place
+Nineteenth round: the site follows the architect's set (sizes/latestDesign.pdf; since the twentieth round
+sizes/lastEdition.pdf, which changes the bay's outline; sheets A2.0 site / roof plan and A3.0 elevations) where the set draws it, and stays as built where the specification leaves it (the house's place
 on the lot, fences, side yards, the driveway's width and joints, the planter strip, the street).
 
   * the house's outer faces are the finished faces of the built model: west x -0.225, rear z -0.225, east x 39.645,
-    the garage's stucco face z 52.850, the wing's stucco face z 52.570 (the wall box 52.055 .. 52.505 with its
-    3/4 in skin), the bay 2'-0" in front of it, the entry wall's face z 46.672 at the back of the open recess;
+    the garage's stucco face z 52.850, the entry wall's face z 46.672 at the back of the open recess; the wing's
+    street end is Bedroom 3's bay, whose stucco runs from the west wall's face (z 52.447) round its front (z 54.070,
+    1'-6" in front of the wing gable's face z 52.570) to the recess's west face (z 52.447);
   * the ground (sheet A3.0): 11 in below the house floor at the street, 1'-2" at the rear, a straight fall along
     both sides between z 11.608 and the rear wall (grade());
   * the entry: an open recess with a slab 5 in below the floor, and in front of it a concrete landing joined to
@@ -19,6 +20,7 @@ on the ground by exterior_site.settle(); everything else is built on the ground 
 """
 from .. import garage_spec as GS
 from .. import revision_spec as RS
+from .. import roof as RF                # plain numbers: the bay's outlines (BAY_OUT, BAY_WALL)
 from .exterior_util import GRADE
 
 # ---- property lines / fences (as built) ------------------------------------------------------
@@ -31,14 +33,19 @@ FRONT_FENCE_X1 = 15.145                  # east end of the low front fence (as b
 # ---- house outer faces ------------------------------------------------------------------------
 HX0, HX1, HZ0 = -0.225, 39.645, -0.225  # west, east, rear wall outer faces
 GARAGE_FRONT = GS.FRONT_STUCCO           # 52.850: garage stucco face (wall 52.335 .. 52.785 + skin)
-BED3_FRONT = RS.V19_WALLS['wing_street']['box'][5] + RS.V19_STUCCO     # 52.570: the wing's stucco face
+BED3_FRONT = RS.V19_WALLS['wing_street']['box'][5] + RS.V19_STUCCO     # 52.570: the wing's street line (the face
+#                                          of its gable above 8 ft; the porch slab, the landing and the front bed
+#                                          are set out from it)
 ENTRY_FACE = RS.V19_WALLS['entry']['box'][5]                           # 46.672: the entry wall's outer face
 # the open entry recess between the wing and the garage: west face, east face, back face, the wing's street line
 RECESS = (15.535, 21.218, ENTRY_FACE, BED3_FRONT)
 PORCH = RECESS                           # (the name the other exterior modules know it by)
 PORCH_TOP = RS.V19_LEVELS['porch']       # -0.417: the recess slab, 5 in below the floor
-# Bedroom 3's bay, outside (stucco) outline: at the wing's face, at its street face (spec V19-OUTSIDE-13)
-BAY = [(2.442, BED3_FRONT), (4.442, BED3_FRONT + 2.0), (10.868, BED3_FRONT + 2.0), (12.868, BED3_FRONT)]
+# Bedroom 3's bay, the wing's whole street end (spec V19-OUTSIDE-13). BAY: its outside (stucco) outline from the
+# west wall's outer face round its front to the recess's west face: (-0.225, 52.447), (4.570, 54.070),
+# (10.740, 54.070), (15.535, 52.447). BAY_BOX: the same four corners of its wall boxes, 3/4 in behind the stucco
+BAY = [tuple(p) for p in RF.BAY_OUT]
+BAY_BOX = [tuple(p) for p in RF.BAY_WALL]
 CHIMNEY = (HX1, 41.562, 11.642, 16.642)  # the chimney's foot on the east wall (spec V19-OUTSIDE-12; bl/roof.py)
 VEHICLE_DOOR = GS.VEHICLE_RO_X           # 22.828 .. 37.828: the vehicle door's wall opening
 SIDE_DOOR_Z = GS.SIDE_DOOR_Z             # 35.585 .. 38.251: the garage's side door in the east wall
@@ -141,6 +148,12 @@ STRIP = (20.981, DRIVE[0], 58.6, SIDEWALK[0])    # planted gravel strip beside t
 FRONT_BED_D = 5.04                       # depth of the planting bed in front of the wing's street face
 W_FRONT_BED = (FW + 0.12, -0.26, GATE_WZ + 0.12, BED3_FRONT)
 FRONT_BED = (FW + 0.12, LANDING_SLAB[0][0], BED3_FRONT, BED3_FRONT + FRONT_BED_D)   # with the strip beside the landing
+# ... and the two small triangles between that bed's house edge (the wing's street line) and the bay's canted walls,
+# which leave the wing's corners 1 1/2 in behind that line: the mulch runs on to the walls' feet there (rectangles
+# that end under the walls; the west one starts on the west front bed's edge, the east one ends on the porch slab)
+_BAY_AT_LINE = [p[0] + (BED3_FRONT - p[1]) * (q[0] - p[0]) / (q[1] - p[1]) for p, q in ((BAY[0], BAY[1]), (BAY[3], BAY[2]))]
+FRONT_BED_CORNERS = [(W_FRONT_BED[1], _BAY_AT_LINE[0] + 0.05, BAY[0][1] - 0.05, BED3_FRONT),
+                     (_BAY_AT_LINE[1] - 0.05, RECESS[0], BAY[3][1] - 0.05, BED3_FRONT)]
 FRONT_LAWN = (FW + 0.12, RECESS[0], BED3_FRONT + FRONT_BED_D, FRONT_FENCE_Z - 0.2)
 FRONT_STRIP = (FW + 0.12, RECESS[0], FRONT_FENCE_Z + 0.12, SIDEWALK[0])
 # the lawn where the walk and its gravel lay: from the bed and the landing to the sidewalk, east to the gravel strip

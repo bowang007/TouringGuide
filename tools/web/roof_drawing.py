@@ -5,11 +5,18 @@
   python3 tools/web/roof_drawing.py --check      # exit 1 when the file is out of date; writes nothing
   python3 tools/web/roof_drawing.py --out FILE [--lines LINES.json]
 
-A plan of the roof as the model builds it and as the architect's sheet A2.0 draws it (sizes/latestDesign.pdf, the
-owner's nineteenth round): the hip roof over the main house, its west and east planes carried on to the street
-gables of the bedroom wing and of the garage, the two short planes between the main hip and the garage's ridge, the
-foyer's raised roof with its hipped street end, every ridge, hip and valley, the eaves and rakes, the walls' outer
-faces under the roof (dashed), the four skylights (frame and glass), the chimney and the bay's flat top.
+A plan of the roof as the model builds it and as the architect's sheet A2.0 draws it (sizes/lastEdition.pdf of
+09 DEC 2026, the owner's twentieth round; until then sizes/latestDesign.pdf, the nineteenth): the hip roof over the
+main house, its west and east planes carried on to the street gables of the bedroom wing and of the garage, the
+two short planes between the main hip and the garage's ridge, the foyer's raised roof with its gable over the
+front door, every ridge, hip and valley, the eaves and rakes, the walls' outer faces under the roof (dashed; the
+Bedroom 3 bay among them), the four skylights (frame and glass) and the chimney.
+
+Twentieth round: the foyer roof's street end is a gable (it was a hip): its two planes and its ridge run on to a
+rake 2'-0" in front of the door wall, so the drawing has no foyer hips and no street plane any more. The wing's
+street rake stands 2'-0" in front of the wing's gable (it was 1'-0"), which is 6 in in front of the bay: the
+whole bay, flat top and all, lies under the wing's roof and shows as part of the dashed walls only. The legend
+says both and no longer has a line for the bay's flat top.
 
 Every number comes from the model's own modules, read without Blender: tools/render/bl/roof.py (the eave and rake
 lines, the points where planes meet, PLANES = each plane's outline, the chimney, the bay's outline, pitch, overhang,
@@ -20,14 +27,15 @@ the tool after a change to the roof or to a skylight, like tools/web/dimension_p
 What is seen from above. The foyer's roof lies over the roofs beside it: its eaves stand 1'-6" outside the foyer's
 walls and cover the lower ends of the wing's and the garage's valleys, the upper ends of the two 6 in eaves beside
 the entry recess, and the lower roofs' edges at the foyer's walls. A valley, an eave and a plane are drawn as far
-as they are seen. The wing's street rake covers the back of the bay's flat top. The main roof's west and east
+as they are seen. The wing's roof covers the bay. The main roof's west and east
 planes are one plane each from the rear eave to the street; the colour of the wing and of the garage fades in on
 them (a gradient, not a line: the roof has no joint there).
 
 --lines writes what is drawn (plan feet: x west to east, z rear to street) as JSON, for a check against the built
 roof: planes with their equations y = c + ax x + az z, ridges, hips, valleys with the two planes that meet in
-each, the outlines (eaves, rakes), skylights, chimney, bay top and walls. The nineteenth round's check cast rays
-straight down on house_v19.blend on a 0.02 ft grid and tested the drawing against the built surfaces alone: every
+each, the outlines (eaves, rakes), skylights, chimney, the bay's outline and walls. The nineteenth round's check
+cast rays straight down on house_v19.blend on a 0.02 ft grid and tested the drawing against the built surfaces
+alone: every
 built plane fitted (pitch, flatness), the drawing painted as a map of planes against the map of the built planes,
 every drawn ridge, hip and valley against the line where its two built planes meet (crest or trough, seen as far
 as drawn), a cap or a flashing on every drawn line and none elsewhere, the built surface's step on every drawn
@@ -50,7 +58,7 @@ from bl import roof as F  # noqa: E402            (plain Python outside Blender)
 
 OUT = 'assets/design/roof.svg'
 MAIN, WING, GAR, ENTRY, INK, LINE = '#dde2d8', '#9bb0a0', '#c6cfc0', '#cdb595', '#244b3b', '#586a60'
-VALLEY, WALL, GLASS, GLASS_LINE, BRICK, FLAT = '#a8673d', '#7a857d', '#eef6f8', '#5f8f96', '#efece4', '#b9beb6'
+VALLEY, WALL, GLASS, GLASS_LINE, BRICK = '#a8673d', '#7a857d', '#eef6f8', '#5f8f96', '#efece4'
 S_ = 9.2                            # px per foot; the sheet is 1200 x 700 like the stills' frame
 X0, Y0 = 56.0, 70.0                 # the page place of the roof's north-west eave corner
 # The two roof heights sheet A3.0 prints. A ridge the model holds to 1/8 in of one of them is labelled with the
@@ -85,44 +93,48 @@ def geometry():
     fw, fe = (ex0, F.ENTRY_FRONT), (ex1, F.ENTRY_FRONT)
     nw, ne = (F.XW_E, F.ZN_E), (F.XE_E, F.ZN_E)
     wing_end, gar_end = (F.WING_X, F.ZW_R), (F.GAR_X, F.ZG_R)
-    A, B, C, D = F.BAY_OUT          # the bay's flat top; the wing's rake covers it north of F.ZW_R
+    A, B, C, D = F.BAY_OUT          # the bay's stucco, outer corners: the whole bay lies under the wing's roof
+    ridge_end = (F.ENTRY_C, F.ENTRY_FRONT)      # the foyer ridge's street end, on the rake over the front door
+    if not (F.ZW_R > max(B[1], C[1]) and abs(A[0] - F.XW_OUT) < 1e-6 and abs(D[0] - F.X_REC_W) < 1e-6):
+        raise SystemExit('bl/roof.py: the bay no longer lies under the wing\'s roof from side wall to side wall; '
+                         'its top has to be drawn and named in the legend again (tools/web/roof_drawing.py)')
     xi, xw, xo = F.CH_X
     z0, z1 = F.CH_Z
     r = F.CH_RIM
     sky = {k: {'frame': list(s['frame']), 'glass': list(s['well']), 'name': SKY_NAMES.get(k, k)}
            for k, s in sorted(RV.V19_SKYLIGHTS.items())}
     return {
-        # bl/roof.PLANES in its order: the foyer's three come last and lie over the others
+        # bl/roof.PLANES in its order: the foyer's two come last and lie over the others
         'planes': {name.split()[0]: [tuple(p) for p in poly] for name, (pl, poly) in F.PLANES.items()},
         'fill': {'N': MAIN, 'W': MAIN, 'E': MAIN, 'S': MAIN, 'WB': MAIN, 'SB': MAIN, 'GW': GAR, 'WE': WING,
-                 'EnW': ENTRY, 'EnE': ENTRY, 'EnS': ENTRY},
+                 'EnW': ENTRY, 'EnE': ENTRY},
         # the same lines as bl/roof.caps() covers with ridge and hip caps and with valley flashing: name ->
         # (from, to, the two planes that meet there)
         'ridges': {'main': (F.M1, F.M2, 'N', 'S'), 'wing': (F.A_W, wing_end, 'W', 'WE'),
                    'garage': (F.B3, gar_end, 'GW', 'E'), 'short': (F.B1, F.B2, 'WB', 'E'),
-                   'foyer': (F.TP, F.HP, 'EnW', 'EnE')},
+                   'foyer': (F.TP, ridge_end, 'EnW', 'EnE')},
         'hips': {'north-west': (nw, F.M1, 'N', 'W'), 'north-east': (ne, F.M2, 'N', 'E'),
                  'south-west': (F.M1, F.A_W, 'W', 'S'), 'south-east': (F.M2, F.B1, 'S', 'E'),
-                 'garage': (F.B2, F.B3, 'SB', 'E'), 'short': (F.B2, F.T2, 'WB', 'SB'),
-                 'foyer west': (F.HP, fw, 'EnW', 'EnS'), 'foyer east': (F.HP, fe, 'EnE', 'EnS')},
+                 'garage': (F.B2, F.B3, 'SB', 'E'), 'short': (F.B2, F.T2, 'WB', 'SB')},
         # a valley of the lower roofs ends, for the eye, under the foyer roof's eave
         'valleys': {'wing': (F.A_W, on_line(F.A_W, F.R_W, x=ex0), 'S', 'WE'), 'short': (F.B1, F.T1, 'S', 'WB'),
                     'garage': (F.B3, on_line(F.B3, F.C_E, x=ex1), 'SB', 'GW'),
                     'foyer west': (F.TP, F.V_W, 'S', 'EnW'), 'foyer east': (F.TP, F.T1, 'S', 'EnE'),
                     'foyer short west': (F.T1, F.T2, 'EnE', 'WB'), 'foyer short south': (F.T2, F.T3, 'EnE', 'SB')},
         # eaves and rakes as far as they are seen: the lower roofs' outline (it runs along the foyer roof's street
-        # eave between the two 6 in eaves, and is broken where the chimney stands in it), then the foyer roof's
+        # rake between the two 6 in eaves, and is broken where the chimney stands in it), then the foyer roof's
+        # (its west eave, the rake over the front door, its east eave)
         'edges': [[(F.XE_E, z0), ne, nw, (F.XW_E, F.ZW_R), (F.XWR_E, F.ZW_R), (F.XWR_E, F.ENTRY_FRONT)],
                   [(F.XGR_E, F.ENTRY_FRONT), (F.XGR_E, F.ZG_R), (F.XE_E, F.ZG_R), (F.XE_E, z1)],
                   [F.V_W, fw, fe, F.T3]],
         'skylights': sky,
         'chimney': {'outer': [xi, xo, z0, z1], 'inner': [xi + r, xo - r, z0 + r, z1 - r]},
-        # the bay's flat top: its whole outline, and the part in front of the wing's rake
-        'bay': {'outline': [A, B, C, D], 'seen': [on_line(A, B, z=F.ZW_R), B, C, on_line(C, D, z=F.ZW_R)]},
-        # the walls' outer faces (the stucco's on the street faces), round the house with the recess and the bay
+        # the bay's outline (its stucco); nothing of it is seen from above
+        'bay': {'outline': [A, B, C, D], 'seen': []},
+        # the walls' outer faces (the stucco's on the street faces), round the house with the recess and the bay,
+        # whose canted walls start on the wing's two side faces (D and A)
         'walls': [(F.XW_OUT, F.ZN_OUT), (F.XE_OUT, F.ZN_OUT), (F.XE_OUT, F.Z_GAR_FACE), (F.X_REC_E, F.Z_GAR_FACE),
-                  (F.X_REC_E, F.Z_ENTRY_OUT), (F.X_REC_W, F.Z_ENTRY_OUT), (F.X_REC_W, F.Z_WING_FACE), D, C, B, A,
-                  (F.XW_OUT, F.Z_WING_FACE)],
+                  (F.X_REC_E, F.Z_ENTRY_OUT), (F.X_REC_W, F.Z_ENTRY_OUT), D, C, B, A],
         # where the wing's and the garage's colour fades in on the two long planes: (plane, from z, to z, colour)
         'fades': [('W', F.A_W[1], F.ZS_E, WING), ('E', F.B3[1], F.C_E[1], GAR)],
     }
@@ -151,8 +163,7 @@ def build():
     o += ['</defs>', '<rect width="1200" height="700" fill="#f8f6ee"/>',
           '<text x="52" y="40" font-family="Arial" font-size="21" fill="%s">Roof plan · %g in 12</text>'
           % (INK, F.P * 12)]
-    # the bay's flat top lies under the wing's rake; then the planes, the foyer's three last
-    o.append('<polygon points="%s" fill="%s"/>' % (pts(g['bay']['outline']), FLAT))
+    # the planes, the foyer's two last (the bay lies under the wing's: it is drawn with the walls, dashed)
     fades = {pl: (za, zb) for pl, za, zb, _ in g['fades']}
     for k, poly in g['planes'].items():
         o.append('<polygon points="%s" fill="%s"/>' % (pts(poly), g['fill'][k]))
@@ -161,7 +172,6 @@ def build():
     o.append('<polygon points="%s" fill="none" stroke="%s" stroke-width="1" stroke-dasharray="5 4"/>' % (pts(g['walls']), WALL))
     for line in g['edges']:
         o.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="1.6" stroke-linejoin="round"/>' % (pts(line), LINE))
-    o.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="1.6" stroke-linejoin="round"/>' % (pts(g['bay']['seen']), LINE))
     for kind, colour, width in (('hips', LINE, 1.4), ('valleys', VALLEY, 2.2), ('ridges', INK, 2.6)):
         for a, b, _pa, _pb in g[kind].values():
             o.append('<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="%s" stroke-width="%s" stroke-linecap="round"/>'
@@ -196,7 +206,7 @@ def build():
     label(foyer, 31.0, height(F.ENTRY_Y), 10, 400, dy=24)
     o.append('<text x="%.1f" y="%.1f" font-family="Arial" font-size="9" fill="#1f3a2f">chimney</text>'
              % (X(F.CH_X[2]) + 5, Y((F.CH_Z[0] + F.CH_Z[1]) / 2) + 3))      # beside it, outside the roof
-    label((F.XW_E + F.XE_E) / 2, max(F.ZG_R, F.BAY_OUT[1][1]) + 3.4, 'FRONT / STREET', 12, 400, '#586a60')
+    label((F.XW_E + F.XE_E) / 2, max(F.ZG_R, F.ZW_R) + 3.4, 'FRONT / STREET', 12, 400, '#586a60')
 
     def text(x, y, s, size=15, fill='#2b3a33', weight=400):
         o.append('<text x="%d" y="%d" font-family="Arial" font-size="%d" font-weight="%d" fill="%s">%s</text>'
@@ -208,33 +218,36 @@ def build():
     o.append('<rect x="%d" y="186" width="16" height="16" fill="%s"/>' % (tx, WING))
     text(tx + 28, 200, 'Gable roof over Bedrooms 3 and 4, ridge %s' % height(F.WING_Y), 18, INK)
     text(tx + 28, 224, 'Its west plane is the main roof\'s west plane, carried to the street.')
-    o.append('<rect x="%d" y="250" width="16" height="16" fill="%s"/>' % (tx, GAR))
-    text(tx + 28, 264, 'Gable roof over the garage, ridge %s' % height(F.GAR_Y), 18, INK)
-    text(tx + 28, 288, 'Its east plane is the main roof\'s east plane, carried to the street.')
-    o.append('<rect x="%d" y="314" width="16" height="16" fill="%s"/>' % (tx, ENTRY))
-    text(tx + 28, 328, 'Raised roof over the foyer, ridge %s' % height(F.ENTRY_Y), 18, INK)
-    text(tx + 28, 352, 'Hipped over the front door; its eaves stand %s outside the foyer\'s walls.' % ft(F.ENTRY_OVH))
-    o.append('<line x1="%d" y1="388" x2="%d" y2="388" stroke="%s" stroke-width="2.6"/>' % (tx, tx + 26, INK))
-    text(tx + 40, 393, 'Ridges')
-    o.append('<line x1="%d" y1="388" x2="%d" y2="388" stroke="%s" stroke-width="1.4"/>' % (tx + 120, tx + 146, LINE))
-    text(tx + 160, 393, 'Hips, eaves and rakes')
-    o.append('<line x1="%d" y1="388" x2="%d" y2="388" stroke="%s" stroke-width="2.2"/>' % (tx + 350, tx + 376, VALLEY))
-    text(tx + 390, 393, 'Valleys')
-    o.append('<rect x="%d" y="413" width="22" height="14" fill="#ffffff" stroke="%s" stroke-width="1.2"/>' % (tx, GLASS_LINE))
-    o.append('<rect x="%d" y="416" width="16" height="8" fill="%s" stroke="%s" stroke-width=".8"/>' % (tx + 3, GLASS, GLASS_LINE))
+    # (twentieth round: the wing's street edge stands further out than the eaves, over the bay)
+    text(tx + 28, 248, 'Its street edge stands %s in front of the gable wall, over the Bedroom 3 bay.' % ft(F.OVH_WING))
+    o.append('<rect x="%d" y="274" width="16" height="16" fill="%s"/>' % (tx, GAR))
+    text(tx + 28, 288, 'Gable roof over the garage, ridge %s' % height(F.GAR_Y), 18, INK)
+    text(tx + 28, 312, 'Its east plane is the main roof\'s east plane, carried to the street.')
+    o.append('<rect x="%d" y="338" width="16" height="16" fill="%s"/>' % (tx, ENTRY))
+    text(tx + 28, 352, 'Raised roof over the foyer, ridge %s' % height(F.ENTRY_Y), 18, INK)
+    # (twentieth round: a gable over the front door, where the nineteenth round's roof was hipped)
+    text(tx + 28, 376, 'A gable over the front door: its edge stands %s in front of the door wall.' % ft(F.ENTRY_RAKE))
+    text(tx + 28, 400, 'Its side eaves stand %s outside the foyer\'s walls.' % ft(F.ENTRY_OVH))
+    o.append('<line x1="%d" y1="436" x2="%d" y2="436" stroke="%s" stroke-width="2.6"/>' % (tx, tx + 26, INK))
+    text(tx + 40, 441, 'Ridges')
+    o.append('<line x1="%d" y1="436" x2="%d" y2="436" stroke="%s" stroke-width="1.4"/>' % (tx + 120, tx + 146, LINE))
+    text(tx + 160, 441, 'Hips, eaves and rakes')
+    o.append('<line x1="%d" y1="436" x2="%d" y2="436" stroke="%s" stroke-width="2.2"/>' % (tx + 350, tx + 376, VALLEY))
+    text(tx + 390, 441, 'Valleys')
+    o.append('<rect x="%d" y="461" width="22" height="14" fill="#ffffff" stroke="%s" stroke-width="1.2"/>' % (tx, GLASS_LINE))
+    o.append('<rect x="%d" y="464" width="16" height="8" fill="%s" stroke="%s" stroke-width=".8"/>' % (tx + 3, GLASS, GLASS_LINE))
     names = [s['name'] for s in g['skylights'].values()]
     foyer = [n for n in names if n.startswith('foyer')]
     others = [n for n in names if not n.startswith('foyer')]
-    text(tx + 40, 426, '%s skylights: %s' % ({2: 'Two', 3: 'Three', 4: 'Four', 5: 'Five'}.get(len(names), str(len(names))),
+    text(tx + 40, 474, '%s skylights: %s' % ({2: 'Two', 3: 'Three', 4: 'Four', 5: 'Five'}.get(len(names), str(len(names))),
                                              ', '.join(others + (['foyer (two)'] if len(foyer) == 2 else foyer))))
-    o.append('<rect x="%d" y="446" width="22" height="14" fill="%s" stroke="%s" stroke-width="1.4"/>' % (tx, BRICK, LINE))
-    text(tx + 40, 459, 'Chimney in painted brick, top %s above the floor' % ft(F.CH_TOP))
-    o.append('<rect x="%d" y="479" width="22" height="14" fill="%s"/>' % (tx, FLAT))
-    text(tx + 40, 492, 'Flat top of the Bedroom 3 bay, %s above the floor' % ft(F.BAY_TOP_Y))
-    o.append('<line x1="%d" y1="520" x2="%d" y2="520" stroke="%s" stroke-width="1" stroke-dasharray="5 4"/>' % (tx, tx + 26, WALL))
-    text(tx + 40, 525, 'Outside faces of the walls under the roof')
-    text(tx, 580, 'ROOF AS ON SHEETS A2.0 AND A3.0 · DEC 8 2026 · NOT A FRAMING PLAN', 12, '#6b665c')
-    text(tx, 604, 'A model of the drawn roof. Framing, loads and drainage are the architect\'s.', 12, '#6b665c')
+    o.append('<rect x="%d" y="494" width="22" height="14" fill="%s" stroke="%s" stroke-width="1.4"/>' % (tx, BRICK, LINE))
+    text(tx + 40, 507, 'Chimney in painted brick, top %s above the floor' % ft(F.CH_TOP))
+    # (the nineteenth round's line "Flat top of the Bedroom 3 bay" stood here: the top lies under the wing's roof)
+    o.append('<line x1="%d" y1="535" x2="%d" y2="535" stroke="%s" stroke-width="1" stroke-dasharray="5 4"/>' % (tx, tx + 26, WALL))
+    text(tx + 40, 540, 'Outside faces of the walls under the roof, with the bay')
+    text(tx, 592, 'ROOF AS ON SHEETS A2.0 AND A3.0 · DEC 9 2026 · NOT A FRAMING PLAN', 12, '#6b665c')
+    text(tx, 616, 'A model of the drawn roof. Framing, loads and drainage are the architect\'s.', 12, '#6b665c')
     o.append('</svg>')
     return ''.join(o) + '\n'
 
@@ -246,6 +259,7 @@ def lines():
     def seg(d):
         return {k: {'a': list(a), 'b': list(b), 'planes': [pa, pb]} for k, (a, b, pa, pb) in d.items()}
     return {'pitch': F.P, 'foyer_pitch': F.PF, 'overhang': F.OVH, 'foyer_overhang': F.ENTRY_OVH,
+            'wing_rake': F.OVH_WING, 'foyer_rake': F.ENTRY_RAKE,
             'eave_y': F.EAVE_Y, 'foyer_eave_y': F.ENTRY_EAVE_Y,
             'planes': {k: [list(p) for p in v] for k, v in g['planes'].items()},
             'equation': {k: list(F.PL[k]) for k in g['planes']},

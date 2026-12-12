@@ -12,7 +12,9 @@ Design:
     build_primary() below only makes its collection.
   * shared (baths_shared.py) - the owner's restyle: rustic-oak wood-look tile feature wall with a lit
     niche behind the WC, warm Spanish-cream stone-look porcelain, light-oak vanity with a travertine
-    trough basin, backlit mirror, limestone-look floor; the alcove tub keeps its glass screen.
+    trough basin, backlit mirror, limestone-look floor; across the south end the curbless walk-in shower
+    of sheet A2.1 of sizes/lastEdition.pdf (twentieth round): mosaic floor, point drain, one fixed glass
+    panel, a lit niche in its back wall.
   * suite3 (baths_suite3.py) - laid out as sheet A2.1 of sizes/latestDesign.pdf draws it (nineteenth
     round): curbless shower over the west 3'-0" with a fixed walk-in panel (ceiling stay keeps the A3
     camera clear), a point drain and a lit niche recessed into the wall over the valve; the

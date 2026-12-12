@@ -4,8 +4,10 @@
 The page fetches that file and puts the <svg> into <div id="dimensionPlan"> (it is not inlined in index.html,
 which this tool never touches). The drawing is built from the site data files (tools/web/sitedata.py):
   * tools/render/data/scene.json         walls (objects with group 'walls' that stand on the floor: shape 'box',
-                          also turned by `rot`, and shape 'mesh', drawn by the outline of its vertices: the four
-                          corner pieces of the Bedroom 3 bay), door leaves and sliding panels (group 'door'), the
+                          also turned by `rot`, and shape 'mesh', drawn by the outline of its vertices: the two
+                          street corners of the bedroom wing and the two front ends of the bay's canted walls;
+                          until the twentieth round the bay's four corner pieces), door leaves and sliding
+                          panels (group 'door'), the
                           vehicle door (group 'garageDoor'), the foundation footprint (group 'base', named
                           '... oundation'); an object of group 'removed' is not drawn; tour stops (tour.nodes)
                           decide which side of a wall is "inside" for a window's tag;
@@ -13,19 +15,24 @@ which this tool never touches). The drawing is built from the site data files (t
                           basis, ceiling_ft, ridge_ft), windows and doors (axis 'x' = along x on the wall z=c,
                           'z' = along z on the wall x=c, start/end in feet; a door's hinge, swing, deg and staged
                           leaf; a window's sill, and for the bay its `cants`), the skylights (axis 'roof':
-                          `frame` and `well`), and `spaces`: what the plan shows without a room tag (kind
+                          `frame` and `well`), a room's `shower` (twentieth round: the shared bathroom's walk-in
+                          shower, the one fixture the plan draws, because the round put it where a tub stood:
+                          the drawn rectangle, the fixed glass panel on its front line, the drain), and
+                          `spaces`: what the plan shows without a room tag (kind
                           'closet': a fill and a small label; 'hall': a label; 'step', 'landing' and 'level': an
                           outline or a label with the floor's level against the house floor);
 and from the model's own numbers, read without Blender, for what those two files do not hold:
-  * tools/render/bl/roof.py, bl/revision_spec.py   the stucco on the street-facing walls (the wing's street face,
-                          the garage's, the bay's skin: the house's outside faces there), the chimney outside the
+  * tools/render/bl/roof.py, bl/revision_spec.py   the stucco on the street-facing walls (the bay's skin on its
+                          three walls, which are the wing's whole street end since the twentieth round, and the
+                          garage's street face: the house's outside faces there), the chimney outside the
                           east wall, the great room's rectangle.
 
 Coordinates are plan feet: x runs west -> east, z rear (north, garden) -> street (south).
 
-What it draws: the floor footprint, room fills, walls cut at 4 ft (dark) and pieces below the cut such as sills
-(light), the chimney, door leaves at the angle the model stages them with the arc of their swing (hinge side and
-direction as sheet A2.1 draws them; the foyer / garage door D02 is folded back 170 degrees and the laundry door
+What it draws: the floor footprint, room fills, the shared bathroom's walk-in shower (its rectangle, the fixed
+glass panel and the drain, as the sheet draws "(N) SHOWER"), walls cut at 4 ft (dark) and pieces below the cut such
+as sills (light), the chimney, door leaves at the angle the model stages them with the arc of their swing (hinge
+side and direction as sheet A2.1 draws them; the foyer / garage door D02 is folded back 170 degrees and the laundry door
 D17 stands at 45), sliding panels, window symbols (the bay's two canted casements turned with their walls; a
 window whose sill is above the cut, and the transom over the front door, as a dashed line outside the wall),
 the four skylights as frame and well, the garage's step, the entry recess's slab and the two rear landings with
@@ -39,12 +46,17 @@ Dimension strings. The drawing carries the dimension strings sheet A2.1 prints f
 faces, at the places the sheet has them (STRINGS: 32 of the sheet's 40; the other eight size kitchen and bathroom
 fixtures, which this plan does not draw). Each is measured on the data: where the model holds the sheet's string
 to 1/8 in the sheet's string is printed; where it does not, the model's size is printed to 1/16 in and marked *
-(the five of ACCEPTED, the lead's ruling of 2026-12-10; the legend names them). The tool stops without writing
-when any other string misses its sheet value, or when one of the five is no longer the ruled size. Overall
-outside sizes stand outside the chains.
+(the six of ACCEPTED, the lead's rulings of 2026-12-10 and 2026-12-11; the legend names them). The tool stops
+without writing when any other string misses its sheet value, or when one of the six is no longer the ruled
+size. Overall outside sizes stand outside the chains.
+Twentieth round (sheet A2.1 of sizes/lastEdition.pdf, 09 DEC 2026): the sheet prints 4'-10", 6'-2" and 4'-10"
+along the wing's street end and 1'-6" for the bay's depth. The three add up to 15'-10" against the sheet's own
+15'-9", so they cannot all be held: the model holds the front (6'-2", drawn 6.169 ft) and the 15'-9", and each
+side is 4'-9 9/16", starred (ruling B2). The bay's 1'-6" runs from the line of the wing's gable, which stands
+above the bay on the old street wall's line (stucco face z 52.570), to the stucco of the bay's front.
 The entry recess's depth is the ruled 6'-1 3/8", from the entry wall's outer face (z 46.672) to the garage front
 wall's own face (z 52.785), behind 0.065 ft of stucco. The recess's finished side runs to the stucco's face
-(z 52.850: 6.178 ft, 6'-2 1/8"), the face that the bay's front, the bay's 2'-0" and the overall sizes are measured
+(z 52.850: 6.178 ft, 6'-2 1/8"), the face that the bay's front, the bay's 1'-6" and the overall sizes are measured
 to. The legend's last line says where the string ends and gives the depth to the stucco.
 
 Usage (python3, standard library only), from anywhere:
@@ -100,15 +112,18 @@ GLASS, LEAF, LEAF_LINE = '#6e9d9d', '#c9b78f', '#8f8062'
 TAG_FILL, TAG_LINE = '#fffef8', '#97aca1'
 STEP_FILL, STEP_LINE = '#eceae2', '#9aa39b'
 # (the line may not be wider than the drawing: a longer one widens the whole canvas)
-SOURCE_LINE = "Architect's plan · sizes/latestDesign.pdf, sheet A2.1 (Dec 8 2026) · clear interior sizes"
+SOURCE_LINE = "Architect's plan · sizes/lastEdition.pdf, sheet A2.1 (Dec 9 2026) · clear interior sizes"
 SKY_GAP = 4.0                 # px between a room's label and a skylight's symbol or tag
 CALLOUT_OVER = 0.75           # ft: a label this much wider or taller than its room becomes a callout beside the door
 EIGHTH = 0.125 / 12.0         # ft: a size within this of the sheet's string holds it (Part 0 of the round, 0.3)
 
-# The five strings of sheet A2.1 the model does not hold, with the size it has instead (the lead's ruling of
-# 2026-12-10, DESIGN_V19.md 0.7, ruling 2). Any other miss, or another size here, stops the tool.
+# The six strings of sheet A2.1 the model does not hold, with the size it has instead (the lead's ruling of
+# 2026-12-10, DESIGN_V19.md 0.7, ruling 2; twentieth round, the lead's ruling B2 of 2026-12-11: the two parts of
+# the wing's street end beside the bay's front, which the sheet prints 4'-10", are 4'-9 9/16", and the bay's
+# outside front, a miss until then, holds the new sheet's 6'-2"). Any other miss, or another size here, stops the
+# tool.
 ACCEPTED = {'living room west wall': '14\'-10 5/8"', 'foyer width': '5\'-9 1/4"', 'entry recess width': '5\'-8 3/16"',
-            'entry recess depth': '6\'-1 3/8"', 'bay outside front': '6\'-5 1/8"'}
+            'entry recess depth': '6\'-1 3/8"', 'bay west side': '4\'-9 9/16"', 'bay east side': '4\'-9 9/16"'}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -237,7 +252,8 @@ def hull(pts):
 
 def outline(o):
     """Plan outline of a scene object: a box's four corners, or the outline of a mesh's vertices (the scene's
-    meshes that stand in plan are prisms with a convex base: the bay's corner pieces, the bay's foundation)."""
+    meshes that stand in plan are prisms with a convex base: the wing's two street corners, the front ends of the
+    bay's canted walls, the bay's foundation)."""
     if o.get('shape') == 'mesh':
         v, (px, _, pz), (sx, _, sz) = o['geometry']['v'], o['p'], o['s']
         return hull([(round(px + v[i] * sx, 4), round(pz + v[i + 2] * sz, 4)) for i in range(0, len(v), 3)])
@@ -266,15 +282,17 @@ def along(a, b, p):
 
 def skins(meas):
     """The stucco outside the wall boxes on the street-facing walls, which the scene's wall boxes do not hold
-    (bl/roof.py builds it: wing_face, bay; bl/garage.py the garage's): (pieces that reach the cut, pieces below
-    it), each a plan polygon. With it the drawn outside faces are the house's: the wing's street face, the bay's
-    three faces, the garage's street face."""
+    (bl/roof.py builds the bay's; bl/garage.py the garage's): (pieces that reach the cut, pieces below it), each
+    a plan polygon. With it the drawn outside faces are the house's: the bay's three faces, the garage's street
+    face. Twentieth round: the bay is the wing's whole street end. Its canted walls start on the two side walls'
+    outer faces (F.BAY_OUT[0] and [3] lie on them), so no street wall is left beside the bay and no stucco piece
+    stands on the wing's old street line; the wing's gable, on that line, begins above the cut."""
     A, B, C, D = F.BAY_OUT              # the bay's stucco, outer corners (west to east)
     a, b, c, d = F.BAY_WALL             # the bay's wall boxes, outer corners
-    zi = F.Z_WING_FACE - RV.V19_STUCCO
-    cut = [[(F.XW_OUT, zi), (a[0], zi), (A[0], F.Z_WING_FACE), (F.XW_OUT, F.Z_WING_FACE)],
-           [(d[0], zi), (F.X_REC_W, zi), (F.X_REC_W, F.Z_WING_FACE), (D[0], F.Z_WING_FACE)]]
-    low = []
+    if abs(A[0] - F.XW_OUT) > 1e-6 or abs(D[0] - F.X_REC_W) > 1e-6:
+        raise SystemExit('bl/roof.py BAY_OUT does not start on the wing\'s two side faces: wall stands beside the '
+                         'bay again and its stucco has to be drawn (skins())')
+    cut, low = [], []
     w9 = next(w for w in meas['windows'] if w['id'] == 'W09')
     (cw0, cw1), (ce0, ce1) = w9['cants']            # each cant's opening, from the wing to the bay's front
 
@@ -389,14 +407,17 @@ def strings(meas):
     add('bedroom 4 depth', '7\'-6"', 'z', R['M07'][2], R['M07'][3], west, probe=5.0)
     add('bedroom 3 bathroom depth', '5\'-0"', 'z', R['M09'][2], R['M09'][3], west, probe=4.0)
     add('bedroom 3 depth', '10\'-0"', 'z', R['M08'][2], R['M08'][3], west, probe=1.5)
-    add('bay depth outside', '2\'-0"', 'z', F.Z_WING_FACE, B[1], west, probe=(1.0, (B[0] + meas_w9(meas)['start']) / 2))
+    # (twentieth round: 1'-6", from the line of the wing's gable above the bay to the stucco of the bay's front)
+    add('bay depth outside', '1\'-6"', 'z', F.Z_WING_FACE, B[1], west, probe=(1.0, (B[0] + meas_w9(meas)['start']) / 2))
     # the east chain
     add('great room depth', '30\'-10"', 'z', gz[0], gz[1], east, probe=38.5)
     add('garage depth', '20\'-11"', 'z', SP['garage'][2], SP['garage'][3], east, probe=38.5)
     # south of the house
-    add('wing street wall west of the bay', '4\'-8"', 'x', F.XW_OUT, B[0], south, probe=(50.0, B[1] - 0.005))
-    add('bay outside front', '6\'-4"', 'x', B[0], C[0], south, probe=(B[1] - 0.005, B[1] - 0.005))
-    add('wing street wall east of the bay', '4\'-8"', 'x', C[0], F.X_REC_W, south, probe=(C[1] - 0.005, 50.0))
+    # (twentieth round: the bay is the wing's whole street end; the sheet's three strings run from the wing's
+    # west face to the corners of the bay's front and on to the recess's west face)
+    add('bay west side', '4\'-10"', 'x', F.XW_OUT, B[0], south, probe=(50.0, B[1] - 0.005))
+    add('bay outside front', '6\'-2"', 'x', B[0], C[0], south, probe=(B[1] - 0.005, B[1] - 0.005))
+    add('bay east side', '4\'-10"', 'x', C[0], F.X_REC_W, south, probe=(C[1] - 0.005, 50.0))
     add('wing outside width', '15\'-9"', 'x', F.XW_OUT, F.X_REC_W, south + 1.4, probe=50.0)
     add('entry recess width', '5\'-9"', 'x', F.X_REC_W, F.X_REC_E, south, probe=50.0)
     # inside
@@ -421,7 +442,7 @@ def strings(meas):
         s['label'] = ft(want) if s['held'] else ft16(s['value']) + '*'
     # The recess depth is the one string that ends on a wall behind its stucco: the lead's ruling names its size
     # between the entry wall and the garage front wall's own face (6'-1 3/8"). The recess's finished side runs on
-    # to the stucco's face, which the bay's front, the bay's 2'-0" and the overall sizes of this drawing are
+    # to the stucco's face, which the bay's front, the bay's 1'-6" and the overall sizes of this drawing are
     # measured to; the legend says so and gives that depth (`finished`).
     out[-1]['finished'] = F.Z_GAR_FACE - F.Z_ENTRY_OUT
     return out
@@ -499,6 +520,25 @@ def build(scene, meas, lines=None):
             # a floor at another level with an edge of its own: the step, a landing, the entry recess's slab
             svg.rect(X(x0), X(z0), X(x1 - x0), X(z1 - z0), fill=STEP_FILL, stroke=STEP_LINE, stroke_width=0.8)
             L['floors'][key] = [x0, x1, z0, z1]
+
+    # The shared bathroom's walk-in shower (twentieth round; the row's `shower`), as sheet A2.1 draws its
+    # "(N) SHOWER": the rectangle from wall to wall, the floor's falls to the drain as a dashed cross, the drain,
+    # and the fixed glass panel on the front line, in the windows' glass colour. East of the panel the front
+    # line is the open way in (the level floor's edge).
+    L['showers'] = {}
+    for r in rooms:
+        sh = r.get('shower')
+        if not sh:
+            continue
+        x0, x1, z0, z1 = sh['bounds_ft']
+        (g0, g1), (dx, dz), side = sh['glass'], sh['drain'], sh.get('drain_side', 0.4)
+        svg.rect(X(x0), X(z0), X(x1 - x0), X(z1 - z0), fill='none', stroke=STEP_LINE, stroke_width=0.8)
+        svg.line(X(x0), X(z0), X(x1), X(z1), stroke=STEP_LINE, stroke_width=0.5, stroke_dasharray='2 3')
+        svg.line(X(x0), X(z1), X(x1), X(z0), stroke=STEP_LINE, stroke_width=0.5, stroke_dasharray='2 3')
+        svg.rect(X(dx - side / 2), X(dz - side / 2), X(side), X(side), fill=PAPER, stroke=STEP_LINE, stroke_width=0.8)
+        svg.line(X(g0), X(z0), X(g1), X(z0), stroke=GLASS, stroke_width=2.4)
+        L['showers'][r['id']] = {'rect': [x0, x1, z0, z1], 'glass': [[g0, z0], [g1, z0]], 'opening': sh.get('opening'),
+                                 'drain': [dx, dz], 'drain_side': side}
 
     # Pieces below the cut (sills, the bay's stucco under its windows), the chimney, swings and leaves, then
     # the cut walls.
@@ -585,6 +625,10 @@ def build(scene, meas, lines=None):
         tw, th = tag_size(d['id'], 10)
         cx, cy = (X((d['start'] + d['end']) / 2), X(d['c'])) if d['axis'] == 'x' else (X(d['c']), X((d['start'] + d['end']) / 2))
         keep_boxes.append((cx - tw / 2, cy - th / 2, cx + tw / 2, cy + th / 2))
+    for q in L['showers'].values():             # ... and a shower's rectangle, with its front line
+        x0, x1, z0, z1 = q['rect']
+        keep_boxes.append((X(x0), X(z0), X(x1), X(z1)))
+        keep_pts += along_px([(X(x0), X(z0)), (X(x1), X(z0))], False)
 
     # Room labels are laid out first (and drawn after the openings), so that a door tag can keep off them.
     def room_label(r):
@@ -817,6 +861,10 @@ def build(scene, meas, lines=None):
             dx, dz = SPACE_SHIFT.get(key, (0, 0))
             small_label(cx + dx * S, cy + dz * S, rows, 10 if kind == 'landing' else 11, X(x1 - x0))
 
+    for q in L['showers'].values():             # below the drain, clear of the glass line and the room's label
+        x0, x1, z0, z1 = q['rect']
+        small_label(X((x0 + x1) / 2), X(z0 + (z1 - z0) * SHOWER_LABEL), ['SHOWER'], 10, X(x1 - x0))
+
     # Room labels: name, clear size, area; scaled down to fit the room.
     for cx, cy, w, h, k, ls in room_labels:
         svg.rect(cx - w / 2, cy - h / 2, w, h, fill='#fffdf7', fill_opacity='.88', rx=4)
@@ -928,9 +976,11 @@ def build(scene, meas, lines=None):
     starred = [s for s in strs if s['star']]
     if starred:
         worst = max(abs(s['value'] - feet(s['sheet'])) for s in starred)
+        # (strings with one sheet value and one name are named once: the two sides of the bay's front)
+        named = list(dict.fromkeys('%s (%s)' % (ft(feet(s['sheet'])), STAR_NAMES.get(s['key'], s['key']))
+                                   for s in starred))
         head.text(bx0, ly + 66, '* The model\'s size. The sheet prints %s there; each is within %s.' % (
-            ', '.join('%s (%s)' % (ft(feet(s['sheet'])), STAR_NAMES.get(s['key'], s['key'])) for s in starred[:-1])
-            + ' and %s (%s)' % (ft(feet(starred[-1]['sheet'])), STAR_NAMES.get(starred[-1]['key'], starred[-1]['key'])),
+            ', '.join(named[:-1]) + ' and %s' % named[-1] if len(named) > 1 else named[0],
             ft(worst)[2:]), 13, fill=MUTED, anchor='start')
         behind = [s for s in starred if 'finished' in s]
         if behind:
@@ -956,9 +1006,11 @@ def build(scene, meas, lines=None):
 # keeps clear of a dimension line or a tag; where the open rooms' names stand on the great room's rectangle (as
 # fractions of its width and depth).
 SPACE_SHIFT = {'hall': (2.4, 0.0), 'landing_primary': (0.0, -0.45), 'landing_living': (0.0, -0.3), 'porch': (-0.45, 0.6)}
+SHOWER_LABEL = 0.76                 # where a shower's label stands in its rectangle, as a fraction of its depth
 GREAT_LABELS = [('LIVING ROOM', 'Open plan', 0.55, 0.20), ('DINING', 'Open plan', 0.55, 0.455), ('KITCHEN', 'Open plan', 0.55, 0.88)]
 STAR_NAMES = {'living room west wall': 'living room wall', 'foyer width': 'foyer', 'entry recess width': 'entry recess',
-              'entry recess depth': 'recess depth', 'bay outside front': 'bay front'}
+              'entry recess depth': 'recess depth', 'bay west side': 'each side of the bay',
+              'bay east side': 'each side of the bay'}
 
 
 def main():

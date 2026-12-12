@@ -25,9 +25,11 @@ walls(ctx)
                   the header over D05, solid 8.142 .. 9.627, the header over D06, solid 14.293 .. 15.265; the four
                   pocket cavity faces 3357, 3358, 3364, 3365 and both pocket doors go.
                   Bath / closet partition 3353: between the two partitions' faces, z 36.639 .. 41.639.
-                  Street wall: 4137 x -0.225 .. 2.655 and 4138 x 12.655 .. 15.085, each with a mitred end at the
-                  bay's mouth; the header 4139 over the mouth x 2.655 .. 12.655, y 7.60 .. 8.00; one new piece
-                  x 15.085 .. 15.535, z 52.280 .. 52.505 closes the corner at the entry recess.
+                  Street wall: below 8 ft it is the bay's mouth, the room's whole width. The header 4139 over
+                  the mouth, y 7.60 .. 8.00: x 0.225 .. 15.085 on the room's face, cut to the two cants' inside
+                  faces (x 1.554 .. 13.756 on its street face). 4137 and 4138 close the wing's two street corners
+                  in the side walls' lines: 4137 x -0.225 .. 0.225 from the west wall's end (z 52.055), 4138
+                  x 15.085 .. 15.535 from 3352's end (z 52.280), each to the outer face of its cant.
                   Wing's east wall beside the recess, shell 3352: z 46.447 .. 52.280 (x 15.085 .. 15.535).
     V19-SOUTH-17  the shower niche's recess in the Bedroom 4 / bath partition, on its bath face: x 1.067 .. 2.383,
                   y 4.30 .. 5.25, 0.250 deep, 2 in of wall left to Bedroom 4.
@@ -36,17 +38,21 @@ walls(ctx)
                   hole z 30.222 .. 35.222, y 1.0 .. 7.0; 3371, 3372, 3373 round W11's hole z 37.639 .. 40.639,
                   y 2.0 .. 7.0; 3389 one solid piece from z 40.639 to the street wall's inside face (W10 closed;
                   3380, 3381, 3382 and the old window go).
-    V19-SOUTH-19  the bay: the concept's glazed bay goes; three walls 0.45 thick on the drawn outline (front box
-                  z 54.055 .. 54.505, outer face x 4.469 .. 10.841; two cants at 45 degrees), mitred where they
-                  meet; the foundation 4141 on the new outline; the deck 4140 on the same outline at the room
-                  floor's level (it lies under the window seat).
-    V19-SOUTH-20  the bay's three window holes, y 2.000 .. 7.000.
+    V19-SOUTH-19  the bay, the whole street end of the wing, 1'-6" deep: the concept's glazed bay goes; three
+                  walls 0.45 thick on the drawn outline (front box z 53.555 .. 54.005, outer face x 4.581 ..
+                  10.729; two cants at 18.7 degrees that start on the room's two street corners), mitred where
+                  they meet; each cant ends on its side wall's room face (x 0.225, x 15.085). The foundation 4141
+                  on the bay's outline; the deck 4140 on the same outline at the room floor's level (it lies under
+                  the window seat).
+    V19-SOUTH-20  the bay's three window holes, y 2.000 .. 7.000: the centre unit's x 5.155 .. 10.155 in the middle
+                  of the front, a casement's 3.000 long in the middle of each cant.
 
 ceilings(ctx)
     V19-SOUTH-22  Bedroom 3's vault: shell 4131, 4132 on the new planes (8.000 at the west and east walls, 5 in 12,
                   11.096 at the ridge on x 7.655, slab 0.12, z 41.847 .. 52.280); the gable infills 4133 and 5359
                   under them, their faces on the room's two faces z 42.055 and z 52.055.
-    V19-SOUTH-21  the bay's flat ceiling: shell `4142 Bedroom 3 bay flat soffit` on the new outline, underside 7.600.
+    V19-SOUTH-21  the bay's flat ceiling: shell `4142 Bedroom 3 bay flat soffit` on the bay's outline, from the
+                  header's street face, underside 7.600.
     V19-SOUTH-04  Bedroom 4's flat ceiling is bl/revisions.bedroom4_flat's: checked here (underside 8.000, south
                   edge on z 36.43), nothing built.
 
@@ -54,7 +60,7 @@ units(ctx)
     V19-SOUTH-05  W12, two casements over one fixed lite, with the house's stone sill.
     V19-SOUTH-13  W11, the house's one-sash casement, satin obscure glass; no stone sill on the room side (the
                   bath's tile return stands there), outside the sill's nose as under the west face's other windows.
-    V19-SOUTH-20  W09, the bay's three units: the centre fixed, a casement on each cant, three mitred stone sills.
+    V19-SOUTH-20  W09, the bay's three units: the centre fixed, a casement on each cant, a stone sill under each.
     V19-SOUTH-10, -11  D16 and D06, two bypass panels each, inside the wall's thickness.
     V19-SOUTH-14  D05, hinge east, on the bath's tiled face, with a saddle and a leaf foot that clear the bath's
                   stone floor.
@@ -65,10 +71,11 @@ baseboards(ctx)
     V19-SOUTH-01  Bedroom 4: the west wall and the partition; both closets: the partitions' and the divider's
                   faces and their west side (shell 4021 in the Bedroom 4 closet, a new run in the Bedroom 3
                   closet); on the Bedroom 3 closet's back wall the board runs only in the two open bays between
-                  the built-in units; Bedroom 3: the partition, the west wall in one board, the street wall each
-                  side of the bay; shell 4018 on the wing's east wall z 46.447 .. 52.055; the skirting 4019 on the
-                  recess face goes. The bath's faces are tiled and get none.
-    V19-SOUTH-21  Bedroom 3's board across the bay's mouth (the front of the window seat; the seat is the zone's).
+                  the built-in units; Bedroom 3: the partition, the west wall in one board; shell 4018 on the
+                  wing's east wall z 46.447 .. 52.055; the skirting 4019 on the recess face goes. The bath's faces
+                  are tiled and get none.
+    V19-SOUTH-21  Bedroom 3's board on its street side: across the bay's mouth from side wall to side wall (the
+                  front of the window seat; the seat is the zone's).
 
 Built in bl/rev19/foyer.py, not here (the other wall items of spec_south.md): V19-SOUTH-02 the entry wall,
 -28 / -29 D01 with the sidelite W24 and the transom W17, -08 / -09 the laundry closet's walls and D17, -06 / -23
@@ -100,8 +107,8 @@ W4 = _line('partition_b4')                               # Bedroom 4 / bath and 
 W5 = _line('closet_divider')                             # between the two closets, z 38.930 .. 39.347
 W3 = _line('partition_b3')                               # band / Bedroom 3, z 41.639 .. 42.055
 WP = _line('bath_closet_partition')                      # bath / the two closets, x 8.475 .. 8.835
-WS = _line('wing_street', outside='south')               # the wing's street wall, z 52.055 .. 52.505
-WF = _line('bay_front', outside='south')                 # the bay's front wall, z 54.055 .. 54.505
+WS = _line('wing_street', outside='south')               # the wing's street wall, z 52.055 .. 52.505 (the bay's mouth)
+WF = _line('bay_front', outside='south')                 # the bay's front wall, z 53.555 .. 54.005
 
 
 def _one(pat, coll='shell'):
@@ -191,6 +198,13 @@ def _gable(ob, x0, x1, xr, y0, yr, z0, z1):
 def _on_cant(C, n, z):
     """The plan point of the canted wall line C, n across it from its inside face, that lies on the line z."""
     return C.xz((z - C.O[1] - C.N[1] * n) / C.U[1], n)
+
+
+def _cant_at_x(C, n, x):
+    """(u along the canted wall line C, plan z) of the point n across it from its inside face that lies on the
+    line x."""
+    u = (x - C.O[0] - C.N[0] * n) / C.U[0]
+    return u, C.xz(u, n)[1]
 
 
 def _bay_ring(z0, z1, n):
@@ -294,45 +308,58 @@ def _partition_b3(ctx):
 
 
 def _street_wall(ctx):
-    """V19-SOUTH-01: the street wall with the bay's new mouth, and the wing's east wall beside the entry recess.
-    At the west corner the west wall ends on the street wall's inside face (_west_wall). At the east corner the
-    recess wall 3352 keeps its length to the street wall's centre line, the street wall's piece ends on 3352's
-    room face, and one new piece fills the corner in front of 3352."""
-    m0, m1 = RS.V19_ROOMS['bay']['x']                    # the mouth
-    ow = RS.V19_WALLS['bay_cant_west']['outside'][0][0]  # where each cant's outside face meets the street face
-    oe = RS.V19_WALLS['bay_cant_east']['outside'][0][0]
-    x0 = RS.V19_WALLS['wing_street']['box'][0]
+    """V19-SOUTH-01: the wing's street end below the gable, and the wing's east wall beside the entry recess.
+    The bay is the room's whole street side, so no wall stands on the street wall's line below the header: the
+    header 4139 runs over the bay's mouth from the room's west face to its east face and is cut to the two cants'
+    inside faces. The street wall's two pieces close the wing's two street corners, each in its side wall's line
+    between that wall's end and the outer face of the bay's cant (the cants' own pieces end on the side walls' room
+    faces, _bay): 4137 in front of the west wall, which ends on the room's street face (_west_wall); 4138 in front
+    of the recess wall 3352, which keeps its length to the street wall's centre line. Their street ends lie in the
+    cants' outer faces, behind the bay's stucco (bl/roof.bay)."""
+    m0, m1 = RS.V19_ROOMS['bay']['x']                    # the mouth = the room's west and east faces
     rb = RS.V19_WALLS['wing_recess']['box']              # x 15.085 .. 15.535, z 46.447 .. 52.280
     west, east, head = (_on(_one(rf'^{k} '), WS, 'the wing\'s street wall') for k in (4137, 4138, 4139))
     rec = _one(r'^3352 ')
     b = kit.bbox(rec)
     if abs(b[0] - rb[0]) > 0.01 or abs(b[1] - rb[1]) > 0.01 or abs(b[5] - rb[5]) > 0.01:
         raise RuntimeError(f'{rec.name!r} is not where the plan has it: {_box(rec)}, wanted x {rb[0]} .. {rb[1]}, to z {rb[5]}')
-    kit.reseat(west, WS, x0, m0, b=(m0, ow))
-    kit.reseat(east, WS, m1, rb[0], a=(m1, oe))
-    kit.reshape(head, x0=m0, x1=m1)
+    cw, ce = (kit.bay_cants()[k] for k in ('west', 'east'))
+    if abs(cw.O[0] - m0) > 0.01 or abs(ce.O[0] - m1) > 0.01 or abs(cw.O[1] - WS.lo) > 0.01 or abs(ce.O[1] - WS.lo) > 0.01:
+        raise RuntimeError(f'the bay\'s cants do not start on Bedroom 3\'s two street corners: {cw.O}, {ce.O}')
+    # the header: on the room's face from wall to wall, on its street face between the cants' inside faces
+    kit.reseat(head, WS, m0, m1, a=(m0, _on_cant(cw, 0.0, WS.hi)[0]), b=(m1, _on_cant(ce, 0.0, WS.hi)[0]))
     kit.reshape(rec, z0=rb[4])                           # its north end on the entry wall's centre line
-    corner = kit.wall(ctx, 'Bedroom 3 front wall beside bay (corner at the entry recess)', WS, rb[0], rb[1],
-                      like=east, n=(rb[5], WS.hi))
-    _face_slot(corner, 1.0, 0.0, _face_slot(rec, 1.0, 0.0))      # its east face is the recess's side face, like 3352's
-    return {'4137': _box(west), '4138': _box(east), 'header': _box(head), '3352': _box(rec), 'corner': _box(corner)}
+    # the two corners. Each piece is read in its side wall's line (north-south): its street end runs from that
+    # wall's outer face to its room face along the cant's outer face
+    t = cw.t
+    kit.reseat(west, WW, WS.lo, _cant_at_x(cw, t, WW.hi)[1], paint=True,
+               b=(_cant_at_x(cw, t, WW.lo)[1], _cant_at_x(cw, t, WW.hi)[1]))
+    WR = kit.Wall('z', rb[0], rb[1], outside='east', out_mat=_face_slot(rec, 1.0, 0.0))     # 3352's line; its east
+    kit.reseat(east, WR, rb[5], _cant_at_x(ce, t, WR.lo)[1], paint=True,                    # face is the recess's
+               b=(_cant_at_x(ce, t, WR.lo)[1], _cant_at_x(ce, t, WR.hi)[1]))
+    return {'header': _box(head), 'header on its street face': [round(_on_cant(c, 0.0, WS.hi)[0], 3) for c in (cw, ce)],
+            '4137 (west corner)': _box(west), '4138 (east corner)': _box(east), '3352': _box(rec)}
 
 
 def _bay(ctx):
     """V19-SOUTH-19, -20: the concept's glazed bay goes; the bay as drawn: three solid walls with three window
-    holes, on a foundation, with a deck under the window seat."""
+    holes, on a foundation, with a deck under the window seat. The front wall and the two cants are mitred where
+    they meet at the front's two corners. At the wing's two corners each cant ends on its side wall's room face
+    (x 0.225, x 15.085): its inside face starts on the room's street corner, its outside face where the cant's
+    outer line crosses that face; the corner outside it is the street wall's piece (_street_wall)."""
     keep = re.compile(r'^(4139|4140|4141|4142) ')        # the street wall's header; foundation, deck and soffit stay in kind
     old = [o for o in kit.find(r'^\d{4} Bedroom 3 bay ') if not keep.match(o.name)]
     old += kit.find(r'Bay stucco plinth', 'exterior_shell')
     gone = kit.take_out(old)                             # (the window seat `B3 seat ..` is the bedrooms zone's: untouched)
     like = _one(r'^4137 ')
-    i0, i1 = RS.V19_WINDOWS['W09']['range']              # the front wall's inside corners
+    cants = kit.bay_cants()
+    i0, i1 = (cants[k].xz(cants[k].length, 0.0)[0] for k in ('west', 'east'))    # the front wall's inside corners
     f = RS.V19_WALLS['bay_front']['box']
     kit.wall(ctx, 'Bedroom 3 bay front wall', WF, i0, i1, like=like, a=(i0, f[0]), b=(i1, f[1]))
-    for k, C in kit.bay_cants().items():
+    for k, C in cants.items():
         o = RS.V19_WALLS[f'bay_cant_{k}']['outside']
         kit.wall(ctx, f'Bedroom 3 bay {k} canted wall', C, 0.0, C.length, like=like,
-                 a=(0.0, C.un(*o[0])[0]), b=(C.length, C.un(*o[1])[0]))
+                 a=(0.0, _cant_at_x(C, C.t, C.O[0])[0]), b=(C.length, C.un(*o[1])[0]))
     holes = kit.hole(ctx, 'W09')
     # foundation and deck from the street wall's centre line to the bay walls' centre lines. The deck lies under
     # the window seat; it is level with the room's floor, so that no bare foundation lies in the bay.
@@ -370,7 +397,8 @@ def _vault(ctx):
 
 
 def _bay_ceiling(ctx):
-    """V19-SOUTH-21: the bay's flat ceiling, from the header's street face to the bay walls' centre lines."""
+    """V19-SOUTH-21: the bay's flat ceiling, from the header's street face to the bay walls' centre lines (the
+    header stands over the mouth on the room's side of it, at the same underside)."""
     yb = next(r[3][0] for r in RS.V19_CEILINGS if r[0] == 'bedroom 3 bay')
     return _box(kit.slab(ctx, None, _bay_ring(WS.hi, WF.c, WF.t / 2.0), yb, SLAB_T, piece=_one(r'^4142 ')))
 
@@ -480,10 +508,11 @@ def baseboards(ctx):
                         for o in kit.baseboard(ctx, name, W, face, u0, u1, **kw)]
 
     def mouth():
-        """V19-SOUTH-21: across the bay's mouth the board is the window seat's front; no wall stands behind it, so
-        it is a plinth block, which bl/revisions.skirting_trim leaves alone."""
+        """V19-SOUTH-21: Bedroom 3's board on its street side. The bay's mouth is the room's whole width, so the
+        board is the window seat's front from side wall to side wall, between the two side walls' boards; no wall
+        stands behind it, so it is a plinth block, which bl/revisions.skirting_trim leaves alone."""
         m0, m1 = RS.V19_ROOMS['bay']['x']
-        ob = kit.board(ctx, 'Bedroom 3 bay seat front', m0, m1, WS.lo - P, WS.lo + kit.SKIRT_SUNK, block=True)
+        ob = kit.board(ctx, 'Bedroom 3 bay seat front', m0 + P, m1 - P, WS.lo - P, WS.lo + kit.SKIRT_SUNK, block=True)
         return (ob.name, _box(ob))
 
     def recess_wall():
@@ -528,5 +557,4 @@ def baseboards(ctx):
         # Bedroom 3
         ('Bedroom 3 north wall', run('Bedroom 3 north wall', W3, 'south', b3['x'][0] + P, b3['x'][1] - P)),
         ('Bedroom 3 west wall', run('Bedroom 3 west wall', WW, 'east', b3['z'][0], b3['z'][1])),
-        ('Bedroom 3 street wall', run('Bedroom 3 street wall', WS, 'north', b3['x'][0] + P, b3['x'][1] - P, stop=0.0)),
         ('mouth', mouth), ('4018', recess_wall)))

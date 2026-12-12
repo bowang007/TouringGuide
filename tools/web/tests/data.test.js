@@ -136,8 +136,19 @@ test('indoor sweeps stand inside the footprint', () => {
 
 // The engine clips the dollhouse and the floor plan to these rectangles and takes at most 16 of them
 // (FOOT_MAX in assets/js/tour/engine.js). A wall that is not parallel to an axis (the canted sides of
-// the Bedroom 3 bay) is a staircase of rectangles: its steps have to be fine, or the cut shows.
-test('footprint: at most 16 rectangles, none overlapping, a canted wall in steps of a third of a foot at most', (t) => {
+// the Bedroom 3 bay) is a staircase of rectangles: its corners have to stay close to the wall, or the cut shows.
+// Until the twentieth round this test held every step to a third of a foot along x and along z. That measured
+// the cut on walls at 45 degrees only: there a step of 0.34 ft puts its corner 0.34 / √2 = 0.24 ft off the
+// wall. Since the twentieth round the bay is 1'-6" deep over the wing's whole street end, so a canted wall runs
+// 4.43 ft sideways for 1.5 ft, and the finest cut the 16 rectangles allow has steps 0.633 ft long and 0.214 ft
+// deep. Its corners stand no further off the wall than the nineteenth round's did: 0.16 ft outside the wall's
+// outer face and 0.04 ft inside it, where that round's steps of 0.286 ft stood 0.19 ft outside and 0.01 ft
+// inside. So the limit is put where it shows: no corner of the stepped edge stands further than 0.24 ft from
+// the outer face of the canted wall it follows, on either side of it. The wall's line is not read from the
+// footprint: it is the bay's own outline (R19.bay below, the walls' boxes without the stucco, which the
+// footprint follows), so a footprint cut from another bay, shifted, or with a strip missing fails as well as
+// one cut too coarsely.
+test('footprint: at most 16 rectangles, none overlapping; along each canted wall of the bay no corner of the stepped edge stands further than 0.24 ft from the wall\'s outer face', (t) => {
   const fp = tour.footprint;
   assert.ok(fp.length <= 16, fp.length + ' rectangles: the engine ignores all but the 16 largest');
   const over = [];
@@ -146,26 +157,33 @@ test('footprint: at most 16 rectangles, none overlapping, a canted wall in steps
     if (Math.min(a[2], b[2]) - Math.max(a[0], b[0]) > 1e-6 && Math.min(a[3], b[3]) - Math.max(a[1], b[1]) > 1e-6) over.push(i + ' and ' + j);
   }
   assert.deepEqual(over, [], 'rectangles that overlap');
-  // The outline south of the widest front wall face (the bay): its west and east edges against z.
-  const front = Math.max(...fp.filter((r) => r[2] - r[0] > 10).map((r) => r[3])), south = Math.max(...fp.map((r) => r[3]));
-  if (south - front < 0.5) { t.diagnostic('no bay beyond the front wall in this footprint'); return; }
-  const edge = (z) => { const row = fp.filter((r) => r[1] <= z && z < r[3]); return row.length ? [Math.min(...row.map((r) => r[0])), Math.max(...row.map((r) => r[2]))] : null; };
-  const steps = { west: [], east: [] };
-  let last = null, lastZ = front;
-  for (let z = front + 0.001; z < south; z += 0.002) {
-    const e = edge(z);
-    if (!e) continue;
-    if (last) for (const [side, k] of [['west', 0], ['east', 1]]) if (Math.abs(e[k] - last[k]) > 1e-6) { steps[side].push({ dx: Math.abs(e[k] - last[k]), dz: z - lastZ[side] }); lastZ[side] = z; }
-    if (!last) lastZ = { west: z, east: z };
-    last = e;
+  // the bay: the corners of its inside faces from the room's south-west corner round to its south-east corner,
+  // and the thickness of its walls; `beyond(a, b)(x, z)` is how far a point stands outside the outer face of the
+  // wall whose inside face is the line a-b (negative: inside that face)
+  const LIMIT = 0.24, [mw, fw, fe, me] = R19.bay.inside, wall = R19.bay.wall;
+  const beyond = (a, b) => { const len = Math.hypot(b[0] - a[0], b[1] - a[1]); let nx = (b[1] - a[1]) / len, nz = -(b[0] - a[0]) / len; if (nz < 0) { nx = -nx; nz = -nz; } return (x, z) => (x - a[0]) * nx + (z - a[1]) * nz - wall; };
+  // the rectangles in front of the bay's mouth, and the outline's west and east edge in each band of z they make
+  const strips = fp.filter((r) => r[1] >= mw[1] + wall - 0.02 && r[0] >= mw[0] - 1 && r[2] <= me[0] + 1);
+  assert.ok(strips.length >= 1, 'rectangles of the footprint lie in front of the bay\'s mouth (from z ' + (mw[1] + wall).toFixed(3) + ', x ' + mw[0] + ' .. ' + me[0] + ')');
+  const zs = [...new Set(strips.flatMap((r) => [r[1], r[3]]))].sort((a, b) => a - b), rows = [];
+  for (let i = 0; i + 1 < zs.length; i++) {
+    const row = strips.filter((r) => r[1] <= zs[i] + 1e-9 && r[3] >= zs[i + 1] - 1e-9);
+    assert.ok(row.length >= 1, 'the bay\'s rectangles leave no gap between z ' + zs[i] + ' and ' + zs[i + 1]);
+    rows.push({ a: zs[i], b: zs[i + 1], x: [Math.min(...row.map((r) => r[0])), Math.max(...row.map((r) => r[2]))] });
   }
-  for (const side of ['west', 'east']) {
-    const st = steps[side];
-    assert.ok(st.length >= 5, 'the ' + side + ' side of the bay is cut in ' + st.length + ' steps (a canted wall needs at least 5)');
-    const big = st.filter((x) => x.dx > 0.34 || x.dz > 0.34);
-    assert.deepEqual(big.map((x) => x.dx.toFixed(3) + ' x ' + x.dz.toFixed(3) + ' ft'), [], 'steps of the ' + side + ' side larger than a third of a foot');
+  // the front: the footprint ends on the outer face of the bay's front wall, and its last band spans that wall
+  const south = Math.max(...fp.map((r) => r[3])), top = rows[rows.length - 1];
+  assert.ok(Math.abs(south - (fw[1] + wall)) <= 0.02 && Math.abs(top.b - south) < 1e-9, 'the footprint ends on the outer face of the bay\'s front wall, z ' + (fw[1] + wall).toFixed(3) + ' (it ends at ' + south + ')');
+  assert.ok(top.x[0] <= fw[0] && top.x[1] >= fe[0], 'its last band spans the bay\'s front, x ' + fw[0] + ' .. ' + fe[0] + ' (' + top.x.join(' .. ') + ')');
+  const said = [];
+  for (const [side, k, off] of [['west', 0, beyond(mw, fw)], ['east', 1, beyond(me, fe)]]) {
+    const corners = rows.flatMap((row) => [[row.x[k], row.a], [row.x[k], row.b]]).map(([x, z]) => ({ x, z, d: off(x, z) }));
+    const steps = new Set(rows.map((row) => row.x[k].toFixed(3))).size;
+    assert.ok(steps >= 5, 'the ' + side + ' side of the bay is cut in ' + steps + ' steps (a canted wall needs at least 5)');
+    assert.deepEqual(corners.filter((c) => Math.abs(c.d) > LIMIT).map((c) => '(' + c.x.toFixed(3) + ', ' + c.z.toFixed(3) + ') ' + c.d.toFixed(3) + ' ft'), [], 'corners of the ' + side + ' side further than ' + LIMIT + ' ft from the outer face of the canted wall (negative: inside it)');
+    said.push(side + ' ' + steps + ' steps, corners ' + Math.min(...corners.map((c) => c.d)).toFixed(3) + ' .. ' + Math.max(...corners.map((c) => c.d)).toFixed(3) + ' ft off the wall\'s face');
   }
-  t.diagnostic(fp.length + ' rectangles; bay ' + (south - front).toFixed(2) + ' ft deep in ' + steps.west.length + ' + ' + steps.east.length + ' steps of ' + Math.max(...steps.west.map((x) => x.dx)).toFixed(3) + ' x ' + Math.max(...steps.west.map((x) => x.dz)).toFixed(3) + ' ft at most');
+  t.diagnostic(fp.length + ' rectangles; bay ' + (south - zs[0]).toFixed(2) + ' ft deep in ' + rows.length + ' bands: ' + said.join('; '));
 });
 
 test('every room has a sweep, bounds and a label point', (t) => {
@@ -997,7 +1015,7 @@ test('nineteenth round: exactly four skylights, over the primary bathroom (W20),
   t.diagnostic(sky.map((w) => w.id + ' ' + w.name + ' ' + w.width + ' x ' + w.height + ' -> ' + w.node).join('; '));
 });
 
-test('design sheet: the primary bathroom\'s view tells of the architect\'s floor plan and of the fixtures as sheet A2.1 draws them (nineteenth round); the tenth, eleventh and twelfth rounds keep their words and say so; the thirteenth round is one withdrawn line; the fourteenth turns the closet\'s door to the bedroom; the fifteenth replaces the vanity unit; the sixteenth turns the Bedroom 3 bathroom\'s vanity to its door, which is 2\'-6" wide; the seventeenth lays the primary bathroom out again: the vanity on the right, the toilet, the tub and a walk-in shower in a row on the far wall; the eighteenth builds nine small refinements into that layout; the nineteenth, the latest, lays the room out as the architect\'s sheet draws it, and every earlier round keeps its words', () => {
+test('design sheet: the primary bathroom\'s view tells of the architect\'s floor plan and of the fixtures as sheet A2.1 draws them (nineteenth round); the tenth, eleventh and twelfth rounds keep their words and say so; the thirteenth round is one withdrawn line; the fourteenth turns the closet\'s door to the bedroom; the fifteenth replaces the vanity unit; the sixteenth turns the Bedroom 3 bathroom\'s vanity to its door, which is 2\'-6" wide; the seventeenth lays the primary bathroom out again: the vanity on the right, the toilet, the tub and a walk-in shower in a row on the far wall; the eighteenth builds nine small refinements into that layout; the nineteenth lays the room out as the architect\'s sheet draws it, and every earlier round keeps its words (the twentieth, the latest, leaves the room as it is)', () => {
   const key = design.order.find((k) => /^primary bathroom$/i.test(design.views[k].label));
   assert.ok(key, 'the Design sheet has a tab "Primary bathroom"');
   const v = design.views[key], text = v.title + ' ' + v.text;
@@ -1085,7 +1103,7 @@ test('design sheet: the primary bathroom\'s view tells of the architect\'s floor
   // the owner's tenth round
   const tenth = rounds.find((r) => r.round === 10);
   assert.ok(tenth, 'design.json has the tenth round of the owner\'s changes (rounds: ' + rounds.map((r) => r.round).join(', ') + ')');
-  assert.equal(rounds[rounds.length - 10], tenth, 'and it is the last but nine');
+  assert.equal(rounds[rounds.length - 11], tenth, 'and it is the last but ten');
   assert.match(String(tenth.date), /^\d{4}-\d{2}-\d{2}$/, 'with its date');
   assert.ok(tenth.changes.length >= 6, 'with its entries (' + tenth.changes.length + ')');
   assert.ok(/hand-marked/i.test(tenth.changes[0]) && /newOptionB\.jpg/.test(tenth.changes[0]), 'its first entry names the owner\'s hand-marked plan and its file');
@@ -1106,7 +1124,7 @@ test('design sheet: the primary bathroom\'s view tells of the architect\'s floor
   // the owner's eleventh round: the bath's shower, toilet and tub in a row, and nothing else
   const eleventh = rounds.find((r) => r.round === 11);
   assert.ok(eleventh, 'design.json has the eleventh round of the owner\'s changes (rounds: ' + rounds.map((r) => r.round).join(', ') + ')');
-  assert.equal(rounds[rounds.length - 9], eleventh, 'and it is the last but eight');
+  assert.equal(rounds[rounds.length - 10], eleventh, 'and it is the last but nine');
   assert.match(String(eleventh.date), /^\d{4}-\d{2}-\d{2}$/, 'with its date');
   assert.ok(/left most one is shower/i.test(eleventh.changes[0]) && /right most one is bath tub/i.test(eleventh.changes[0]) && /in between we have toilet/i.test(eleventh.changes[0]), 'its first entry quotes the owner: shower left most, tub right most, toilet in between');
   assert.ok(/every other room/i.test(eleventh.changes[0]) && /as (they|it) (were|was)|unchanged/i.test(eleventh.changes[0]), 'and says that the rest of the room and every other room are as they were');
@@ -1120,7 +1138,7 @@ test('design sheet: the primary bathroom\'s view tells of the architect\'s floor
   // the owner's twelfth round: the bath's fixtures laid out again, and nothing else
   const twelfth = rounds.find((r) => r.round === 12);
   assert.ok(twelfth, 'design.json has the twelfth round of the owner\'s changes (rounds: ' + rounds.map((r) => r.round).join(', ') + ')');
-  assert.equal(rounds[rounds.length - 8], twelfth, 'and it is the last but seven');
+  assert.equal(rounds[rounds.length - 9], twelfth, 'and it is the last but eight');
   assert.match(String(twelfth.date), /^\d{4}-\d{2}-\d{2}$/, 'with its date');
   assert.ok(/wall shared with the shared bathroom/i.test(twelfth.changes[0]) && /On the right hand side, there is the toilet/.test(twelfth.changes[0]) && /The shower and the bathtub are next to the wall with the window/.test(twelfth.changes[0]), 'its first entry quotes the owner: the double sinks at the wall shared with the shared bathroom, the toilet on the right hand side, the shower and the bathtub at the wall with the window');
   assert.ok(/every other room/i.test(twelfth.changes[0]) && /as (they|it) (were|was)|unchanged/i.test(twelfth.changes[0]), 'and says that the room and every other room are as they were');
@@ -1138,7 +1156,7 @@ test('design sheet: the primary bathroom\'s view tells of the architect\'s floor
   // and its date and is one line, which says what the round had done and what became of it
   const thirteenth = rounds.find((r) => r.round === 13);
   assert.ok(thirteenth, 'design.json has the thirteenth round of the owner\'s changes (rounds: ' + rounds.map((r) => r.round).join(', ') + ')');
-  assert.equal(rounds[rounds.length - 7], thirteenth, 'and it is the last but six');
+  assert.equal(rounds[rounds.length - 8], thirteenth, 'and it is the last but seven');
   assert.match(String(thirteenth.date), /^\d{4}-\d{2}-\d{2}$/, 'with its date');
   assert.equal(thirteenth.changes.length, 1, 'the withdrawn thirteenth round is one line');
   assert.match(thirteenth.changes[0], /^Withdrawn at the owner's request/, 'which begins "Withdrawn at the owner\'s request"');
@@ -1149,7 +1167,7 @@ test('design sheet: the primary bathroom\'s view tells of the architect\'s floor
   // the owner's fourteenth round: the walk-in closet's door faces the bed, and nothing else
   const fourteenth = rounds.find((r) => r.round === 14);
   assert.ok(fourteenth, 'design.json has the fourteenth round of the owner\'s changes (rounds: ' + rounds.map((r) => r.round).join(', ') + ')');
-  assert.equal(rounds[rounds.length - 6], fourteenth, 'and it is the last but five');
+  assert.equal(rounds[rounds.length - 7], fourteenth, 'and it is the last but six');
   assert.match(String(fourteenth.date), /^\d{4}-\d{2}-\d{2}$/, 'with its date');
   assert.equal(fourteenth.changes.length, 3, 'with its three entries: the door, the closed east wall, the closet\'s inside');
   assert.ok(/update the layout of the walkin closet/.test(fourteenth.changes[0]) && /walkin closet in primary bedroom is facing the bed/.test(fourteenth.changes[0]), 'its first entry quotes the owner: update the layout of the walkin closet so that the walkin closet in primary bedroom is facing the bed');
@@ -1162,7 +1180,7 @@ test('design sheet: the primary bathroom\'s view tells of the architect\'s floor
   // the owner's fifteenth round: the primary bathroom's vanity unit after the owner's three photos, and nothing else
   const fifteenth = rounds.find((r) => r.round === 15);
   assert.ok(fifteenth, 'design.json has the fifteenth round of the owner\'s changes (rounds: ' + rounds.map((r) => r.round).join(', ') + ')');
-  assert.equal(rounds[rounds.length - 5], fifteenth, 'and it is the last but four');
+  assert.equal(rounds[rounds.length - 6], fifteenth, 'and it is the last but five');
   assert.match(String(fifteenth.date), /^\d{4}-\d{2}-\d{2}$/, 'with its date');
   assert.ok(/there are 3 images for the primary bath sink/.test(fifteenth.changes[0]) && /you should update the 3D model based on that primary bath sink/.test(fifteenth.changes[0]), 'its first entry quotes the owner: there are 3 images for the primary bath sink, you should update the 3D model based on that primary bath sink');
   assert.ok(/^primary bathroom, the vanity only/i.test(fifteenth.changes[0]) && /floor-standing cabinet/i.test(fifteenth.changes[0]) && /warm off-white/i.test(fifteenth.changes[0]) && /marble top/i.test(fifteenth.changes[0]), 'and names the vanity\'s make: a floor-standing cabinet painted a warm off-white, under a marble top');
@@ -1183,7 +1201,7 @@ test('design sheet: the primary bathroom\'s view tells of the architect\'s floor
   // round says in plain words what it does not achieve (from the bed the front of the toilet shows at an angle)
   const sixteenth = rounds.find((r) => r.round === 16);
   assert.ok(sixteenth, 'design.json has the sixteenth round of the owner\'s changes (rounds: ' + rounds.map((r) => r.round).join(', ') + ')');
-  assert.equal(rounds[rounds.length - 4], sixteenth, 'and it is the last but three');
+  assert.equal(rounds[rounds.length - 5], sixteenth, 'and it is the last but four');
   assert.match(String(sixteenth.date), /^\d{4}-\d{2}-\d{2}$/, 'with its date');
   assert.equal(sixteenth.changes.length, 4, 'with its four entries: the vanity that faces the door, the toilet, the door, what stays');
   assert.ok(/I don't think it's a good idea to view the front suite to see the toilet direct in that suite, I mean, bedroom 3, can you redesign that part\?/.test(sixteenth.changes[0]), 'its first entry quotes the owner: I don\'t think it\'s a good idea to view the front suite to see the toilet direct in that suite, I mean, bedroom 3, can you redesign that part?');
@@ -1221,7 +1239,7 @@ test('design sheet: the primary bathroom\'s view tells of the architect\'s floor
   // round's); three of them end with what the eighteenth round made of those pieces
   const seventeenth = rounds.find((r) => r.round === 17);
   assert.ok(seventeenth, 'design.json has the seventeenth round of the owner\'s changes (rounds: ' + rounds.map((r) => r.round).join(', ') + ')');
-  assert.equal(rounds[rounds.length - 3], seventeenth, 'and it is the last but two');
+  assert.equal(rounds[rounds.length - 4], seventeenth, 'and it is the last but three');
   assert.match(String(seventeenth.date), /^\d{4}-\d{2}-\d{2}$/, 'with its date');
   assert.equal(seventeenth.changes.length, 5, 'with its five entries: the request and the layout, the vanity, the row, what one sees, what stays');
   assert.deepEqual(seventeenth.changes.filter((c) => /eighteenth/i.test(c)).map((c) => c.slice(0, 8)), ['The row ', 'What one', 'What sta'], 'three of them name the eighteenth round: the row, what one sees, what stays');
@@ -1241,7 +1259,7 @@ test('design sheet: the primary bathroom\'s view tells of the architect\'s floor
   assert.ok(says(seventeenth, /^the row/i, /Superseded in part by the eighteenth round: the toilet is a wall-hung bowl without a tank now, in the same place, on a low ledge that holds its cistern/, /5'-5" of floor before the bowl/, /paper hangs on a holder on the window wall and the floor stand is gone/i, /shower's drain is a slot drain along the foot of the far wall/i), 'seventeenth round: the row\'s entry ends with what the eighteenth round made of the toilet, the paper and the drain');
   assert.ok(says(seventeenth, /^what one sees/i, /Superseded in part by the eighteenth round: the toilet has no tank now/, /It is still in view from the bathroom's door/, /sliver of its seat still shows from the vestibule/i, /low white ledge, larger than the tank was, stands where the tank stood/i), 'seventeenth round: the entry about what one sees ends with the eighteenth round\'s plain sentence: no tank, the toilet still in view from the door, a sliver of its seat from the vestibule, and a ledge larger than the tank where the tank stood');
   assert.ok(says(seventeenth, /^what stays/i, /Since the eighteenth round the exhaust grille is over the shower's entrance, the window's three lower lites are frosted, and a second outlet lies in the vanity's marble upstand/), 'seventeenth round: the entry about what stays ends with what the eighteenth round changed of it: the exhaust grille, the window\'s lower lites, a second outlet');
-  // the owner's eighteenth round, the last but one: nine small refinements of the primary bathroom, built at the owner's
+  // the owner's eighteenth round, the last but two: nine small refinements of the primary bathroom, built at the owner's
   // word after a design review of the finished room; the seventeenth round's layout stays. The toilet is a
   // wall-hung bowl on a low ledge, the paper hangs on the wall, a towel rail hangs under the window, whose lower
   // lites are frosted; the shower has a stay, a slot drain and a lit niche, and the exhaust grille is over its
@@ -1250,7 +1268,7 @@ test('design sheet: the primary bathroom\'s view tells of the architect\'s floor
   // that nothing shows from the vestibule
   const eighteenth = rounds.find((r) => r.round === 18);
   assert.ok(eighteenth, 'design.json has the eighteenth round of the owner\'s changes (rounds: ' + rounds.map((r) => r.round).join(', ') + ')');
-  assert.equal(rounds[rounds.length - 2], eighteenth, 'and it is the last but one');
+  assert.equal(rounds[rounds.length - 3], eighteenth, 'and it is the last but two');
   assert.match(String(eighteenth.date), /^\d{4}-\d{2}-\d{2}$/, 'with its date');
   assert.equal(eighteenth.changes.length, 6, 'with its six entries: the request and that the layout stays, the toilet, the window and the towel rail, the shower, the vanity, what one sees and what stays');
   assert.ok(eighteenth.changes[0].includes('("ok put these optimization into it")'), 'its first entry quotes the owner word for word: ok put these optimization into it');
@@ -1441,7 +1459,7 @@ test('windows: every window has a white frame; grid bars only in the kitchen win
   // Bedroom 3, the kitchen window's two sashes) and where a view's window has none
   const view = (re) => { const k = design.order.find((x) => re.test(design.views[x].label)); return k ? design.views[k].title + ' ' + design.views[k].text : ''; };
   assert.match(view(/^front/i), /window frames are white, and white grid bars divide only the bay's centre window, three lites by three/i, 'the front: the window frames are white, and white grid bars divide only the bay\'s centre window, three lites by three');
-  assert.match(view(/^bedroom 3$/i), /fixed centre window, 6′0″ × 5′0″, in a white frame with white grid bars, three lites by three, and a plain casement, 2′6″ × 5′0″, on each cant/i, 'Bedroom 3: the bay\'s fixed centre window has white grid bars, three lites by three, and a plain casement stands on each cant');
+  assert.match(view(/^bedroom 3$/i), /fixed centre window, 5′0″ × 5′0″, in a white frame with white grid bars, three lites by three, and a plain casement, 3′0″ × 5′0″, on each cant/i, 'Bedroom 3: the bay\'s fixed centre window has white grid bars, three lites by three, and a plain casement stands on each cant');
   assert.match(view(/^kitchen$/i), /arched window, whose two sliding sashes have white grid bars, two lites wide and three high, in a white casing/i, 'the kitchen: the arched window\'s two sliding sashes have white grid bars, two lites wide and three high');
   assert.match(view(/^bedroom 4$/i), /in a white frame, without grid bars/i, 'Bedroom 4: its window has a white frame, without grid bars');
   assert.match(view(/^primary bathroom$/i), /in a white frame, without grid bars/i, 'the primary bathroom: its window has a white frame, without grid bars');
@@ -1504,6 +1522,11 @@ test('seventh round: the primary bathroom is white, no text tells of a fireplace
 // itself. Plan feet: x west to east, z from the rear to the street, heights above the house floor. A size is
 // held to a quarter of an inch (0.02 ft). Where the model misses a dimension string of the sheet on purpose
 // (five strings, the lead's ruling: the foyer's width among them), the table has the size as built.
+// Twentieth round (2026-12-11): the tables describe the house as it stands, so they hold the architect's set of
+// 9 December 2026 now (sizes/lastEdition.pdf: the same sheets, with four changes). Against the nineteenth
+// round's figures: the row of W09 (it was '2650 CASE, 6050 FIXED, 2650 CASE', the centre unit x 4.655 .. 10.655
+// in the wall on z 54.280), the row of W17 (its head was 9), and two new entries, `bay` and `shower`. The tests
+// of that round are after the nineteenth round's.
 const R19 = {
   // id: [name, the sheet's label, x0, x1, z0, z1, ceiling, the size in words]
   rooms: {
@@ -1554,15 +1577,24 @@ const R19 = {
     W05: ['6020 SLD', 'z', 39.420, 0.368, 6.368, 4.667, 6.667, 'clear', []],
     W07: ['3070 FULL HEIGHT FIXED', 'z', 39.420, 17.314, 20.314, 0, 7, 'clear', []],
     W08: ['5040 CASE (drawn arched)', 'z', 39.420, 23.725, 28.725, 3, 7, 'clear', [[2, 3], [2, 3]]],
-    W09: ['2650 CASE, 6050 FIXED, 2650 CASE', 'x', 54.280, 4.655, 10.655, 2, 7, 'clear', [[3, 3]]],
+    W09: ['3050 CASE, 5050 FIXED, 3050 CASE', 'x', 53.780, 5.155, 10.155, 2, 7, 'clear', [[3, 3]]],
     W11: ['3050 CASE', 'z', 0.0, 37.639, 40.639, 2, 7, 'obscure', []],
     W12: ['5060 CASE', 'z', 0.0, 30.222, 35.222, 1, 7, 'clear', []],
     W13: ['3050 CASE', 'z', 0.0, 20.157, 23.157, 2, 7, 'obscure', []],
     W14: ['2640 CASE', 'z', 0.0, 10.257, 12.757, 3, 7, 'clear', []],
     W15: ['2640 CASE', 'z', 0.0, 0.694, 3.194, 3, 7, 'clear', []],
-    W17: ['transom over the front door', 'x', 46.447, 16.186, 20.477, 7.5, 9, 'clear', []],
+    W17: ['transom over the front door', 'x', 46.447, 16.186, 20.477, 7.5, 9.5, 'clear', []],
     W24: ['+1070 SIDELITE', 'x', 46.447, 16.248, 17.248, 0, 7, 'clear', []],
   },
+  // Bedroom 3's bay (twentieth round): the corners [x, z] of its inside faces, from the room's south-west corner
+  // round to its south-east corner (a canted wall, the front wall, a canted wall); the thickness of those walls
+  // without the stucco; the length of a casement's opening, which stands in the middle of its canted wall. The
+  // fixed centre unit is the row of W09 above
+  bay: { inside: [[0.225, 52.055], [4.655, 53.555], [10.655, 53.555], [15.085, 52.055]], wall: 0.45, casement: 3.0 },
+  // the shared bathroom's walk-in shower (twentieth round), which sheet A2.1 draws 5'-0" x 3'-0" across the room's
+  // south end: the rectangle [x0, x1, z0, z1], and along its front line the fixed glass panel from the west wall
+  // (2'-4 1/2") and the walk-in opening east of it (2'-5 7/8")
+  shower: { box: [10.085, 15.085, 25.362, 28.362], glass: 2.375, opening: 2.49 },
   // what Bedroom 4's area leaves out of its rectangle: the laundry closet with its west and south walls
   laundryCut: [11.725, 15.085, 28.722, 32.139],
   // the levels a visitor stands on, against the house floor (0)
@@ -1642,7 +1674,7 @@ test('nineteenth round: the schedule has the eighteen doors of sheet A2.1, each 
   t.diagnostic(want.length + ' doors; hinged: ' + want.filter((id) => R19.doors[id][5]).length + ', sliding panels: 3, open connection: D10, vehicle door: D15');
 });
 
-test('nineteenth round: the schedule has the fifteen windows of sheets A2.1 and A3.0 with their tags, sills and heads; W06 and W10 are retired', (t) => {
+test('nineteenth round: the schedule has the fifteen windows of sheets A2.1 and A3.0 with their tags, sills and heads (the bay W09 and the transom W17 as the twentieth round\'s set has them); W06 and W10 are retired', (t) => {
   const want = Object.keys(R19.windows), rows = measurements.windows.filter((w) => w.kind !== 'skylight');
   assert.deepEqual(rows.map((w) => w.id).sort(), want, 'the windows of the schedule');
   for (const id of want) {
@@ -1765,15 +1797,18 @@ test('nineteenth round: the tour has 52 stops and 66 links; C3, L8 and L9 are go
   t.diagnostic('walk ' + walk.join(' - ') + '; release ' + tour.version);
 });
 
-// The Design sheet: the round is the latest of the owner's rounds, with one entry per part of the house, and the
-// eight views tell of the house as the set draws it. Earlier rounds keep their words; an entry this round
-// overtook ends with a sentence that names it.
-test('nineteenth round: the Design sheet lists it as the latest round, in the owner\'s words, with one entry per part of the house; 76 entries of earlier rounds say what it made of them; the eight views tell of the house as the set draws it', (t) => {
+// The Design sheet: the round is the last but one of the owner's rounds (the latest until the twentieth), with
+// one entry per part of the house, and the eight views tell of the house as the set draws it. Earlier rounds
+// keep their words; an entry this round overtook ends with a sentence that names it. The round's own entries
+// keep their words too (the bay 10'-0" wide and 2'-0" deep, the foyer roof hipped at the street end): what the
+// twentieth round made of five of them is held by that round's test. The views are held as the house stands,
+// so the sentences of the front, the roof, Bedroom 3 and the shared bathroom are the twentieth round's.
+test('nineteenth round: the Design sheet lists it, the last but one, in the owner\'s words, with one entry per part of the house; 76 entries of earlier rounds say what it made of them; the eight views tell of the house as the set draws it, with the twentieth round\'s four changes', (t) => {
   const rounds = design.owner_changes || [], r = round19();
   assert.ok(r, 'design.json has the nineteenth round of the owner\'s changes (rounds: ' + rounds.map((x) => x.round).join(', ') + ')');
-  assert.equal(rounds[rounds.length - 1], r, 'and it is the latest');
+  assert.equal(rounds[rounds.length - 2], r, 'and it is the last but one');
   assert.equal(r.date, '2026-12-10', 'with its date');
-  assert.deepEqual(rounds.map((x) => x.round), Array.from({ length: 19 }, (_, i) => i + 1), 'the rounds are numbered 1 to 19');
+  assert.deepEqual(rounds.map((x) => x.round), Array.from({ length: 20 }, (_, i) => i + 1), 'the rounds are numbered 1 to 20');
   // the first entry: the set, the owner's request word for word, the owner's choice, and what stays
   const first = r.changes[0];
   assert.ok(first.includes('sizes/latestDesign.pdf') && /A2\.0/.test(first) && /A2\.1/.test(first) && /A3\.0/.test(first), 'its first entry names the architect\'s set and its sheets');
@@ -1812,18 +1847,18 @@ test('nineteenth round: the Design sheet lists it as the latest round, in the ow
   assert.deepEqual(design.order, ['front', 'roof', 'B3', 'B4', 'LC', 'K0', 'A0', 'A1'], 'the tabs of the Design sheet');
   const front = view(/^front/i);
   assert.match(front, /charcoal shingles/i, 'the front: charcoal shingles');
-  assert.match(front, /open recess between the bedroom wing and the garage, under the foyer's raised roof with its hipped end/i, 'the entry is an open recess under the foyer\'s raised roof');
-  assert.match(front, /walnut front door, 3′0″ × 7′0″, with a 1′0″ sidelite on its left and a transom above/i, 'the front door with its sidelite and transom');
+  assert.match(front, /open recess between the bedroom wing and the garage, under the foyer's raised roof, which ends in a gable over the front door/i, 'the entry is an open recess under the foyer\'s raised roof (gabled over the front door since the twentieth round)');
+  assert.match(front, /walnut front door, 3′0″ × 7′0″, with a 1′0″ sidelite on its left and a transom 2′0″ high above it/i, 'the front door with its sidelite and transom');
   assert.match(front, /garage door fills the 15′0″ × 7′0″ opening with twelve flat panels without glass/i, 'the garage door: twelve flat panels without glass in the 15′0″ × 7′0″ opening');
-  assert.match(front, /bay has sills at 2′0″/i, 'the bay has sills at 2′0″');
-  assert.match(front, /architect's set of 8 December \(latestDesign\.pdf, sheets A2\.0, A2\.1 and A3\.0\)/i, 'and names the architect\'s set');
-  assert.doesNotMatch(front, /standing-seam|canopy|glazed to the floor|carriage/i, 'no word of the standing-seam roof, the canopy, a bay glazed to the floor or carriage-house doors');
+  assert.match(front, /bay takes the whole street end of the bedroom wing and stands 1′6″ out, with sills at 2′0″/i, 'the bay has sills at 2′0″');
+  assert.match(front, /architect's set of 9 December \(lastEdition\.pdf, sheets A2\.0, A2\.1 and A3\.0\)/i, 'and names the architect\'s set, the one of 9 December since the twentieth round');
+  assert.doesNotMatch(front, /standing-seam|canopy|glazed to the floor|carriage|hipped|latestDesign/i, 'no word of the standing-seam roof, the canopy, a bay glazed to the floor or carriage-house doors, nor of the hipped end or the set of 8 December');
   const roof = view(/^roof/i);
   assert.ok(/ridge 14′7″/.test(roof) && /ridge 11′9⅞″/.test(roof) && /ridge 12′4½″/.test(roof) && /level ridge at 12′4⅛″/.test(roof), 'the roof: the four ridge heights (main house, bedroom wing, garage, foyer)');
   assert.ok(/pitch 5 in 12/.test(roof) && /eaves stand 1′0″ outside the walls/.test(roof) && /four skylights/.test(roof) && /chimney rises on the east side to 11′0″/.test(roof), 'the pitch, the eaves, the four skylights and the chimney');
   assert.doesNotMatch(roof, /inferred|aerial|proposed geometry|standing-seam/i, 'no word of a roof inferred from the aerial photo');
   const b3 = view(/^bedroom 3$/i);
-  assert.ok(/10′0″ wide at the room, 2′0″ deep, with canted sides/.test(b3) && /between a 2′0″ sill and a 7′0″ head/.test(b3) && /window seat with an oak top fills the bay/.test(b3) && /west wall, which has no window now/.test(b3) && /14′10⅜″ × 10′0″, plus the bay/.test(b3), 'Bedroom 3: the bay 10′0″ x 2′0″ with sills at 2′0″ and a window seat, no west window, 14′10⅜″ × 10′0″');
+  assert.ok(/14′10⅜″ wide at the room and 1′6″ deep, with canted sides/.test(b3) && /between a 2′0″ sill and a 7′0″ head/.test(b3) && /window seat with an oak top fills the bay/.test(b3) && /west wall, which has no window now/.test(b3) && /14′10⅜″ × 10′0″, plus the bay/.test(b3), 'Bedroom 3: the bay (14′10⅜″ wide and 1′6″ deep since the twentieth round) with sills at 2′0″ and a window seat, no west window, 14′10⅜″ × 10′0″');
   assert.doesNotMatch(b3, /glazed to the floor|floor-to-ceiling|pocket/i, 'no word of a bay glazed to the floor or of a pocket door');
   const b4 = view(/^bedroom 4$/i);
   assert.ok(/Bedroom #2 \/ Office/.test(b4) && /furnished as an office/.test(b4) && /bed, its nightstand and the wall desk are gone/.test(b4) && /14′10⅜″ wide/.test(b4) && /7′6″ deep/.test(b4), 'Bedroom 4: the plan\'s office, furnished with a desk and no bed, 14′10⅜″ × 7′6″');
@@ -1837,3 +1872,217 @@ test('nineteenth round: the Design sheet lists it as the latest round, in the ow
   t.diagnostic(r.changes.length + ' entries; earlier entries naming the round: ' + naming.map(([n, k]) => n + ':' + k).join(' '));
 });
 
+
+// ---- the owner's twentieth round (2026-12-11) -----------------------------------------------------------
+// The owner gave the architect's newest set, sizes/lastEdition.pdf (HW Architecture, 9 December 2026), and named
+// two differences against the house as it stood: "I think the main diff between it and the current one is the
+// window of bedroom 3, and there is a shower in the shared bath instead of bathtub, update these changes". The
+// comparison of the two sets found two more, both at the front door; asked about them, the owner chose "Yes,
+// match the PDF". Four things change, and nothing else: Bedroom 3's bay takes the whole street end of the
+// room, 1'-6" deep, with the units 3050 CASE / 5050 FIXED / 3050 CASE, and the wing's roof reaches 1'-0"
+// further forward over it; the shared bathroom has a walk-in shower where its tub stood; the foyer's raised
+// roof ends in a gable over the front door, where it was hipped; the transom W17 is 2'-0" high, from 7'-6" to
+// 9'-6". The rows of W09 and W17, the bay's outline and the shower's rectangle are in the tables `R19` above,
+// which describe the house as it stands. No stop of the tour moved: `R20_STOPS` holds every stop at the place
+// the nineteenth round's release (2026-12-11a) had it.
+const round20 = () => (design.owner_changes || []).find((r) => r.round === 20);
+// title and text of the Design view with this label; the lines of text a drawing shows
+const viewOf = (re) => { const k = design.order.find((x) => re.test(design.views[x].label)); return k ? design.views[k].title + ' ' + design.views[k].text : ''; };
+const svgTexts = (rel) => [...fs.readFileSync(disk(rel), 'utf8').matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1].replace(/&apos;|&#39;/g, '\'').replace(/&amp;/g, '&'));
+// id: [x, y (the eye), z] of every stop in release 2026-12-11a
+const R20_STOPS = {
+  E0: [18.25, 5.0853, 44.25], H1: [18.3315, 5.0853, 33.218], H2: [17.65, 5.0853, 26.0], H3: [16.3032, 5.0853, 17.9619],
+  B3: [10.5706, 5.0853, 44.2078], B4: [12.2, 5.0853, 34.0], K0: [27.6, 5.0853, 26.9], D0: [26.1068, 5.0853, 18.2931],
+  L2: [23.97, 5.0853, 14.14], L0: [32.7413, 5.0853, 10.3837], L1: [31.0, 5.0853, 4.4], P0: [9.5, 5.0853, 10.5],
+  S0: [8.0, 5.0853, 16.0], C0: [4.25, 5.0853, 14.5], A0: [5.5, 5.0853, 24.5], T2: [12.9874, 5.0853, 16.2706],
+  B2: [14.25, 5.0853, 10.3], A1: [13.3688, 5.0853, 23.1856], G0: [24.38, 4.1683, 33.3], A3: [5.9, 5.0853, 40.2],
+  GA: [19.0215, 5.0853, 38.1019], D1: [30.75, 5.0853, 18.75], G1: [33.25, 4.1683, 41.25], G2: [25.5, 4.1683, 48.25],
+  G3: [29.0, 4.1683, 36.75], H0: [21.25, 5.0853, 19.75], H4: [18.75, 5.0853, 23.0], K1: [34.75, 5.0853, 26.5],
+  K2: [35.0, 5.0853, 21.0], K3: [30.5, 5.0853, 26.75], K4: [23.0, 5.0853, 27.0], K5: [23.75, 5.0853, 23.0],
+  L3: [36.4, 5.0853, 15.2], L4: [25.2, 5.0853, 3.2], L6: [30.25, 5.0853, 1.25], L7: [28.4, 5.0853, 7.75],
+  LA: [25.0, 5.0853, 7.5], LC: [18.0, 5.0853, 28.9], P2: [9.5, 5.0853, 2.25], P3: [3.25, 5.0853, 1.5],
+  P4: [3.75, 5.0853, 11.5], P5: [9.25, 5.0853, 6.25], S1: [7.15, 5.0853, 21.0], X0: [19.25, 5.0853, 11.25],
+  X1: [14.25, 5.0853, 2.25], Y0: [15.265, 5.0853, 43.722], Y1: [7.0, 5.0853, 42.7], Y2: [10.25, 5.0853, 50.3],
+  Y3: [4.5, 5.0853, 50.8], Z0: [15.265, 5.0853, 34.597], OD: [25.19, 4.5023, -1.7], OP: [18.9, 4.6683, 50.0],
+};
+
+test('twentieth round: Bedroom 3\'s bay takes the whole street end of the room, 1\'-6" deep; W09 is three units, a 5050 fixed unit in the front wall and a 3050 casement in the middle of each canted wall', (t) => {
+  const w = measurements.windows.find((x) => x.id === 'W09'), room = measurements.rooms.find((r) => r.id === 'M08');
+  const { inside: [mw, fw, fe, me], wall, casement } = R19.bay;
+  // the bay's mouth is the room's street side from wall to wall; it is 1'-6" deep, with two equal canted sides
+  assert.ok(near(mw[0], room.bounds_ft[0]) && near(me[0], room.bounds_ft[1]) && near(mw[1], room.bounds_ft[3]) && near(me[1], room.bounds_ft[3]), 'the bay\'s mouth is Bedroom 3\'s whole street side: x ' + room.bounds_ft[0] + ' .. ' + room.bounds_ft[1] + ' at z ' + room.bounds_ft[3]);
+  assert.ok(near(fw[1] - mw[1], 1.5) && near(fe[1] - me[1], 1.5) && near(fw[0] - mw[0], me[0] - fe[0]), 'it is 1\'-6" deep, with two equal canted sides');
+  // three units under the sheet's three tags; the fixed centre unit, 5'-0" x 5'-0", in the middle of the front wall
+  assert.equal(w.tag, '3050 CASE, 5050 FIXED, 3050 CASE', 'W09 carries the sheet\'s three tags');
+  assert.ok(near(w.width, 5) && near(w.height, 5) && near(w.sill, 2) && near(w.head, 7), 'the centre unit is 5\'-0" x 5\'-0", from a 2\'-0" sill to a 7\'-0" head (' + w.width + ' x ' + w.height + ', ' + w.sill + ' .. ' + w.head + ')');
+  assert.ok(w.axis === 'x' && near(w.c, fw[1] + wall / 2, 0.01) && w.start > fw[0] && w.end < fe[0] && near(w.start - fw[0], fe[0] - w.end), 'it stands in the middle of the bay\'s front wall (x ' + w.start + ' .. ' + w.end + ' in ' + fw[0] + ' .. ' + fe[0] + ', the wall on z ' + w.c + ')');
+  // a casement 3'-0" long in the middle of each canted wall, on the wall's inside line
+  assert.ok(Array.isArray(w.cants) && w.cants.length === 2, 'W09 gives the openings of the two casements (`cants`)');
+  const beside = [];
+  for (const [side, a, b, cant] of [['west', mw, fw, w.cants[0]], ['east', me, fe, w.cants[1]]]) {
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const along = (p) => ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / len, off = (p) => Math.abs((p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0])) / len;
+    const [p, q] = cant, s0 = along(p), s1 = along(q);
+    assert.ok(off(p) <= 0.01 && off(q) <= 0.01, 'the ' + side + ' casement\'s opening lies on the inside line of the ' + side + ' canted wall (' + JSON.stringify(cant) + ')');
+    assert.ok(near(s1 - s0, casement) && near(s0, len - s1) && s0 > 0.5, 'it is 3\'-0" long and stands in the middle of that wall (' + s0.toFixed(3) + ' ft of wall before it, ' + (len - s1).toFixed(3) + ' ft after it)');
+    beside.push(s0.toFixed(3));
+  }
+  assert.deepEqual(w.panes.map((p) => [p.name, p.width, p.height]), [['centre', 4.5, 4.5], ['west', 2.5, 4.5], ['east', 2.5, 4.5]], 'three panes: the centre unit\'s and the two casements\'');
+  assert.deepEqual(w.bars, [[3, 3]], 'grid bars in the centre unit only, 3 lites wide x 3 high');
+  assert.match(w.type, /^Three-sided canted bay \(3050 CASE, 5050 FIXED, 3050 CASE\): a fixed centre unit 5'-0" x 5'-0" and a casement 3'-0" x 5'-0" on each cant, from a 2'-0" sill to a 7'-0" head/, 'and its entry says so');
+  assert.doesNotMatch(w.type, /2650|6050|6'-0" x 5'-0"|2'-6" x 5'-0"/, 'with no word of the nineteenth round\'s units (2650 CASE, 6050 FIXED)');
+  // the room's note and the schedule's note of the outside sizes
+  assert.match(room.note, /bay takes the whole street end of the room: its mouth is the room's full width, 14′10⅜″, and it projects 1′6″, with a window seat 1′6″ high across the mouth, from wall to wall/, 'Bedroom 3\'s note: the bay takes the whole street end of the room, its mouth 14′10⅜″, 1′6″ deep, with the window seat from wall to wall');
+  assert.match(room.note, /three windows \(W09\), a fixed centre unit between two casements, run from a 2′0″ sill to a 7′0″ head/, 'and its three windows from a 2′0″ sill to a 7′0″ head');
+  assert.doesNotMatch(room.note, /mouth of 10′0″|projects 2′0″/, 'with no word of the nineteenth round\'s bay (a mouth of 10′0″, 2′0″ deep)');
+  assert.match(measurements.overall.note, /\(the bay, which takes the whole street end of the Bedroom 3 side, stands 1'-6" further out\)/, 'the note of the outside sizes: the bay stands 1\'-6" further out');
+  // the Design views
+  const b3 = viewOf(/^bedroom 3$/i), front = viewOf(/^front/i);
+  assert.match(b3, /it takes the whole street end of the room, 14′10⅜″ wide at the room and 1′6″ deep, with canted sides/, 'the Bedroom 3 view: the bay takes the whole street end of the room, 14′10⅜″ wide and 1′6″ deep');
+  assert.match(b3, /fixed centre window, 5′0″ × 5′0″, in a white frame with white grid bars, three lites by three, and a plain casement, 3′0″ × 5′0″, on each cant/, 'its windows: a fixed centre window 5′0″ × 5′0″ and a casement 3′0″ × 5′0″ on each cant');
+  assert.match(b3, /window seat with an oak top fills the bay from wall to wall/, 'and the window seat fills the bay from wall to wall');
+  assert.doesNotMatch(b3, /10′0″ wide|2′0″ deep|6′0″ × 5′0″|2′6″ × 5′0″/, 'with no word of the nineteenth round\'s bay');
+  assert.match(front, /bay takes the whole street end of the bedroom wing and stands 1′6″ out, with sills at 2′0″; the wing's roof reaches forward over its flat top, and the solid gable is set back above it/, 'the front view: the bay takes the whole street end of the bedroom wing, 1′6″ out, under the wing\'s roof');
+  t.diagnostic('W09 centre unit x ' + w.start + ' .. ' + w.end + ' on z ' + w.c + '; casements with ' + beside.join(' and ') + ' ft of wall each side');
+});
+
+test('twentieth round: the transom W17 over the front door is 2\'-0" high, from 7\'-6" to 9\'-6", at its old width', () => {
+  const w = measurements.windows.find((x) => x.id === 'W17'), door = measurements.doors.find((d) => d.id === 'D01'), foyer = measurements.rooms.find((r) => r.id === 'M11');
+  assert.ok(near(w.height, 2) && near(w.sill, 7.5) && near(w.head, 9.5), 'W17 is 2\'-0" high, from 7\'-6" to 9\'-6" (' + w.height + ', ' + w.sill + ' .. ' + w.head + ')');
+  assert.ok(near(w.start, door.wall_start, 0.01) && near(w.end, door.wall_end, 0.01) && w.axis === door.axis && near(w.c, door.c, 0.01), 'it is as wide as the front door\'s frame and stands in the same wall (' + w.start + ' .. ' + w.end + ')');
+  assert.ok(w.sill >= door.wall_head && w.head < foyer.ceiling_ft, 'above the door\'s frame (' + door.wall_head + ') and under the foyer\'s ' + foyer.ceiling_ft + ' ft ceiling');
+  assert.ok(w.panes.length === 1 && near(w.panes[0].height, 1.5) && w.panes[0].width < w.width, 'one lite, 1\'-6" of glass high');
+  assert.match(w.type, /^Transom over the front door: one fixed lite, 3'-9 1\/2" x 1'-6" of glass, from 7'-6" to 9'-6"; white frame, plain glass$/, 'and its entry says so');
+  assert.match(viewOf(/^front/i), /walnut front door, 3′0″ × 7′0″, with a 1′0″ sidelite on its left and a transom 2′0″ high above it/, 'the front view: a transom 2′0″ high above the front door');
+});
+
+test('twentieth round: the shared bathroom has a walk-in shower across its south end, where its tub stood: the room\'s row carries it as the sheet draws it, the plan drawing shows it, and the Design view tells of a shower and of no tub in the room', (t) => {
+  const room = measurements.rooms.find((r) => r.id === 'M04'), row = (measurements.audit || []).find((r) => r.id === 'M04'), sh = room.shower, want = R19.shower;
+  assert.ok(sh && Array.isArray(sh.bounds_ft) && sh.bounds_ft.length === 4, 'the row of M04 has a `shower`');
+  assert.ok(want.box.every((v, i) => near(sh.bounds_ft[i], v, 0.01)), 'the shower is the rectangle the sheet draws, 5\'-0" x 3\'-0": x ' + want.box[0] + ' .. ' + want.box[1] + ', z ' + want.box[2] + ' .. ' + want.box[3] + ' (' + sh.bounds_ft.join(', ') + ')');
+  assert.ok(near(sh.bounds_ft[0], room.bounds_ft[0]) && near(sh.bounds_ft[1], room.bounds_ft[1]) && near(sh.bounds_ft[3], room.bounds_ft[3]) && near(sh.bounds_ft[3] - sh.bounds_ft[2], 3), 'it takes the room\'s south end from wall to wall, 3\'-0" deep');
+  // one fixed glass panel on the front line from the west wall; east of it the walk-in opening, to the east wall
+  const [g0, g1] = sh.glass, [o0, o1] = sh.opening;
+  assert.ok(near(g1 - g0, want.glass) && g0 >= sh.bounds_ft[0] && g0 - sh.bounds_ft[0] < 0.1, 'a fixed glass panel 2\'-4 1/2" long stands on the front line from the west wall (x ' + g0 + ' .. ' + g1 + ')');
+  assert.ok(near(o1 - o0, want.opening) && near(o0, g1, 0.001) && o1 <= sh.bounds_ft[1] && sh.bounds_ft[1] - o1 < 0.1, 'the walk-in opening east of it is 2\'-5 7/8" wide and reaches the east wall (x ' + o0 + ' .. ' + o1 + ')');
+  assert.ok(near(sh.drain[0], (sh.bounds_ft[0] + sh.bounds_ft[1]) / 2, 0.01) && near(sh.drain[1], (sh.bounds_ft[2] + sh.bounds_ft[3]) / 2, 0.01) && sh.drain_side > 0.2 && sh.drain_side < 0.6, 'a square drain in the middle of the rectangle (' + sh.drain.join(', ') + ', ' + sh.drain_side + ' ft square)');
+  assert.deepEqual(row && row.shower, sh, 'the room table\'s row carries the same shower');
+  // the room's stop stands on the room's floor, north of the shower's front line
+  const stop = byId.get(room.node);
+  assert.ok(stop && stop.p[2] < sh.bounds_ft[2] - 1 && stop.p[2] > room.bounds_ft[2], 'the room\'s stop ' + room.node + ' stands north of the shower\'s front line, a foot or more clear of it (z ' + (stop && stop.p[2]) + ' against ' + sh.bounds_ft[2] + ')');
+  // the note
+  assert.match(room.note, /walk-in shower takes the south end of the room from wall to wall, drawn 5′0″ × 3′0″ on the sheet, tagged \(N\) SHOWER: its floor is level with the room's floor, without a curb, and has a square drain in the middle/, 'the note: a walk-in shower across the south end, drawn 5′0″ × 3′0″, its floor level with the room\'s, a square drain in the middle');
+  assert.match(room.note, /fixed panel of clear glass, 2′4½″ long, stands on the shower's front line from the west wall, and the walk-in opening east of it is 2′5⅞″ wide, without a door/, 'a fixed glass panel 2′4½″ long and a walk-in opening 2′5⅞″ wide, without a door');
+  assert.doesNotMatch(room.note, /\btubs?\b|bathtub/i, 'and no word of a tub');
+  // the plan drawing
+  assert.equal(svgTexts('assets/plans/dimension-plan.svg').filter((x) => x === 'SHOWER').length, 1, 'dimension-plan.svg labels the shower');
+  // the Design view: a shower, and no tub in the room (its one mention says what the shower replaced)
+  const a1 = viewOf(/^shared bathroom$/i);
+  assert.match(a1, /walk-in shower takes the far end of the room from wall to wall, in place of the tub: its floor is level with the room's floor, without a curb, in a small limestone-look mosaic with a square drain in the middle/, 'the shared bathroom\'s view: a walk-in shower across the far end of the room, in place of the tub, its floor level with the room\'s');
+  assert.match(a1, /one fixed panel of clear glass, 2′4½″ wide, stands at its front beside the open way in, a brushed-nickel rain head hangs from the wood-look wall, and the lit niche stays in the back wall/i, 'one fixed glass panel beside the open way in, the rain head on the wood-look wall, the lit niche in the back wall');
+  assert.match(a1, /The toilet and the room's footprint are as they were/, 'the toilet and the room\'s footprint are as they were');
+  assert.deepEqual(a1.replace(/in place of the tub/g, '').match(/\btubs?\b|bathtub|spout|glass screen/gi) || [], [], 'words of the view that give the room a tub (the one mention allowed is "in place of the tub")');
+  t.diagnostic('shower x ' + sh.bounds_ft[0] + ' .. ' + sh.bounds_ft[1] + ', z ' + sh.bounds_ft[2] + ' .. ' + sh.bounds_ft[3] + '; glass ' + (g1 - g0).toFixed(3) + ' ft, opening ' + (o1 - o0).toFixed(3) + ' ft; ' + room.node + ' ' + (sh.bounds_ft[2] - stop.p[2]).toFixed(2) + ' ft north of the front line');
+});
+
+test('twentieth round: the foyer\'s raised roof ends in a gable over the front door, not in a hip, and the wing\'s roof reaches over the bay: the Design views and the roof drawing say gable', () => {
+  const roof = viewOf(/^roof/i), front = viewOf(/^front/i);
+  assert.match(roof, /foyer has its own raised roof, with a level ridge at 12′4⅛″ and a gable over the front door, where its edge stands 2′0″ in front of the door wall/, 'the roof view: the foyer\'s raised roof has a gable over the front door, its edge 2′0″ in front of the door wall');
+  assert.match(roof, /at the street the wing's roof reaches 2′0″ beyond its gable wall, over Bedroom 3's bay/, 'and the wing\'s roof reaches 2′0″ beyond its gable wall, over the bay');
+  assert.match(front, /open recess between the bedroom wing and the garage, under the foyer's raised roof, which ends in a gable over the front door/, 'the front view: the entry lies under the foyer\'s raised roof, which ends in a gable over the front door');
+  assert.match(front, /wood cladding lines the recess around the walnut front door[^.]*and runs on up the gable to the roof/, 'and the wood cladding runs on up the gable to the roof');
+  for (const [name, text] of [['roof', roof], ['front', front]]) assert.doesNotMatch(text, /hipped/i, 'the ' + name + ' view has no word of a hipped end');
+  assert.match(roof, /A hip roof covers the main house/, 'the main house keeps its hip roof');
+  // the roof drawing of the Design sheet
+  const texts = svgTexts('assets/design/roof.svg');
+  assert.ok(texts.includes('A gable over the front door: its edge stands 2′0″ in front of the door wall.'), 'roof.svg: a gable over the front door, its edge 2′0″ in front of the door wall');
+  assert.ok(texts.includes('Its street edge stands 2′0″ in front of the gable wall, over the Bedroom 3 bay.'), 'roof.svg: the wing\'s street edge stands 2′0″ in front of its gable wall, over the bay');
+  assert.ok(texts.includes('ROOF AS ON SHEETS A2.0 AND A3.0 · DEC 9 2026 · NOT A FRAMING PLAN'), 'roof.svg names the sheets of 9 December 2026');
+  assert.deepEqual(texts.filter((x) => /hipped|flat top|DEC 8/i.test(x)), [], 'lines of roof.svg that tell of a hipped foyer roof, of the bay\'s flat top (it lies under the wing\'s roof now) or of the set of 8 December');
+  assert.ok(texts.includes('A hip roof over the main house, ridge 14′7″ above the floor.'), 'roof.svg: the main house keeps its hip roof');
+});
+
+test('twentieth round: the dimension plan carries the bay\'s strings as the new sheet prints them, 1′6″ deep, 6′2″ across the front and each side starred with the model\'s 4′9 9/16″, and names the set of 9 December', (t) => {
+  const texts = svgTexts('assets/plans/dimension-plan.svg'), count = (s) => texts.filter((x) => x === s).length;
+  assert.equal(count('Architect\'s plan · sizes/lastEdition.pdf, sheet A2.1 (Dec 9 2026) · clear interior sizes'), 1, 'the source line names sizes/lastEdition.pdf, sheet A2.1, Dec 9 2026');
+  assert.deepEqual(texts.filter((x) => /latestDesign|Dec 8/.test(x)), [], 'lines of the plan that still name the set of 8 December');
+  // the bay: its depth, its outside front as printed, and the two parts of the wing's street end beside the front,
+  // which the sheet prints 4'-10" (the three add up to 15'-10" against the sheet's own 15'-9", so the model holds
+  // the front and the 15'-9", and each side is 7/16 in short)
+  assert.equal(count('1′6″'), 1, 'the bay\'s depth, 1′6″');
+  assert.equal(count('6′2″'), 1, 'the bay\'s outside front, 6′2″, as the sheet prints it');
+  assert.equal(count('4′9 9/16″*'), 2, 'each side of the bay, 4′9 9/16″, starred');
+  assert.ok(count('6′5⅛″*') === 0 && count('4′8″') === 1, 'the strings of the nineteenth round\'s bay are gone: 6′5⅛″* across its front and 4′8″ of street wall each side (one 4′8″ is left, the vestibule\'s)');
+  const legend = texts.find((x) => /^\* The model's size\./.test(x)), starred = texts.filter((x) => /\*$/.test(x));
+  assert.ok(legend && /The sheet prints 4′10″ \(each side of the bay\), 5′9″ \(entry recess\), 15′0″ \(living room wall\), 5′9″ \(foyer\) and 6′0″ \(recess depth\) there/.test(legend), 'the legend says what the sheet prints where a string is starred, the bay\'s two sides once ("' + legend + '")');
+  assert.equal(starred.length, 6, 'six strings are starred (' + starred.join(', ') + ')');
+  t.diagnostic('starred: ' + starred.join(', '));
+});
+
+test('twentieth round: no stop of the tour moved: the 52 stops stand where the nineteenth round\'s release had them, with the same eye heights, clear of the bay\'s seat and of the shower', (t) => {
+  assert.deepEqual(tour.sweeps.map((s) => s.id).sort(), Object.keys(R20_STOPS).sort(), 'the stops of the tour are the 52 of release 2026-12-11a');
+  const moved = tour.sweeps.filter((s) => R20_STOPS[s.id].some((v, i) => Math.abs(v - s.p[i]) > 0.0005)).map((s) => s.id + ' (' + s.p.join(', ') + '), was (' + R20_STOPS[s.id].join(', ') + ')');
+  assert.deepEqual(moved, [], 'stops that stand elsewhere than in release 2026-12-11a');
+  // the stops beside the two rooms that changed: Bedroom 3's stand in the room, a foot or more north of the
+  // bay's mouth, where the window seat begins
+  const bed3 = named(/^bedroom 3$/i), mouth = R19.bay.inside[0][1], here = standing(bed3);
+  assert.ok(here.length >= 4 && here.every((s) => s.p[2] <= mouth - 1), 'the stops of Bedroom 3 stand a foot or more north of the bay\'s mouth, z ' + mouth + ' (' + here.map((s) => s.id + ' ' + s.p[2]).join(', ') + ')');
+  t.diagnostic(tour.sweeps.length + ' stops unchanged; Bedroom 3: ' + here.map((s) => s.id + ' ' + (mouth - s.p[2]).toFixed(2) + ' ft from the mouth').join(', '));
+});
+
+// The Design sheet: the round is the latest, with one entry for each of the four changes and one for a choice of
+// ours that follows from the bay (the house number's new place). The nineteenth round keeps its words and
+// numbers; its five entries that this round overtakes end with a sentence that names it.
+test('twentieth round: the Design sheet lists it as the latest round, with an entry for each of the four changes, in the owner\'s words, and one for the house number; five entries of the nineteenth round end with a sentence about it, and no earlier round names it', (t) => {
+  const rounds = design.owner_changes || [], r = round20(), before = round19();
+  assert.ok(r, 'design.json has the twentieth round of the owner\'s changes (rounds: ' + rounds.map((x) => x.round).join(', ') + ')');
+  assert.equal(rounds[rounds.length - 1], r, 'and it is the latest');
+  assert.equal(r.date, '2026-12-11', 'with its date');
+  const heads = ['Bedroom 3\'s bay window, as the architect\'s newest set draws it', 'Shared bathroom: a walk-in shower in place of the tub', 'Roof over the front door:', 'Transom over the front door:', 'House number:'];
+  assert.equal(r.changes.length, heads.length, 'it has ' + heads.length + ' entries');
+  heads.forEach((h, i) => assert.ok(r.changes[i].startsWith(h), 'entry ' + (i + 1) + ' begins "' + h + '": "' + r.changes[i].slice(0, 60) + '…"'));
+  const [bay, shower, gable, transom, number] = r.changes;
+  // the set, and the owner's words where the owner named the change
+  assert.ok(bay.includes('(sizes/lastEdition.pdf, HW Architecture, 09 DEC 2026;'), 'the first entry names the architect\'s newest set');
+  assert.ok(bay.includes('the owner: "the main diff between it and the current one is the window of bedroom 3"'), 'and quotes the owner word for word: the main diff between it and the current one is the window of bedroom 3');
+  assert.ok(shower.includes('("there is a shower in the shared bath instead of bathtub")'), 'the shower\'s entry quotes the owner: there is a shower in the shared bath instead of bathtub');
+  assert.ok(gable.includes('the owner chose "Yes, match the PDF"'), 'the roof\'s entry gives the owner\'s choice: Yes, match the PDF');
+  // the bay, with what stood there before
+  assert.ok(/takes the whole street end of the room: it is 14'-10 3\/8" wide where it opens to the room, the room's full width, and 1'-6" deep; it was 10'-0" wide and 2'-0" deep, with a piece of wall on each side/.test(bay), 'the bay: the whole street end of the room, 14\'-10 3/8" wide and 1\'-6" deep, where it was 10\'-0" wide and 2\'-0" deep');
+  assert.ok(/fixed centre window, 5'-0" x 5'-0", with white grid bars, 3 lites wide x 3 high, stands between two plain casements of 3'-0" x 5'-0", one on each canted side, all from a 2'-0" sill to a 7'-0" head; the centre window was 6'-0" wide and the casements 2'-6"/.test(bay), 'its windows: a fixed centre window 5\'-0" x 5\'-0" between two casements of 3\'-0" x 5\'-0", where they were 6\'-0" and 2\'-6" wide');
+  assert.ok(/window seat stays and runs the room's full width/.test(bay) && /wing's roof reaches 1'-0" further forward, so that the bay stands under it/.test(bay), 'the window seat stays, and the wing\'s roof reaches 1\'-0" further forward');
+  // the shower
+  assert.ok(/takes the south end of the room from wall to wall, where the tub stood; the set draws it 5'-0" x 3'-0"/.test(shower) && /floor is level with the room's floor, without a curb/.test(shower) && /fixed panel of clear glass, 2'-4 1\/2" long/.test(shower) && /walk-in opening beside it is 2'-5 7\/8" wide, without a door/.test(shower), 'the shower: across the south end where the tub stood, drawn 5\'-0" x 3\'-0", a level floor, one fixed glass panel 2\'-4 1/2" long, an opening 2\'-5 7/8" wide without a door');
+  assert.ok(/valve and the rain head stay on the west wall; the tub and its spout are gone/.test(shower) && /towel bar on the east wall hangs nearer the door/.test(shower) && /paper holder is on the side of the basin cabinet/.test(shower) && /toilet, the basin cabinet, the mirror and the door are as they were/.test(shower) && /set draws only the shower's outline and its drain: the glass panel, the mosaic and the places of the fittings are our choice/.test(shower), 'what went (the tub and its spout), what moved (the towel bar, the paper holder) and what stays (the toilet, the basin cabinet, the mirror, the door)');
+  // the gable and the transom
+  assert.ok(/foyer's raised roof ends in a gable, where it had a hipped end/.test(gable) && /ridge runs on level, at 12'-4 1\/8", to the roof's edge 2'-0" in front of the door wall/.test(gable) && /wood cladding runs up it, with white stucco on a narrow strip at each side, which is our choice/.test(gable), 'the roof over the front door: a gable where it had a hipped end, the ridge level at 12\'-4 1/8" to an edge 2\'-0" in front of the door wall, and the cladding up the gable wall as our choice');
+  assert.ok(/2'-0" high, from 7'-6" to 9'-6" above the floor/.test(transom) && /it was 1'-6" high, to 9'-0"/.test(transom) && /width and its place over the door are unchanged/.test(transom), 'the transom: 2\'-0" high, from 7\'-6" to 9\'-6", where it was 1\'-6" high');
+  // the house number: a choice of ours, and the entry says so
+  assert.ok(/"1095" stands on the garage's pier beside the entry, under the lantern, in digits about 4 3\/8 in high/.test(number) && /set draws no house number: the new place is our choice/.test(number), 'the house number stands on the garage\'s pier beside the entry, and the entry says that the place is our choice');
+  // the list's sizes are the schedule's
+  const w9 = measurements.windows.find((x) => x.id === 'W09'), w17 = measurements.windows.find((x) => x.id === 'W17'), sh = measurements.rooms.find((x) => x.id === 'M04').shower;
+  assert.ok(near(w9.width, 5) && near(w17.height, 2) && near(w17.head, 9.5) && near(sh.bounds_ft[1] - sh.bounds_ft[0], 5) && near(sh.bounds_ft[3] - sh.bounds_ft[2], 3), 'and the schedule has the same sizes (W09 ' + w9.width + ', W17 ' + w17.height + ' to ' + w17.head + ', the shower ' + sh.bounds_ft.join(', ') + ')');
+  // the nineteenth round keeps its words; its entries that this round overtakes end with a sentence that names it
+  const naming = before.changes.map((c, i) => [i + 1, c]).filter(([, c]) => /twentieth round/i.test(c));
+  assert.deepEqual(naming.map(([i]) => i), [5, 11, 12, 15, 19], 'the entries of the nineteenth round that name the twentieth: the shared bathroom, Bedroom 3, the foyer, the roof, and what is left as built');
+  for (const [i, c] of naming) assert.ok(!/[.!?] [A-Z]/.test(c.slice(c.toLowerCase().lastIndexOf('twentieth round'))), 'entry ' + i + ' of the nineteenth round: the sentence about the twentieth round closes the entry: "…' + c.slice(-90) + '"');
+  const ends = (i, re) => re.test(before.changes[i - 1]);
+  assert.ok(ends(5, /and its basin cabinet stands on the west wall\. Twentieth round: the shared bathroom has a walk-in shower in place of its tub$/), 'the shared bathroom\'s entry: a walk-in shower in place of its tub');
+  assert.ok(ends(11, /The bay has a mouth of 10'-0" and projects 2'-0"[^.]*\. [^.]*\. Superseded in part by the twentieth round: the bay takes the whole street end of the room, 14'-10 3\/8" wide at its mouth and 1'-6" deep, with a fixed centre unit 5'-0" wide between two casements of 3'-0"; the window seat stays and runs the room's full width$/), 'Bedroom 3\'s entry keeps the nineteenth round\'s bay (10\'-0" and 2\'-0") and ends with the bay as it is now');
+  assert.ok(ends(12, /a sidelite on its west side and a transom above\.[^.]*\. Twentieth round: the transom is 2'-0" high, from 7'-6" to 9'-6" \(it was 1'-6" high\)$/), 'the foyer\'s entry: the transom is 2\'-0" high');
+  assert.ok(ends(15, /a raised roof over the foyer, hipped at the street end,[^.]*\. [^.]*\. Superseded in part by the twentieth round: the foyer's raised roof ends in a gable over the front door, and the wing's roof reaches 1'-0" further forward, over the bay, whose flat top stands under it$/), 'the roof\'s entry keeps "hipped at the street end" and ends with the gable and the wing\'s longer roof');
+  assert.ok(ends(19, /and the bay's outside front\. Twentieth round: the bay's outside front holds the new set's string, 6'-2"; the two parts of the wing's street end beside it, which the set prints 4'-10", are 4'-9 9\/16" each, so six strings are missed now$/), 'the entry of what is left as built: the bay\'s front holds its string now, its two sides miss theirs, six strings in all');
+  assert.deepEqual(rounds.filter((x) => x.round < 19 && x.changes.some((c) => /twentieth/i.test(c))).map((x) => x.round), [], 'rounds before the nineteenth with an entry that names the twentieth round');
+  t.diagnostic(r.changes.length + ' entries; entries of the nineteenth round naming the round: ' + naming.map(([i]) => i).join(' '));
+});
+
+// The release that carries the round. The nineteenth round is live as 2026-12-11a; this round's data, drawings,
+// pictures and model go out under a later label, so that a returning visitor's browser asks for them again (the
+// page stamps its modules, the data files, the model and the Design pictures with the label). Until the round
+// is published the label is still the nineteenth round's and this test fails: that is expected.
+test('twentieth round: the release that carries it has a label of its own, later than the nineteenth round\'s 2026-12-11a', () => {
+  const r = round20();
+  assert.ok(r && /^\d{4}-\d{2}-\d{2}[a-z]$/.test(tour.version) && tour.version.slice(0, 10) >= r.date, 'the release label ' + tour.version + ' is not older than the round (' + (r && r.date) + ')');
+  assert.ok(tour.version > '2026-12-11a', 'the release label is later than 2026-12-11a, the label of the nineteenth round\'s release (it is ' + tour.version + ': the round is not published yet)');
+  assert.ok(design.version === tour.version && measurements.version === tour.version, 'and the three data files carry the same label');
+});

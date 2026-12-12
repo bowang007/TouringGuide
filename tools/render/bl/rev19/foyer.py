@@ -10,10 +10,10 @@ numbers, and the ones below are built HERE, not there:
 walls(ctx)
     V19-SOUTH-02  the entry wall z 46.222 .. 46.672 from the floor to 10.120: shell 3300 is the west pier
                   x 15.265 .. 16.186, shell 3301 the east pier x 20.477 .. 21.398, shell 4136 the band over the
-                  door frame y 7.0625 .. 7.50, a new piece the band over the transom y 9.00 .. 10.12. The four
+                  door frame y 7.0625 .. 7.50, a new piece the band over the transom y 9.50 .. 10.12. The four
                   sloped surround pieces 5308 to 5311 and the old door and clerestory go.
     V19-SOUTH-28, -29  the two holes that leaves: D01's frame x 16.186 .. 20.477, y 0 .. 7.0625, and W17's,
-                  y 7.50 .. 9.00.
+                  y 7.50 .. 9.50.
     V19-SOUTH-09, -06, -23  the wing's east wall x 15.085 .. 15.445 with the cuts of D17 (z 29.055 .. 31.389), D04
                   (33.264 .. 35.930) and D03 (42.389 .. 45.055): shell 3338 is the solid between D17 and D04, 3340
                   the header over D04, 3339 and 3345 the solid from D04 to D03, 3347 the header over D03, 3346 the
@@ -47,7 +47,8 @@ units(ctx)
                   The frame's foot (Part 0 section 0.8, ruling C; the kit's `sill`): the oak threshold under the
                   closed leaf, z 46.222 .. 46.451, and the aluminium `Front door outside sill` under door and
                   sidelite from there to 0.03 ft past the recess's clad face (z 46.702).
-    V19-SOUTH-29  W17, the transom, one fixed lite.
+    V19-SOUTH-29  W17, the transom, one fixed lite 2'-0" high over the door frame's width: frame y 7.50 .. 9.50,
+                  glass 7.75 .. 9.25.
     V19-SOUTH-30  D02 `Garage entry door ..`, hinge north, on the foyer face, swinging into the foyer and staged 170 degrees (folded back to the wall), on an
                   oak threshold.
     V19-SOUTH-23, -06  D03 `Bedroom 3 entry door ..` and D04 `Bedroom 4 entry door ..`, into the bedrooms.
@@ -63,8 +64,9 @@ baseboards(ctx)
 
 The wing's east wall beside the entry recess (shell 3352, z 46.447 .. 52.280), the partitions, the west wall, the
 street wall, the bay, Bedroom 3's vault and the bay's ceiling are south.py's. The wall stub at the refrigerator
-(x 21.218 .. 21.635, z 28.362 .. 31.058) and its baseboards are great.py's. Everything above 10.120, the roof,
-the skins on the entry wall's street face and the garage's floor and step are the outside's.
+(x 21.218 .. 21.635, z 28.362 .. 31.058) and its baseboards are great.py's. Everything above 10.120 (the raised
+walls up to the foyer roof's underside and, on the entry wall, the gable wall over the front door: bl/roof.py),
+the roof, the skins on the entry wall's street face and the garage's floor and step are the outside's.
 """
 import bpy
 
@@ -152,7 +154,8 @@ def _on_line(ob, W, what):
 # ----------------------------------------------------------------------------------------------------- walls
 def _entry_wall(ctx):
     """V19-SOUTH-02, -28, -29: the entry wall as two piers and two bands, to 10.120, with the holes of the front
-    door's frame and of the transom between them."""
+    door's frame and of the transom between them (the transom's from revision_spec.V19_WINDOWS['W17']['y']; the
+    band over it is what is left under 10.120)."""
     x0, x1, y0, y1, z0, z1 = ENTRY
     f0, f1 = D01['cut']
     head, (sill17, head17) = D01['y'][1], W17['y']

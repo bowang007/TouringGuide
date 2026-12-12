@@ -175,6 +175,16 @@ SAME_FT, SAME_RAD = 1e-4, 1e-6
 #   OD  on the rear landing, looking east-north-east: the garden and the house's rear face with the living room's
 #       two lites. Its automatic view, south at its door, stood 2 ft in front of the frame: half of the picture was
 #       the frame, the wall and the open leaf, with the room in a slot between them
+# Twentieth round (the house brought to the architect's set sizes/lastEdition.pdf: Bedroom 3's bay over the whole
+# street end of the room, a walk-in shower in the shared bath, a gable over the front door, a taller transom). No
+# stop moves and no view changes. The views that see a change were looked at again, cut out of test panoramas of
+# the built model (house_v20.blend) at the page's field of view; what they show now:
+#   A1  the same view, south-west: the walk-in shower behind its fixed glass panel at the left, where the tub
+#       stood, with the lit niche in its back wall; the wood-look wall with its shelf niche ahead; the cabinet on
+#       the west wall at the right
+#   Y0 Y1  the bay with its three windows and the window seat, which run the room's whole width now
+#   Y2 Y3  as before (they look north, away from the bay)
+#   GA H1  the front door with its sidelite and the transom, which is 2'-0" high now
 OPENING = {'G0': (125.0, -3.0), 'H2': (40.0, -2.0),
            'P5': (-90.0, -3.0),
            'P2': (-124.0, -3.0),     # P2: toward the bed, not through the open bath door at the toilet (tenth round)

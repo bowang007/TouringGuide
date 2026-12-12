@@ -285,7 +285,21 @@ tools/render/revisions_web_v19.py is the second:
     design.json is no longer written by this tool; it only reports words of superseded layouts (SUPERSEDED).
   The sequence: [build] -> dump_shell.py (in Blender, on the build) -> apply_relayout.py -> apply_revisions_web.py
   -> place_sweeps.py --keep -> apply_sweeps.py -> extract_scene.py -> tools/web/dimension_plan.py ->
-  tools/web/build_site_data.py.
+  tools/web/roof_drawing.py -> tools/web/build_site_data.py.
+
+Twentieth round (2026-12-11): the house brought to the architect's set of 09 DEC 2026 (sizes/lastEdition.pdf; the
+owner: "the main diff between it and the current one is the window of bedroom 3, and there is a shower in the shared
+bath instead of bathtub", and, asked about the roof over the front door, "Yes, match the PDF"). Four things change:
+Bedroom 3's bay (the whole street end of the room, 1'-6" deep) with the wing's roof 1'-0" further forward, a walk-in
+shower in place of the shared bathroom's tub, a gable at the street end of the foyer's raised roof, and the transom
+W17 2'-0" high. The V19 tables of bl/revision_spec.py keep their names and hold the house as built, and the build is
+frozen as tools/render/.cache/house_v20.blend, so revisions_web_v19.apply() writes the new house from them and from
+the new data/shell.json. What that module adds for the round is told in its head: `owner_changes_20`, a closing
+sentence on the five entries of the nineteenth round's list that the round overtakes (the nineteenth round's own
+words and numbers stay), the nineteenth round's appended scene objects at their indices (three pieces of its bay
+marked removed, two new pieces appended), and the shower on the shared bathroom's row.
+  * here: no seed moves (NODE_MOVES, NODES_GONE and HIGHLIGHTS are as they were; place_sweeps.py --keep keeps all
+    52 stops), and SUPERSEDED lists the words of the nineteenth round's bay, tub, hipped end and set.
 """
 import argparse
 import copy
@@ -504,8 +518,14 @@ SUPERSEDED = ('kitchen\'s south-west corner', 'behind one door', 'table for four
               # nineteenth round: what the architect's set replaced (only words a text about the new house cannot
               # use: "the cooktop is gone" is a true sentence, so 'cooktop' is not listed)
               'glazed to the floor', 'pair of narrow doors', 'wall-hung bowl', 'low white ledge', 'slot drain',
-              'lower lites', 'walk-in shower', 'standing-seam', 'three skylights', 'covered porch',
-              'bed is turned', 'open linen niche', 'grid bars on every')
+              'lower lites', 'standing-seam', 'three skylights', 'covered porch',
+              'bed is turned', 'open linen niche', 'grid bars on every',
+              # twentieth round: the nineteenth round's bay (10 ft wide at the room, a 6 ft centre window, 2'-6"
+              # casements), the shared bathroom's tub, the foyer roof's hipped end, and the set of 8 December as the
+              # one the house follows. ('walk-in shower', a word of the seventeenth round's primary bath that the
+              # nineteenth round listed, is no longer in the list: the shared bathroom has a walk-in shower.)
+              '10′0″ wide at the room', 'centre window, 6′0″', 'casement, 2′6″', 'alcove tub', 'tub keeps',
+              'hipped end', 'latestDesign.pdf')
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Sixth round (2026-11-20): the primary suite as the architect's sheet divides it, and the taller shower window of the
@@ -2511,6 +2531,10 @@ def main():
              ' '.join(str(i) for i in o['built mesh']), len(o['renamed']), ' '.join(str(i) for i in o['renamed']),
              len(objs)))
     print('               removed: %s' % ' '.join(str(i) for i in o['removed']))
+    print('               twentieth round: the nineteenth round\'s appended objects keep their indices; %d of them, '
+          'pieces the build no longer has, are marked removed (%s); new pieces appended after them: %s'
+          % (len(o['gone']), ' '.join(str(i) for i in o['gone']) or 'none',
+             ' '.join('%d %r' % (i, objs[i]['name']) for i in o['new']) or 'none'))
     print('               written to the wall\'s full height, below a recess: %s' % '; '.join(o['recess']))
     print('               regions: %s' % ', '.join('%s x %.3f..%.3f z %.3f..%.3f' % (k, *b)
                                                    for k, b in rep['regions'].items()))

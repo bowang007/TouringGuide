@@ -21,6 +21,26 @@ everywhere". This module is called by apply_revisions_web.py (apply()) on the fr
     `design_revision` / `layout_revision` and the change list `owner_changes_19`; the entries of earlier rounds
     that this round overrides get a closing sentence (AFTER).
 
+Twentieth round (2026-12-11): the house brought to the architect's set of 09 DEC 2026 (sizes/lastEdition.pdf). The
+owner: "I think the main diff between it and the current one is the window of bedroom 3, and there is a shower in
+the shared bath instead of bathtub, update these changes"; asked about the third difference the comparison of the
+two sets found, the roof over the front door: "Yes, match the PDF". Four things change against the nineteenth
+round's house: Bedroom 3's bay (the whole street end of the room, 1'-6" deep, 3050 CASE / 5050 FIXED / 3050 CASE)
+with the wing's roof 1'-0" further forward over it; a walk-in shower in place of the shared bathroom's tub; a gable
+at the street end of the foyer's raised roof; the transom W17 2'-0" high. The V19 tables of bl/revision_spec.py and
+bl/roof.py describe the house as built and hold the new numbers, and data/shell.json is the new build's, so the
+schedule, the scene's boxes, the regions and the records come out of the functions above as that house. What the
+round adds here:
+  * history stays history: the nineteenth round's list keeps its own words and numbers (what it quotes of that
+    round's bay is in NINETEENTH); its entries that the twentieth round overtakes end with a sentence (after_20());
+    the round's own list is `owner_changes_20` (changes_20());
+  * the objects the nineteenth round appended to the scene keep their indices (ROUND19): three wall pieces of that
+    round's bay, which the build no longer has, stay as removed objects where they stood, and the two pieces of the
+    new bay that the build names anew are appended after them;
+  * the shared bathroom's row (M04) carries its shower (`shower`: the drawn rectangle, the glass panel, the walk-in
+    opening, the drain; SHARED_BATH_SHOWER), which tools/web/dimension_plan.py draws;
+  * check_shell() does not test a wall's box where it lies in front of the bay's canted walls.
+
 Units: feet. x west to east, y up, z from the rear (north, garden) to the street (south).
 """
 import json
@@ -37,6 +57,10 @@ from bl import roof as ROOF  # noqa: E402  (plain Python outside Blender)
 ROUND = 'nineteenth round'
 DATE = '2026-12-10'
 SET = 'sizes/latestDesign.pdf'
+# the twentieth round: the architect's set of 09 DEC 2026, which the tables describe now
+ROUND_20 = 'twentieth round'
+DATE_20 = '2026-12-11'
+SET_20 = 'sizes/lastEdition.pdf'
 SHELL = os.path.join(HERE, 'data', 'shell.json')
 ROOMS, DOORS, WINDOWS, SKY, WALLS = RV.V19_ROOMS, RV.V19_DOORS, RV.V19_WINDOWS, RV.V19_SKYLIGHTS, RV.V19_WALLS
 L = RV.V19_LEVELS
@@ -55,6 +79,21 @@ BATH_FLOORS = {'M03': 0.028, 'M04': 0.028, 'M09': 0.0975}
 # top (x0, x1, z0, z1), as built by bl/zones/baths_shared.py (measured on the build: the top ends at x 11.918 and
 # z 23.112): the sheet's 1'-10" x 1'-11".
 SHARED_BATH_CABINET = (ROOMS['shared_bath']['x'][0], 11.918, ROOMS['shared_bath']['z'][0], 23.112)
+# The shared bathroom's walk-in shower (twentieth round; sheet A2.1 of sizes/lastEdition.pdf draws "(N) SHOWER", a
+# rectangle 5'-0" x 3'-0" across the room's south end, where the tub was). The numbers are the model's own:
+# bl/revision_spec.py V20_SHARED_BATH_SHOWER, the one table that the build (bl/zones/baths_shared.py) and this
+# module read. What is read here: the drawn front line; the faces of the wall tile at the shower's west and east
+# sides (on the build `A1 shower floor`: x 10.147 .. 15.023); the two ends of the fixed glass panel that stands on
+# the front line (`A1 glass panel`: x 10.153 .. 12.531, down to the floor; east of it the walk-in opening); the
+# middle of the square drain and its side (`A1 shower drain`).
+SHARED_BATH_SHOWER = {k: RV.V20_SHARED_BATH_SHOWER[k]
+                      for k in ('front_z', 'tile_x', 'glass_x', 'drain', 'drain_side')}
+# What the nineteenth round built where the twentieth round's set differs (sizes/latestDesign.pdf; the V19 tables
+# held these numbers until then): the bay's mouth, depth and centre unit, its casements, the transom's sill and
+# head, the wing's street rake in front of its gable's stucco. The nineteenth round's list quotes them (changes()),
+# and the twentieth round's list says what was there before (changes_20()).
+NINETEENTH = {'bay_mouth': 10.0, 'bay_depth': 2.0, 'bay_centre': 6.0, 'bay_casement': 2.5, 'transom': (7.5, 9.0),
+              'wing_rake': 1.0}
 
 
 def r4(v):
@@ -138,6 +177,22 @@ def door_size(did):
     return '%s × %s' % (ft(w), ft(h))
 
 
+def shared_bath_shower():
+    """The shared bathroom's walk-in shower as the schedule gives it (the row's `shower`, twentieth round), in plan
+    feet: `bounds_ft` the rectangle the sheet draws, from wall to wall and from the front line to the south wall;
+    `glass` the fixed panel's two ends along the front line; `opening` the walk-in opening beside it, from the
+    panel's free end to the wall tile; `drain` the middle of the drain and `drain_side` its side."""
+    room, sh = ROOMS['shared_bath'], SHARED_BATH_SHOWER
+    (x0, x1), z1 = room['x'], room['z'][1]
+    (g0, g1), (t0, t1), (dx, dz) = sh['glass_x'], sh['tile_x'], sh['drain']
+    if not (x0 <= t0 <= g0 < g1 < t1 <= x1 and room['z'][0] < sh['front_z'] < dz < z1 and g1 < dx < t1 + 1e-6
+            and abs(dx - (x0 + x1) / 2) < 0.005 and abs(dz - (sh['front_z'] + z1) / 2) < 0.005):
+        raise SystemExit('%s: SHARED_BATH_SHOWER does not lie in V19_ROOMS[\'shared_bath\'] as the sheet draws it '
+                         '(wall to wall at the south end, the drain in the middle)' % ROUND_20)
+    return {'bounds_ft': [r4(x0), r4(x1), r4(sh['front_z']), r4(z1)], 'glass': [r4(g0), r4(g1)],
+            'opening': [r4(g1), r4(t1)], 'drain': [r4(dx), r4(dz)], 'drain_side': r4(sh['drain_side'])}
+
+
 def room_notes():
     """The note of each room, by id. Sizes come from the tables; what stands where is the sheet's arrangement as the
     build has it (bl/revision_spec.py V19_BATH_*, V19_BED3_BATH_*, bl/zones)."""
@@ -150,7 +205,11 @@ def room_notes():
     w13, w11, w20 = WINDOWS['W13'], WINDOWS['W11'], SKY['W20']
     b3x0, b3x1, b3z0, b3z1 = RV.V19_BED3_BATH_VANITY
     shx0, shx1 = RV.V19_BED3_BATH_SHOWER[:2]
-    bay = ROOMS['bay']
+    bay, b3 = ROOMS['bay'], ROOMS['bedroom3']
+    if bay['x'] != b3['x'] or bay['z'][0] != b3['z'][1]:    # (twentieth round: M08's note says so)
+        raise SystemExit('%s: the bay is not the whole street end of Bedroom 3 any more (V19_ROOMS)' % ROUND_20)
+    sb = shared_bath_shower()               # the shared bathroom's shower (the primary bathroom's is sx0 .. sz1)
+    hx0, hx1, hz0, hz1 = sb['bounds_ft']
     vault = next(c for c in RV.V19_CEILINGS if c[0] == 'bedroom 3')[3]
     units = ' × '.join(inches(v) for v in (RV.LAUNDRY_UNIT_W, RV.LAUNDRY_UNIT_D, RV.LAUNDRY_UNIT_H))
     d10 = DOORS['D10']['cut']
@@ -186,8 +245,12 @@ def room_notes():
                f'({door_size("D07")}) is in the north wall, hangs on its east jamb and swings into the bathroom. The '
                f'basin cabinet ({ft(SHARED_BATH_CABINET[1] - SHARED_BATH_CABINET[0])} × '
                f'{ft(SHARED_BATH_CABINET[3] - SHARED_BATH_CABINET[2])}) stands on the west wall in the north-west '
-               'corner, with its tap and mirror on that wall. The tile floor is '
-               f'{inch(BATH_FLOORS["M04"])} in above the oak floor.',
+               'corner, with its tap and mirror on that wall. A walk-in shower takes the south end of the room '
+               f'from wall to wall, drawn {ft(hx1 - hx0)} × {ft(hz1 - hz0)} on the sheet, tagged (N) SHOWER: its floor is '
+               'level with the room\'s floor, without a curb, and has a square drain in the middle. A fixed panel '
+               f'of clear glass, {ft(sb["glass"][1] - sb["glass"][0])} long, stands on the shower\'s front line from '
+               f'the west wall, and the walk-in opening east of it is {ft(sb["opening"][1] - sb["opening"][0])} '
+               f'wide, without a door. The tile floor is {inch(BATH_FLOORS["M04"])} in above the oak floor.',
         'M05': 'Clear interior size; excludes walls. Sheet A2.1: (N) W.I.C. Entered from the primary bedroom through '
                f'the hinged door D18 ({door_size("D18")}) in its north wall, the bedroom\'s south wall, its only '
                'door: it hangs on its east jamb, swings into the closet and stands open along the east wall. Hanging '
@@ -197,9 +260,10 @@ def room_notes():
                f'{ft(cw)} × {ft(cd)} for the closet and its two walls. Furnished as an office, with a desk and a '
                'chair and no bed. Window W12 on the west wall; the reach-in closet M12 lies behind two sliding '
                'panels (D16) in the south wall. Flat 8 ft ceiling.',
-        'M08': 'Clear interior size; excludes walls and the bay. Sheet A2.1: (N) BEDROOM #3. The bay on the street '
-               f'side has a mouth of {ft(bay["x"][1] - bay["x"][0])} and projects {ft(bay["z"][1] - bay["z"][0])}, '
-               'with a window seat 1′6″ high across the mouth; its three windows (W09) run from a '
+        'M08': 'Clear interior size; excludes walls and the bay. Sheet A2.1: (N) BEDROOM #3. The bay takes the whole '
+               f'street end of the room: its mouth is the room\'s full width, {ft(bay["x"][1] - bay["x"][0])}, and '
+               f'it projects {ft(bay["z"][1] - bay["z"][0])}, with a window seat 1′6″ high across the mouth, from '
+               'wall to wall. Its three windows (W09), a fixed centre unit between two casements, run from a '
                f'{ft(WINDOWS["W09"]["y"][0])} sill to a {ft(WINDOWS["W09"]["y"][1])} head. The west wall has no '
                f'window. Vaulted ceiling: {ft(vault[0])} at the west and east walls, {ft(vault[1])} at the ridge. '
                'The bathroom\'s door D05 and the closet\'s sliding panels D06 are in the north wall.',
@@ -258,6 +322,8 @@ def rooms():
             r['ridge_ft'] = r4(next(c for c in RV.V19_CEILINGS if c[0] == 'bedroom 3')[3][1])
         if rid in BATH_FLOORS:
             r['floor'] = r4(BATH_FLOORS[rid])
+        if key == 'shared_bath':                # twentieth round: its walk-in shower, which the plan drawing shows
+            r['shower'] = shared_bath_shower()
         out.append(r)
     return out
 
@@ -544,7 +610,8 @@ def overall():
             'chimney_top_ft': r4(ROOF.CH_TOP), 'roof_pitch_in_12': r4(ROOF.P * 12),
             'foyer_roof_pitch_in_12': round(ROOF.PF * 12, 2), 'eave_overhang_ft': r4(ROOF.OVH),
             'note': f'Outside faces: {fi(x1 - x0)} wide; {fi(wing - rear)} deep on the Bedroom 3 side and '
-                    f'{fi(gar - rear)} on the garage side, to the stucco of the two street faces (the bay stands '
+                    f'{fi(gar - rear)} on the garage side, to the stucco of the two street faces (the bay, which '
+                    'takes the whole street end of the Bedroom 3 side, stands '
                     f'{fi(ROOMS["bay"]["z"][1] - ROOMS["bay"]["z"][0])} further out). Heights are above the house '
                     f'floor; the ground is {inch(-L["grade_street"])} in below it at the street and '
                     f'{fi(-L["grade_rear"])} at the rear.'}
@@ -606,6 +673,17 @@ def check_shell(shell):
     wall of V19_WALLS that is a box: wall stands along its two faces just under its top. Returns the number of
     points tested; stops the tool at the first row the shell does not hold."""
     bad, n = [], 0
+    # Twentieth round: the bay takes the wing's whole street end, and its two canted walls start on the side
+    # walls' outer faces. The two ends of the old street wall's line (V19_WALLS['wing_street'], which is the
+    # gable's and the header's line now) lie in front of those cants, outside the house: a point of a wall's box
+    # that lies beyond a cant's outer face is not tested.
+    cants = [WALLS[k]['outside'] for k in ('bay_cant_west', 'bay_cant_east')]
+
+    def beyond_bay(x, z):
+        for (ax, az), (bx, bz) in cants:
+            if min(ax, bx) <= x <= max(ax, bx) and z > az + (x - ax) * (bz - az) / (bx - ax) + 1e-6:
+                return True
+        return False
 
     def point(axis, u, c, y):
         return (u, y, c) if axis == 'x' else (c, y, u)
@@ -661,6 +739,8 @@ def check_shell(shell):
         for k in range(steps + 1):
             u = a + 0.02 + (b - a - 0.04) * k / steps
             for c in (lo + 0.01, hi - 0.01):
+                if beyond_bay(*((u, c) if along_x else (c, u))):
+                    continue
                 want('wall %s' % key, 'x' if along_x else 'z', u, c, y1 - 0.1, True)
     if bad:
         raise SystemExit('%s: tools/render/data/shell.json (the built model) does not hold the schedule of '
@@ -792,9 +872,31 @@ def without_skin(outline):
     return outline
 
 
-def put_piece(o, piece, top=None):
+def mitre_meets_wall(outline, shape, piece, walls):
+    """True when the rectangle outline_shape() gives for a four-cornered piece may stand for the piece: every corner
+    of the rectangle that is not a corner of the piece lies inside another wall piece, the wall its mitred end
+    meets. Twentieth round: the two corner pieces of the wing's street end (4137, 4138) are cut by the outer faces
+    of the bay's canted walls, which start there; the corner of their rectangles beyond that cut would stand out of
+    the house, so they are written as prisms on their own outline."""
+    _, (cx, cz), (sx, sz), rot = shape
+    c, s = math.cos(rot), math.sin(rot)
+    y = (piece['y'][0] + piece['y'][1]) / 2
+    for dx, dz in ((-sx / 2, -sz / 2), (sx / 2, -sz / 2), (sx / 2, sz / 2), (-sx / 2, sz / 2)):
+        x, z = cx + dx * c + dz * s, cz - dx * s + dz * c
+        if min(math.hypot(x - q[0], z - q[1]) for q in outline) < 0.01:
+            continue                            # a corner of the piece itself
+        d = math.hypot(cx - x, cz - z)
+        x, z = x + (cx - x) * 0.02 / d, z + (cz - z) * 0.02 / d      # just inside the rectangle's corner
+        if not any(q is not piece and q['y'][0] - 1e-6 <= y <= q['y'][1] + 1e-6 and inside(q['outline'], x, z)
+                   for q in walls):
+            return False
+    return True
+
+
+def put_piece(o, piece, top=None, walls=None):
     """Give the scene object `o` the place of the built piece: a box (turned when the piece is), or a prism mesh.
-    `top` replaces the piece's own top (under_recess)."""
+    `top` replaces the piece's own top (under_recess). `walls`: the shell's wall pieces, for a wall piece with a
+    mitred end (mitre_meets_wall)."""
     y0, y1 = piece['y'][0], (piece['y'][1] if top is None else top)
     outline = without_skin(piece['outline'])
     xs, zs = [p[0] for p in outline], [p[1] for p in outline]
@@ -813,7 +915,8 @@ def put_piece(o, piece, top=None):
             return 'built mesh'
         return 'kept shape'
     shape = outline_shape(outline)
-    if shape[0] == 'box' and o.get('shape') == 'box':        # (a concept mesh, the bay's foundation, stays a mesh)
+    if shape[0] == 'box' and o.get('shape') == 'box' and (       # (a concept mesh, the bay's foundation, stays a mesh)
+            walls is None or mitre_meets_wall(outline, shape, piece, walls)):
         _, (cx, cz), (sx, sz), rot = shape
         o['p'], o['s'], o['rot'] = [r4(cx), r4((y0 + y1) / 2), r4(cz)], [r4(sx), r4(y1 - y0), r4(sz)], rot
         return 'box'
@@ -826,12 +929,12 @@ def put_piece(o, piece, top=None):
     return 'mesh'
 
 
-def new_wall(piece, top=None):
+def new_wall(piece, top=None, walls=None):
     """A wall piece the build made new, as a scene object. A piece that ends at the house floor or below it (the
     garage walls' feet, down to the garage floor) goes into the group 'base': the plan drawing shows walls from the
     floor up and would draw such a piece as a sill, across the doorway to the garage too."""
     o = dict({'name': piece['name'], 'p': [0, 0, 0], 's': [1, 1, 1]}, **WALL_LOOK, rot=0, **BOX_LOOK)
-    put_piece(o, piece, top)
+    put_piece(o, piece, top, walls)
     if piece['y'][1] <= 0.01:
         o['group'] = 'base'
     return o
@@ -922,10 +1025,68 @@ LEGACY = (('wall', 'Laundry closet west wall'), ('wall', 'Laundry closet south w
           ('wall', 'Primary bath linen niche head'))
 
 
-def mark_removed(o, why):
+# The objects the nineteenth round appended after those thirteen, in their order (indices 5374 to 5431 of that
+# round's scene, release 2026-12-11a): each keeps its place, as the thirteen do. A wall piece is found in the build
+# by its name, a leaf or a panel by its door. Twentieth round: three wall pieces of the nineteenth round's bay are
+# not in the build any more (the bay stands on a new outline; the kit names the end of a cant after the way the
+# cant runs, and no wall is left beside the bay). Each stays as a removed object where it stood, as the box of the
+# piece it was: ('gone', (name, group, middle, size, why)). What a build makes new is appended after this list.
+ROUND19 = (
+    ('wall', 'Rear wall — north-west corner'), ('wall', 'Rear wall — north-east corner'),
+    ('wall', 'Bedroom 2 south wall (west of D12)'), ('wall', 'Foyer west wall above 8 ft'),
+    ('wall', 'Chimney breast'), ('wall', 'Garage wall base — north'),
+    ('wall', 'Garage wall base — east, north of the side door'),
+    ('wall', 'Garage wall base — east, south of the side door'), ('wall', 'Garage — east side (above D20)'),
+    ('wall', 'Garage — east side (south of D20)'), ('wall', 'Garage front wall — east corner'),
+    ('wall', 'Garage front wall — recess corner'), ('wall', 'Garage wall base — front, east of the vehicle door'),
+    ('wall', 'Garage wall base — front, west of the vehicle door'),
+    ('wall', 'Primary bathroom west wall — above the window'),
+    ('wall', 'Primary bathroom west wall — south solid (above the shower niche)'),
+    ('wall', 'Primary bathroom west wall — south solid (behind the shower niche)'),
+    ('wall', 'Primary bathroom west wall — south solid (below the shower niche)'),
+    ('wall', 'Primary bathroom west wall — south solid (south of the shower niche)'),
+    ('wall', 'Entry wall band over the transom'), ('wall', 'Foyer front corner above 8 ft (east)'),
+    ('wall', 'Foyer front corner above 8 ft (west)'),
+    ('wall', 'Foyer corner infill (garage west wall / kitchen wall)'), ('wall', 'Wall stub at the refrigerator'),
+    ('wall', 'Foyer east wall above 8 ft'),
+    ('wall', 'Garage interior access — south wall (beside the entry recess)'), ('wall', 'Garage wall base — west'),
+    ('wall', 'Foyer drop wall on the hall line (8 ft to 10 ft)'),
+    ('wall', 'Laundry closet west wall (above the outlet box)'),
+    ('wall', 'Laundry closet west wall (behind the outlet box)'),
+    ('wall', 'Laundry closet west wall (below the outlet box)'),
+    ('wall', 'Laundry closet west wall (north of the outlet box)'),
+    ('wall', 'Bedroom 4 service wall (back of the shower niche)'),
+    ('wall', 'Bedroom 4 service wall — west solid (above the shower niche)'),
+    ('wall', 'Bedroom 4 service wall — west solid (below the shower niche)'),
+    ('wall', 'Bedroom 4 service wall — west solid (east of the shower niche)'),
+    ('wall', 'Bedroom 3 bay east canted wall'), ('wall', 'Bedroom 3 bay east canted wall (above W09 east)'),
+    ('wall', 'Bedroom 3 bay east canted wall (below W09 east)'),
+    ('gone', ('Bedroom 3 bay east canted wall (south-west of W09 east)', 'walls', (10.8141, 4.0, 54.2801),
+              (0.3182, 8.0, 0.4502),
+              'the bay stands on a new outline; the east cant\'s end at the front is the new piece "Bedroom 3 bay east '
+              'canted wall (west of W09 east)"')),
+    ('wall', 'Bedroom 3 bay front wall'), ('wall', 'Bedroom 3 bay front wall (above W09)'),
+    ('wall', 'Bedroom 3 bay front wall (below W09)'), ('wall', 'Bedroom 3 bay front wall (east of W09)'),
+    ('wall', 'Bedroom 3 bay west canted wall'), ('wall', 'Bedroom 3 bay west canted wall (above W09 west)'),
+    ('wall', 'Bedroom 3 bay west canted wall (below W09 west)'),
+    ('gone', ('Bedroom 3 bay west canted wall (south-east of W09 west)', 'walls', (4.4959, 4.0, 54.2801),
+              (0.3182, 8.0, 0.4502),
+              'the bay stands on a new outline; the west cant\'s end at the front is the new piece "Bedroom 3 bay west '
+              'canted wall (east of W09 west)"')),
+    ('gone', ('Bedroom 3 front wall beside bay (corner at the entry recess)', 'walls', (15.31, 4.0, 52.3925),
+              (0.45, 8.0, 0.225),
+              'no wall stands beside the bay any more; the wing\'s corner at the entry recess is the piece 4138')),
+    ('wall', 'Kitchen east wall over the arch of W08'),
+    ('wall', 'Kitchen wall below arched window (under the frame of W08)'), ('leaf', ('D06', 1)),
+    ('leaf', ('D07', None)), ('leaf', ('D12', None)), ('leaf', ('D13', 0)), ('leaf', ('D13', 1)),
+    ('leaf', ('D14', None)), ('leaf', ('D20', None)),
+)
+
+
+def mark_removed(o, why, rnd=ROUND):
     if o.get('group') != 'removed':
         o['group_was'], o['group'] = o['group'], 'removed'
-    o['removed'] = '%s: %s' % (ROUND, why)
+    o['removed'] = '%s: %s' % (rnd, why)
 
 
 def restore(o):
@@ -960,7 +1121,7 @@ def scene_objects(objs, concept_names, shell):
         raise SystemExit('%s: the build\'s wall copies do not have one name each, or a foundation was copied' % ROUND)
     leaves = leaves_by_door(shell)
     rep = {'in place': [], 'removed': [], 'leaves': [], 'slabs': [], 'appended': [], 'mesh': [], 'built mesh': [],
-           'recess': [], 'renamed': []}
+           'recess': [], 'renamed': [], 'gone': [], 'new': []}
 
     def top_of(p):
         """The wall's top over a piece below a recess (None for every other piece)."""
@@ -976,7 +1137,8 @@ def scene_objects(objs, concept_names, shell):
         piece = own.get(i)
         if g in ('walls', 'base'):
             if piece:
-                how = put_piece(o, piece, top_of(piece) if g == 'walls' else None)
+                how = put_piece(o, piece, top_of(piece) if g == 'walls' else None,
+                                shell['walls'] if g == 'walls' else None)
                 if how in ('mesh', 'built mesh'):
                     rep[how].append(i)
                 rep['in place'].append(i)
@@ -1014,7 +1176,7 @@ def scene_objects(objs, concept_names, shell):
             if what not in by_name:
                 raise SystemExit('%s: the build has no wall piece %r any more (LEGACY)' % (ROUND, what))
             piece = by_name.pop(what)
-            objs.append(new_wall(piece, top_of(piece)))
+            objs.append(new_wall(piece, top_of(piece), shell['walls']))
         elif kind == 'leaf':
             objs.append(new_leaf(leaves.pop(what)))
         else:
@@ -1026,16 +1188,41 @@ def scene_objects(objs, concept_names, shell):
             mark_removed(o, why)
             objs.append(o)
         rep['appended'].append(len(objs) - 1)
+    for kind, what in ROUND19:                  # twentieth round: what the nineteenth round appended, at its place
+        if kind == 'wall':
+            if what not in by_name:
+                raise SystemExit('%s: the build has no wall piece %r any more (ROUND19)' % (ROUND_20, what))
+            piece = by_name.pop(what)
+            o = new_wall(piece, top_of(piece), shell['walls'])
+            objs.append(o)
+            if o['shape'] == 'mesh':
+                rep['mesh' if piece['prism'] else 'built mesh'].append(len(objs) - 1)
+        elif kind == 'leaf':
+            if what not in leaves:
+                raise SystemExit('%s: the build has no leaf or panel of %s any more (ROUND19)' % (ROUND_20, what))
+            objs.append(new_leaf(leaves.pop(what)))
+        else:
+            name, group, middle, size, why = what
+            if name in by_name:
+                raise SystemExit('%s: the build has the wall piece %r, which ROUND19 lists as gone' % (ROUND_20, name))
+            o = dict({'name': name, 'p': list(middle), 's': list(size)}, **WALL_LOOK, rot=0, **BOX_LOOK)
+            o['group'] = group
+            mark_removed(o, why, ROUND_20)
+            objs.append(o)
+            rep['gone'].append(len(objs) - 1)
+        rep['appended'].append(len(objs) - 1)
     for p in copies:                            # the build's order: by the index of the piece it was copied from
         if p['name'] in by_name:
-            o = new_wall(p, top_of(p))
+            o = new_wall(p, top_of(p), shell['walls'])
             objs.append(o)
             rep['appended'].append(len(objs) - 1)
+            rep['new'].append(len(objs) - 1)
             if o['shape'] == 'mesh':
                 rep['mesh' if p['prism'] else 'built mesh'].append(len(objs) - 1)
     for key in sorted(leaves, key=lambda k: (k[0], k[1] or 0)):
         objs.append(new_leaf(leaves[key]))
         rep['appended'].append(len(objs) - 1)
+        rep['new'].append(len(objs) - 1)
     seen = {}
     for i, o in list(enumerate(objs[n0:], n0)) + [(i, objs[i]) for i in rep['renamed']]:
         if o['name'] in seen:
@@ -1110,12 +1297,14 @@ def regions(cls):
 
 # ================================================================================================ the change lists
 def changes():
-    """The nineteenth round's own list."""
+    """The nineteenth round's own list, in that round's words and numbers. Twentieth round: the tables hold another
+    bay now, so what this list says of the bay is quoted from NINETEENTH; every other number it reads is one the
+    twentieth round did not change. The foyer roof's hipped end and the bay's flat top were words already."""
     d, w, s = DOORS, WINDOWS, SKY
     clo, ves = ROOMS['walk_in_closet'], ROOMS['vestibule']
     hall, leg, clo2 = ROOMS['hall'], ROOMS['hall_leg'], ROOMS['bedroom2_closet']
     b4, b3, m10 = ROOMS['bedroom4'], ROOMS['bedroom3'], ROOMS['bed3_closet']
-    foyer, lau, bay = ROOMS['foyer'], ROOMS['laundry'], ROOMS['bay']
+    foyer, lau = ROOMS['foyer'], ROOMS['laundry']
     vz0, vz1 = RV.V19_BATH_VANITY[2:]
     sx0, sx1, sz0, sz1 = RV.V19_BATH_SHOWER
     b3x0, b3x1, b3z0, b3z1 = RV.V19_BED3_BATH_VANITY
@@ -1194,9 +1383,10 @@ def changes():
         f'window is {span(w["W11"])} wide from a {fi(w["W11"]["y"][0])} sill to a {fi(w["W11"]["y"][1])} head, in '
         'satin obscure glass. With the door open the toilet is seen from the bedroom again: this undoes the '
         'sixteenth round, as the plan draws it',
-        f'Bedroom 3: {size(b3)} (it was 11\'-0" deep). The bay has a mouth of {fi(bay["x"][1] - bay["x"][0])} and '
-        f'projects {fi(bay["z"][1] - bay["z"][0])}; its windows run from a {fi(w["W09"]["y"][0])} sill to a '
-        f'{fi(w["W09"]["y"][1])} head, a fixed centre unit {span(w["W09"])} wide between two casements, with a window '
+        f'Bedroom 3: {size(b3)} (it was 11\'-0" deep). The bay has a mouth of {fi(NINETEENTH["bay_mouth"])} and '
+        f'projects {fi(NINETEENTH["bay_depth"])}; its windows run from a {fi(w["W09"]["y"][0])} sill to a '
+        f'{fi(w["W09"]["y"][1])} head, a fixed centre unit {fi(NINETEENTH["bay_centre"])} wide between two casements, '
+        'with a window '
         'seat across the mouth; it was glazed to the floor. The west window is closed, the desk and the chair are '
         f'gone, and the closet is a reach-in closet {fi(m10["z"][1] - m10["z"][0])} deep behind two sliding panels',
         f'Foyer: {fi(foyer["z"][1] - foyer["z"][0])} long (it was 18\'-6"), with a flat ceiling at '
@@ -1346,10 +1536,11 @@ AFTER = {
 }
 
 
-def reword(lists):
+def reword(lists, after=None):
     """Append AFTER's sentences to the earlier rounds' lists ({key: {'date', 'changes'}}), in place. Stops when a
-    sentence names an entry a list does not have."""
-    for rnd, notes in AFTER.items():
+    sentence names an entry a list does not have. `after`: another round's sentences in AFTER's form (the
+    twentieth round's, after_20())."""
+    for rnd, notes in (AFTER if after is None else after).items():
         key = 'owner_changes' if rnd == 1 else 'owner_changes_%d' % rnd
         entries = lists[key]['changes']
         for k, words in notes.items():
@@ -1357,6 +1548,101 @@ def reword(lists):
                 raise SystemExit('%s: AFTER names entry %d of %s, which has %d' % (ROUND, k, key, len(entries)))
             entries[k] = entries[k].rstrip('. ') + '. ' + words
     return lists
+
+
+# ================================================================================================ twentieth round
+def _bay_now():
+    """The bay as the tables have it (twentieth round): mouth, depth, the centre unit's width, a casement's width
+    along its cant, the units' height, sill and head, the centre unit's grid."""
+    w9, bay = WINDOWS['W09'], ROOMS['bay']
+    (px, pz), (qx, qz) = w9['cants']['west']['opening']
+    (ex, ez), (fx, fz) = w9['cants']['east']['opening']
+    west, east = math.hypot(qx - px, qz - pz), math.hypot(fx - ex, fz - ez)
+    if abs(west - east) > 0.002:
+        raise SystemExit('%s: the bay\'s two casements are not one size (V19_WINDOWS[\'W09\'])' % ROUND_20)
+    return {'mouth': bay['x'][1] - bay['x'][0], 'depth': bay['z'][1] - bay['z'][0],
+            'centre': w9['range'][1] - w9['range'][0], 'casement': west, 'height': w9['y'][1] - w9['y'][0],
+            'sill': w9['y'][0], 'head': w9['y'][1], 'grid': WINDOW_GRIDS['W09'][0]}
+
+
+def changes_20():
+    """The twentieth round's own list: one entry for each of the four changes, in the owner's words where the owner
+    named the change, and one for the choice of ours that follows from the bay (the house number's place). The
+    sizes are read from the tables; what stood there before is the nineteenth round's (NINETEENTH)."""
+    b, old = _bay_now(), NINETEENTH
+    cols, rows = b['grid']
+    sb = shared_bath_shower()
+    hx0, hx1, hz0, hz1 = sb['bounds_ft']
+    t0, t1 = WINDOWS['W17']['y']
+    o0, o1 = old['transom']
+    further = ROOF.OVH_WING - old['wing_rake']
+    if not (b['mouth'] > old['bay_mouth'] and b['depth'] < old['bay_depth'] and t1 > o1 and t0 == o0 and further > 0):
+        raise SystemExit('%s: the tables no longer hold the round\'s bay, transom or wing rake (changes_20)' % ROUND_20)
+    return [
+        f'Bedroom 3\'s bay window, as the architect\'s newest set draws it ({SET_20}, HW Architecture, 09 DEC 2026; '
+        'the owner: "the main diff between it and the current one is the window of bedroom 3"). The bay takes the '
+        f'whole street end of the room: it is {fi(b["mouth"])} wide where it opens to the room, the room\'s full '
+        f'width, and {fi(b["depth"])} deep; it was {fi(old["bay_mouth"])} wide and {fi(old["bay_depth"])} deep, with '
+        f'a piece of wall on each side. A fixed centre window, {fi(b["centre"])} x {fi(b["height"])}, with white grid '
+        f'bars, {cols} lites wide x {rows} high, stands between two plain casements of {fi(b["casement"])} x '
+        f'{fi(b["height"])}, one on each canted side, all from a {fi(b["sill"])} sill to a {fi(b["head"])} head; the '
+        f'centre window was {fi(old["bay_centre"])} wide and the casements {fi(old["bay_casement"])}. The window '
+        'seat stays and runs the room\'s full width. Outside, the wing\'s roof reaches '
+        f'{fi(further)} further forward, so that the bay stands under it',
+        'Shared bathroom: a walk-in shower in place of the tub ("there is a shower in the shared bath instead of '
+        'bathtub"). The shower takes the south end of the room from wall to wall, where the tub stood; the set '
+        f'draws it {fi(hx1 - hx0)} x {fi(hz1 - hz0)}. Its floor is level with the room\'s floor, without a curb: a '
+        '2 in mosaic in the look of the room\'s floor tile, with a square drain in the middle. One fixed panel of '
+        f'clear glass, {fi(sb["glass"][1] - sb["glass"][0])} long, stands on the shower\'s front line from the west '
+        f'wall, and the walk-in opening beside it is {fi(sb["opening"][1] - sb["opening"][0])} wide, without a door. '
+        'The valve and the rain head stay on the west wall; the tub and its spout are gone. The towel bar on the '
+        'east wall hangs nearer the door, clear of the opening, and the paper holder is on the side of the basin '
+        'cabinet. The toilet, the basin cabinet, the mirror and the door are as they were. The set draws only the '
+        'shower\'s outline and its drain: the glass panel, the mosaic and the places of the fittings are our choice',
+        'Roof over the front door: the foyer\'s raised roof ends in a gable, where it had a hipped end. The '
+        'comparison of the two sets found this difference, and the owner chose "Yes, match the PDF". The ridge runs '
+        f'on level, at {fi(ROOF.ENTRY_Y)}, to the roof\'s edge {fi(ROOF.ENTRY_RAKE)} in front of the door wall, and '
+        'the door wall rises under it to the roof as a gable wall. The set draws that wall plain; the entry\'s wood '
+        'cladding runs up it, with white stucco on a narrow strip at each side, which is our choice',
+        f'Transom over the front door: {fi(t1 - t0)} high, from {fi(t0)} to {fi(t1)} above the floor, as the set\'s '
+        f'street elevation draws it; it was {fi(o1 - o0)} high, to {fi(o1)}. Its width and its place over the door '
+        'are unchanged',
+        # (bl/zones/exterior_garage.py HOUSE_NUMBER_H is 4.5 in, the digits' nominal size; their box on the build
+        # measures 0.362 ft, about 4 3/8 in)
+        'House number: "1095" stands on the garage\'s pier beside the entry, under the lantern, in digits about '
+        '4 3/8 in high. The piece of wall beside the bay that carried it is gone with the old bay, and the set draws no '
+        'house number: the new place is our choice',
+    ]
+
+
+def after_20():
+    """What the twentieth round made of entries of the nineteenth round's list, in AFTER's form: {round number:
+    {entry number: sentence}}. The entry keeps its own words and numbers and ends with this sentence. The sizes
+    are read from the tables; the sheet's own strings are quoted as sizes/lastEdition.pdf prints them (they are
+    tools/web/dimension_plan.py's 'bay west side', 'bay outside front' and 'bay east side')."""
+    b = _bay_now()
+    t0, t1 = WINDOWS['W17']['y']
+    o0, o1 = NINETEENTH['transom']
+    A, B, C, D = ROOF.BAY_OUT
+    west, east = B[0] - ROOF.XW_OUT, ROOF.X_REC_W - C[0]
+    if abs(west - east) > 0.002:
+        raise SystemExit('%s: the bay does not stand in the middle of the wing\'s street end (bl/roof.py BAY_OUT)'
+                         % ROUND_20)
+    return {19: {
+        4: 'Twentieth round: the shared bathroom has a walk-in shower in place of its tub',
+        10: 'Superseded in part by the twentieth round: the bay takes the whole street end of the room, '
+            f'{fi(b["mouth"])} wide at its mouth and {fi(b["depth"])} deep, with a fixed centre unit '
+            f'{fi(b["centre"])} wide between two casements of {fi(b["casement"])}; the window seat stays and runs '
+            'the room\'s full width',
+        11: f'Twentieth round: the transom is {fi(t1 - t0)} high, from {fi(t0)} to {fi(t1)} (it was '
+            f'{fi(o1 - o0)} high)',
+        14: 'Superseded in part by the twentieth round: the foyer\'s raised roof ends in a gable over the front '
+            f'door, and the wing\'s roof reaches {fi(ROOF.OVH_WING - NINETEENTH["wing_rake"])} further forward, over '
+            'the bay, whose flat top stands under it',
+        18: 'Twentieth round: the bay\'s outside front holds the new set\'s string, 6\'-2"; the two parts of the '
+            f'wing\'s street end beside it, which the set prints 4\'-10", are {fi16(west)} each, so six strings are '
+            'missed now',
+    }}
 
 
 # ================================================================================================ records
@@ -1367,15 +1653,22 @@ def records(scene):
     bay = ROOMS['bay']
     dr['vaults'] = {'bedroom_3': {'eave_ft': r4(vault[0]), 'ridge_ft': r4(vault[1])},
                     'foyer': {'flat_ceiling_ft': r4(RV.V19_FOYER_CEILING)}}
-    dr['bay'] = {'mouth_ft': r4(bay['x'][1] - bay['x'][0]), 'front_ft': r4(WINDOWS['W09']['range'][1] - WINDOWS['W09']['range'][0]),
+    # (twentieth round: the bay's front is the wall between the two cants' inside corners; W09's range is the
+    # centre unit, which stands in the middle of that wall with wall each side of it)
+    front = WALLS['bay_cant_east']['inside'][1][0] - WALLS['bay_cant_west']['inside'][1][0]
+    dr['bay'] = {'mouth_ft': r4(bay['x'][1] - bay['x'][0]), 'front_ft': r4(front),
                  'projection_ft': r4(bay['z'][1] - bay['z'][0]), 'sill_ft': r4(WINDOWS['W09']['y'][0]),
                  'head_ft': r4(WINDOWS['W09']['y'][1])}
+    # (twentieth round: the wing's street rake stands further out than the eaves, and the foyer roof's street end
+    # is a gable with a rake of its own)
     dr['roof'] = {'pitch': '%g:12' % (ROOF.P * 12), 'foyer_pitch': '%.2f:12' % (ROOF.PF * 12),
                   'main_ridge_ft': r4(ROOF.MAIN_Y), 'garage_ridge_ft': r4(ROOF.GAR_Y), 'wing_ridge_ft': r4(ROOF.WING_Y),
                   'foyer_ridge_ft': r4(ROOF.ENTRY_Y), 'eave_ft': r4(ROOF.EAVE_Y), 'eave_overhang_ft': r4(ROOF.OVH),
+                  'wing_rake_overhang_ft': r4(ROOF.OVH_WING), 'foyer_street_end': 'gable',
+                  'foyer_rake_overhang_ft': r4(ROOF.ENTRY_RAKE),
                   'roofing': 'charcoal shingles', 'skylights': len(SKY), 'chimney_top_ft': r4(ROOF.CH_TOP)}
-    dr['roof_reference'] = f'{SET}, sheets A2.0 and A3.0'
-    dr['roof_status'] = 'As the architect\'s set of 08 DEC 2026 draws it (for design development).'
+    dr['roof_reference'] = f'{SET_20}, sheets A2.0 and A3.0'
+    dr['roof_status'] = 'As the architect\'s set of 09 DEC 2026 draws it (for design development).'
     dr['bedroom_3_gable'] = 'Solid plaster inside and continuous white stucco outside, above the bay\'s flat top'
     superseded = (f'Nineteenth round ({DATE}): the whole house follows the architect\'s set {SET} (A2.0, A2.1, A3.0); '
                   'see design_revision.owner_changes_19 and the dimension schedule')
@@ -1386,8 +1679,10 @@ def records(scene):
             lr[key]['superseded'] = superseded
     if isinstance(lr.get('architect_plan'), dict):
         lr['architect_plan'].pop('primary_suite', None)
-        lr['architect_plan']['source'] = (f'{SET} (HW Architecture, "FOR DESIGN DEVELOPMENT", 08 DEC 2026): sheets '
-                                          'A2.0 (N) SITE / ROOF PLAN, A2.1 (N) FLOOR PLAN, A3.0 (N) ELEVATIONS')
+        lr['architect_plan']['source'] = (f'{SET_20} (HW Architecture, "FOR DESIGN DEVELOPMENT", 09 DEC 2026): sheets '
+                                          'A2.0 (N) SITE / ROOF PLAN, A2.1 (N) FLOOR PLAN, A3.0 (N) ELEVATIONS. It '
+                                          f'is {SET} of 08 DEC 2026, the nineteenth round\'s set, with four '
+                                          'changes (design_revision.owner_changes_20)')
         lr['architect_plan']['method'] = ('tools/render/relayout.py carries the concept\'s walls onto the sheet\'s room '
                                           'sizes; what the sheet draws differently is built after that, in plan '
                                           'feet (bl/rev19/), and the scene\'s boxes follow the built model '
@@ -1406,7 +1701,8 @@ def audit(scene, meas):
 def apply(meas, scene, cls, concept_names, lists):
     """The whole round: schedule, scene boxes, regions, records and change lists. `lists` are the change lists of
     rounds 1 to 18, {key: {'date', 'changes'}}, as apply_revisions_web.py generates them from the eighteenth
-    round's frozen rows. Returns the report for the printout."""
+    round's frozen rows; the nineteenth round's list and the twentieth round's are added here. Returns the report
+    for the printout."""
     shell = load_shell()
     points = check_shell(shell)
     schedule(meas)
@@ -1415,7 +1711,10 @@ def apply(meas, scene, cls, concept_names, lists):
     records(scene)
     audit(scene, meas)
     dr = scene['design_revision']
-    for key, entry in reword(lists).items():
+    reword(lists)                               # the nineteenth round's sentences on the lists of rounds 1 to 18
+    lists['owner_changes_19'] = {'date': DATE, 'changes': changes()}
+    reword(lists, after_20())                   # the twentieth round's sentences on the nineteenth round's list
+    lists['owner_changes_20'] = {'date': DATE_20, 'changes': changes_20()}
+    for key, entry in lists.items():
         dr[key] = entry
-    dr['owner_changes_19'] = {'date': DATE, 'changes': changes()}
     return {'shell': shell, 'points': points, 'objects': rep, 'regions': reg}

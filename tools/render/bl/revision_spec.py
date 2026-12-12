@@ -1184,7 +1184,7 @@ V19_FLOORS = (
 V19_CEILINGS = (
     ('foyer', 'flat', (15.445, 21.218, 28.362, 46.222), (10.0,)),
     ('bedroom 3', 'vault', (0.225, 15.085, 42.055, 52.055), (8.0, 11.096)),
-    ('bedroom 3 bay', 'flat', (2.655, 12.655, 52.055, 54.055), (7.6,)),
+    ('bedroom 3 bay', 'flat', (0.225, 15.085, 52.055, 53.555), (7.6,)),     # twentieth round: the bay's new outline
 )
 
 # ---- room table (Part 6 section 6 with Part 0 section 0.7: the hall is z 15.110 .. 20.778). Inside faces.
@@ -1275,13 +1275,16 @@ V19_ROOM_TABLE = (
          x=(0.225, 15.085), z=(42.055, 52.055), size='14\'-10 3/8" x 10\'-0"', ceiling='vault', means='map',
          area='south', how='both faces by Z_LEFT; the vault (8.000 at the walls, 11.096 at the ridge on x 7.655): '
                            'south, after the warp'),
+    # twentieth round (sizes/lastEdition.pdf, A2.1): the bay is the whole street end of the wing. Its mouth is the
+    # room's width, its two canted walls start on the room's two street corners, its front stands 1'-6" out
     dict(key='bay', kind='space', id=None, name='Bay of Bedroom 3', sheet=None,
-         x=(2.655, 12.655), z=(52.055, 54.055), size='mouth 10\'-0", front 6\'-0", 2\'-0" deep', ceiling=7.6,
+         x=(0.225, 15.085), z=(52.055, 53.555), size='mouth 14\'-10 3/8", front 6\'-0", 1\'-6" deep', ceiling=7.6,
          means='after', area='south', how='the concept\'s glazed bay is taken away and the bay built new; front '
                                            'x 4.655 .. 10.655'),
     dict(key='wing_street_wall', kind='wall', id=None, name='Wing street wall', sheet=None,
          x=(-0.225, 15.535), z=(52.055, 52.505), t=V19_WALL_OUTER, means='map', area='south',
-         how='Z_LEFT 53.832 / 54.282 -> 52.055 / 52.505 (stucco face 52.570); the mouth of the bay: south'),
+         how='Z_LEFT 53.832 / 54.282 -> 52.055 / 52.505 (stucco face 52.570); below 8 ft it is the bay\'s mouth '
+             'under a header, above 8 ft the gable: south'),
     dict(key='foyer', kind='room', id='M11', name='Foyer', sheet='(N) FOYER',
          x=(15.445, 21.218), z=(28.722, 46.222), size='5\'-9 1/4" x 17\'-6"', ceiling=10.0, means='map', area='south',
          how='the south face: Z_MID 46.722 -> 46.222; the 10 ft ceiling from z 28.362: south, after the warp'),
@@ -1347,8 +1350,11 @@ V19_WALLS = {
                          note='solid x 0.0 .. 5.808, 8.142 .. 9.627, 14.293 .. 15.265; D05 and D06'),
     'wing_street': dict(box=(-0.225, 15.535, 0.0, 8.0, 52.055, 52.505), t=V19_WALL_OUTER, means='map', area='south',
                         item='V19-SOUTH-01', shell=('4137', '4138', '4139'),
-                        note='solid x -0.225 .. 2.655 and 12.655 .. 15.535; a header y 7.60 .. 8.00 over the bay\'s '
-                             'mouth; stucco face z 52.570'),
+                        note='twentieth round: the line of the gable above 8 ft (stucco face z 52.570) and of the '
+                             'header y 7.60 .. 8.00 over the bay\'s mouth, x 0.225 .. 15.085 on the room face; no '
+                             'wall stands on it below the header. 4137 and 4138 close the wing\'s two street '
+                             'corners, in the side walls\' lines, between those walls\' ends and the cants\' outer '
+                             'faces'),
     'bath_closet_partition': dict(box=(8.475, 8.835, 0.0, 8.0, 36.639, 41.639), t=V19_WALL_OLD, means='map',
                                   area='south', item='V19-SOUTH-01', shell=('3353',), note='x stays; it follows the band'),
     'wing_recess': dict(box=(15.085, 15.535, 0.0, 8.0, 46.447, 52.280), t=V19_WALL_OUTER, means='after', area='south',
@@ -1357,21 +1363,29 @@ V19_WALLS = {
                              'runs z 46.447 .. 52.055; the skirting 4019 on the recess face goes'),
     'entry': dict(box=(15.265, 21.398, 0.0, 10.12, 46.222, 46.672), t=V19_WALL_OUTER, means='map', area='south',
                   item='V19-SOUTH-02', shell=('3300', '3301', '4136', '5308', '5309', '5310', '5311'),
-                  note='piers x 15.265 .. 16.186 and 20.477 .. 21.398; bands y 7.0625 .. 7.50 and 9.00 .. 10.12 over '
-                       'x 16.186 .. 20.477; the maps give its z faces, south its openings and its height'),
+                  note='piers x 15.265 .. 16.186 and 20.477 .. 21.398; bands y 7.0625 .. 7.50 and 9.50 .. 10.12 over '
+                       'x 16.186 .. 20.477 (twentieth round: the transom between them is 2\'-0" high); the maps '
+                       'give its z faces, south its openings and its height. Above 10.12 it rises as the gable '
+                       'wall under the foyer roof (bl/roof.py)'),
     'laundry_south': dict(box=(11.725, 15.085, 0.0, 8.0, 31.722, 32.139), t=V19_WALL_NEW, means='after', area='south',
                           item='V19-SOUTH-08', shell=('Laundry closet south wall',), note='was z 31.553 .. 31.913'),
     'laundry_west': dict(box=(11.725, 12.085, 0.0, 8.0, 28.722, 32.139), t=V19_WALL_OLD, means='after', area='south',
                          item='V19-SOUTH-08', shell=('Laundry closet west wall',), note='0.226 longer at its south end'),
-    'bay_front': dict(box=(4.469, 10.841, 0.0, 8.0, 54.055, 54.505), t=V19_WALL_OUTER, means='after', area='south',
-                      item='V19-SOUTH-19', shell=(), note='inside face x 4.655 .. 10.655 on z 54.055; solid below 2.00 '
-                                                          'and above 7.00; stucco face z 54.570'),
-    'bay_cant_west': dict(inside=((2.655, 52.055), (4.655, 54.055)), outside=((2.469, 52.505), (4.469, 54.505)),
+    # twentieth round (sizes/lastEdition.pdf, A2.1): the bay 1'-6" deep over the wing's whole street end. Inside
+    # outline (0.225, 52.055) - (4.655, 53.555) - (10.655, 53.555) - (15.085, 52.055), symmetric about x 7.655
+    'bay_front': dict(box=(4.581, 10.729, 0.0, 8.0, 53.555, 54.005), t=V19_WALL_OUTER, means='after', area='south',
+                      item='V19-SOUTH-19', shell=(), note='inside face x 4.655 .. 10.655 on z 53.555; solid below 2.00 '
+                                                          'and above 7.00 and 0.500 each side of the centre unit; '
+                                                          'stucco face z 54.070'),
+    'bay_cant_west': dict(inside=((0.225, 52.055), (4.655, 53.555)), outside=((-0.225, 52.378), (4.581, 54.005)),
                           y=(0.0, 8.0), t=V19_WALL_OUTER, means='after', area='south', item='V19-SOUTH-19', shell=(),
-                          note='45 degrees; plan points (x, z) of the inside and the outside face'),
-    'bay_cant_east': dict(inside=((12.655, 52.055), (10.655, 54.055)), outside=((12.841, 52.505), (10.841, 54.505)),
+                          note='18.7 degrees off the street line (1.500 in 4.430), 4.677 long inside; plan points '
+                               '(x, z) of the inside face, from the room\'s street corner to the front\'s inside '
+                               'corner, and of the outside face, from the west wall\'s outer face to the front\'s '
+                               'outer corner'),
+    'bay_cant_east': dict(inside=((15.085, 52.055), (10.655, 53.555)), outside=((15.535, 52.378), (10.729, 54.005)),
                           y=(0.0, 8.0), t=V19_WALL_OUTER, means='after', area='south', item='V19-SOUTH-19', shell=(),
-                          note='the mirror image about x 7.655'),
+                          note='the mirror image about x 7.655; its outside face starts on the recess\'s west face'),
     # south: the foyer above 8 ft
     'foyer_west_raised': dict(box=(15.085, 15.445, 8.0, 10.12, 28.362, 46.447), t=V19_WALL_OLD, means='after',
                               area='south', item='V19-SOUTH-26', shell=(), note='on the wall below; foyer face x 15.445'),
@@ -1566,18 +1580,23 @@ V19_WINDOWS = {
                 bars=dict(name='W08 window grid bars', panes=('sash north', 'sash south'), cols=2, rows=3,
                           verticals=(25.058, 27.392), horizontals=(4.099, 4.948)),
                 glass_kind='clear', sections=dict(frame=0.083, sash=0.167), item='V19-GREAT-10', area='great'),
-    'W09': dict(room='bay', tag='2650 CASE, 6050 FIXED, 2650 CASE', axis='x', wall=(54.055, 54.505), c=54.280,
-                range=(4.655, 10.655), y=(2.0, 7.0), kind='bay',
-                division='the centre unit fixed, 6\'-0" x 5\'-0", in the bay\'s front wall; two casements 2\'-6" x '
-                         '5\'-0" on the cants, shown closed. `range`, `glass` and `bars` are the centre unit\'s',
-                glass=(('centre', 4.905, 10.405, 2.250, 6.750),),
-                cants=dict(west=dict(opening=((2.887, 52.288), (4.655, 54.055)), glass_w=2.0, glass_y=(2.250, 6.750),
-                                     hinge_at=(2.887, 52.288)),
-                           east=dict(opening=((12.423, 52.288), (10.655, 54.055)), glass_w=2.0, glass_y=(2.250, 6.750),
-                                     hinge_at=(12.423, 52.288))),
-                hinge={'west': 'wall-side jamb', 'east': 'wall-side jamb'},
+    # twentieth round (sizes/lastEdition.pdf, A2.1 and A3.0 south): 3050 CASE / 5050 FIXED / 3050 CASE. The centre
+    # unit stands in the middle of the front wall (0.500 of wall each side inside), each casement in the middle of
+    # its cant (0.839 of wall each side), hung on the jamb nearest the wing's corner. The centre unit's bars stand
+    # on the thirds of its glass (nine lites of 1'-6"; the sheet draws them 1 in off the thirds)
+    'W09': dict(room='bay', tag='3050 CASE, 5050 FIXED, 3050 CASE', axis='x', wall=(53.555, 54.005), c=53.780,
+                range=(5.155, 10.155), y=(2.0, 7.0), kind='bay',
+                division='the centre unit fixed, 5\'-0" x 5\'-0", in the middle of the bay\'s front wall; a casement '
+                         '3\'-0" x 5\'-0" in the middle of each cant, shown closed. `range`, `glass` and `bars` are '
+                         'the centre unit\'s',
+                glass=(('centre', 5.405, 9.905, 2.250, 6.750),),
+                cants=dict(west=dict(opening=((1.019, 52.324), (3.861, 53.286)), glass_w=2.5, glass_y=(2.250, 6.750),
+                                     hinge_at=(1.019, 52.324)),
+                           east=dict(opening=((14.291, 52.324), (11.449, 53.286)), glass_w=2.5, glass_y=(2.250, 6.750),
+                                     hinge_at=(14.291, 52.324))),
+                hinge={'west': 'corner-side jamb', 'east': 'corner-side jamb'},
                 bars=dict(name='W09b window grid bars', panes=('centre',), cols=3, rows=3,
-                          verticals=(6.738, 8.572), horizontals=(3.750, 5.250)),
+                          verticals=(6.905, 8.405), horizontals=(3.750, 5.250)),
                 glass_kind='clear', sections=dict(frame=0.083, sash=0.167), item='V19-SOUTH-20', area='south'),
     'W11': dict(room='bed3_bath', tag='3050 CASE', axis='z', wall=(-0.225, 0.225), c=0.0, range=(37.639, 40.639),
                 y=(2.0, 7.0), kind='casement_kit', division='one casement, shown closed',
@@ -1604,9 +1623,11 @@ V19_WINDOWS = {
                 y=(3.0, 7.0), kind='casement_kit', division='one casement, shown closed (it stays)',
                 glass=(('sash', 0.844, 3.044, 3.175, 6.825),), hinge={'sash': 'north'}, bars=None,
                 glass_kind='clear', sections=None, item='V19-SUITE-04', area='suite'),
+    # twentieth round (sizes/lastEdition.pdf, A3.0 south): the transom is 2'-0" high, 7'-6" .. 9'-6" (it was
+    # 1'-6"); its width and its place over the front door's frame are unchanged
     'W17': dict(room='foyer', tag='transom over the front door', axis='x', wall=(46.222, 46.672), c=46.447,
-                range=(16.186, 20.477), y=(7.5, 9.0), kind='transom', division='one fixed lite',
-                glass=(('lite', 16.436, 20.227, 7.750, 8.750),), hinge={}, bars=None, glass_kind='clear',
+                range=(16.186, 20.477), y=(7.5, 9.5), kind='transom', division='one fixed lite',
+                glass=(('lite', 16.436, 20.227, 7.750, 9.250),), hinge={}, bars=None, glass_kind='clear',
                 sections=dict(frame=0.083, sash=0.167), item='V19-SOUTH-29', area='south'),
     'W24': dict(room='foyer', tag='+1070 SIDELITE', axis='x', wall=(46.222, 46.672), c=46.447, range=(16.248, 17.248),
                 y=(0.0, 7.0), kind='sidelite', division='one fixed lite inside D01\'s frame, west of the leaf',
@@ -1903,3 +1924,21 @@ def v19_suite_staged():
         want = V19_DOORS[sid]['staged']
         out[sid] = (tuple(round(v, 3) for v in box), want, round(max(abs(p - q) for p, q in zip(box, want)), 4))
     return out
+
+
+# Twentieth round (sizes/lastEdition.pdf, sheet A2.1 "(N) SHOWER"; DESIGN_V20 S1 to S5): the shared bathroom's
+# walk-in shower, PLAN feet. One table for the build (bl/zones/baths_shared.py) and for the web data
+# (tools/render/revisions_web_v19.py). The drawn rectangle is the room's whole 5'-0" (x 10.085 .. 15.085) by 3'-0"
+# (z 25.362 .. 28.362: V19_ROOMS 'shared_bath').
+V20_SHARED_BATH_SHOWER = dict(
+    front_z=25.362,                 # the drawn front line: 4'-2" from the north wall's face, 3'-0" from the south wall's
+    drain=(12.585, 26.862),         # the drawn drain, in the middle of the rectangle (x, z)
+    drain_side=0.42,                # the house's square point drain (bl/zones/baths_kit.py)
+    tile_x=(10.147, 15.023),        # the wall tile's faces at the shower's west and east sides, as the build lands them
+    glass_x=(10.153, 12.531),       # the fixed panel on the front line, from the wood wall's tile to its free end
+    #                                 (2'-4 1/2"); east of it the walk-in opening, 2'-5 7/8"
+    glass_z=25.380,                 # the glass's middle plane: its room-side face 1/32 in inside the drawn line
+    chase_z1=25.340,                # the WC chase's south face: the chase ends at the glass
+    towel_bar_z=(23.72, 25.32),     # the bath towel bar's two posts on the east wall, north of the shower's open end
+    floor_joint_z=25.652,           # an east-west joint of the room's 48 in floor tile (it lies under the mosaic)
+)

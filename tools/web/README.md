@@ -41,7 +41,9 @@ python3 tools/web/build_site_data.py [--version V] [--check] [--out DIR]
   the only place a tool writes to `index.html`.
 * **`tour.json`** (SCENE feet; x west to east, y up, z north to south): `version`, `title`, `eye`,
   `extent`, `start`, `footprint` (at most 16 rectangles whose union is the house outline, the
-  engine's limit; the canted bay becomes a fine staircase), `sweeps` (`id, label, room, p, floor,
+  engine's limit; the canted bay becomes a fine staircase: since the twentieth round 7 strips
+  of 0.214 ft, whose steps are 0.633 ft long on the bay's flat cants and whose corners stand
+  within 0.16 ft of the walls' faces, 15 rectangles in all), `sweeps` (`id, label, room, p, floor,
   yaw, pitch, links, visible, outdoor`; angles in **degrees**, yaw 0 = north, clockwise), `rooms`
   (`id, label, bounds, at, sweep, tag`: the measured rooms, then living + dining, kitchen, hall and
   garage) and `highlights` (the reel: the entrance first, each caption once; a card opens its
@@ -96,9 +98,10 @@ python3 tools/web/build_site_data.py [--version V] [--check] [--out DIR]
   room's target reaches over the callout (the ninth round's hall closet was the one case; no
   room needs it now). A room's label moves off a skylight over that room, so that it does not
   cover the skylight's tag (the foyer, the primary bath). The source line under the drawing
-  reads "Architect's plan · sizes/latestDesign.pdf, sheet A2.1 (Dec 8 2026) · clear interior
-  sizes" (until the nineteenth round it named the sheet SKA002 and, for the primary suite and
-  the skylights, the owner's marked plan `sizes/newOptionB.jpg`). New on the plan since that
+  reads "Architect's plan · sizes/lastEdition.pdf, sheet A2.1 (Dec 9 2026) · clear interior
+  sizes" (in the nineteenth round `sizes/latestDesign.pdf`, Dec 8 2026; until then it named
+  the sheet SKA002 and, for the primary suite and the skylights, the owner's marked plan
+  `sizes/newOptionB.jpg`). New on the plan since the nineteenth
   round: a swing arc for each of the 13 hinged doors, at the angle the model stages the leaf
   (D02 folded back 170 degrees, D17 at 45); the front door's sidelite; the four skylights as
   frame and well; the chimney, its breast and the wall stub at the refrigerator; the bay with
@@ -109,21 +112,38 @@ python3 tools/web/build_site_data.py [--version V] [--check] [--out DIR]
   One of the five, the entry recess's depth, ends on the garage front wall behind its stucco
   (6′1⅜″, the ruled size); the legend's last line says so and gives the depth to the stucco's
   face, 6′2⅛″, the face the bay's front and the overall sizes are measured to.
+  Twentieth round: the bay is drawn on its new outline, the wing's whole street end, with the
+  new sheet's four strings: 1′6″ for its depth, 6′2″ across its front, which the model holds,
+  and 4′10″ for each side, which the model has at 4′9 9/16″, starred. So six strings are
+  starred (`ACCEPTED`; the nineteenth round's bay front, 6′5⅛″*, left the list), and the
+  legend names the bay's two sides once. The plan also draws one fixture, the shared
+  bathroom's walk-in shower, from the room's `shower` in `measurements.json`: the drawn
+  rectangle with its diagonals, the drain, the fixed glass panel on the front line and the
+  label SHOWER, for which the room's label gives up its area line. The plan still has 50
+  targets.
 * **`roof_drawing.py`** draws the roof of the Design sheet's "Roof connections" view from the
-  model's own numbers (`bl/roof.py`, `V19_SKYLIGHTS`): 11 planes, ridges, hips, valleys, eaves,
-  the four skylights, the chimney, the bay's flat top and the walls under the roof. It is a
-  step of the data sequence since the nineteenth round (ported from the withdrawn eighth
-  round); run it again after a change to the roof or the skylights. `publish_design.py` leaves
-  `roof.svg` alone.
+  model's own numbers (`bl/roof.py`, `V19_SKYLIGHTS`): 10 planes, ridges, hips, valleys, eaves
+  and rakes, the four skylights, the chimney and the walls under the roof, the bay among them
+  (in the nineteenth round 11 planes and the bay's flat top: since the twentieth the foyer's
+  roof ends in a gable, so its street plane and its two hips are gone, and the wing's rake
+  stands 2'-0" in front of its gable, over the whole bay; the legend says both and names the
+  sheets of Dec 9 2026). It is a step of the data sequence since the nineteenth round (ported
+  from the withdrawn eighth round); run it again after a change to the roof or the skylights.
+  `publish_design.py` leaves `roof.svg` alone.
 * **`design.json`** (`tools/render/data/`) is hand-edited: tab order, and per view `label`, `title`,
   `text`, `refs`, `node`, `opening`, `image`. In the nineteenth round the `title` and `text` of
   all eight views were rewritten for the new model; labels, tab order, `node` and `image` are
   unchanged, and so is `opening` but for the roof view's, which is the dining skylight W21 now
   (it was W17, the transom over the front door; the button under that view reads "Skylight
-  details"). The rounds' change lists are not in this file: `build_site_data.py`
-  takes them from the scene (`design_revision.owner_changes_<n>`, written by
+  details"). In the twentieth round only the sentences that its four changes made wrong were
+  rewritten, in the `text` of four views: `front` (the gable over the front door, the transom
+  2'-0" high, the bay, the set of 9 December), `roof` (the gable; the wing's roof over the
+  bay), `B3` (the bay's sizes and windows, the seat from wall to wall) and `A1` (a walk-in
+  shower in place of the tub). The rounds' change lists are not in this file:
+  `build_site_data.py` takes them from the scene (`design_revision.owner_changes_<n>`, written by
   `tools/render/apply_revisions_web.py`), and the page's `design.js` heads each with its
-  ordinal ("Nineteenth round · 2026-12-10").
+  ordinal ("Twentieth round · 2026-12-11"; its list of ordinals has to grow with every
+  round, or the heading reads "Round 21").
 * **Release label.** `tour.json` is fetched without caching and names the release; the page appends
   it to the modules, the other data files, the model and the Design images. Panoramas and exterior
   frames carry the content hash of their own manifests.

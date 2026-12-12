@@ -7,7 +7,7 @@ A WALL LINE is a `Wall`: the direction it runs along and its two faces.
 
     W = Wall('x', 12.475, 12.835)                    runs west-east; its faces are z 12.475 (north) and z 12.835
     W = Wall('z', -0.225, 0.225, outside='west')     runs north-south; faces x -0.225 / 0.225; the west face is outdoors
-    W = Wall.canted((2.655, 52.055), (4.655, 54.055), 0.45, outside=(0.0, 56.0))     a bay's cant, along its inside face
+    W = Wall.canted((0.225, 52.055), (4.655, 53.555), 0.45, outside=(0.0, 56.0))     a bay's cant, along its inside face
 
 Places along a wall are `u` (plan x on an 'x' wall, plan z on a 'z' wall, the distance from the first point on a
 canted wall); `n` runs across it from the low face `lo` to the high face `hi`. Ends and faces are named 'lo' / 'hi'
@@ -330,7 +330,8 @@ class Wall:
         """A wall that runs at an angle: from the plan point `a` to `b` along its INSIDE face, `t` thick; `outside`
         is any plan point on its outer side. u is the distance from `a`; n is 0 on the inside face and t on the
         outside face. Its ends are 'a' and 'b' (in the names of what is built on it: the compass words of the way
-        it runs, e.g. 'north-west' and 'south-east'), its faces 'inside' and 'outside'."""
+        it runs: 'north-west' and 'south-east' on a 45 degree cant, plain 'west' and 'east' on one that is nearer
+        to the west-east line than 22 degrees, as the bay's two are), its faces 'inside' and 'outside'."""
         w = cls.__new__(cls)
         length = math.hypot(b[0] - a[0], b[1] - a[1])
         u = ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
@@ -710,7 +711,8 @@ def reseat(ob, W, u0, u1, y0=None, y1=None, a=None, b=None, n=None, paint=False)
     that is not the wall's full thickness. A piece of this wall line keeps the material of each of its faces (its
     two wall faces, its ends, top and foot); a piece that comes from another line, or `paint` True, is painted by
     the wall's rule like a new piece. Returns the object.
-        kit.reseat(ob, WS, -0.225, 2.655, b=(2.655, 2.469))     # the street wall's piece west of the bay's mouth"""
+        kit.reseat(ob, WS, 0.225, 15.085, a=(0.225, 1.554), b=(15.085, 13.756))     # the header over the bay's
+                                                                    # mouth, cut to the two cants' inside faces"""
     w, _ = _world(ob)
     if len(w) != 8:
         raise RuntimeError(f'{ob.name!r} is not a plain box (it has {len(w)} corners)')
@@ -1530,7 +1532,7 @@ class Unit:
         `mitre` = (degrees at the low end, degrees at the high end): the end is turned by that angle from square
         about its point on the wall's room face, so that the board is shorter on its room edge and longer on its
         outer edge: the cut of two sills that meet in an inside corner of the room (each takes half the angle the
-        walls turn by; the bay's two front corners: 22.5 each). 0 = a square end."""
+        walls turn by). 0 = a square end."""
         g = STOOL
         pa, pb = (g['past'], g['past']) if past is None or past is True else past
         y0, y1 = self.sill + g['y'][0], self.sill + g['y'][1]
@@ -1701,10 +1703,10 @@ def fixed(ctx, wid, W, rng, sill, head, sash=True, pane=None, hinge=None, glass=
           skin=0.0, mitre=None):
     """One lite in a 1 in frame: a fixed sash with 2 in members (`sash` True: "3070 FULL HEIGHT FIXED" W07, the
     transom W17, the bay's centre unit), the glass straight in the frame (`sash` False), or, with `hinge` = the jamb
-    it hangs on, one casement (the bay's two "2650 CASE" on the canted walls). Liners through the wall; the stone
+    it hangs on, one casement (the bay's two "3050 CASE" on the canted walls). Liners through the wall; the stone
     sill when `stool` (True / False, or (past the low jamb, past the high jamb); default: where the sill is 6 in to
     6 ft above the floor), its ends cut at `mitre` = (degrees at the low end, degrees at the high end) where it
-    meets the next unit's sill in a corner (Unit.stool). `pane` names the pane when the id has several units (the
+    would meet the next unit's sill in a corner (Unit.stool). `pane` names the pane when the id has several units (the
     bay: 'centre', 'west', 'east'). Returns {pane: (u0, u1, y0, y1)} of the glass."""
     U = Unit(ctx, wid, W, rng, sill, head, name or (f'{wid} window {pane}' if pane else None), skin)
     U.frame()
@@ -1877,8 +1879,8 @@ def door(ctx, sid, name=None, cut=True, wall=None, **over):
 
 def bay_cants():
     """The two canted walls of Bedroom 3's bay as wall lines, {'west': Wall, 'east': Wall}, from
-    revision_spec.V19_WALLS['bay_cant_west' / 'bay_cant_east']: each runs along its inside face from the street
-    wall's corner to the front wall's corner."""
+    revision_spec.V19_WALLS['bay_cant_west' / 'bay_cant_east']: each runs along its inside face from Bedroom 3's
+    street corner (u 0) to the front wall's inside corner."""
     from .. import revision_spec as RS
     out = {}
     for k in ('west', 'east'):
@@ -1892,8 +1894,8 @@ def window(ctx, sid, cut=True, wall=None, **over):
     is there already is left as it is) and the unit built by its kind: 'casement_kit' -> casement(),
     'casements_over_fixed', 'slider', 'fixed' and 'transom' -> fixed(), 'fixed_over_panel', 'bay' -> the fixed centre
     unit in the front wall and the two casements on the canted walls (bay_cants(); panes "W09 glass centre / west /
-    east"), each with the house's white stone sill at y 2.00: the three sills are cut to mitres where they meet
-    at the bay's two front corners and end 0.09 past the casements' mouth-side jambs; stool=False leaves them out.
+    east"), each with the house's white stone sill at y 2.00, which ends square 0.09 past both jambs (each unit
+    stands in the middle of its wall, so no two sills meet); stool=False leaves them out.
     Not built here: 'slider_door' (W01, the suite's), 'arched_over_slider' (W08, the great room's: slider() gives
     its two sashes), 'sidelite' (W24: door(ctx, 'D01') builds it in the front door's frame).
     `wall` = the Wall to build in (default wall_of(sid)). Other keywords go to the building function and win over
@@ -1941,10 +1943,11 @@ def window(ctx, sid, cut=True, wall=None, **over):
         kw.update(over)
         return fixed(ctx, sid, W, rng, sill, head, **kw)
     if kind == 'bay':
-        # The three sills (V19-SOUTH-20: "White sill boards at y 2.00") meet at the bay's two front corners. Square
-        # ends would run into each other there, so each end at a corner is cut to a mitre of half the angle the
-        # two walls turn by (22.5 degrees), about the corner point on the room faces: the boards butt on the
-        # corner's bisector. At the mouth each casement's sill ends square, 0.09 past its jamb.
+        # The three sills (V19-SOUTH-20: "White sill boards at y 2.00"): one under each unit, ending square 0.09
+        # past its jambs. The units stand in the middle of their walls, so no sill reaches a corner of the bay.
+        # Only a unit whose jamb stood ON one of the two front corners would meet its neighbour's sill there:
+        # such an end is cut to a mitre of half the angle the two walls turn by, about the corner point on the
+        # room faces, so that the two boards butt on the corner's bisector (`m` below; all zero as built).
         kw = dict(over)
         sills = bool(kw.pop('stool', True))
         cants = bay_cants()

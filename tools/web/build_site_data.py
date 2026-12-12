@@ -34,9 +34,17 @@ tour.json (SCENE feet: x west -> east, y up, z rear/north -> street/south):
              in the releases before the nineteenth round too. The two sides of the entry recess are a
              foundation edge grown by half an exterior wall: x 15.490 and 21.173, where the model's faces
              stand at 15.535 and 21.218, 0.045 ft further east. And the street edges are the faces of the
-             wall boxes: z 52.505 (wing), 52.788 (garage) and 54.505 (bay), without the 0.065 ft of stucco
+             wall boxes: z 52.505 (wing), 52.785 (garage) and 54.005 (bay), without the 0.065 ft of stucco
              that the model, the plan drawing and the schedule's `overall` have outside them (52.570,
-             52.850, 54.570).
+             52.850, 54.070).
+             Twentieth round: the bay is the whole street end of the bedroom wing, 1'-6" deep (it was
+             2'-0" deep between two pieces of street wall, its front at z 54.505 / 54.570), and each
+             canted wall runs 4.43 ft sideways for those 1.5 ft. The engine's 16 rectangles give 7 strips
+             of 0.214 ft: steps of 0.633 ft along x, whose corners stand 0.20 ft off the wall's line, as
+             far as the nineteenth round's steps of 0.286 ft did on its 45 degree walls. The wing's
+             rectangle still ends at z 52.505 (its foundation grown by half a wall, the line of the gable
+             above the bay), 0.127 ft in front of the wing's two street corners, where the canted walls'
+             outer faces start (z 52.378).
   sweeps     [{id, label, room, p [x, y, z], floor, yaw, pitch, links, visible, outdoor}] from scene.tour:
              yaw / pitch in DEGREES (the scene's nodes hold radians; yaw 0 looks toward -z, positive
              clockwise seen from above); links = tour.edges in both directions; visible, floor, outdoor are

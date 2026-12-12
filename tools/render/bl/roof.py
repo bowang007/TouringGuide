@@ -1,40 +1,51 @@
-"""The roof of the architect's set of 08 DEC 2026 (sizes/latestDesign.pdf), built in plan feet after the warp.
+"""The roof of the architect's set of 09 DEC 2026 (sizes/lastEdition.pdf), built in plan feet after the warp.
 
-Nineteenth round, items V19-OUTSIDE-01 to -08 and -12 to -14. rebuild(ctx) takes the concept's roof off (its
-planes, caps, flashings, fascia, the old entry gable, the bay's canopy and cornice) and builds what the sheets
-draw:
+Items V19-OUTSIDE-01 to -08 and -12 to -14 (the nineteenth round's numbers; the twentieth round's set moved the
+wing's rake and made the foyer roof's street end a gable). rebuild(ctx) takes the concept's roof off (its planes,
+caps, flashings, fascia, the old entry gable, the bay's canopy and cornice) and builds what the sheets draw:
 
   A2.0 (site / roof plan), A3.0 (elevations)
     every plane 5 in 12; the roof surface on the eave line 8'-1 1/2", 1'-0" outside the walls' faces; a plumb
     fascia 6 1/2 in deep (7'-7" .. 8'-1 1/2") and a level soffit at 7'-7" on the west, rear and east eaves;
     hip over the main block, ridge 14'-7" on z 14.275; the west plane runs on as the wing's west plane and the
-    east plane as the garage's east plane, both to a street gable with a rake 1'-0" in front of the stucco;
+    east plane as the garage's east plane, both to a street gable: the garage's rake 1'-0" in front of its
+    stucco, the wing's 2'-0" in front of its gable's stucco, which is 6 in in front of Bedroom 3's bay (the
+    bay stands under that overhang; its underside is the roof's own sloping underside, no level soffit);
     the wing's ridge on x 7.655 (11'-9 7/8"), the garage's on x 30.432 (12'-4 9/16"); between the main hip and
     the garage ridge the two short planes of the existing roof (ridge 13'-8 3/4" on x 27.195);
     the foyer's raised roof: ridge 12'-4 1/8" on the foyer's centre line, eaves 1'-6" outside the raised walls
-    at 10'-4 5/8", hipped at the street end, a boxed eave (fascia 9'-7 11/16" .. 10'-2 1/8", level soffit). Its
-    three planes run straight from eave to ridge, which is 4.96 in 12 (the drawn heights are held);
+    at 10'-4 5/8", and a gable over the front door: the ridge runs on, level, to a rake 2'-0" in front of the
+    entry wall. Eaves and rake are the slab's plain edge, a plumb cut 6 1/2 in deep; no boxed eave and no level
+    soffit: the roof's own sloping underside shows, up to the raised walls and the gable wall. Its two planes
+    run straight from eave to ridge, which is 4.96 in 12 (the drawn heights are held; A2.0 tags them 5/12);
+    under that gable the entry wall rises, plain, to the roof's underside. The set draws no finish on it: the
+    entry's wood cladding runs on up it over the recess's width, with stucco on the narrow strip each side;
     the two gables' entry sides: the roof ends 6 in outside the recess walls in a plumb cut, no level soffit;
     shingles on every plane, plain charcoal sheet metal in the valleys; the chimney on the east wall to
-    11'-0"; the bay's flat top at 8'-0"; the garage gable's four courses of painted boards with four joints;
-    the wing's street stucco ending flush with both side walls (a plain arris at each street corner, as at
-    the garage's east corner and at the two rear corners, which bl/garage.py builds).
+    11'-0"; the garage gable's four courses of painted boards with four joints;
+    the wing's street end: Bedroom 3's bay, three stucco walls from the west wall's outer face round to the
+    recess's west face, ending at 8'-0" in a flat stucco top; behind and above it the wing's plain gable, on
+    the line of the bay's mouth (stucco face z 52.570, 1'-6" behind the bay's front). The bay's stucco ends
+    flush with both side walls (a plain arris at each street corner, as at the garage's east corner and at the
+    two rear corners, which bl/garage.py builds).
   One line of A3.0 is not built: its west elevation draws the main roof's south-west hip running on from the
   wing's ridge down to the west eave (at z about 29.8) with a joint in the fascia there. A2.0, which governs the
   roof, has no such hip: the main roof's west plane and its fascia run on unbroken as the wing's.
 
 How a plane is built: a thin roofing layer (`Roof plane ..`, the shingles: its top is the plane, so its box is
 the plane's box) on a deck (`Roof deck ..`) 6 1/2 in thick measured plumb, whose underside lands on the walls'
-outer top corner and is the closed white underside of the rakes and of the two 6 in eaves. Fascias, rake
-boards, soffits, caps and flashings are objects of their own. Where two pieces meet, one runs a little into
-the other instead of ending in the other's face, so that no two faces a ray can reach share a plane.
+outer top corner and is the closed white underside of the rakes, of the two 6 in eaves and of the foyer roof's
+eaves. Fascias, rake boards, soffits, caps and flashings are objects of their own. Where two pieces meet, one
+runs a little into the other instead of ending in the other's face, so that no two faces a ray can reach share
+a plane.
 
 The numbers below are plain Python (the data tools read them without Blender): P, EAVE_Y, the eave lines, the
 plan points where planes meet, PL (the planes) and PLANES (each plane's outline).
 
 Names: `Roof plane <key> ..`, `Roof deck <key> ..`, `Roof ridge cap ..`, `Roof hip cap ..`, `Roof valley
-flashing ..`, `Eave fascia ..`, `Eave soffit ..`, `Eave return ..`, `Rake board ..`, `Foyer roof ..`, `Foyer
-raised wall stucco ..`, `Chimney ..`, `Bay ..`, `Garage gable ..`. Everything lives in `exterior_shell`. A
+flashing ..`, `Eave fascia ..`, `Eave soffit ..`, `Eave return ..`, `Rake board ..`, `Foyer roof fascia ..`,
+`Foyer raised wall stucco ..`, `Foyer front corner stucco ..`, `Entry wall stucco ..` (the gable wall over the
+front door), `Chimney ..`, `Bay ..`, `Garage gable ..`. Everything lives in `exterior_shell`. A
 name with "stucco" is a wall to bl/skylights.py and bl/revisions.roof_y (the garage gable's painted boards are
 named `Garage gable stucco board course ..` for that reason); every other piece here is roof.
 """
@@ -51,14 +62,16 @@ except ImportError:                 # plain Python: the numbers below are read w
 from . import revision_spec as S
 
 # ------------------------------------------------------------------------------------------------ the sheets
-P = 5.0 / 12.0                      # every plane but the foyer roof's three (A2.0 "(E) 5/12", "(N) 5/12")
+P = 5.0 / 12.0                      # every plane but the foyer roof's two (A2.0 "(E) 5/12", "(N) 5/12")
 EAVE_Y = 8.125                      # 8'-1 1/2": the roof surface on the eave line (A3.0 measures 8.122)
 FASCIA = 6.5 / 12.0                 # plumb depth of fascia and rake board = of the deck (A3.0: 7'-7" .. 8'-1 1/2")
 OVH = 1.0                           # eaves and rakes, from the walls' faces (A2.0 string 1'-0")
+OVH_WING = 2.0                      # twentieth round: the wing's street rake, from its gable's stucco face (A2.0's
+#                                     roof edge, A3.0 west and east: 6 in in front of the bay's street face)
 OVH_RECESS = 0.5                    # the two gables' entry sides (A3.0 south: plumb cut 6 in outside the wall)
 # the walls' faces the roof is set out from (bl/revision_spec.py V19_ROOM_TABLE, spec_outside 1.3)
 XW_OUT, ZN_OUT, XE_OUT = -0.225, -0.225, 39.645
-Z_WING_FACE = S.V19_WALLS['wing_street']['box'][5] + S.V19_STUCCO      # 52.570: the wing's street stucco face
+Z_WING_FACE = S.V19_WALLS['wing_street']['box'][5] + S.V19_STUCCO      # 52.570: the wing gable's stucco face
 Z_GAR_FACE = 52.785 + S.V19_STUCCO                                     # 52.850: the garage's street stucco face
 X_REC_W = S.V19_WALLS['wing_recess']['box'][1]                         # 15.535: the recess's west face
 X_REC_E = S.V19_WALLS['foyer_garage']['box'][0]                        # 21.218: the recess's east face
@@ -69,7 +82,7 @@ Z_RAISED_N = S.V19_WALLS['foyer_west_raised']['box'][4]                # 28.362:
 WALL_TOP = S.V19_FOYER_WALL_TOP                                        # 10.12: the foyer team's walls end here
 # eave and rake lines
 XW_E, ZN_E, XE_E = XW_OUT - OVH, ZN_OUT - OVH, XE_OUT + OVH            # -1.225, -1.225, 40.645
-ZW_R, ZG_R = Z_WING_FACE + OVH, Z_GAR_FACE + OVH                       # 53.570, 53.850: the two street rakes
+ZW_R, ZG_R = Z_WING_FACE + OVH_WING, Z_GAR_FACE + OVH                  # 54.570, 53.850: the two street rakes
 XWR_E, XGR_E = X_REC_W + OVH_RECESS, X_REC_E - OVH_RECESS              # 16.035, 20.718: the two 6 in eaves
 # main hip
 MAIN_Y = 14.0 + 7.0 / 12.0          # 14'-7" TOP OF ROOF (the string)
@@ -99,11 +112,11 @@ ENTRY_C = S.V19_FOYER_CENTRE_X      # 18.3315: ridge on the foyer's centre line
 ENTRY_Y = 12.345                    # 12'-4 1/8": the ridge, level (A3.0 south and west)
 ENTRY_EAVE_Y = 10.384               # 10'-4 5/8": the roof surface on the foyer roof's eave lines
 ENTRY_OVH = 1.5                     # its eaves, from the raised walls' outer faces
+ENTRY_RAKE = 2.0                    # twentieth round: its street rake, from the entry wall's outer face (A2.0's roof
+#                                     edge; A3.0 west: the ridge runs level to it)
 ENTRY_X = (XB_W[0] - ENTRY_OVH, XB_E[1] + ENTRY_OVH)                   # 13.585, 23.078
-ENTRY_FRONT = Z_ENTRY_OUT + ENTRY_OVH                                  # 48.172: the street eave
+ENTRY_FRONT = Z_ENTRY_OUT + ENTRY_RAKE                                 # 48.672: the rake's face over the front door
 PF = (ENTRY_Y - ENTRY_EAVE_Y) / (ENTRY_C - ENTRY_X[0])                 # 0.41315 = 4.96 in 12
-ENTRY_FASCIA_Y = (9.639, 10.179)    # 9'-7 11/16" .. 10'-2 1/8": the foyer roof's fascia; the soffit's underside
-HP = (ENTRY_C, ENTRY_FRONT - (ENTRY_C - ENTRY_X[0]))                   # (18.331, 43.425): the hip point
 TP = (ENTRY_C, ZS_E - (ENTRY_Y - EAVE_Y) / P)                          # (18.331, 19.647): the ridge's north end
 V_W = (ENTRY_X[0], ZS_E - (ENTRY_EAVE_Y - EAVE_Y) / P)                 # (13.585, 24.353): west valley meets the eave
 _XT = (ENTRY_EAVE_Y + ENTRY_X[1] * PF - EAVE_Y + XWB_E * P) / (PF + P)  # 21.114: foyer east plane meets plane WB
@@ -125,13 +138,24 @@ CH_Z = S.V19_WALLS['chimney']['box'][4:6]                              # 11.642,
 CH_TOP = S.V19_WALLS['chimney']['box'][3]                              # 11.000
 CH_FOOT = -1.667                    # below the lowest ground line (-1.167)
 CH_RIM, CH_CAP_DOWN = 5.0 / 12.0, 1.0 / 12.0                           # the top's rim; the cap lies this far below it
-# bay (V19-OUTSIDE-13, -14): the outer corners of its three wall boxes (west cant, front, east cant), and the
-# outside corners of the stucco on them: at the wing's stucco face and at the bay's street face
+# bay (V19-OUTSIDE-13, -14): the outer corners of its three wall boxes (west cant, front, east cant), from the
+# west wall's outer face round to the recess's west face: (-0.225, 52.378), (4.581, 54.005), (10.729, 54.005),
+# (15.535, 52.378); and the outside corners of the stucco on them: (-0.225, 52.447), (4.570, 54.070),
+# (10.740, 54.070), (15.535, 52.447)
 BAY_WALL = (S.V19_WALLS['bay_cant_west']['outside'][0], S.V19_WALLS['bay_cant_west']['outside'][1],
             S.V19_WALLS['bay_cant_east']['outside'][1], S.V19_WALLS['bay_cant_east']['outside'][0])
-_K = S.V19_STUCCO * (math.sqrt(2.0) - 1.0)                             # 0.027: a 45 degree corner of the stucco
-BAY_OUT = ((BAY_WALL[0][0] - _K, Z_WING_FACE), (BAY_WALL[1][0] - _K, BAY_WALL[1][1] + S.V19_STUCCO),
-           (BAY_WALL[2][0] + _K, BAY_WALL[2][1] + S.V19_STUCCO), (BAY_WALL[3][0] + _K, Z_WING_FACE))
+
+
+def _cant_skin(a, b, t=S.V19_STUCCO):
+    """The two outside corners of the stucco on a canted wall of the bay whose box's outer face runs from `a` (on
+    a side wall's outer face, which carries no stucco skin) to `b` (the front wall box's outer corner): the skin's
+    corner on that side wall's face, and its corner with the skin of the front."""
+    m = (b[1] - a[1]) / (b[0] - a[0])                       # the cant's run toward the street per ft of x
+    dz = t * math.hypot(1.0, m)                             # the skin's face stands this far south of the box's
+    return (a[0], a[1] + dz), (a[0] + (b[1] + t - a[1] - dz) / m, b[1] + t)
+
+
+BAY_OUT = _cant_skin(BAY_WALL[0], BAY_WALL[1]) + _cant_skin(BAY_WALL[3], BAY_WALL[2])[::-1]
 BAY_TOP_Y = 8.0
 # garage gable (V19-OUTSIDE-08): the four joints' centre heights, each 3/8 in high and 1/4 in deep
 GABLE_JOINTS = (8.027, 8.974, 9.921, 10.867)
@@ -149,7 +173,6 @@ PL = {
     'WE': (EAVE_Y + XWE_E * P, -P, 0.0),                # wing, east
     'EnW': (ENTRY_EAVE_Y - ENTRY_X[0] * PF, PF, 0.0),   # foyer roof, west
     'EnE': (ENTRY_EAVE_Y + ENTRY_X[1] * PF, -PF, 0.0),  # foyer roof, east
-    'EnS': (ENTRY_EAVE_Y + ENTRY_FRONT * PF, 0.0, -PF),  # foyer roof, the hipped street end
 }
 # each plane's outline in plan (x, z). The east plane is cut round the chimney's shaft.
 PLANES = {
@@ -162,9 +185,8 @@ PLANES = {
     'SB short south': ('SB', [B2, B3, C_E, Q_E, T2]),
     'GW garage west': ('GW', [B3, (GAR_X, ZG_R), (XGR_E, ZG_R), (XGR_E, Z_ENTRY_OUT), (XCE, Z_ENTRY_OUT), C_E]),
     'WE wing east': ('WE', [A_W, R_W, (XCW, Z_ENTRY_OUT), (XWR_E, Z_ENTRY_OUT), (XWR_E, ZW_R), (WING_X, ZW_R)]),
-    'EnW foyer west': ('EnW', [TP, V_W, (ENTRY_X[0], ENTRY_FRONT), HP]),
-    'EnE foyer east': ('EnE', [TP, HP, (ENTRY_X[1], ENTRY_FRONT), T3, T2, T1]),
-    'EnS foyer street': ('EnS', [HP, (ENTRY_X[0], ENTRY_FRONT), (ENTRY_X[1], ENTRY_FRONT)]),
+    'EnW foyer west': ('EnW', [TP, V_W, (ENTRY_X[0], ENTRY_FRONT), (ENTRY_C, ENTRY_FRONT)]),
+    'EnE foyer east': ('EnE', [TP, (ENTRY_C, ENTRY_FRONT), (ENTRY_X[1], ENTRY_FRONT), T3, T2, T1]),
 }
 # the edges of each plane that end in a fascia or a rake board, as half planes (axis, limit, sign): the deck
 # stops inside the board there
@@ -176,7 +198,6 @@ EXPOSED = {
     'WE wing east': [('x', XWR_E, -1), ('z', ZW_R, -1)],
     'EnW foyer west': [('x', ENTRY_X[0], 1), ('z', ENTRY_FRONT, -1)],
     'EnE foyer east': [('x', ENTRY_X[1], -1), ('z', ENTRY_FRONT, -1)],
-    'EnS foyer street': [('x', ENTRY_X[0], 1), ('x', ENTRY_X[1], -1), ('z', ENTRY_FRONT, -1)],
 }
 
 # ------------------------------------------------------------------------------------------------ the make
@@ -186,6 +207,7 @@ BOARD_T = 0.0625                    # fascia and rake boards, 3/4 in
 BOARD_TOP = ROOFING_T + 0.0005      # a board's top below the plane on the eave line: just under the roofing
 SOFFIT_T = 0.04                     # soffit boards
 SINK = 0.03                         # how far a piece that ends against a roof runs in under its surface
+WALL_IN = 0.004                     # how far the top of a wall face that is seen runs into the deck it ends under
 COLL = 'exterior_shell'
 
 # the points the specification names (spec_outside.md, V19-OUTSIDE-02 to -06), checked when the module loads
@@ -195,7 +217,7 @@ for _name, _got, _want, *_tol in (
         ('garage ridge north end', B3, (30.432, 22.405)), ('foyer ridge north end', TP, (18.331, 19.647)),
         ('foyer west valley at the eave', V_W, (13.585, 24.353)), ('S / WB / EnE', T1, (21.114, 22.406)),
         ('WB / SB / EnE', T2, (21.114, 25.249)), ('foyer east eave leaves SB', T3, (23.078, 27.196)),
-        ('foyer hip point', HP, (18.331, 43.425)), ('heights', (WING_Y, GAR_Y), (11.825, 12.381)),
+        ('foyer ridge street end', (ENTRY_C, ENTRY_FRONT), (18.331, 48.672)), ('heights', (WING_Y, GAR_Y), (11.825, 12.381)),
         ('valley S / WE at the west wall', R_W, (15.085, 28.325), 0.006), ('valley SB / GW at the east wall', C_E, (21.578, 31.258), 0.006)):
     assert all(abs(a - b) < (_tol[0] if _tol else 0.0025) for a, b in zip(_got, _want)), \
         f'roof: {_name} is {_got}, the specification has {_want}'
@@ -220,9 +242,9 @@ def garage_under(x):
     return min(top('GW', x, 0.0), top('E', x, 0.0)) - FASCIA
 
 
-def foyer_under(x, z):
-    """Underside of the foyer roof's deck (what the raised walls run up to)."""
-    return min(top('EnW', x, z), top('EnE', x, z), top('EnS', x, z)) - FASCIA
+def foyer_under(x):
+    """Underside of the foyer roof's deck over the line x (what the raised walls and the gable wall run up to)."""
+    return min(top('EnW', x, 0.0), top('EnE', x, 0.0)) - FASCIA
 
 
 def clip(poly, axis, limit, sign):
@@ -365,9 +387,9 @@ OLD_ROOF = (r'^\d+ (Main house hip|Garage gable|Bedroom addition gable|Entry gab
             r'joined plane|^\d+ Continuous white perimeter fascia|^\d+ Shingle ridge / hip cap|'
             r'^\d+ Recessed metal valley flashing|^\d+ Entry stucco gable / roof cheek|'
             r'^\d+ Entry white gable bargeboard|^\d+ Bay hip canopy plane|^\d+ Bay white cornice')
-# skins of the street-facing walls that end with this round: the wing's two (they stand inside the bay's mouth;
-# new ones are built on the wall's new line), the entry wall's three (no skin on the entry wall: its outer face
-# is the wall box's face, z 46.672) and the wing's two corner returns. A return is a box 0.52 thick round the
+# skins of the street-facing walls that are taken off: the wing's two (the bay is the wing's whole street end, so
+# no wall stands beside it; bay() builds the bay's own), the entry wall's three (no skin on the entry wall: its
+# outer face is the wall box's face, z 46.672) and the wing's two corner returns. A return is a box 0.52 thick round the
 # side wall's last 2'-3": it stood 0.035 proud of the west wall outside and 0.04 / 0.09 proud inside Bedroom 3,
 # and its recess face lay inside the wall. A3.0 draws the corners plain: the street stucco ends flush with both
 # side walls' faces, where its own 3/4 in edge is the return. (The third return, 5352 at the garage's east
@@ -435,20 +457,17 @@ def caps(ctx):
     #                                                         the ends of their flashing aprons
     vc = dict(half=0.125, lift_c=0.008, lift_s=0.008, mat='flashing_charcoal', valley=True)      # 3 in of metal each side
     j = 0.26                                                # a hip's cap stops short of the ridge cap it meets
-    fw, fe = (ENTRY_X[0], ENTRY_FRONT), (ENTRY_X[1], ENTRY_FRONT)
     ridges = [('Roof ridge cap main', M1, M2, 'N', 'S', (0, 0), rc),
               ('Roof ridge cap wing', A_W, (WING_X, ZW_R), 'W', 'WE', (0, 0), rc),
               ('Roof ridge cap garage', B3, (GAR_X, ZG_R), 'GW', 'E', (0, 0), rc),
               ('Roof ridge cap short', B1, B2, 'WB', 'E', (0, 0), rc),
-              ('Roof ridge cap foyer', TP, HP, 'EnW', 'EnE', (0, 0), fc),
+              ('Roof ridge cap foyer', TP, (ENTRY_C, ENTRY_FRONT), 'EnW', 'EnE', (0, 0), fc),
               ('Roof hip cap north-west', (XW_E, ZN_E), M1, 'N', 'W', (0.34, j), rc),    # ... and of the eave's corner
               ('Roof hip cap north-east', (XE_E, ZN_E), M2, 'N', 'E', (0.34, j), rc),
               ('Roof hip cap south-west', M1, A_W, 'W', 'S', (j, j), rc),
               ('Roof hip cap south-east', M2, B1, 'S', 'E', (j, j), rc),
               ('Roof hip cap garage', B2, B3, 'SB', 'E', (j, j), rc),
-              ('Roof hip cap short', B2, T2, 'WB', 'SB', (j, 0.45), rc),
-              ('Roof hip cap foyer west', HP, fw, 'EnW', 'EnS', (0.16, 0.30), fc),
-              ('Roof hip cap foyer east', HP, fe, 'EnE', 'EnS', (0.16, 0.30), fc)]
+              ('Roof hip cap short', B2, T2, 'WB', 'SB', (j, 0.45), rc)]
     v = 0.45
     valleys = [('Roof valley flashing wing', A_W, R_W, 'S', 'WE', (v, 0)),
                ('Roof valley flashing short', B1, T1, 'S', 'WB', (v, v)),
@@ -484,8 +503,10 @@ def eaves(ctx):
     box(ctx, 'Eave soffit east south of the chimney', XE_OUT, XE_E - t, s0, s1, CH_Z[1], ZG_R - t, 'stucco')
     n += 8
     # where an eave runs past the street corner, the space between soffit and deck is open toward the gable wall:
-    # a white wedge closes it (its foot stands in the soffit board, its top in the deck)
-    for tag, xa, xb, pl, za, zb in (('wing west', XW_E + t, XW_OUT, 'W', Z_WING_FACE, ZW_R - t),
+    # a white wedge closes it (its foot stands in the soffit board, its top in the deck). The wing's west wall ends
+    # where the bay's canted wall leaves it, north of the gable's face: its wedge starts there, a little behind
+    # the corner of the bay's stucco
+    for tag, xa, xb, pl, za, zb in (('wing west', XW_E + t, XW_OUT, 'W', BAY_OUT[0][1] - 0.01, ZW_R - t),
                                     ('garage east', XE_E - t, XE_OUT, 'E', Z_GAR_FACE, ZG_R - t)):
         prof = [(xa, s0 + SOFFIT_T / 2), (xb, s0 + SOFFIT_T / 2), (xb, under(pl, xb, 0.0) + 0.004),
                 (xa, under(pl, xa, 0.0) + 0.004)]
@@ -529,55 +550,75 @@ def _against(z_to, y_lo, y_hi, pl, x):
 
 
 def foyer_roof(ctx):
-    """The foyer roof's boxed eave on its three sides: a plumb fascia with the roofing's edge above it, flush, and
-    a level soffit to the raised walls. North of the foyer the two side eaves die into the roofs they cross."""
-    f0, f1 = ENTRY_FASCIA_Y
-    e1 = ENTRY_EAVE_Y - BOARD_TOP
+    """The foyer roof's edges, plain slab edges like the two 6 in eaves and the two street rakes. Each side eave is
+    the deck's plumb end: a fascia 6 1/2 in deep with its top under the roofing, which runs from the rake's face
+    north until it dies into the roof it crosses. The street end is the gable's rake board, between the two
+    fascias; its top runs on over their ends to the eave lines (as at the other rakes' corners). No soffit: behind
+    the boards the deck's own white underside shows, sloping up to the raised walls and to the gable wall."""
+    f0, f1 = ENTRY_EAVE_Y - FASCIA, ENTRY_EAVE_Y - BOARD_TOP
     t = BOARD_T
-    zs = ENTRY_FRONT
-    for tag, xo, sgn, pl, xw in (('west', ENTRY_X[0], 1.0, 'S', XB_W[0]), ('east', ENTRY_X[1], -1.0, 'SB', XB_E[1])):
+    zr = ENTRY_FRONT
+    for tag, xo, sgn, pl in (('west', ENTRY_X[0], 1.0, 'S'), ('east', ENTRY_X[1], -1.0, 'SB')):
         xa, xb = sorted((xo, xo + sgn * t))
-        along_x(ctx, f'Foyer roof fascia {tag}', _against(zs - t, f0, f1, pl, xo), xa, xb, ['fascia_charcoal'])
-        along_x(ctx, f'Foyer roof edge {tag}', _against(zs - t, f1, e1, pl, xo), xa, xb, ['roof_shingle'])
-        xa, xb = sorted((xo + sgn * t, xw - sgn * SKIN_T / 2))       # to inside the stucco on the raised wall
-        along_x(ctx, f'Foyer roof soffit {tag}', _against(zs - t, f0, f0 + SOFFIT_T, pl, xo), xa, xb, ['stucco'])
-    box(ctx, 'Foyer roof fascia street', ENTRY_X[0], ENTRY_X[1], f0, f1, zs - t, zs, 'fascia_charcoal')
-    box(ctx, 'Foyer roof edge street', ENTRY_X[0], ENTRY_X[1], f1, e1, zs - t, zs, 'roof_shingle')
-    box(ctx, 'Foyer roof soffit street', XB_W[0] - SKIN_T / 2, XB_E[1] + SKIN_T / 2, f0, f0 + SOFFIT_T, Z_ENTRY_OUT, zs - t, 'stucco')
-    return {'fascia y': [f0, f1], 'roofing edge y': [f1, round(e1, 4)], 'soffit underside': f0,
-            'eaves x, z': [round(ENTRY_X[0], 3), round(ENTRY_X[1], 3), round(zs, 3)]}
+        along_x(ctx, f'Foyer roof fascia {tag}', _against(zr, f0, f1, pl, xo), xa, xb, ['fascia_charcoal'])
+    e, f = BOARD_TOP, FASCIA + 0.004                         # (the lower edge a hair below the deck's white underside)
+    xa, xb = ENTRY_X[0] + t, ENTRY_X[1] - t
+    prof = [(xa, top('EnW', xa, 0.0) - f), (ENTRY_C, ENTRY_Y - f), (xb, top('EnE', xb, 0.0) - f), (xb, f1),
+            (ENTRY_X[1], f1), (xb, top('EnE', xb, 0.0) - e), (ENTRY_C, ENTRY_Y - e), (xa, top('EnW', xa, 0.0) - e),
+            (ENTRY_X[0], f1), (xa, f1)]
+    along_z(ctx, 'Rake board foyer', prof, zr - t, zr, ['fascia_charcoal'])
+    return {'fascia y': [round(f0, 4), round(f1, 4)], 'eaves x': [round(ENTRY_X[0], 3), round(ENTRY_X[1], 3)],
+            'rake z': round(zr, 3), 'rake board underside at the eave lines, under the ridge':
+                [round(ENTRY_EAVE_Y - FASCIA, 3), round(ENTRY_Y - FASCIA, 3)],
+            'fascias die into the roofs at z': [round(_against(zr, f0, f1, 'S', ENTRY_X[0])[3][0], 3),
+                                                round(_against(zr, f0, f1, 'SB', ENTRY_X[1])[3][0], 3)]}
 
 
 def raised_walls(ctx):
-    """The foyer's raised walls where they are the outside's (V19-OUTSIDE-06): what stands above 10.12 up to the
-    roof's underside on the lines of the two side walls and of the entry wall; the west wall's stretch north of
-    the 10 ft ceiling's line, above the main roof's south plane; and the stucco on every outside face between the
-    lower roofs and the soffit (the foyer team's wall boxes stand behind it up to 10.12)."""
+    """The foyer's raised walls where they are the outside's (V19-OUTSIDE-06), all up to the foyer roof's underside
+    (10'-5 9/16" over the box's outer faces, 11'-9 5/8" under the ridge): what stands above 10.12 on the lines of
+    the two side walls, of the entry wall and of the box's two street corners; each side wall's stretch north of
+    the 10 ft ceiling's line, above the roof plane it rises out of; and the stucco on every outside face above
+    the lower roofs (the foyer team's wall boxes stand behind it up to 10.12).
+    The entry wall's piece is the gable wall over the front door. Its street face lies in the face of the wall
+    boxes below it and carries the entry's wood cladding like them, so the boards run through from the porch slab
+    to the roof; the stucco on the box's two street corners covers it outside the recess's width."""
     n = 0
     zc = (S.V19_WALLS['entry']['box'][4] + Z_ENTRY_OUT) / 2          # 46.447: the entry wall's centre line
     for tag, (x0, x1) in (('west', XB_W), ('east', XB_E)):
-        prof = [(x0, WALL_TOP), (x1, WALL_TOP), (x1, foyer_under(x1, 30.0)), (x0, foyer_under(x0, 30.0))]
+        prof = [(x0, WALL_TOP), (x1, WALL_TOP), (x1, foyer_under(x1)), (x0, foyer_under(x0))]
         along_z(ctx, f'Foyer raised wall stucco {tag} above the ceiling line', prof, Z_RAISED_N, zc, ['stucco'])
         n += 1
     ex0, ex1 = S.V19_WALLS['entry']['box'][:2]
     ez0 = S.V19_WALLS['entry']['box'][4]
-    along_x(ctx, 'Entry wall stucco above the ceiling line',
-            [(ez0, WALL_TOP), (Z_ENTRY_OUT, WALL_TOP), (Z_ENTRY_OUT, top('EnS', 0.0, Z_ENTRY_OUT) - FASCIA),
-             (ez0, top('EnS', 0.0, ez0) - FASCIA)], ex0, ex1, ['stucco'])
+    prof = [(ex0, WALL_TOP), (ex1, WALL_TOP)] + [(x, foyer_under(x) + WALL_IN) for x in (ex1, ENTRY_C, ex0)]
+    along_z(ctx, 'Entry wall stucco above the ceiling line', prof, ez0, Z_ENTRY_OUT, ['stucco', 'wood_cladding'],
+            lambda nr, cc: 1 if nr[2] > 0.9 or nr[1] < -0.9 else 0)     # the street face: cladding; the underside
+    #                                                         too (it stands 0.0004 ft in front of the piers below
+    #                                                         and would show as a light hairline from the porch)
     n += 1
-    # the west wall north of z 28.362: from inside the main roof's south plane up to the foyer roof's underside. It
-    # begins where that plane has come down to the soffit's height (z 26.141), a little north of it
-    x0, x1 = XB_W
-    za, zb = wall_north('S', XB_W[0]) - 0.14, Z_RAISED_N
-    lo = [(x, top('S', x, z) - 0.1, z) for x, z in ((x0, za), (x1, za), (x1, zb), (x0, zb))]
-    hi = [(x, foyer_under(x, 30.0), z) for x, z in ((x0, za), (x1, za), (x1, zb), (x0, zb))]
-    _solid(ctx, 'Foyer raised wall stucco west north of the ceiling line', lo + hi, _prism_faces(4), ['stucco'])
-    n += 1
-    # stucco on the outside faces, from under the lower roofs' surfaces up into the soffit board
-    ys = ENTRY_FASCIA_Y[0] + SOFFIT_T / 2
-    for tag, xf, sgn, pl_n, pl_s, zn in (('west', XB_W[0], -1.0, 'S', 'WE', za), ('east', XB_E[1], 1.0, 'SB', 'GW', None)):
-        if zn is None:
-            zn = wall_north(pl_n, xf) - 0.14
+    # the box's two street corners above 10.12, between the side walls' ends (on the entry wall's centre line) and
+    # the gable wall's ends (on theirs), as the foyer team's corner pieces close them below
+    for tag, xa, xb in (('west', XB_W[0], ex0), ('east', ex1, XB_E[1])):
+        prof = [(xa, WALL_TOP), (xb, WALL_TOP), (xb, foyer_under(xb)), (xa, foyer_under(xa))]
+        along_z(ctx, f'Foyer front corner stucco above the ceiling line ({tag})', prof, zc, Z_ENTRY_OUT, ['stucco'])
+        n += 1
+    # each side wall north of z 28.362: from inside the roof plane it rises out of (the main roof's south plane on
+    # the west, the short south-facing plane on the east) up to the foyer roof's underside. It begins where that
+    # plane has come down to that underside over the wall's outer face (z 24.166 and 27.009), a little north of it
+    north = {}
+    for tag, (x0, x1), xf, pl in (('west', XB_W, XB_W[0], 'S'), ('east', XB_E, XB_E[1], 'SB')):
+        za, zb = wall_north(pl, xf) - 0.14, Z_RAISED_N
+        ring = ((x0, za), (x1, za), (x1, zb), (x0, zb))
+        lo = [(x, top(pl, x, z) - 0.1, z) for x, z in ring]
+        hi = [(x, foyer_under(x), z) for x, z in ring]
+        _solid(ctx, f'Foyer raised wall stucco {tag} north of the ceiling line', lo + hi, _prism_faces(4), ['stucco'])
+        north[tag] = za
+        n += 1
+    # stucco on the outside faces, from under the lower roofs' surfaces up into the foyer roof's deck
+    for tag, xf, sgn, pl_n, pl_s in (('west', XB_W[0], -1.0, 'S', 'WE'), ('east', XB_E[1], 1.0, 'SB', 'GW')):
+        zn = north[tag]
+        ys = foyer_under(xf) + WALL_IN
         yl = top(pl_s, xf, 0.0) - 0.1                       # under the gable's plane along the wall
         c, _ax, az = PL[pl_n]
         zk = (yl + 0.1 - c - _ax * xf) / az                 # where the plane north of it takes over
@@ -585,21 +626,26 @@ def raised_walls(ctx):
         xa, xb = sorted((xf, xf + sgn * SKIN_T))
         along_x(ctx, f'Foyer raised wall stucco skin {tag}', prof, xa, xb, ['stucco'])
         n += 1
-    # ... and on the street face beside the recess, above the two gables' planes
+    # ... and on the street face beside the recess, above the two gables' planes: the two stucco strips beside the
+    # gable wall's cladding, each cut on the foyer roof's underside
     for tag, xa, xb, pl in (('west', XB_W[0], X_REC_W, 'WE'), ('east', X_REC_E, XB_E[1], 'GW')):
         yl = min(top(pl, xa, 0.0), top(pl, xb, 0.0)) - 0.1
-        box(ctx, f'Foyer raised wall stucco skin street {tag}', xa, xb, yl, ys, Z_ENTRY_OUT, Z_ENTRY_OUT + SKIN_T, 'stucco')
+        prof = [(xa, yl), (xb, yl), (xb, foyer_under(xb) + WALL_IN), (xa, foyer_under(xa) + WALL_IN)]
+        along_z(ctx, f'Foyer raised wall stucco skin street {tag}', prof, Z_ENTRY_OUT, Z_ENTRY_OUT + SKIN_T, ['stucco'])
         n += 1
     return {'pieces': n, 'west wall shows from z': round(wall_north('S', XB_W[0]), 3),
             'east wall shows from z': round(wall_north('SB', XB_E[1]), 3),
-            'roof underside over the walls\' outer faces': round(foyer_under(XB_W[0], 30.0), 3)}
+            'roof underside over the walls\' outer faces': round(foyer_under(XB_W[0]), 3),
+            'gable wall': {'x': [ex0, ex1], 'face z': Z_ENTRY_OUT, 'cladding seen x': [X_REC_W, X_REC_E],
+                           'top at the box\'s corners, under the ridge': [round(foyer_under(XB_W[0]), 3),
+                                                                         round(foyer_under(ENTRY_C), 3)]}}
 
 
 def wall_north(pl, x):
-    """Where the plane `pl` over the line x has come down to the foyer roof's soffit: north of it the raised wall
-    is under that roof."""
+    """Where the plane `pl` over the line x has come down to the foyer roof's underside: north of it the raised
+    wall is under that plane."""
     c, ax, az = PL[pl]
-    return (ENTRY_FASCIA_Y[0] - c - ax * x) / az
+    return (foyer_under(x) - c - ax * x) / az
 
 
 def chimney(ctx):
@@ -626,8 +672,9 @@ def chimney(ctx):
 
 def bay(ctx):
     """V19-OUTSIDE-13 and the bay's share of -14: the old hip canopy and cornice are gone (OLD_ROOF); stucco on
-    the bay's three walls, round the three window openings, and a flat top at 8'-0" over the bay's whole outline
-    with a charcoal membrane."""
+    the bay's three walls, round the three window openings, from the west wall's outer face to the recess's west
+    face, where its 3/4 in edge shows flush with those faces; and the bay's flat top at 8'-0", in front of the
+    gable's face under the roof's overhang, in the same stucco (a ledge, no roofing)."""
     A, B, C, D = BAY_OUT
     a, b, c, d = BAY_WALL
     w = S.V19_WINDOWS['W09']
@@ -665,25 +712,24 @@ def bay(ctx):
     face('west cant', A, B, a, b, along(A, B, cw[0]), along(A, B, cw[1]))
     face('front', B, C, b, c, along(B, C, (w['range'][0], B[1])), along(B, C, (w['range'][1], B[1])))
     face('east cant', C, D, c, d, along(C, D, ce[1]), along(C, D, ce[0]))
-    # the flat top: a membrane over the whole outline, just above the walls' and the stucco's tops
-    slab(ctx, 'Bay flat top', [A, B, C, D], lambda x, z: BAY_TOP_Y + 0.0005, lambda x, z: BAY_TOP_Y + 0.004,
-         ['fascia_charcoal', 'stucco'], lambda nr, cc: 0 if abs(nr[1]) > 0.5 else 1)
+    # the flat top: stucco over the bay's outline in front of the gable, just above the walls' and the stucco's
+    # tops. Its back edge lies 0.01 ft inside the gable's face. (At the wing's two corners the bay's stucco stands
+    # behind the gable's face over the first 0.365 ft: there the gable's own underside is the top.)
+    zg = Z_WING_FACE - 0.01
+
+    def at_z(p, q):                                         # the point of the line p -> q on the line zg
+        return (p[0] + (zg - p[1]) * (q[0] - p[0]) / (q[1] - p[1]), zg)
+    ledge = [at_z(A, B), B, C, at_z(D, C)]
+    slab(ctx, 'Bay flat top', ledge, lambda x, z: BAY_TOP_Y + 0.0005, lambda x, z: BAY_TOP_Y + 0.004, ['stucco'])
     return {'stucco pieces': n, 'outline': [tuple(round(v, 3) for v in p) for p in BAY_OUT],
             'wall lines': [tuple(round(v, 3) for v in p) for p in BAY_WALL], 'top': BAY_TOP_Y,
-            'openings y': [sill, head]}
+            'top outline': [tuple(round(v, 3) for v in p) for p in ledge], 'openings y': [sill, head]}
 
 
 def wing_face(ctx):
-    """V19-OUTSIDE-14: the stucco of the wing's street wall on the wall's new line, each side of the bay, from the
-    floor line to the plate; the plain gable above it, up to the roof's underside."""
-    A, _B, _C, D = BAY_OUT
-    zi = Z_WING_FACE - S.V19_STUCCO                         # the wall box's face
-    # each piece ends where the bay's canted wall leaves the street wall's face
-    ai, di = BAY_WALL[0][0], BAY_WALL[3][0]
-    slab(ctx, 'Front stucco · Wing street wall west of the bay', [(XW_OUT, zi), (ai, zi), (A[0], Z_WING_FACE), (XW_OUT, Z_WING_FACE)],
-         lambda x, z: 0.0, lambda x, z: 8.0, ['stucco'])
-    slab(ctx, 'Front stucco · Wing street wall east of the bay', [(di, zi), (X_REC_W, zi), (X_REC_W, Z_WING_FACE), (D[0], Z_WING_FACE)],
-         lambda x, z: 0.0, lambda x, z: 8.0, ['stucco'])
+    """V19-OUTSIDE-14: the wing's street face above the plate: the plain gable from 8'-0" up to the roof's
+    underside, on the street wall's line. Below it the wing's street end is the bay (bay()): that line is the
+    bay's mouth there, and no wall and no stucco stand on it under 8 ft."""
     out = {'stucco face z': round(Z_WING_FACE, 3), 'x': [XW_OUT, X_REC_W], 'apex': round(WING_Y - FASCIA, 3)}
     # the gable: the concept's piece on the new outline (it keeps its index), stucco on every face. Its top runs a
     # hair into the deck
@@ -772,6 +818,6 @@ def rebuild(ctx):
     out['ridges'] = {'main': (round(MAIN_Y, 3), round(ZR, 3), round(M1[0], 3), round(M2[0], 3)),
                      'wing': (round(WING_Y, 3), round(WING_X, 3)), 'garage': (round(GAR_Y, 3), round(GAR_X, 3)),
                      'short': (round(SHORT_Y, 3), round(XR2, 3), round(B1[1], 3), round(B2[1], 3)),
-                     'foyer': (ENTRY_Y, round(ENTRY_C, 3), round(TP[1], 3), round(HP[1], 3))}
+                     'foyer': (ENTRY_Y, round(ENTRY_C, 3), round(TP[1], 3), round(ENTRY_FRONT, 3))}
     out['pitch'] = {'all': '5 in 12', 'foyer roof': f'{PF * 12:.2f} in 12'}
     return out

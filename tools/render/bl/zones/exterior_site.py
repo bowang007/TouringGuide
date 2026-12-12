@@ -233,16 +233,23 @@ def _ring(poly, w0, w1, cuts=None, only=None):
 def house_outline():
     """Finished outer faces of the house, clockwise on the plan from the rear west corner: rear wall (edge 0),
     east wall with the garage's side door (1), garage front with the vehicle door (2), the recess's east, back and
-    west faces (3, 4, 5), the wing's street face east of the bay (6), the bay (7, 8, 9), the wing's street face
-    west of it (10), the west wall (11)."""
+    west faces (3, 4, 5), the bay, which is the wing's whole street end: its east cant, its front, its west cant
+    (6, 7, 8), the west wall (9). The recess's west face ends on the bay's stucco corner, the west wall begins on
+    the other."""
     r, b = L.RECESS, L.BAY
     return [(L.HX0, L.HZ0), (L.HX1, L.HZ0), (L.HX1, L.GARAGE_FRONT), (r[1], L.GARAGE_FRONT), (r[1], r[2]),
-            (r[0], r[2]), (r[0], r[3]), b[3], b[2], b[1], b[0], (L.HX0, L.BED3_FRONT)]
+            (r[0], r[2]), b[3], b[2], b[1], b[0]]
 
 
 EDGE_EAST, EDGE_GARAGE = 1, 2
 EDGES_RECESS = (3, 4, 5)
-EDGE_RECESS_WEST = 5                      # the recess's west face; the next edge is the wing's street face
+EDGE_RECESS_WEST = 5                      # the recess's west face; the next edge is the bay's east cant
+WING_CORNER = 6                           # the outline's corner between those two: the bay's stucco corner there
+# The bands' pieces are named by a running number. A band along the outer walls keeps one number free in front of
+# the piece under the bay's east cant and one in front of the west wall's: the places of a straight piece of
+# street wall each side of the bay, which the wing does not have (the bay is its whole street end). So every
+# piece of the bands has the number it has always had.
+FREE_BEFORE = (6, 9)
 
 
 def plinth(ctx):
@@ -253,13 +260,13 @@ def plinth(ctx):
     n = len(out)
     cuts = {EDGE_EAST: L.SIDE_DOOR_Z, EDGE_GARAGE: L.VEHICLE_DOOR}
     walls = [i for i in range(n) if i not in EDGES_RECESS]
-    # At the recess's mouth the wing's street stucco ends square on the recess's west face: above the floor line
-    # the end of its skin shows there as a white strip as wide as the skin is thick, beside the cladding
-    # (bl/roof.wing_face). The two bases meet on the same line, not on the corner's mitre: the cladding's base
-    # ends at the back of the skin and the stucco's base takes the corner (with the mitre a sliver of cladding
-    # 0.065 x 0.417 ft stood under the white strip). At the garage's corner the cladding runs to the corner at
-    # every height (bl/garage.street_corners), and the mitre there stays.
-    skin_z = L.BED3_FRONT - L.RS.V19_STUCCO                 # 52.505: the back of the wing's stucco skin
+    # At the recess's mouth the stucco of the bay's east cant ends square on the recess's west face: above the
+    # floor line the end of its skin shows there as a white strip, beside the cladding (bl/roof.bay). The two
+    # bases meet on the same line, not on the corner's mitre: the cladding's base ends at the back of the skin (the
+    # corner of the wall box) and the stucco's base takes the corner (with the mitre a sliver of cladding stood
+    # under the white strip). At the garage's corner the cladding runs to the corner at every height
+    # (bl/garage.street_corners), and the mitre there stays.
+    skin_z = L.BAY_BOX[3][1]                                # 52.378: the back of the bay's stucco skin on that face
 
     def at_wing_corner(i, q):
         if i == EDGE_RECESS_WEST:                           # [recess back, corner, corner inside, back inside]
@@ -267,16 +274,24 @@ def plinth(ctx):
         if i == EDGE_RECESS_WEST + 1:                       # [corner, bay, bay inside, corner inside]
             return [(q[0][0], skin_z)] + q
         return q
-    pieces = [('ext wall base', 'stucco', at_wing_corner(i, q), L.SCREED_Y, 0.0)
-              for i, q in _ring(out, 0.0, BASE_W, cuts, walls)]
+
+    def band(name, mat, ring, y0, y1, fix=lambda i, q: q):
+        """The pieces of one band, with the free numbers (FREE_BEFORE) as None."""
+        got = []
+        for i, q in ring:
+            if i in FREE_BEFORE:
+                got.append(None)
+            got.append((name, mat, fix(i, q), y0, y1))
+        return got
+    pieces = band('ext wall base', 'stucco', _ring(out, 0.0, BASE_W, cuts, walls), L.SCREED_Y, 0.0, at_wing_corner)
     pieces += [('ext recess wall base', 'wood_cladding', at_wing_corner(i, q), L.PORCH_TOP, 0.0)
                for i, q in _ring(out, 0.0, BASE_W, None, EDGES_RECESS)]
     # the recess's east face runs 0.28 ft further south than the slab (to the garage's street face): there the
     # concrete shows above the landing as on the street face
     cuts_c = dict(cuts)
     cuts_c[3] = (L.RECESS[2] - 1.0, L.RECESS[3])
-    pieces += [('ext foundation plinth', 'foundation', q, yb, L.SCREED_Y)
-               for _, q in _ring(out, PLINTH_E, BASE_W, cuts_c, walls + [3])]
+    pieces += band('ext foundation plinth', 'foundation', _ring(out, PLINTH_E, BASE_W, cuts_c, walls + [3]), yb,
+                   L.SCREED_Y)
     # under the two doors the concrete runs through below the garage floor's level
     (d0, d1), (v0, v1) = L.SIDE_DOOR_Z, L.VEHICLE_DOOR
     pieces += [('ext foundation footing', 'foundation',
@@ -291,21 +306,27 @@ def plinth(ctx):
     # under the recess's three wall bases too, behind the slab's sides (`ext recess foundation`, 0.002 ft off the
     # slab, so that no two faces lie in one plane; it shows only behind the slab's eased edge), and at the mouth
     # two pieces of the band close the slit against the slab's side: on the wing's side from the band's mitred
-    # end to the slab (the band's street face runs on to x 15.535), on the garage's side behind the slab's street
-    # edge (its end shows flush with that edge).
+    # end under the bay's east cant to the slab (the band's face under that cant runs on to x 15.535; the slab
+    # reaches 1 1/2 in further toward the street than the wing's corner), on the garage's side behind the slab's
+    # street edge (its end shows flush with that edge).
     rx0, rx1, _rz0, rz1 = L.RECESS
     e, w, cap = PLINTH_E, BASE_W, 0.1
     pieces += [('ext recess foundation', 'foundation', q, yb, L.SCREED_Y)
                for _, q in _ring(out, 0.002, BASE_W, {3: (rz1 - cap, L.GARAGE_FRONT + 1.0)}, EDGES_RECESS)]
-    pieces += [('ext foundation plinth', 'foundation',
-                [(rx0 - e, rz1 - e), (rx0, rz1 - e), (rx0, rz1 - w), (rx0 - w, rz1 - w)], yb, L.SCREED_Y),
+    pe, pw = _inset(out, e)[WING_CORNER], _inset(out, w)[WING_CORNER]      # the band's mitred end at the wing's corner
+    qe = _inset(out, e)[WING_CORNER + 1]                                   # ... and its face's other end
+    ze = pe[1] + (rx0 - pe[0]) * (qe[1] - pe[1]) / (qe[0] - pe[0])         # that face carried on to the slab's side
+    pieces += [('ext foundation plinth', 'foundation', [pe, (rx0, ze), (rx0, pw[1]), pw], yb, L.SCREED_Y),
                ('ext foundation plinth', 'foundation',
                 [(rx1, rz1), (rx1 + w, rz1), (rx1 + w, rz1 - cap), (rx1, rz1 - cap)], yb, L.SCREED_Y)]
-    for i, (name, mat, pts, y0, y1) in enumerate(pieces):
+    for i, piece in enumerate(pieces):
+        if piece is None:                                   # a free number
+            continue
+        name, mat, pts, y0, y1 = piece
         mb = MB()
         mb.box_pts(pts, y0, y1)
         mb.obj(ctx, f'{name} {i:02d}', mat, SUB)
-    return len(pieces)
+    return len([p for p in pieces if p is not None])
 
 
 # ----------------------------------------------------------------------------------- rear landings
@@ -485,7 +506,8 @@ def soft_surfaces(ctx, out):
     # where the paver walk and its gravel lay: lawn from the bed and the landing to the sidewalk
     lawns.append(_level_surface(ctx, 'ext lawn front east', L.FRONT_LAWN_EAST, top_lawn, soil))
     for nm, r in (('rear', L.REAR_BED), ('west side', L.W_BED), ('east side', L.E_BED),
-                  ('west front', L.W_FRONT_BED), ('front', L.FRONT_BED), ('east front 1', L.E_FRONT_BED1),
+                  ('west front', L.W_FRONT_BED), ('front', [L.FRONT_BED] + L.FRONT_BED_CORNERS),
+                  ('east front 1', L.E_FRONT_BED1),
                   ('east front 2', L.E_FRONT_BED2)):       # (east front 2 was banked up to the driveway's edge)
         beds.append(_ground_surface(ctx, f'ext bed {nm}', r, top_bed, mulch))
     # pebble fields: blue-grey river pebbles in the back / side yards, black beach pebbles out front
