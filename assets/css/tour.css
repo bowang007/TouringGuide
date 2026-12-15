@@ -246,3 +246,12 @@ body.fly-in::before{opacity:0}
 @media(max-width:640px){.landing-actions{flex-direction:column}.landing-actions button{min-width:0;width:100%;padding:15px 18px}.landing h1{margin-bottom:20px}}
 @media(prefers-reduced-motion:reduce){.landing-actions button{transition:none}}
 .host-badge{--bottom:calc(max(var(--edge),env(safe-area-inset-bottom)) + 50px)}
+
+/* Separate concept study. The tour and Dimensions still show the December 9 plan. */
+.study-links{display:flex;gap:0 24px;flex-wrap:wrap;margin-top:8px}
+.study-links a{display:inline-flex;align-items:center;gap:6px;min-height:42px;color:var(--accent);font-size:14px;font-weight:600;text-underline-offset:4px}
+.landing .study-links a{color:white;text-shadow:0 1px 4px #0009}
+.title .bath-link{display:inline-block;pointer-events:auto;font-size:13px;color:white;font-weight:600;text-underline-offset:3px;padding:4px 0 8px}
+@media(max-width:500px){.study-links{gap:0 14px}.study-links a{font-size:13px}}
+.study-links a:hover,.title .bath-link:hover{text-decoration-thickness:2px}
+@media(max-height:475px){.landing.open{overflow-y:auto}.landing-content{position:relative;left:auto;right:auto;bottom:auto;padding:18px 5vw}.landing h1{font-size:32px;margin:6px 0 12px}.landing-actions button{padding:10px 16px;min-width:auto}.landing-shade{background:#0c171284}}

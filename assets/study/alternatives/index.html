@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Floor plan options · 1095 W McKinley</title>
+  <link rel="icon" href="data:,">
+  <style>
+    *{box-sizing:border-box}
+    :root{--ink:#163a32;--green:#175442;--rule:#cfd4ca;color:var(--ink);background:#f4f3ed;font:16px/1.42 system-ui,sans-serif}
+    body{width:min(96%,1500px);margin:auto}
+    a{color:inherit;text-decoration:none}
+    a:hover{color:#913e20}
+    a:focus-visible{outline:3px solid #a0542d;outline-offset:2px}
+    header,nav,#views,header div{display:flex;align-items:center;gap:18px}
+    header{justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--rule)}
+    header b{font:normal 23px Georgia,serif;letter-spacing:-.03em}
+    header a{font-weight:600;font-size:14px}
+    header [download]{border:1px solid #93a499;border-radius:6px;padding:7px 12px}
+    nav,#views{justify-content:center;flex-wrap:wrap}
+    nav{margin:10px auto;gap:2px}
+    nav a,#views a{padding:8px 15px;border-radius:5px;font-size:15px;font-weight:550}
+    nav [aria-current]{background:var(--green);color:#fff}
+    main{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,22%);gap:26px;align-items:center;margin:6px 0 20px}
+    #large{display:grid;place-items:center;cursor:zoom-in;background:#e6e5dc;border-radius:6px;overflow:hidden;min-height:350px;height:calc(100dvh - 160px)}
+    #large img{display:block;max-width:100%;max-height:calc(100dvh - 160px);object-fit:contain;width:auto;height:auto}
+    aside{padding:4px 2px 12px}
+    #counter{font-size:13px;letter-spacing:1.5px;font-weight:700;color:#87452d;text-transform:uppercase}
+    h1{font:normal clamp(28px,2.5vw,40px)/1.13 Georgia,serif;letter-spacing:-.03em;margin:12px 0 20px}
+    #views{gap:6px;justify-content:start}
+    #views a{padding:8px 11px;background:#fbfaf6;border:1px solid var(--rule);font-size:14px}
+    #views [aria-current]{color:#fff;background:var(--green);border-color:var(--green)}
+    #caption{color:#364f47;margin:18px 0;line-height:1.58}
+    #size{font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+    @media(max-width:900px){
+      body{width:95%}
+      header{padding:10px 0}header b{font-size:18px}header,header div{gap:9px}header a{font-size:13px}
+      header [download]{padding:5px 8px}
+      nav{margin:7px auto;display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+      nav a,#views a{padding:8px 5px;font-size:13px}
+      nav a:first-child{grid-column:1/-1}
+      main{display:block}#large{height:auto;min-height:0}#large img{max-height:60dvh}
+      aside{padding:11px 2px}#counter{display:none}h1{font-size:24px;margin:0 0 10px}
+      #caption{margin:10px 0;font-size:15px}#views a{padding:9px}
+    }
+    @media(max-width:480px){
+      header b{font-size:16px}header span{display:none}
+      nav a{font-size:12px;padding:10px 0}
+    }
+  </style>
+  <link rel="stylesheet" href="../floor/review.css?v=9">
+  <link rel="stylesheet" href="../five/review.css?v=9">
+</head>
+<body>
+  <header>
+    <b>1095 W McKinley</b>
+    <div><a id="back" href="../">← Layout study</a><a download href="McKinley-options.pdf">PDF ↓</a></div>
+  </header>
+  <nav aria-label="Design sheets">
+    <a href="#proposal">New floor plans</a>
+    <a href="#refinement">Earlier proposal</a>
+    <a href="#bath">Bath plans</a><a href="#floor">Floor plan</a><a href="#inside">Bath interiors</a>
+    <a href="#compare">Whole house</a><a href="#living">Living &amp; dining</a><a href="#entry">Entry &amp; laundry</a>
+  </nav>
+  <div id="revision" hidden></div>
+  <main>
+    <a id="large" href="bath-options.jpg" target="_blank" rel="noopener" title="Open full-size picture">
+      <img src="bath-options.jpg" alt="Three primary bath layouts with dimensions">
+    </a>
+    <aside>
+      <div id="counter">Design study</div>
+      <h1 id="heading">Primary bathroom</h1>
+      <div id="views" role="group" aria-label="Choose a picture"></div>
+      <p id="caption" aria-live="polite"></p>
+      <a id="size" href="bath-options.jpg" target="_blank" rel="noopener">Open full-size picture ↗</a>
+    </aside>
+  </main>
+  <script src="../floor/draw.js?v=9"></script>
+  <script src="../floor/review.js?v=9"></script>
+  <script src="../five/plan.js?v=9"></script>
+  <script src="../five/review.js?v=9"></script>
+  <script src="gallery.js?v=9"></script>
+</body>
+</html>

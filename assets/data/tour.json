@@ -1,5 +1,5 @@
 {
- "version":"2026-12-11b",
+ "version":"2026-12-15a",
  "title":"1095 W McKinley",
  "subtitle":"Proposed remodel · 4 bedrooms · 3 full bathrooms",
  "units":"ft",
@@ -98,5 +98,5 @@
   {"id":"garage","label":"Garage","bounds":[21.578,31.418,39.195,52.335],"at":[30.3865,41.8765],"sweep":"G0","tag":null}
  ],
  "highlights":["E0","L7","D0","K0","P0","B2","B3","B4","LC","A0","A1","A3","S0","C0","G0"],
- "files":{"model":"cfa30e4887bc","plan":"55cf028c9801","code":"5f4ed7a83146"}
+ "files":{"model":"cfa30e4887bc","plan":"55cf028c9801","code":"0083ff144270"}
 }

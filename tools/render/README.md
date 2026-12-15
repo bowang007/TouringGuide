@@ -37,6 +37,10 @@ Other documents: `DESIGN.md` (design brief, code contract for `bl/`, the decisio
 `bl/MATERIALS.md` (material library), `ASSETS.md` (third-party assets), `tools/web/README.md` (site
 data formats, publishers, tests), `tools/web/tests/README.md` (the browser test suite).
 
+## Alternate layout study
+
+[The December 14 study](study/README.md) keeps the December 9 tour intact. A separate Blender build, six pairs of room views, an orbitable model and a PDF are available through **Compare layouts**. **New primary bath in 3D** opens the latest cutaway and panoramas. See the study guide for measured changes and rebuild commands.
+
 ## Repository layout
 
 ```

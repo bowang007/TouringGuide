@@ -1,0 +1,65 @@
+/* The current proposal shares the outer gallery and retains the archived sheets. */
+#revision[data-study=next] .route{border-bottom:1px solid var(--rule);padding-bottom:11px}
+.next h2,.next h3{font:600 19px/1.23 system-ui,sans-serif;margin:0 0 5px;color:#143e34}
+.next p{margin:0;line-height:1.48}
+.newLink{font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.next .headline{margin-bottom:13px}
+.ribbon,.bridges,.nextTabs{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.ribbon{justify-content:space-between;margin-bottom:12px}
+.next button{cursor:pointer;font:600 14px/1.3 system-ui,sans-serif;border:1px solid #ccd3c9;background:#fffdf7;border-radius:6px;padding:8px 13px;color:#23463d}
+.next button:hover{background:#dceae2}
+.next button[aria-pressed=true]{background:#175442;color:white}
+.planPair,.lookbook,.brief,.walk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.next figure,.houseMap{margin:0;overflow:hidden;border:1px solid #cfd4ca;border-radius:9px;background:#fffef9}
+.frame figcaption{font:650 16px/1.25 system-ui,sans-serif;padding:10px 16px;display:flex;align-items:center;gap:10px;color:#984123;border-bottom:1px solid #deded7}
+.frame figcaption:before{content:'';width:.65em;height:.65em;background:currentColor;border-radius:50%}
+.frame.current figcaption{color:#00674f}
+.frame>div{height:clamp(448px,calc(100dvh - 378px),780px);padding:5px}
+.frame:only-child{grid-column:1/-1}
+.frame >div img,.frame svg,.frame >div a{display:block;height:100%;width:100%;object-fit:contain}
+.brief{grid-template-columns:repeat(3,minmax(0,1fr));margin:17px 0;gap:26px}
+.brief h3{font-size:16px}.brief p{font-size:15px}
+.bridges{margin:18px 0;gap:12px 28px;padding:16px 0;border-block:1px solid var(--rule);font-weight:650;font-size:15px}
+.lookbook{margin:16px 0 21px;align-items:start;gap:22px}
+.lookbook a{cursor:zoom-in;display:block;background:#e5e4dd}
+.lookbook img,.placePhoto img{width:100%;display:block}
+.lookbook img{height:auto;max-height:68vh;object-fit:contain}
+.lookbook figcaption{padding:16px 18px 18px}
+.lookbook .selectedRoom{border-color:#175442;box-shadow:0 0 0 2px #175442}
+.fine{border-top:1px solid var(--rule);padding-top:13px;margin:16px 0;color:#54655e;font-size:14px}
+.fine a{text-decoration:underline}
+.walk{grid-template-columns:minmax(340px,min(51%,48vh)) 1fr;max-width:1150px;margin:12px auto;gap:30px}
+.houseMap{position:relative;align-self:start}
+.houseMap img{width:100%;height:auto;display:block;aspect-ratio:5/8}
+.next .houseMap button,.point>span{border:2px solid white;background:#0d5848;color:#fff;box-shadow:0 2px 6px #10272055;border-radius:100%;padding:0;height:32px;width:32px;display:grid;place-items:center;font:bold 16px/1 Arial,sans-serif;flex:none}
+.next .houseMap button{position:absolute;transform:translate(-50%,-50%)}
+.next .houseMap button[aria-pressed=true],.next .houseMap button:hover{background:#a24327;outline:3px solid #ffffffab}
+.point{display:flex;gap:14px;align-items:flex-start}
+.point h2{font:normal 30px/1.16 Georgia,serif}
+.placePhoto{display:block;margin:14px 0 9px;background:#e7e3da;border-radius:9px;overflow:hidden;cursor:zoom-in}
+.placePhoto img{height:clamp(234px,36vh,540px);object-fit:contain}
+.spotNav{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:16px}
+.spotNav button{text-align:left;font-size:13px;padding:7px 11px}
+.whole .frame>div{height:78vh}
+.steps,.evidence{max-width:1080px;margin:22px auto}
+.steps section{display:flex;padding:22px 0;border-top:1px solid var(--rule);gap:24px}
+.steps strong{font:normal 36px/1 Georgia,serif;color:#a54427}
+.evidence{background:#fffdf7;border-radius:10px;padding:25px}
+.evidence p{font-size:15px;margin:9px 0}
+@media(max-width:1050px){#revision[data-study=next] .route>.newLink{display:none}.walk{gap:15px}.next .tabbar a{font-size:14px}}
+@media(max-width:719px){
+ .planPair,.brief,.lookbook,.walk{grid-template-columns:1fr;gap:13px}
+ .next .frame>div{height:min(121vw,66dvh);padding:3px}
+ .frame figcaption{font-size:14px;padding:10px}
+ .next .ribbon{gap:12px}.nextTabs{gap:5px;display:grid;grid-template-columns:repeat(3,1fr);width:100%}
+ .nextTabs button{font-size:12px;padding:9px 3px}
+ .next .houseMap{width:min(100%,45vh);margin:auto}
+ .next .houseMap button{height:29px;width:29px;font-size:14px}
+ .point h2{font-size:25px}
+ .next .whole .frame>div{height:min(144vw,81vh)}
+ .steps section{gap:14px;padding:16px 0}.steps strong{font-size:27px}
+ .spotNav button{font-size:12px;padding:7px}
+ .lookbook figcaption{padding:14px}.evidence{padding:15px}
+}
+.openBath{display:block;width:100%;border:0;height:clamp(515px,calc(100dvh - 242px),840px);margin:8px 0 5px}
+@media(max-width:750px){.openBath{height:clamp(580px,85dvh,760px)}}

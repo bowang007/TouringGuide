@@ -408,6 +408,10 @@ export function createUI() {
       if (!started) { started = true; hideLoading(); modelNote(); }
       placeLabels();
     });
+    function showBathLink(active) {
+      $('roomBath').hidden = !active;
+      $('tourSubtitle').hidden = active;
+    }
     viewer.on('mode', (e) => {
       document.body.dataset.mode = e.mode;
       for (const c of [...document.body.classList]) if (c.indexOf('mode-') === 0) document.body.classList.remove(c);
@@ -416,7 +420,7 @@ export function createUI() {
       setBusy(false);
       markMode(e.mode);
       placeMenu();                                     // the exterior panel came or went
-      if (e.mode !== 'inside') { lastRoom = null; chip(''); markReel(null); endHint(); }
+      if (e.mode !== 'inside') { showBathLink(false); lastRoom = null; chip(''); markReel(null); endHint(); }
     });
     // A flight between two views (dollhouse.js): the toolbar shows where it goes at once, the plan's
     // names and the vignette step aside (tour.css: .flying, .fly-in) until it has arrived.
@@ -427,6 +431,7 @@ export function createUI() {
     });
     viewer.on('sweep', (e) => {
       markReel(e.id);
+      showBathLink(e.sweep.room === 'ensuite');
       const room = e.room ? e.room.label : e.sweep.label;
       if (room !== lastRoom) { lastRoom = room; chip(room); }
       showHint();

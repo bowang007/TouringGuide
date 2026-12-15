@@ -1,5 +1,5 @@
 {
- "version":"2026-12-11b",
+ "version":"2026-12-15a",
  "rooms":[
   {"id":"M01","kind":"room","basis":"P","name":"Primary bedroom","sheet":"(N) PRI. BEDROOM","bounds_ft":[0.225,11.308,0.225,13.225],"width_ft":11.083,"depth_ft":13.0,"area_sqft":144.08,"ceiling_ft":8.0,"note":"Clear interior size; excludes walls. Sheet A2.1: (N) PRI. BEDROOM. King bed with a low headboard on the west wall, between the two west windows (W15 and W14, one casement each), with a nightstand on each side; the rear sliding door W01 opens to the landing and the garden. Open to the vestibule at the south-east corner (D10, 4′8″ wide, up to the ceiling, no door). The walk-in closet's hinged door D18 is in the south wall, west of that opening, and swings into the closet.","node":"P0"},
   {"id":"M02","kind":"room","basis":"R","name":"Bedroom 2","sheet":"(E) BEDROOM #1","bounds_ft":[11.668,22.168,0.225,12.475],"width_ft":10.5,"depth_ft":12.25,"area_sqft":128.62,"ceiling_ft":8.0,"note":"Clear interior size; excludes walls. Sheet A2.1: (E) BEDROOM #1. The south wall runs the room's full width: the hinged door D12 is at its west end and opens from the hall leg, and the closet (6′10″ × 1′11″) lies behind two sliding panels (D13) east of it. Bed on the east wall with a nightstand on each side; rear window W02.","node":"B2"},
