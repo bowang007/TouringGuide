@@ -127,7 +127,7 @@
    ],
    "S0": [
     7.26,
-    14.3
+    15.5
    ],
    "C0": [
     3.75,
@@ -135,7 +135,7 @@
    ],
    "T2": [
     13.0,
-    14.4
+    16.76
    ]
   },
   "gone": [
@@ -259,8 +259,8 @@
    "seed": 10,
    "seed-moved": 1
   },
-  "links": 67,
-  "walkable_pairs": 101,
+  "links": 66,
+  "walkable_pairs": 102,
   "components": 1,
   "diameter_hops": 16,
   "degree_min_median_max": [
@@ -270,21 +270,21 @@
   ],
   "link_ft_min_median_max": [
    2.73,
-   5.14,
+   5.26,
    10.44
   ],
   "nearest_sweep_ft_min_median_max": [
    2.73,
-   4.26,
+   4.1,
    7.24
   ],
   "nearest_visible_sweep_ft_min_median_max": [
    2.73,
-   4.29,
+   4.26,
    10.44
   ],
   "visible_per_sweep_min_median_max": [
-   3,
+   2,
    12,
    24
   ],
@@ -292,11 +292,13 @@
    1.15,
    1.81
   ],
-  "reachable_sqft": 779.0
+  "reachable_sqft": 783.6
  },
  "notes": [
+  "placed S0 at (7.26, 15.50), clearance 1.70 ft, 1.20 ft from (7.26, 14.30): open primary suite",
+  "placed T2 at (13.00, 16.76), clearance 1.84 ft, 2.36 ft from (13.00, 14.40): open primary suite",
   "laundry closet: sweep LC at (18.00, 28.90), 2.55 ft in front of the door wall, clearance 2.54 ft; closer than 3.0 ft to H2",
-  "kept layout sweeps.json (house.blend): 52 sweeps unchanged; moved -; new -; removed -"
+  "kept layout sweeps.json (house.blend): 50 sweeps unchanged; moved S0 1.20 ft, T2 2.36 ft; new -; removed -"
  ],
  "keep": {
   "from": "sweeps.json (house.blend)",
@@ -313,10 +315,8 @@
    "L0",
    "L1",
    "P0",
-   "S0",
    "C0",
    "A0",
-   "T2",
    "B2",
    "A1",
    "G0",
@@ -354,7 +354,10 @@
    "OD",
    "OP"
   ],
-  "moved": {},
+  "moved": {
+   "S0": 1.2,
+   "T2": 2.36
+  },
   "reaimed": [],
   "new": [],
   "removed": [],
@@ -467,7 +470,6 @@
     "L2",
     "L0",
     "L1",
-    "T2",
     "GA",
     "D1",
     "H0",
@@ -510,6 +512,7 @@
     "H2",
     "K0",
     "D0",
+    "S0",
     "T2",
     "GA",
     "D1",
@@ -522,7 +525,6 @@
     "K5",
     "L3",
     "LC",
-    "P4",
     "OP"
    ],
    "outdoor": false,
@@ -607,6 +609,7 @@
     "D0",
     "L2",
     "L0",
+    "S0",
     "T2",
     "H0",
     "H4",
@@ -621,6 +624,7 @@
     "L7",
     "LA",
     "LC",
+    "P4",
     "OD"
    ],
    "outdoor": false,
@@ -654,6 +658,7 @@
     "L0",
     "L1",
     "S0",
+    "T2",
     "D1",
     "H0",
     "H4",
@@ -830,6 +835,7 @@
    "visible": [
     "S0",
     "A0",
+    "A1",
     "P2",
     "P3",
     "P4",
@@ -847,30 +853,34 @@
    "p": [
     7.26,
     5.0853,
-    14.3
+    15.5
    ],
    "level": 0.0,
    "floor": 0.0,
-   "yaw": 19.041429,
-   "pitch": -4.0,
+   "yaw": 178.821157,
+   "pitch": -8.0,
    "links": [
     "P0",
     "T2",
     "S1"
    ],
    "visible": [
+    "H3",
+    "K0",
     "D0",
     "P0",
     "A0",
     "T2",
     "D1",
+    "H0",
+    "K1",
     "K2",
+    "K3",
+    "K5",
     "P2",
     "P3",
-    "P4",
     "P5",
-    "S1",
-    "X0"
+    "S1"
    ],
    "outdoor": false,
    "origin": "placed",
@@ -934,37 +944,40 @@
    "p": [
     13.0,
     5.0853,
-    14.4
+    16.76
    ],
    "level": 0.0,
    "floor": 0.0,
-   "yaw": 140.0,
+   "yaw": 110.0,
    "pitch": 0.0,
    "links": [
     "H3",
     "S0",
     "B2",
-    "A1",
-    "P4"
+    "A1"
    ],
    "visible": [
-    "H2",
     "H3",
     "K0",
+    "D0",
     "S0",
     "B2",
     "A1",
+    "D1",
     "H0",
     "H4",
+    "K1",
+    "K2",
     "K3",
     "K4",
     "K5",
+    "L3",
     "P4",
     "X1"
    ],
    "outdoor": false,
    "origin": "placed",
-   "clearance": 1.83
+   "clearance": 1.84
   },
   {
    "id": "B2",
@@ -1011,6 +1024,7 @@
     "T2"
    ],
    "visible": [
+    "P0",
     "T2",
     "B2",
     "X1"
@@ -1133,6 +1147,7 @@
     "L0",
     "L1",
     "S0",
+    "T2",
     "H0",
     "H4",
     "K1",
@@ -1260,6 +1275,7 @@
     "L2",
     "L0",
     "L1",
+    "S0",
     "T2",
     "GA",
     "D1",
@@ -1272,7 +1288,6 @@
     "L6",
     "L7",
     "LC",
-    "P4",
     "Y0",
     "Z0"
    ],
@@ -1323,6 +1338,7 @@
     "L6",
     "L7",
     "LC",
+    "P4",
     "OP"
    ],
    "outdoor": false,
@@ -1354,6 +1370,8 @@
     "L2",
     "L0",
     "L1",
+    "S0",
+    "T2",
     "D1",
     "H4",
     "K2",
@@ -1365,7 +1383,6 @@
     "L6",
     "L7",
     "LA",
-    "P4",
     "OD"
    ],
    "outdoor": false,
@@ -1397,6 +1414,7 @@
     "L0",
     "L1",
     "S0",
+    "T2",
     "D1",
     "H0",
     "H4",
@@ -1441,6 +1459,7 @@
     "L2",
     "L0",
     "L1",
+    "S0",
     "T2",
     "D1",
     "H0",
@@ -1454,7 +1473,8 @@
     "L6",
     "L7",
     "LA",
-    "LC"
+    "LC",
+    "P4"
    ],
    "outdoor": false,
    "origin": "fill",
@@ -1535,6 +1555,7 @@
     "L2",
     "L0",
     "L1",
+    "S0",
     "T2",
     "D1",
     "H0",
@@ -1549,6 +1570,7 @@
     "L7",
     "LA",
     "LC",
+    "P4",
     "Z0"
    ],
    "outdoor": false,
@@ -1581,6 +1603,7 @@
     "L2",
     "L0",
     "L1",
+    "T2",
     "D1",
     "H0",
     "H4",
@@ -1894,17 +1917,16 @@
    "pitch": 0.0,
    "links": [
     "P0",
-    "C0",
-    "T2"
+    "C0"
    ],
    "visible": [
-    "H3",
+    "K0",
     "P0",
-    "S0",
     "C0",
     "T2",
-    "H0",
-    "K1",
+    "H4",
+    "K3",
+    "K5",
     "P2",
     "P3",
     "P5"
@@ -1988,7 +2010,6 @@
     "B2"
    ],
    "visible": [
-    "S0",
     "B2",
     "X1"
    ],

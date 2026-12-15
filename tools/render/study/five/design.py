@@ -92,7 +92,7 @@ def patio():
             cp.matrix_world=(Matrix.Translation(ft2bl(x,-1.074,z)) @ Matrix.Rotation(n*2,4,'Z') @
                              Matrix.Translation(-ft2bl(37.34,0,13.4)) @ ob.matrix_world)
 
-def suite(hall=hall):
+def suite(hall=hall, *, original_entry=False):
     drop('Primary bath door ', 'Primary bath north wall ', 'Primary bath linen niche head',
          'Primary closet ', 'Primary south retained ', 'A0 linen cabinet', 'A0 tile base north',
          '1885 ', '1903 ', '1836 ', '3232 ', '3233 ', '3950 ', '3951 ', '3984 ', '3985 ',
@@ -100,14 +100,19 @@ def suite(hall=hall):
          'Painted skirting — Primary closet', 'Painted skirting — Vestibule',
          'Painted skirting — Retained wall over primary closet', 'ps vestibule mirror',
          'Primary ensuite porcelain floor — linen niche')
-    dz=13.055-15.428
-    for prefix in ['3153 ','3230 ','3231 ']:
-        ob=objects(prefix)[0]
-        reshape(ob,z1=bbox(ob)[5]+dz)
-    reshape(objects('3154 ')[0],z0=18.095+dz,z1=Z(34.5))
-    reshape(objects('3981 ')[0],z1=13.025)
-    shift(objects('3155 ','Primary suite entry '),z=dz)
-    shift(objects('ps switch '),z=12.78-14.928)
+    if original_entry:
+        # Keep the A2.1 bedroom door, header, switch and trim in their original positions.
+        reshape(objects('3154 ')[0],z1=Z(64.32))
+        reshape(objects('3981 ')[0],z1=15.398)
+    else:
+        dz=13.055-15.428
+        for prefix in ['3153 ','3230 ','3231 ']:
+            ob=objects(prefix)[0]
+            reshape(ob,z1=bbox(ob)[5]+dz)
+        reshape(objects('3154 ')[0],z0=18.095+dz,z1=Z(34.5))
+        reshape(objects('3981 ')[0],z1=13.025)
+        shift(objects('3155 ','Primary suite entry '),z=dz)
+        shift(objects('ps switch '),z=12.78-14.928)
     # Separate bedroom doors. The closet has a solid, uninterrupted south wall.
     pocket('closet',0,64,30.5,58.5,-5,True)
     block('closet east',59.5,64,0,64.32)
@@ -122,14 +127,16 @@ def suite(hall=hall):
             wood('linen basket',45.8,57.9,44,57,4.7+11.32*i,12+11.32*i,basket_mat)
     # The lever of the hinged suite door parks just outside the bath opening.
     pocket('direct bath',60,137.32,64,96,29.5,False)
-    block('vanity backing',114,118.45,34.5,hall+.12)
-    block('linen base',118.45,137,34.5,hall,0,3.1,trim)
-    wood('linen box',118.55,135.8,34.6,hall-.15,3.1,94.2)
-    for j in range(3):
-        z=34.6+j*15.2
-        wood('linen front',135.8,137.1,z+.06,z+15.10,3.1,94.2)
-        wood('linen pull',137.1,137.7,z+13.3,z+13.8,38,47,metal)
-    block('linen cap',118.45,137.32,34.5,hall,94.2,96,trim,C)
+    start = 64.32 if original_entry else 34.5
+    block('vanity backing',114,118.45,start,hall+.12)
+    block('linen base',118.45,137,start,hall,0,3.1,trim)
+    wood('linen box',118.55,135.8,start+.1,hall-.15,3.1,94.2)
+    count, width = (1, hall-start-.2) if original_entry else (3,15.2)
+    for j in range(count):
+        z=start+.1+j*width
+        wood('linen front',135.8,137.1,z+.06,z+width-.10,3.1,94.2)
+        wood('linen pull',137.1,137.7,z+width-1.9,z+width-1.4,38,47,metal)
+    block('linen cap',118.45,137.32,start,hall,94.2,96,trim,C)
     # A 4 x 5 compartment faces the bedroom, with two equal sliding leaves
     # parked together. No swing competes with someone standing at the vanity.
     block('shower return',62,66,wc-6,end)

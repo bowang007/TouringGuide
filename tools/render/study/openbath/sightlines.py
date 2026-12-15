@@ -25,14 +25,15 @@ def region(x, y, z):
 
 
 def bath_region(x, y, z):
-    # For an incremental render over the open suite, bound the former bath
-    # threshold and new wall. Face south from the bedroom so the doorway
-    # fits into one region even if it spans the 360 degree image seam.
+    # For an incremental render over the previous suite, include the whole
+    # bedroom entry, both door positions, the switch and the shortened cabinet.
+    # Face south from the bedroom to keep the opening off the panorama seam.
     scale = W / (2 * math.pi)
-    south = x < 12
+    south = z < 12.55
+    left, right, front, back = 8.42, 11.88, 12.55, 20.88
     angles = [math.atan2(x-a, b-z) if south else math.atan2(a-x, z-b)
-              for a in (5.35, 11.4) for b in (15.8, 19.1)]
-    dist = math.hypot(max(5.35-x, 0, x-11.4), 15.8-z)
+              for a in (left, right) for b in (front, back)]
+    dist = math.hypot(max(left-x, 0, x-right), max(front-z, 0, z-back))
     pad = 156
     box = (math.floor(W/2 + min(angles)*scale) - pad,
            math.floor(H/2 - math.atan2(8-y, dist)*scale) - pad,

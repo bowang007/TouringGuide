@@ -315,6 +315,44 @@ for (const preset of ['desktop','phone']) {
 }
 
 for (const preset of ['desktop','phone']) {
+  test('Bedroom entry comparison and walk from the hall on '+preset, preset==='phone'?{preset}:{}, async s=>{
+    const page=s.page;
+    await s.open();
+    const link=await page.$eval('#landing .entry-link',a=>a.href);
+    assert.equal(new URL(link).searchParams.get('compare'),'entry');
+    await Promise.all([page.waitForNavigation(),s.press('#landing .entry-link')]);
+    await page.waitForSelector('#bathmodal.open #bathPair[data-view="landing"]');
+    assert.match(await page.$eval('#bathPair',p=>p.textContent),/5⅞″ to bath wall/);
+    for (const angle of ['landing','hall','plan']) {
+      await s.press('[data-angle="'+angle+'"]');
+      const files=await page.$$eval('#bathPair img',async images=>{
+        await Promise.all(images.map(i=>i.decode()));
+        return images.map(i=>new URL(i.src).pathname.split('/').pop());
+      });
+      assert.deepEqual(files,[(angle==='plan'?'suite':angle)+'-before.webp',angle+'-after.webp']);
+      assert.ok(await page.$eval('#bathmodal',m=>m.scrollWidth<=innerWidth));
+      if (angle==='landing') {
+        const arcs=await page.$$eval('#bathPair svg use[href="#doorArc"]',uses=>uses.map(u=>u.getBoundingClientRect().width));
+        assert.ok(arcs.length===2 && arcs.every(w=>w>50));
+        await s.shot('entry-swing-'+preset);
+      }
+    }
+    await s.press('#switchPair');
+    await page.waitForSelector('#bathPair[data-view="vanity"]');
+    await s.press('#bathmodal .modal-close');
+    await s.waitRest('P0',20000);
+    await s.waitSharp('P0');
+    await s.shot('bedroom-to-door-'+preset);
+    await s.open('?sweep=H3');
+    await s.waitRest('H3',20000);
+    for(const id of ['T2','S0','S1','A0']){
+      const here=(await s.state()).sweep;
+      assert.ok((await s.tour()).sweeps.find(stop=>stop.id===here).links.includes(id));
+      await page.evaluate(id=>window.TOUR.goTo(id,{reset:true}),id);
+      await s.waitRest(id,20000);
+    }
+  });
+
   test('Open bath model, overhead and three panoramas on '+preset, preset==='phone'?{preset}:{}, async s=>{
     const page=s.page;
     const shown=async key=>{

@@ -186,7 +186,7 @@ test('Dimensions: the laundry closet M13 inside Bedroom 4 and its door D17 are p
 
 // The closet opens to the bedroom and the bath opens to the vestibule. All four
 // labels must be clickable without a door leaf or a room name obscuring them.
-test('Dimensions: walk-in closet M05, vestibule M14 and pocket doors D18 and D08 each have a distinct target', async (s) => {
+test('Dimensions: walk-in closet M05, vestibule M14, bedroom door D09 and pocket doors D18 and D08 each have a distinct target', async (s) => {
   await s.open();
   await s.enter();
   await s.press(s.testid('btn-dimensions'));
@@ -211,8 +211,14 @@ test('Dimensions: walk-in closet M05, vestibule M14 and pocket doors D18 and D08
   assert.match(v.title, /^vestibule$/i);
   assert.deepEqual(v.marked, ['M14'], 'the vestibule alone is highlighted');
   assert.match(v.detail, /Clear width\s*5′9″/);
+  assert.match(v.detail, /bedroom door D09 opens from the hall, about 6″ from the bathroom wall/i);
   assert.match(v.detail, /pocket door D08 leads directly into the bathroom/i);
   await s.shot('M14-selected');
+  const entry = await pick('D09');
+  assert.deepEqual(entry.marked,['D09']);
+  assert.match(entry.detail,/Opening width\s*2′8″/);
+  assert.match(entry.detail,/opening west into the vestibule/i);
+  await s.shot('D09-selected');
   const d = await pick('D18');
   assert.equal(d.title, data.door.name);
   assert.deepEqual(d.marked, ['D18'], 'the closet\'s door alone is highlighted');
@@ -406,14 +412,14 @@ test('Design: the owner\'s rounds are listed newest first, each under its ordina
   await s.waitFor(() => document.getElementById('designChanges').open, { what: 'the list of changes to open' });
   const shown = await s.page.$$eval('#designChangeList h4', (hs) => hs.map((h) => ({ head: h.textContent.trim(), items: [...h.nextElementSibling.querySelectorAll('li')].map((li) => li.textContent) })));
   assert.equal(shown.length, rounds.length, 'one heading per round');
-  const words = ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth', 'Thirteenth', 'Fourteenth', 'Fifteenth', 'Sixteenth', 'Seventeenth', 'Eighteenth', 'Nineteenth', 'Twentieth', 'Twenty-first', 'Twenty-second'];
+  const words = ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth', 'Thirteenth', 'Fourteenth', 'Fifteenth', 'Sixteenth', 'Seventeenth', 'Eighteenth', 'Nineteenth', 'Twentieth', 'Twenty-first', 'Twenty-second', 'Twenty-third'];
   rounds.slice().reverse().forEach((r, i) => {
     assert.equal(shown[i].head, (words[r.round] ? words[r.round] + ' round' : 'Round ' + r.round) + (r.date ? ' · ' + r.date : ''), 'heading of round ' + r.round);
     assert.deepEqual(shown[i].items, r.changes, 'the entries of round ' + r.round);
   });
   assert.deepEqual(shown.filter((x) => /^Round \d+ round/.test(x.head)).map((x) => x.head), [], 'headings that say "round" twice');
   assert.deepEqual(shown.filter((x) => /^Round \d/.test(x.head)).map((x) => x.head), [], 'headings without an ordinal word: every round up to the latest has one');
-  assert.match(shown[0].head, /^Twenty-second round · \d{4}-\d{2}-\d{2}$/, 'the newest round is the twenty-second, under its ordinal and its date');
+  assert.match(shown[0].head, /^Twenty-third round · \d{4}-\d{2}-\d{2}$/, 'the newest round is the twenty-third, under its ordinal and its date');
   // the newest round is readable: its heading and first entry are inside the sheet when scrolled to
   await s.page.$eval('#designChangeList h4', (h) => h.scrollIntoView({ block: 'start', behavior: 'instant' }));
   await s.frames(2);
