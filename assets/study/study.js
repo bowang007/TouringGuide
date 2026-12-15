@@ -101,7 +101,7 @@ async function show(reset) {
   if (mode === 'photo') return;
   status.textContent = mode === 'model' ? 'Loading the 3D model…' : 'Loading the panorama…';
   try {
-    const { createStudyView } = await import('./viewer.js');
+    const { createStudyView } = await import('./viewer.js?v=2026-12-15b');
     if (ticket !== sequence) return;
     if (!viewer) viewer = createStudyView(canvas, primary ? 'primary/primary.glb' : 'option.glb', folder);
     await viewer.open(room, mode, plan, reset, () => ticket === sequence);

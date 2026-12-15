@@ -5,6 +5,9 @@ import { createEngine } from '../js/tour/engine.js';
 const rad = Math.PI / 180;
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(x, hi));
 const house = [19.7, 26.8, 51, 60];
+// Keep the fixed comparison views matched to the December 9 model.
+const oldPositions = { A0: [5.5, 5.0853, 24.5], S1: [7.15, 5.0853, 21], S0: [8, 5.0853, 16] };
+const archived = new Set([...Object.keys(oldPositions), 'A1', 'D0']);
 
 export function createStudyView(canvas, modelUrl = 'option.glb', folder = '') {
   const tour = fetch('../data/tour.json').then(response => response.json());
@@ -90,16 +93,17 @@ export function createStudyView(canvas, modelUrl = 'option.glb', folder = '') {
         engine.setMode('dollhouse');
         engine.setClassOpacity('decor_high', 0);
         if (!loadedPlan) {
-          await engine.load(plan === 'option' ? modelUrl : '../model/house.glb');
+          await engine.load(plan === 'option' ? modelUrl : 'original/house.glb');
           loadedPlan = plan;
         }
       } else {
         const id = nextRoom.stop;
         const key = plan + '-' + id;
-        const position = data.sweeps.find(stop => stop.id === id).p;
+        const position = oldPositions[id] || data.sweeps.find(stop => stop.id === id).p;
         if (!engine.hasPanorama(key)) {
           const image = new Image();
-          image.src = (plan === 'option' ? folder + 'panos/' : '../panos/4k/') + id + '.webp';
+          const original = archived.has(id) ? 'original/panos/' : '../panos/4k/';
+          image.src = (plan === 'option' ? folder + 'panos/' : original) + id + '.webp';
           await image.decode();
           if (!current()) return;
           if (!engine.setPanorama(key, image, '4k', { center: position })) throw Error('Panorama unavailable');

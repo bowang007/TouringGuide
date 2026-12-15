@@ -39,16 +39,16 @@ def parts(doc):
     return result
 
 
-def combined_model(work):
-    # Reuse geometry and lighting outside the two affected regions without re-baking
+def combined_model(work, base=DEST.parent/'option.glb', destination=DEST/'primary.glb', regions=(1,2)):
+    # Reuse geometry and lighting outside the affected regions without re-baking
     # the rest of the house. Replace both the payload and its bounds / index counts.
     report = json.loads((work/'bath.summary.json').read_text())
     assert report['partial'] and not report['black_atlases'] and report['tris'] > 0
-    doc, chunks = unpack_glb(DEST.parent/'option.glb')
+    doc, chunks = unpack_glb(base)
     bath, new = unpack_glb(work/'bath.glb')
     old = parts(doc)
     changes = parts(bath)
-    assert changes.keys() == {f'{c}__0_{n}' for c in CLASSES for n in (1, 2)}
+    assert changes.keys() == {f'{c}__0_{n}' for c in CLASSES for n in regions}
     for group, (attributes, views) in changes.items():
         refs, original = old[group]
         assert attributes.keys() == refs.keys() and len(views) == len(original)
@@ -68,8 +68,8 @@ def combined_model(work):
     js += b' ' * (-len(js) % 4)
     content = struct.pack('<4sIII4s', b'glTF', 2, 28+len(js)+len(binary), len(js), b'JSON')
     content += js + struct.pack('<I4s', len(binary), b'BIN\0') + binary
-    (DEST/'primary.glb').write_bytes(content)
-    assert unpack_glb(DEST/'primary.glb')[1] == chunks
+    destination.write_bytes(content)
+    assert unpack_glb(destination)[1] == chunks
     print('Updated', len(changes), 'of', len(old), 'model groups')
 
 

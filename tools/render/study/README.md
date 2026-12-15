@@ -1,8 +1,23 @@
-# December 14 layout study
+# Main tour and layout comparisons
 
-Open **New primary bath in 3D** for the latest design or **Compare layouts** for earlier studies. Both links appear on the landing page and Design sheet. The tour and its Dimensions sheet remain the December 9 design (revision 20, `sizes/lastEdition.pdf`). The new option is a design study for review. It retains the footprint, kitchen, exterior openings, roof and three bathrooms. Bedroom 4 assumes occasional guests.
+The December 15 primary suite is part of the main house. **Enter the new primary bath** opens the view from the shower (`?sweep=A0`). Use `?sweep=S1` for the view from just inside the room or `?sweep=S0` for the approach from the bedroom. The closet has a separate entrance. The bathroom keeps the tub under the window, moves the double vanity 18 inches toward the toilet and leaves the toilet open to the vanity and shower.
 
-The comparison at `assets/study/index.html` offers six pairs of Cycles renders, six paired panoramas and both complete 3D models. The version buttons keep the camera fixed. In the 3D plan, drag to turn, Shift-drag or use two fingers to move, and scroll or pinch to zoom. The straight-down view marks the measurement endpoints. Whole house frames the entire model. The main walkthrough still has its original 52 stops and 66 links.
+## Rebuild the main tour
+
+Run the following from the repository root with [the render dependencies](../README.md) and the local asset cache.
+
+```bash
+export BLENDER=/path/to/blender
+tools/render/study/openbath/main_tour.sh 2026-12-15b
+```
+
+The script loads `tools/render/.cache/house_v20.blend` or builds that baseline with `--architect-suite`. A regular full build applies the new suite automatically. The incremental build writes the new scene, fixture measurements and route checks to `tools/render/.cache/study/live/`. It renders the suite, adjacent rooms and the Design photo. For distant views it reuses the original 8K frames in `tools/render/.cache/panos/` outside the hall render region, or renders the full panorama if the source is missing. It replaces the 18 affected mesh groups in a copy of the archived house. The scene data, camera centers, published panoramas, GLB and dimension plan must be deployed together.
+
+**Compare layouts** uses the archived revision 20 model and original camera views under `assets/study/original/`. **More suite views** offers the earlier cutaway and three separate views. The other house proposals below remain alternatives.
+
+## December 14 layout study
+
+The comparison at `assets/study/index.html` offers six pairs of Cycles renders, six paired panoramas and both complete 3D models. The version buttons keep the camera fixed. In the 3D plan, drag to turn, Shift-drag or use two fingers to move, and scroll or pinch to zoom. The straight-down view marks the measurement endpoints. Whole house frames the entire model. The main walkthrough has 52 stops and 67 links.
 
 ## What changes in Blender
 
@@ -14,12 +29,12 @@ The comparison at `assets/study/index.html` offers six pairs of Cycles renders, 
 
 ## Rebuild
 
-Use the dependencies in [the render guide](../README.md) and run from the repository root. The input is the complete revision 20 scene produced by `tools/render/build_scene.py`. The study script checks its original dimensions, edits a copy in memory, checks the proposed dimensions and saves a separate Blender file. It writes intermediate files to `tools/render/.cache/study/`.
+Use the dependencies in [the render guide](../README.md) and run from the repository root. The input is the complete revision 20 scene produced by `tools/render/build_scene.py --architect-suite`. The study script checks its original dimensions, edits a copy in memory, checks the proposed dimensions and saves a separate Blender file. It writes intermediate files to `tools/render/.cache/study/`.
 
 ```bash
 export BLENDER=/path/to/blender
 export PY=tools/render/.cache/venv/bin/python
-tools/render/study/build.sh tools/render/.cache/house.blend
+tools/render/study/build.sh tools/render/.cache/house_v20.blend
 ```
 
 The editable result is `tools/render/.cache/study/option.blend`. Its textures still reference the local Blender asset cache. The measured spans in inches are in `option.json` alongside it. The script checks the shell with `check_holes.py`, renders both versions from the cameras in `views.py`, and bakes the whole study model with the tour's lighting balance. `pins.json` freezes revision 20 exposure and white balance for the six 4K views. The original 4K images come from the tour. `publish.py` encodes assets only in `assets/study/`. If the baseline changes, recheck the camera positions, text and dimension lines in `rooms.js`.
@@ -37,9 +52,9 @@ node tools/render/study/report.cjs
 
 ## Primary bath proposal
 
-Open **Explore the primary bath** in the comparison, or use `assets/study/?study=primary&room=plan`. The study keeps the original layout available next to the revised full house. The new version adds the primary bath to the six changes above. The original tour, the earlier six pairs and the earlier GLB stay in place.
+Open **Explore the primary bath** in the comparison, or use `assets/study/?study=primary&room=plan`. The study keeps the original layout available next to the revised full house. The new version adds the primary bath to the six changes above. The comparison retains the original model and the earlier six pairs.
 
-From the project root, after building the six-room option, run the following with the same Blender and Python environment variables. The script creates a separate `tools/render/.cache/study/primary/primary.blend` and measures its finished openings in `primary.json`. It needs the original revision 20 scene at `tools/render/.cache/house.blend` and its Blender texture library.
+From the project root, after building the six-room option, run the following with the same Blender and Python environment variables. The script creates a separate `tools/render/.cache/study/primary/primary.blend` and measures its finished openings in `primary.json`. It needs the original revision 20 scene at `tools/render/.cache/house_v20.blend` and its Blender texture library.
 
 ```bash
 tools/render/study/primary/build.sh
@@ -94,11 +109,11 @@ node tools/render/study/floor/report.cjs
 
 The export shares the browser diagrams and notes. It creates the seven-page PDF and high-resolution PNGs under `assets/study/floor/`. It uses the published WebP views from `assets/study/suite/`.
 
-To regenerate the suite model, geometry checks, renderings, WebP files and report, set `BLENDER` to the Blender executable and run `tools/render/study/suite/build.sh` with the same Node setup. This starts with `tools/render/.cache/house_v20.blend` and writes a separate `suite.blend` and measured `suite.json` in `tools/render/.cache/study/suite/`. The original tour remains unchanged. This variant retains the shared bath partition shown on A2.1, so the earlier shared bath widening is excluded.
+To regenerate the suite model, geometry checks, renderings, WebP files and report, set `BLENDER` to the Blender executable and run `tools/render/study/suite/build.sh` with the same Node setup. This starts with `tools/render/.cache/house_v20.blend` and writes a separate `suite.blend` and measured `suite.json` in `tools/render/.cache/study/suite/`. This variant retains the shared bath partition shown on A2.1, so the earlier shared bath widening is excluded.
 
 ## Direct bedroom access and integrated house design
 
-Open `assets/study/alternatives/#proposal` for the current scheme. Compare the enclosed toilet and open shower side, the December 9 model and raw A2.1 detail. Open `assets/study/openbath/` for the three interactive panoramas or `assets/study/openbath/#model` for the downloadable 3D cutaway. The whole house at `#proposal/home` has eight numbered locations with matched baseline and revised overhead views. `#proposal/5` opens the new bath views and `#proposal/rooms` opens the room tour. The research and five-year priorities are under `#proposal/value`. The architect’s drawings are under `#proposal/source`. The original tour, older options and earlier PDFs remain available.
+Open `assets/study/alternatives/#proposal` for the current scheme. Compare the enclosed toilet and open shower side, the December 9 model and raw A2.1 detail. Open `assets/study/openbath/` for the three interactive panoramas or `assets/study/openbath/#model` for the downloadable 3D cutaway. The whole house at `#proposal/home` has eight numbered locations with matched baseline and revised overhead views. `#proposal/5` opens the new bath views and `#proposal/rooms` opens the room tour. The research and five-year priorities are under `#proposal/value`. The architect’s drawings are under `#proposal/source`. Earlier studies and PDFs remain available.
 
 The model is a separate variant of the December 9 scene. The closet has an independent door and solid back wall. The toilet faces the shower across 24″ of open floor. The double vanity moves 18″ along its original wall. The end of the cabinet is about 55″ from the far wall. There is no divider between the vanity and the toilet. The paper holder attaches to the far wall. Check both compact basins, pocket hardware, drain locations, splash control, finished widths and wall construction with the architect. The house study includes the 6″ shared bath expansion, a hall storage run, the shifted island with its seating and lights, new foyer storage, the reversed laundry door, the daybed office, front suite shades and revised dining layout. The wider rear opening and patio are optional and need separate site and structural review. The laundry detail stages the garage door at 90°.
 

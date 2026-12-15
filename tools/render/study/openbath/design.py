@@ -94,8 +94,9 @@ def update():
     print(dims)
     return dims
 
-target=Path(sys.argv[-1]).resolve()
-assert target.suffix=='.blend' and target!=Path(bpy.data.filepath).resolve()
-dims=update()
-target.with_suffix('.json').write_text(json.dumps(dims,indent=2)+'\n')
-bpy.ops.wm.save_as_mainfile(filepath=str(target),compress=False)
+if __name__ == '__main__':
+    target=Path(sys.argv[-1]).resolve()
+    assert target.suffix=='.blend' and target!=Path(bpy.data.filepath).resolve()
+    dims=update()
+    target.with_suffix('.json').write_text(json.dumps(dims,indent=2)+'\n')
+    bpy.ops.wm.save_as_mainfile(filepath=str(target),compress=False)

@@ -17,7 +17,7 @@ fi
 "$BLENDER" -b "$out/primary.blend" --python-exit-code 1 -P "$render/check_holes.py" | tee "$out/holes.log"
 grep -qx 'no holes' "$out/holes.log"
 bath_gpu_render "$out/primary.blend" "$source_dir/shoot.py" "$out/option"
-bath_gpu_render "$render/.cache/house.blend" "$source_dir/shoot.py" "$out/original"
+bath_gpu_render "$render/.cache/house_v20.blend" "$source_dir/shoot.py" "$out/original"
 bath_gpu_render "$out/primary.blend" "$render/render_panos.py" --nodes A0,S1 --width 4096 --samples 112 \
     --adaptive-min 32 --pins "$source_dir/pins.json" --out "$out/panos"
 # These two model regions include all the primary bath objects, including south wall trims.

@@ -10,13 +10,15 @@ This folder builds everything the site shows from the measured model of the hous
 
 | Output | Script | Published as |
 |---|---|---|
-| 52 panoramas, 8192×4096 (50 indoor sweeps, `OP` in the entry recess, still called "Front porch", and `OD` on the rear landing; 66 links. Until the nineteenth round: 52 sweeps, 67 links, `OD` on the rear deck) | `render_panos.py` | `assets/panos/{8k,4k,2k}/<ID>.webp`, `assets/thumbs/`, by `tools/web/publish_panos.py` |
+| 52 panoramas, 8192×4096 (50 indoor sweeps, `OP` in the entry recess, still called "Front porch", and `OD` on the rear landing, 67 links. Until the nineteenth round: 52 sweeps, 67 links, `OD` on the rear deck) | `render_panos.py` | `assets/panos/{8k,4k,2k}/<ID>.webp`, `assets/thumbs/`, by `tools/web/publish_panos.py` |
 | 10 hero stills (7 used by the page) | `render_heroes.py` | `assets/design/<key>.webp` (landing page, Design sheet), by `tools/web/publish_design.py` |
 | 32 exterior orbit frames, 3000×2000 | `render_exterior.py` | `assets/exterior/`, by `tools/web/publish_exterior.py` |
 | Baked model (GLB with lightmap atlases) | `bake_web.py` | `assets/model/house.glb`: dollhouse, floor plan, and the surface the panoramas are projected on during a move |
 | Tour graph, rooms, dimension schedule, design text, plan drawing | the data tools below | `assets/data/*.json`, `assets/plans/dimension-plan.svg` |
 
-**Since the nineteenth round (2026-12-10) the architecture and every dimension follow the
+**The twenty-first round (2026-12-15) updates the primary suite in the main tour.** It gives the bathroom and walk-in closet separate entrances from the bedroom. The toilet faces the shower with an open floor between them. The double vanity is 18 inches closer to the toilet, with no divider. The other rooms keep the December 9 layout.
+
+**In the nineteenth round (2026-12-10) the architecture and every dimension followed the
 architect's set (sheets A2.0 site / roof plan, A2.1 floor plan, A3.0 elevations), in every
 room:** the owner's word was "The PDF everywhere", so the set wins over the owner's earlier
 requests wherever it draws something. What it does not draw (finishes, fixtures, lighting,
@@ -39,7 +41,7 @@ data formats, publishers, tests), `tools/web/tests/README.md` (the browser test 
 
 ## Alternate layout study
 
-[The December 14 study](study/README.md) keeps the December 9 tour intact. A separate Blender build, six pairs of room views, an orbitable model and a PDF are available through **Compare layouts**. **New primary bath in 3D** opens the latest cutaway and panoramas. See the study guide for measured changes and rebuild commands.
+**Enter the new primary bath** opens the walk-through at `?sweep=A0`. **Compare layouts** still offers the December 9 model and the earlier alternatives. See [the suite guide](study/README.md) for the measured changes, the incremental tour build and the archived comparisons.
 
 ## Repository layout
 
@@ -134,7 +136,7 @@ hash. The nineteenth round's run of the whole sequence on `house_v19.blend`, twi
 with the same checksums: 13 rooms, 18 doors, 15 windows, 4 skylights and 9 spaces in the
 schedule; 52 stops and 66 links in the tour. The twentieth round's run on `house_v20.blend`,
 twice with the same checksums as well, has the same counts: its four changes add and remove
-no room, door, window or stop.
+no room, door, window or stop. The twenty-first round moved five stops and added one link. The tour now has 52 stops and 67 links.
 
 * Every step is idempotent and writes only when the bytes change; the whole sequence run twice leaves
   the files as they were. All of them read and write through `tools/web/sitedata.py`.

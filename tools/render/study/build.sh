@@ -5,7 +5,7 @@ cd "$(dirname "$0")/../../.."
 render=tools/render
 study=$render/study
 work=$render/.cache/study
-base=${1:-$render/.cache/house.blend}
+base=${1:-$render/.cache/house_v20.blend}
 export BLENDER=${BLENDER:-blender}
 mkdir -p "$work"
 "$BLENDER" -b "$base" --python-exit-code 1 -P "$study/build.py" -- "$work/option.blend"

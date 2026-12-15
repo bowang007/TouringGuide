@@ -172,6 +172,7 @@ test('The bath uses the new house in 3D and both 360 camera positions', { preset
   assert.equal(cameras.size,4);
   for (const id of ['A0','S1']) {
     assert.ok(s.log.requests.some(u => u.includes('/primary/panos/'+id+'.webp')));
+    assert.ok(s.log.requests.some(u => u.includes('/original/panos/'+id+'.webp')));
   }
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await s.shot('primary-phone');
@@ -323,8 +324,15 @@ for (const preset of ['desktop','phone']) {
     };
     await s.open();
     const link=await page.$eval('#landing .bath-link',a=>a.href);
-    assert.ok(link.startsWith(url+'openbath/'));
+    assert.equal(new URL(link).searchParams.get('sweep'),'A0');
     await Promise.all([page.waitForNavigation(),s.press('#landing .bath-link')]);
+    await s.waitFor(() => typeof window.TOUR?.getState === 'function', { what: 'the main tour after navigation' });
+    await s.ready();
+    await s.waitRest('A0',20000);
+    assert.equal((await s.state()).mode,'inside');
+    await s.waitSharp('A0');
+    await s.shot('main-bath-'+preset);
+    await Promise.all([page.waitForNavigation(),s.press('#roomBath')]);
     await shown('shower');
     assert.match(await page.$eval('#desc',el=>el.textContent),/no divider between the sinks and the toilet/i);
     for (const key of ['door','center','model']) {
@@ -347,6 +355,6 @@ for (const preset of ['desktop','phone']) {
     await s.open('?sweep=A0');
     await s.waitRest('A0',20000);
     await page.waitForSelector('#roomBath',{visible:true});
-    assert.equal(await page.$eval('#roomBath',a=>a.href),link);
+    assert.ok((await page.$eval('#roomBath',a=>a.href)).startsWith(url+'openbath/'));
   });
 }

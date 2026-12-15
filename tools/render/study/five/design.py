@@ -92,7 +92,7 @@ def patio():
             cp.matrix_world=(Matrix.Translation(ft2bl(x,-1.074,z)) @ Matrix.Rotation(n*2,4,'Z') @
                              Matrix.Translation(-ft2bl(37.34,0,13.4)) @ ob.matrix_world)
 
-def suite():
+def suite(hall=hall):
     drop('Primary bath door ', 'Primary bath north wall ', 'Primary bath linen niche head',
          'Primary closet ', 'Primary south retained ', 'A0 linen cabinet', 'A0 tile base north',
          '1885 ', '1903 ', '1836 ', '3232 ', '3233 ', '3950 ', '3951 ', '3984 ', '3985 ',
@@ -115,11 +115,11 @@ def suite():
     drop('ps closet SE','ps closet S upright east')
     shift(objects('ps closet flush light'),x=-.32)
     wood('shelf gable',58.6,59.4,43.4,59.7,0,84.3)
+    basket_mat=house.furniture.mats()['linen_sage']
     for i in range(8):
         wood('return shelves',45,58.6,43.4,59.7,4+11.32*i,4.7+11.32*i)
         if i%2==0:
-            wood('linen basket',45.8,57.9,44,57,4.7+11.32*i,12+11.32*i,
-                 parts['Bay seat pad'].active_material)
+            wood('linen basket',45.8,57.9,44,57,4.7+11.32*i,12+11.32*i,basket_mat)
     # The lever of the hinged suite door parks just outside the bath opening.
     pocket('direct bath',60,137.32,64,96,29.5,False)
     block('vanity backing',114,118.45,34.5,hall+.12)
@@ -261,13 +261,14 @@ def measure():
     assert dims['island to dishwasher line']==54 and dims['hall storage to bath trim']>=45
     return dims
 
-target=Path(sys.argv[-1]).resolve()
-assert target.suffix=='.blend' and target!=Path(bpy.data.filepath).resolve()
-plan()
-bpy.context.view_layer.update()
-patio()
-suite()
-fixtures()
-dims=measure()
-target.with_suffix('.json').write_text(json.dumps(dims,indent=2)+'\n')
-bpy.ops.wm.save_as_mainfile(filepath=str(target),compress=False)
+if __name__ == '__main__':
+    target=Path(sys.argv[-1]).resolve()
+    assert target.suffix=='.blend' and target!=Path(bpy.data.filepath).resolve()
+    plan()
+    bpy.context.view_layer.update()
+    patio()
+    suite()
+    fixtures()
+    dims=measure()
+    target.with_suffix('.json').write_text(json.dumps(dims,indent=2)+'\n')
+    bpy.ops.wm.save_as_mainfile(filepath=str(target),compress=False)

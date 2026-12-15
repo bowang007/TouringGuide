@@ -48,6 +48,10 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
+sys.dont_write_bytecode = True
+sys.path.insert(0, HERE)
+from study.openbath.positions import STOPS
+
 SWEEPS = 'tools/render/data/sweeps.json'
 SCENE = 'tools/render/data/scene.json'
 START = 'E0'
@@ -188,9 +192,8 @@ SAME_FT, SAME_RAD = 1e-4, 1e-6
 OPENING = {'G0': (125.0, -3.0), 'H2': (40.0, -2.0),
            'P5': (-90.0, -3.0),
            'P2': (-124.0, -3.0),     # P2: toward the bed, not through the open bath door at the toilet (tenth round)
-           'C0': (-150.0, -8.0),     # C0: the hanging on the south and west walls (fourteenth round)
            'H1': (180.0, -3.0), 'GA': (180.0, -3.0),
-           'S0': (10.0, -4.0), 'S1': (-146.0, -10.0), 'A0': (108.0, -13.0), 'P4': (15.0, -3.0),
+           'P4': (15.0, -3.0),
            'A1': (-125.0, -12.0), 'B4': (-80.0, -5.0), 'A3': (-30.0, -8.0),
            'Y0': (-120.0, -3.0), 'Z0': (-65.0, -3.0), 'Y1': (165.0, -3.0), 'Y2': (-40.0, -4.0), 'Y3': (35.0, -4.0),
            'X1': (165.0, -4.0),
@@ -198,7 +201,8 @@ OPENING = {'G0': (125.0, -3.0), 'H2': (40.0, -2.0),
            'L7': (50.0, -4.0), 'LA': (65.0, -4.0), 'K5': (120.0, -5.0),
            'OD': (75.0, 0.0)}
 
-sys.dont_write_bytecode = True      # keep tools/web free of __pycache__
+OPENING.update({k: (yaw,pitch) for k, (_,_,yaw,pitch) in STOPS.items()})
+
 sys.path.insert(0, os.path.join(REPO, 'tools', 'web'))
 try:
     import sitedata  # noqa: E402

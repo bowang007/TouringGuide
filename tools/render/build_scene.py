@@ -28,6 +28,7 @@ def parse():
     ap.add_argument('--out', default=os.path.join(common.CACHE_DIR, 'house.blend'))
     ap.add_argument('--zones', default='all')
     ap.add_argument('--hdri', default=None)
+    ap.add_argument('--architect-suite', action='store_true', help='retain the revision 20 suite for comparisons')
     ap.add_argument('--strict', action='store_true', help='fail on a zone error (final builds)')
     return ap.parse_args(argv)
 
@@ -65,6 +66,9 @@ def main():
     print('revisions:', revisions.apply(ctx))
     lighting.setup_daylight(ctx, a.hdri)
     print('portals:', lighting.add_window_portals(ctx))
+    if not a.architect_suite and a.zones == 'all':
+        from study.openbath.tour import apply
+        print('Open primary suite:', apply())
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=a.out, compress=False)
     print(f'saved {a.out} in {time.time() - t0:.1f}s; objects={len(bpy.data.objects)}')

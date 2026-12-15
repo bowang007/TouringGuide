@@ -308,19 +308,6 @@ PLACED = {
     'B2': (14.25, 10.3,
            'inside Bedroom 2\'s door, 2.09 ft square in front of its open leaf (it stood 1.59 ft from it); the walk '
            'to the window corner X1 passes the duvet at 0.53 ft (it was 0.65 ft)'),
-    # the primary suite: the suite door's leaf stands open in the vestibule, in front of the east 0.69 ft of the
-    # bath's door
-    'S0': (8.0, 16.0,
-           'in the vestibule west of the suite door\'s free edge: the bath is seen past the leaf and the walk to the '
-           'bath\'s door stop passes the leaf\'s latch at 0.75 ft (from the seed (9.00, 15.75) at 0.22 ft); 1.30 ft '
-           'from the mirror on the west wall'),
-    # the stop inside the primary bath's door (BATH_DOOR gives it its id; its own rule would put it on the axis of
-    # the door's clear passage, 1.44 ft from the face of the open leaf)
-    'S1': (7.15, 21.0,
-           'inside the bath\'s door, 2.04 ft square in front of its open leaf and 2.06 ft into the room: the walk '
-           'from the vestibule passes the door\'s west jamb at 0.60 ft, and the vanity is 1.33 ft away (from '
-           '(7.15, 20.50) that walk passes the latch jamb\'s stop at 0.53 ft; on the passage\'s axis, at (7.75, '
-           '20.50), the leaf was 1.44 ft away)'),
     'P4': (3.75, 11.5,
            'at the bed\'s south side, in front of the closet door: the walk into the closet passes the door\'s west '
            'jamb at 0.72 ft (from (3.25, 11.25) at 0.52 ft), 1.57 ft from the bed'),
@@ -1911,8 +1898,17 @@ def draw_overlay(path, L, links, title, a, extent):
 
 
 # ----------------------------------------------------------------------------------------------- main
+def open_suite():
+    """Use the same five camera centers as the open suite panorama renderer."""
+    from study.openbath.positions import STOPS
+    PLACED.update({key: (x, z, 'open primary suite') for key, (x, z, _, _) in STOPS.items()})
+    WALKIN.update(clear=(.225,5.183,13.585,18.585),face_out=13.168,face_in=13.585)
+    WALKIN['pass'] = (2.767, 5.10)
+    BATH_DOOR.update(pass_x=(5.558,8.225),face_z=16.46)
+
 def main():
     a = parse()
+    open_suite()
     t0 = time.time()
     scene = json.load(open(a.scene))
     old = {n['id']: n for n in scene['tour']['nodes']}
