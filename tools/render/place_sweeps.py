@@ -1904,7 +1904,7 @@ def open_suite():
     PLACED.update({key: (x, z, 'open primary suite') for key, (x, z, _, _) in STOPS.items()})
     WALKIN.update(clear=(.225,5.183,13.585,18.585),face_out=13.168,face_in=13.585)
     WALKIN['pass'] = (2.767, 5.10)
-    BATH_DOOR.update(pass_x=(5.558,8.225),face_z=16.46)
+    BATH_DOOR.update(pass_x=(5.558,8.225),face_z=18.945)
 
 def main():
     a = parse()

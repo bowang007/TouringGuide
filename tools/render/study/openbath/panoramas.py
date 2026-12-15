@@ -1,6 +1,7 @@
 """Re-render just the rooms with changed geometry or a view across the suite door."""
 from pathlib import Path
 import json
+import math
 import sys
 import bpy
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
@@ -8,7 +9,7 @@ from bl.common import ft2bl,DATA_DIR
 from bl import lighting
 import render_panos as rp
 from study.openbath.positions import STOPS
-from study.openbath.sightlines import region, W, H
+from study.openbath.sightlines import region, bath_region, W, H
 
 # Exposure and white balance are held between neighboring panoramic views.
 pins = {
@@ -38,6 +39,10 @@ sightlines = {
 }
 pins.update(sightlines)
 params=sys.argv[sys.argv.index('--')+1:]
+prior = None
+if params[0] == '--previous':
+    prior = Path(params[1]).resolve()
+    params = params[2:]
 out=Path(params[0]).resolve()
 out.mkdir(parents=True,exist_ok=True)
 nodes={n['id']:n for n in json.loads((Path(DATA_DIR)/'scene.json').read_text())['tour']['nodes']}
@@ -60,17 +65,23 @@ for key in params[1:] or pins:
     path=out/(key+'.png')
     render = scene.render
     render.use_border = False
-    if key in sightlines:
+    cam.rotation_euler.z = 0
+    if key in sightlines or prior:
         spec = None
-        original = Path(DATA_DIR).parent/'.cache'/'panos'/path.name
+        original = (prior or Path(DATA_DIR).parent/'.cache'/'panos') / path.name
         if original.exists():
-            box = region(x, y, z)
+            if prior:
+                box, south = bath_region(x, y, z)
+                if south:
+                    cam.rotation_euler.z = math.pi
+            else:
+                box, south = region(x, y, z), False
             left, top, right, bottom = box
             render.use_border = render.use_crop_to_border = True
             render.border_min_x, render.border_max_x = left/W, right/W
             render.border_min_y, render.border_max_y = 1-bottom/H, 1-top/H
-            scene.cycles.samples = 48
-            spec = dict(source=str(original.resolve()), box=box)
+            scene.cycles.samples = 28 if prior else 48
+            spec = dict(source=str(original.resolve()), box=box, south=south)
             path = out / ('_region_' + path.name)
         (out / (key + '.json')).write_text(json.dumps(spec))
     temp=out/('_part_'+path.name)

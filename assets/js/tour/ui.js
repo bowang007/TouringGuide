@@ -408,8 +408,45 @@ export function createUI() {
       if (!started) { started = true; hideLoading(); modelNote(); }
       placeLabels();
     });
+    // Load only the requested pair, keeping the angle and scale matched across layouts.
+    const bathViews = {
+      vanity: ['Vanity and toilet', '33¾″ to toilet center', '21¾″ to toilet center',
+        'Both sinks moved 12 inches toward the toilet. The toilet stays in place, with 21 inches from its center to the wall on the other side.'],
+      door: ['Bathroom doorway and sinks', '21½″ to counter', '3⅝″ to counter',
+        'The 32-inch door now slides into the back wall of the closet. The counter begins just inside the doorway, in line with the edge of the opening.'],
+      plan: ['Primary suite from above', 'Tiled entry', 'Oak entry',
+        'The bathroom door moved about 30 inches toward the tub. The bedroom flooring now extends to the threshold. The closet and the bedroom’s hall door stay in place.'],
+    };
+    const angles = $('bathmodal').querySelectorAll('[data-angle]');
+    function compareBath(angle) {
+      const [label, before, after, note] = bathViews[angle];
+      for (const choice of angles) choice.setAttribute('aria-pressed', String(choice.dataset.angle === angle));
+      $('bathPair').dataset.view = angle;
+      $('bathPair').querySelectorAll('figure').forEach((card, index) => {
+        const image = card.querySelector('img');
+        const version = index ? 'after' : 'before';
+        image.alt = label + (index ? ' after the move' : ' before the move');
+        image.src = 'assets/design/primary/' + angle + '-' + version + '.webp' + new URL(import.meta.url).search;
+        card.querySelector('span').textContent = index ? after : before;
+      });
+      $('bathReason').textContent = note;
+    }
+    for (const button of angles) button.addEventListener('click', () => compareBath(button.dataset.angle));
+    function openBathComparison(sweep) {
+      compareBath(sweep === 'S0' ? 'door' : 'vanity');
+      openModal('bathmodal');
+    }
+    $('compareBath').addEventListener('click', () => openBathComparison(viewer.state().sweep));
+    const compareAtStart = new URL(location.href);
+    if (compareAtStart.searchParams.get('compare') === 'bath' &&
+        (compareAtStart.searchParams.get('mode') || 'inside') === 'inside' &&
+        ['A0', 'S0', 'S1'].includes(compareAtStart.searchParams.get('sweep'))) {
+      compareAtStart.searchParams.delete('compare');
+      history.replaceState(history.state, '', compareAtStart);
+      openBathComparison(compareAtStart.searchParams.get('sweep'));
+    }
     function showBathLink(active) {
-      $('roomBath').hidden = !active;
+      $('compareBath').hidden = !active;
       $('tourSubtitle').hidden = active;
     }
     viewer.on('mode', (e) => {
@@ -431,7 +468,7 @@ export function createUI() {
     });
     viewer.on('sweep', (e) => {
       markReel(e.id);
-      showBathLink(e.sweep.room === 'ensuite');
+      showBathLink(e.sweep.room === 'ensuite' || e.id === 'S0');
       const room = e.room ? e.room.label : e.sweep.label;
       if (room !== lastRoom) { lastRoom = room; chip(room); }
       showHint();

@@ -16,7 +16,7 @@ This folder builds everything the site shows from the measured model of the hous
 | Baked model (GLB with lightmap atlases) | `bake_web.py` | `assets/model/house.glb`: dollhouse, floor plan, and the surface the panoramas are projected on during a move |
 | Tour graph, rooms, dimension schedule, design text, plan drawing | the data tools below | `assets/data/*.json`, `assets/plans/dimension-plan.svg` |
 
-**The twenty-first round (2026-12-15) updates the primary suite in the main tour.** It gives the bathroom and walk-in closet separate entrances from the bedroom. The toilet faces the shower with an open floor between them. The double vanity is 18 inches closer to the toilet, with no divider. The other rooms keep the December 9 layout.
+**The twenty-first round (2026-12-15) updates the primary suite in the main tour.** It gives the bathroom and walk-in closet separate entrances from the bedroom. The toilet faces the shower with an open floor between them. The double vanity moved 18 inches toward the toilet, with no divider. The twenty-second round moves it another 12 inches and aligns the bathroom pocket door with the back of the closet. The other rooms keep the December 9 layout.
 
 **In the nineteenth round (2026-12-10) the architecture and every dimension followed the
 architect's set (sheets A2.0 site / roof plan, A2.1 floor plan, A3.0 elevations), in every

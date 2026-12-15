@@ -332,6 +332,18 @@ for (const preset of ['desktop','phone']) {
     assert.equal((await s.state()).mode,'inside');
     await s.waitSharp('A0');
     await s.shot('main-bath-'+preset);
+    await s.press('#compareBath');
+    for (const angle of ['vanity','door','plan']) {
+      await s.press('[data-angle="'+angle+'"]');
+      const pair = await page.$$eval('#bathmodal.open #bathPair img',async images=>{
+        await Promise.all(images.map(i=>i.decode()));
+        return images.map(i=>[new URL(i.src).pathname.split('/').pop(),i.naturalWidth,i.naturalHeight]);
+      });
+      assert.deepEqual(pair.map(x=>x[0]),[angle+'-before.webp',angle+'-after.webp']);
+      assert.deepEqual(pair[0].slice(1),pair[1].slice(1));
+      assert.ok(await page.$eval('#bathmodal',m=>m.scrollWidth<=innerWidth));
+    }
+    await s.shot('bath-plans-'+preset);
     await Promise.all([page.waitForNavigation(),s.press('#roomBath')]);
     await shown('shower');
     assert.match(await page.$eval('#desc',el=>el.textContent),/no divider between the sinks and the toilet/i);
@@ -352,9 +364,15 @@ for (const preset of ['desktop','phone']) {
     await page.goto(url+'openbath/?direct#model');
     await shown('model');
     await s.shot('open-bath-'+preset);
-    await s.open('?sweep=A0');
-    await s.waitRest('A0',20000);
-    await page.waitForSelector('#roomBath',{visible:true});
+    await s.open('?sweep=A0&compare=bath');
+    await page.waitForSelector('#bathmodal.open #roomBath',{visible:true});
     assert.ok((await page.$eval('#roomBath',a=>a.href)).startsWith(url+'openbath/'));
+    assert.match(await page.$eval('#bathPair',p=>p.textContent),/21¾″ to toilet center/);
+    await s.press('#bathmodal .modal-close');
+    await s.waitRest('A0',20000);
+    await page.waitForSelector('#compareBath',{visible:true});
+    await s.open('?sweep=S0&compare=bath');
+    await page.waitForSelector('#bathmodal.open #bathPair[data-view="door"]');
+    assert.match(await page.$eval('#bathPair',p=>p.textContent),/3⅝″ to counter/);
   });
 }

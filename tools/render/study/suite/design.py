@@ -59,29 +59,33 @@ def shift(group,x=0,y=0,z=0):
         o.location+=ft2bl(x,y,z)
 
 
-def pocket(name,lo,hi,a,b,z,toward_left):
+def pocket(name,lo,hi,a,b,z,toward_left,thickness=5):
     # Complete cavity, parked slab, split and receiving jamb. Door sizes on
     # the plan are approximate clear timber-to-timber dimensions.
+    # Hold the 1.92 inch cavity and its 1.44 inch sliding leaf centered in the partition.
+    skin=(thickness-1.92)/2
+    mid=z+thickness/2
+    assert skin>=1.19
     leaf=b-a+.57
     near,far=(lo,a) if toward_left else (b,hi)
     assert far-near>leaf+.3
     c,d=(b,hi) if toward_left else (lo,a)
-    block(name+' stop wall',c,d,z,z+5)
-    block(name+' header',near,far,z,z+5,80,96)
-    block(name+' soffit',a,b,z,z+5,79.7,96)
-    for p in (z,z+3.46):
-        block(name+' sleeve',near,far,p,p+1.54,0,80)
+    block(name+' stop wall',c,d,z,z+thickness)
+    block(name+' header',near,far,z,z+thickness,80,96)
+    block(name+' soffit',a,b,z,z+thickness,79.7,96)
+    for p in (z,mid+.96):
+        block(name+' sleeve',near,far,p,p+skin,0,80)
     l,r=(a-leaf-.14,a-.14) if toward_left else (b+.14,b+leaf+.14)
-    wood(name+' door',l,r,z+1.78,z+3.22,.63,79.4)
+    wood(name+' door',l,r,mid-.72,mid+.72,.63,79.4)
     edge=r if toward_left else l
-    wood(name+' pull',edge-.07,edge+.07,z+2.13,z+2.87,33.7,40,metal)
+    wood(name+' pull',edge-.07,edge+.07,mid-.37,mid+.37,33.7,40,metal)
     for j,(u,v) in enumerate(((a-.67,a),(b,b+.67))):
         if (j==0)==toward_left:
-            for p in (z-.28,z+3.46):
-                wood(name+' side trim',u,v,p,p+1.82,.35,79.8)
+            for p in (z-.28,mid+.96):
+                wood(name+' side trim',u,v,p,p+skin+.28,.35,79.8)
         else:
-            wood(name+' receiving',u,v,z-.28,z+5.28,.35,79.8)
-    wood(name+' head trim',a-.65,b+.65,z-.3,z+5.3,79.69,81.0)
+            wood(name+' receiving',u,v,z-.28,z+thickness+.28,.35,79.8)
+    wood(name+' head trim',a-.65,b+.65,z-.3,z+thickness+.3,79.69,81.0)
 
 
 def change_entry():

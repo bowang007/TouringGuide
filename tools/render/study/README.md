@@ -1,6 +1,6 @@
 # Main tour and layout comparisons
 
-The December 15 primary suite is part of the main house. **Enter the new primary bath** opens the view from the shower (`?sweep=A0`). Use `?sweep=S1` for the view from just inside the room or `?sweep=S0` for the approach from the bedroom. The closet has a separate entrance. The bathroom keeps the tub under the window, moves the double vanity 18 inches toward the toilet and leaves the toilet open to the vanity and shower.
+The December 15 primary suite is part of the main house. **Enter the new primary bath** opens the view from the shower (`?sweep=A0`). Use `?sweep=S1` for the view from just inside the room or `?sweep=S0` for the approach from the bedroom. The closet has a separate entrance. The bathroom keeps the tub under the window and leaves the toilet open to the vanity and shower. The second open layout moves the vanity another 12 inches toward the toilet, bringing its end within 21.7 inches of the toilet centerline. The bathroom pocket door lines up with the closet back, about 30 inches closer to the tub. It slides west into the wall.
 
 ## Rebuild the main tour
 
@@ -8,12 +8,12 @@ Run the following from the repository root with [the render dependencies](../REA
 
 ```bash
 export BLENDER=/path/to/blender
-tools/render/study/openbath/main_tour.sh 2026-12-15b
+tools/render/study/openbath/main_tour.sh 2026-12-15c
 ```
 
-The script loads `tools/render/.cache/house_v20.blend` or builds that baseline with `--architect-suite`. A regular full build applies the new suite automatically. The incremental build writes the new scene, fixture measurements and route checks to `tools/render/.cache/study/live/`. It renders the suite, adjacent rooms and the Design photo. For distant views it reuses the original 8K frames in `tools/render/.cache/panos/` outside the hall render region, or renders the full panorama if the source is missing. It replaces the 18 affected mesh groups in a copy of the archived house. The scene data, camera centers, published panoramas, GLB and dimension plan must be deployed together.
+The script loads `tools/render/.cache/house_v20.blend` or builds that baseline with `--architect-suite`. A regular full build applies the new suite automatically. The incremental build writes the new scene, fixture measurements and route checks to `tools/render/.cache/study/closer/`. It renders the suite, adjacent rooms and the Design photo. For distant views it reuses the original 8K frames in `tools/render/.cache/panos/` outside the hall render region, or renders the full panorama if the source is missing. It replaces the 18 affected mesh groups in a copy of the archived house. The scene data, camera centers, published panoramas, GLB and dimension plan must be deployed together.
 
-**Compare layouts** uses the archived revision 20 model and original camera views under `assets/study/original/`. **More suite views** offers the earlier cutaway and three separate views. The other house proposals below remain alternatives.
+**Compare layouts** uses the archived revision 20 model and original camera views under `assets/study/original/`. **Compare before and after** opens a matched comparison of the two open layouts (`?sweep=A0&compare=bath`). The three “before” views in `assets/design/primary/` stay frozen at commit `1c067e1`. To rebuild those assets, run `shoot.py` with `1152 38 suite` on the earlier scene into `closer/prior/`, then run `compare.py` with both the new and previous render directories, each containing `panos/A0.png`. For partial updates to bedroom and hall views, `panoramas.py --previous <old-panos> <output> P0 P4 P2 P3 P5 T2 B2` uses the previous lossless renders outside the doorway. Run `sightlines.py` with the same output directory and IDs to assemble the new frames. The other house proposals below remain alternatives.
 
 ## December 14 layout study
 

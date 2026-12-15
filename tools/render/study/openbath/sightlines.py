@@ -24,6 +24,24 @@ def region(x, y, z):
     return left, top, right, bottom
 
 
+def bath_region(x, y, z):
+    # For an incremental render over the open suite, bound the former bath
+    # threshold and new wall. Face south from the bedroom so the doorway
+    # fits into one region even if it spans the 360 degree image seam.
+    scale = W / (2 * math.pi)
+    south = x < 12
+    angles = [math.atan2(x-a, b-z) if south else math.atan2(a-x, z-b)
+              for a in (5.35, 11.4) for b in (15.8, 19.1)]
+    dist = math.hypot(max(5.35-x, 0, x-11.4), 15.8-z)
+    pad = 156
+    box = (math.floor(W/2 + min(angles)*scale) - pad,
+           math.floor(H/2 - math.atan2(8-y, dist)*scale) - pad,
+           math.ceil(W/2 + max(angles)*scale) + pad,
+           math.ceil(H/2 + math.atan2(y, dist)*scale) + pad)
+    assert 0 <= box[0] < box[2] <= W and 0 <= box[1] < box[3] <= H
+    return box, south
+
+
 def assemble(folder, keys):
     import json
     import numpy as np
@@ -43,7 +61,13 @@ def assemble(folder, keys):
             edge = np.minimum(np.minimum(dx, r-x-1-dx), np.minimum(dy, b-y-1-dy))
             alpha = Image.fromarray(np.clip((edge-8)*5, 0, 255).astype('uint8'))
             result = raw.convert('RGB')
-            result.paste(patch.convert('RGB'), (x, y), alpha)
+            if spec.get('south'):
+                # Undo the half-turn by splitting at the seam and wrapping the left edge.
+                x = (x + W//2) % W
+            tile = patch.convert('RGB')
+            result.paste(tile, (x, y), alpha)
+            if x + tile.width > W:
+                result.paste(tile, (x-W, y), alpha)
             result.save(frame, compress_level=1)
             print(key, 'updated', patch.size, flush=True)
 

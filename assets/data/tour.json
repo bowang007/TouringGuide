@@ -1,5 +1,5 @@
 {
- "version":"2026-12-15b",
+ "version":"2026-12-15c",
  "title":"1095 W McKinley",
  "subtitle":"Proposed remodel · 4 bedrooms · 3 full bathrooms",
  "units":"ft",
@@ -39,7 +39,7 @@
   {"id":"P0","label":"Primary bedroom","room":"primary","p":[9.5,5.0853,10.5],"floor":0.042,"yaw":-41.26,"pitch":-1.26,"links":["S0","P4","P5"],"visible":["S0","A0","P2","P3","P4","P5","S1"],"outdoor":false},
   {"id":"S0","label":"Vestibule","room":"entry_nook","p":[7.26,5.0853,14.3],"floor":0.0,"yaw":179.0,"pitch":-8.0,"links":["P0","T2","S1"],"visible":["D0","P0","A0","T2","D1","K2","P2","P3","P4","P5","S1","X0"],"outdoor":false},
   {"id":"C0","label":"Walk-in closet","room":"primary_dressing","p":[3.75,5.0853,14.87],"floor":0.0,"yaw":-145.0,"pitch":-10.0,"links":["P4"],"visible":["P2","P3","P4","P5"],"outdoor":false},
-  {"id":"A0","label":"Primary bathroom","room":"ensuite","p":[3.13,5.0853,26.24],"floor":0.032,"yaw":76.0,"pitch":-17.0,"links":["S1"],"visible":["P0","S0","S1"],"outdoor":false},
+  {"id":"A0","label":"Primary bathroom","room":"ensuite","p":[3.13,5.0853,26.24],"floor":0.032,"yaw":81.0,"pitch":-17.0,"links":["S1"],"visible":["P0","S0","S1"],"outdoor":false},
   {"id":"T2","label":"Common hall","room":"hall","p":[13.0,5.0853,14.4],"floor":0.0,"yaw":-90.0,"pitch":-3.0,"links":["H3","S0","B2","A1","P4"],"visible":["H2","H3","K0","S0","B2","A1","H0","H4","K3","K4","K5","P4","X1"],"outdoor":false},
   {"id":"B2","label":"Bedroom 2","room":"bed2","p":[14.25,5.0853,10.3],"floor":0.0,"yaw":38.54,"pitch":-1.7,"links":["T2","X0","X1"],"visible":["T2","A1","X0","X1"],"outdoor":false},
   {"id":"A1","label":"Shared bathroom","room":"shared_bath","p":[13.3688,5.0853,23.1856],"floor":0.028,"yaw":-125.0,"pitch":-12.0,"links":["T2"],"visible":["T2","B2","X1"],"outdoor":false},
@@ -91,12 +91,12 @@
   {"id":"front_hall","label":"Foyer","bounds":[15.445,28.722,21.218,46.222],"at":[18.3315,37.472],"sweep":"E0","tag":"M11"},
   {"id":"bed4_closet","label":"Bedroom 4 reach-in closet","bounds":[8.835,36.639,15.085,38.93],"at":[11.96,37.7845],"sweep":"B4","tag":"M12"},
   {"id":"laundry_closet","label":"Laundry closet","bounds":[12.085,28.722,15.085,31.722],"at":[13.585,30.222],"sweep":"LC","tag":"M13"},
-  {"id":"entry_nook","label":"Vestibule","bounds":[5.558,13.168,11.308,16.043],"at":[8.433,14.6055],"sweep":"S0","tag":"M14"},
+  {"id":"entry_nook","label":"Vestibule","bounds":[5.558,13.168,11.308,18.585],"at":[8.433,15.8765],"sweep":"S0","tag":"M14"},
   {"id":"living","label":"Living + dining","bounds":[22.528,0.225,39.195,20.5671],"at":[30.8615,10.3961],"sweep":"L7","tag":null},
   {"id":"kitchen","label":"Kitchen","bounds":[21.635,20.5671,39.195,31.058],"at":[30.415,25.8126],"sweep":"K0","tag":null},
   {"id":"hall","label":"Hall","bounds":[11.668,12.835,22.528,28.722],"at":[17.098,20.7785],"sweep":"H2","tag":null},
   {"id":"garage","label":"Garage","bounds":[21.578,31.418,39.195,52.335],"at":[30.3865,41.8765],"sweep":"G0","tag":null}
  ],
  "highlights":["E0","L7","D0","K0","P0","B2","B3","B4","LC","A0","A1","A3","S0","C0","G0"],
- "files":{"model":"8d37645e013b","plan":"3431445d4eef","code":"f10d02825535"}
+ "files":{"model":"040ab092edc1","plan":"b1bc5bb95d83","code":"5728bfa821c3"}
 }

@@ -5,9 +5,9 @@ cd "$(dirname "$0")/../../../.."
 export BLENDER=${BLENDER:-blender}
 R=tools/render
 K=$R/study/openbath
-J=$R/.cache/study/live
+J=$R/.cache/study/closer
 PY=${PY:-$R/.cache/venv/bin/python}
-release=${1:-2026-12-15b}
+release=${1:-2026-12-15c}
 mkdir -p "$J"
 original=$R/.cache/house_v20.blend
 if [[ ! -f "$original" ]]; then
@@ -35,6 +35,8 @@ distant=(B2 A1 H0 H4 K0 K1 K2 K3 K4 K5 D0 D1 L0 L3 X0 X1)
 views+=("${distant[@]}")
 render_suite "$K/panoramas.py" "$J/panos" "${views[@]}"
 "$PY" "$K/sightlines.py" "$J/panos" "${distant[@]}"
+render_suite "$K/shoot.py" "$J/now" 1152 38 suite
+"$PY" "$K/compare.py" "$J"
 render_suite "$R/render_heroes.py" --only A0 --out "$J/heroes" --width 2400 --samples 96
 render_suite "$R/bake_web.py" --out "$J/bath.glb" --bake-dir "$J/bake" \
     --groups '^(base|furniture|decor_high|ceiling|wall|glass)__0_[012]$' --detail 2 \

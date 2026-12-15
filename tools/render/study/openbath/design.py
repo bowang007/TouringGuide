@@ -14,14 +14,13 @@ from study.suite.design import (parts,X,Z,block,wood,objects,drop,shift,B,trim)
 end=(28.362-13.585)*12
 rear=Z(end)
 wc_z=end-21
-move=18
 def seen(key):
     return bbox(parts[key])
 
 def suite(key):
     return seen('Suite study '+key)
 
-def update():
+def update(move=18):
     # Preserve the 62 x 48 shower and its short panel on the TUB side only.
     assert 'Suite study private sleeve' in parts and 'Five wet screen' in parts
     drop('Suite study shower return','Suite study shower liner','Suite study shower end panel',
@@ -55,7 +54,7 @@ def update():
     for i in range(21):
         z=stop+2*i
         block('east bead',113.73,113.85,z,z+.14,33,96,soft,B,.003)
-    block('east skirting',113.38,114,122.65,end,.34,4,trim,B,.005)
+    block('east skirting',113.38,114,104.65+move,end,.34,4,trim,B,.005)
     block('back skirting',62,114,end-.52,end,.34,4,trim,B,.005)
     block('slot rim',60.86,61.96,end-47.2,end-1.02,.33,.41,finish.nickel(),B,.0015)
     block('slot channel',61.10,61.70,end-46.92,end-1.35,.406,.42,'black_metal',B,.001)
@@ -65,7 +64,8 @@ def update():
     counter=seen('A0 vanity top')
     center=(seat[4]+seat[5])/2
     floor=seen('A0 shower floor')
-    opening=suite('direct bath sleeve')[0]-suite('direct bath stop wall')[1]
+    left,right=sorted([suite('direct bath sleeve'),suite('direct bath stop wall')])
+    opening=right[0]-left[1]
     dims={
        'vanity move':counter[4]-start,
        'first basin move':seen('A0 vanity basin 1 drain')[4]-old[1],
@@ -86,8 +86,14 @@ def update():
     assert seat[0]<tank[0] and abs((tank[4]+tank[5])/2-center)<.02
     assert abs(center-Z(wc_z))<.015
     assert all(abs(dims[k]-move)<.02 for k in ('vanity move','first basin move','second basin move'))
-    assert dims['vanity end to rear wall']>54 and dims['bath entrance']==32
-    assert dims['toilet center to vanity']>33 and dims['toilet center to rear wall']==21
+    assert dims['bath entrance']==32 and dims['toilet center to rear wall']==21
+    assert abs(dims['toilet center to vanity']-(51.7-move))<.03
+    assert dims['toilet center to vanity']>=21
+    if move==30:
+        assert abs(dims['entry to vanity']-3.68)<.01
+        assert abs(dims['vanity end to rear wall']-42.7)<.03
+        assert suite('direct bath door')[1]<suite('direct bath soffit')[0]
+        assert seen('A0 wall beam')[4]>Z(64.32)
     assert abs(seen('A0 paper rose')[5]-rear)<.01
     assert not objects('Suite study vanity wing','Suite study wing ','Suite study towel ')
     assert not objects('Suite study private ','Suite study shower return','Suite study slider ')

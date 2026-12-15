@@ -662,6 +662,8 @@ def build(scene, meas, lines=None):
         x0, x1, z0, z1 = r['bounds_ft']
         if r.get('fixtures'):
             x0, x1 = r['fixtures']['tub'][1], r['fixtures']['vanity'][0]
+        if r['id'] == 'M14':
+            x1 = next(a['bounds_ft'][1] for a in rooms if a['id'] == 'M03')  # label inside the narrower part beside the hall cabinet
         lines_ = [(r['name'].upper(), 15, 700, INK), ('%s × %s' % (ft(r['width_ft']), ft(r['depth_ft'])), 14, 400, INK),
                   ('%.1f sq ft · %s' % (r['area_sqft'], r.get('basis', '')), 12, 400, MUTED)]
         if r.get('ridge_ft'):

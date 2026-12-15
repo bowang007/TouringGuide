@@ -292,19 +292,14 @@
    1.15,
    1.81
   ],
-  "reachable_sqft": 777.4
+  "reachable_sqft": 779.0
  },
  "notes": [
-  "placed A0 at (3.13, 26.24), clearance 2.02 ft, 2.94 ft from (5.50, 24.50): open primary suite",
-  "placed S1 at (6.42, 19.79), clearance 1.22 ft, 1.41 ft from (7.15, 21.00): open primary suite",
-  "placed S0 at (7.26, 14.30), clearance 1.70 ft, 1.85 ft from (8.00, 16.00): open primary suite",
-  "placed C0 at (3.75, 14.87), clearance 1.43 ft, 0.62 ft from (4.25, 14.50): open primary suite",
-  "placed T2 at (13.00, 14.40), clearance 1.83 ft, 1.87 ft from (12.99, 16.27): open primary suite",
   "laundry closet: sweep LC at (18.00, 28.90), 2.55 ft in front of the door wall, clearance 2.54 ft; closer than 3.0 ft to H2",
-  "kept layout sweeps.json (house_v20.blend): 47 sweeps unchanged; moved S0 1.85 ft, C0 0.62 ft, A0 2.94 ft, T2 1.87 ft, S1 1.41 ft; new -; removed -"
+  "kept layout sweeps.json (house.blend): 52 sweeps unchanged; moved -; new -; removed -"
  ],
  "keep": {
-  "from": "sweeps.json (house_v20.blend)",
+  "from": "sweeps.json (house.blend)",
   "unchanged": [
    "E0",
    "H1",
@@ -318,6 +313,10 @@
    "L0",
    "L1",
    "P0",
+   "S0",
+   "C0",
+   "A0",
+   "T2",
    "B2",
    "A1",
    "G0",
@@ -344,6 +343,7 @@
    "P3",
    "P4",
    "P5",
+   "S1",
    "X0",
    "X1",
    "Y0",
@@ -354,13 +354,7 @@
    "OD",
    "OP"
   ],
-  "moved": {
-   "S0": 1.85,
-   "C0": 0.62,
-   "A0": 2.94,
-   "T2": 1.87,
-   "S1": 1.41
-  },
+  "moved": {},
   "reaimed": [],
   "new": [],
   "removed": [],
