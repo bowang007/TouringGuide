@@ -184,9 +184,14 @@ test('Dimensions: the laundry closet M13 inside Bedroom 4 and its door D17 are p
   await s.shot('D17-visit');
 });
 
-// The closet opens to the bedroom and the bath opens to the vestibule. All four
-// labels must be clickable without a door leaf or a room name obscuring them.
-test('Dimensions: walk-in closet M05, vestibule M14, bedroom door D09 and pocket doors D18 and D08 each have a distinct target', async (s) => {
+// The walk-in closet (M05) and the vestibule (M14) of the primary suite stand side by side, the closet's
+// door (D18) is in the closet's north wall, the bedroom's south wall (owner's fourteenth round; it was in the
+// 5 inch wall between closet and vestibule), and the bathroom's hinged door (D08) is in the vestibule's south
+// wall: no tag may lie under a room's name or a door leaf, and each of the four takes its own click. Since
+// the nineteenth round the sizes are the ones of the architect's sheet A2.1 (the closet 6'-0" x 5'-0", the
+// vestibule 4'-8" wide; 6'-1" and 4'-7" on the owner's hand-marked plan of the tenth round), D18 is a hinged
+// door that swings into the closet (a pocket door until then), and D08 swings into the bathroom.
+test('Dimensions: the walk-in closet M05, the vestibule M14, the closet\'s hinged door D18 and the bathroom\'s hinged door D08 are picked by their own clicks', async (s) => {
   await s.open();
   await s.enter();
   await s.press(s.testid('btn-dimensions'));
@@ -202,35 +207,32 @@ test('Dimensions: walk-in closet M05, vestibule M14, bedroom door D09 and pocket
   assert.equal(c.title, data.closet.name);
   assert.match(c.title, /walk-in closet/i);
   assert.deepEqual(c.marked, ['M05'], 'the closet alone is highlighted on the plan');
-  assert.match(c.detail, /Clear width\s*4′11½″/);
+  assert.match(c.detail, /Clear width\s*6′0″/, 'clear width 6\'-0"');
   assert.match(c.detail, /Clear depth\s*5′0″/, 'clear depth 5\'-0"');
-  assert.match(c.detail, /pocket door D18 from the primary bedroom/i);
+  assert.match(c.detail, /hinged door D18[^.]*its only door/i, 'the closet\'s note says that the hinged door D18 is its only door');
   await s.shot('M05-selected');
   const v = await pick('M14');
   assert.equal(v.title, data.nook.name);
   assert.match(v.title, /^vestibule$/i);
   assert.deepEqual(v.marked, ['M14'], 'the vestibule alone is highlighted');
-  assert.match(v.detail, /Clear width\s*5′9″/);
-  assert.match(v.detail, /bedroom door D09 opens from the hall, about 6″ from the bathroom wall/i);
-  assert.match(v.detail, /pocket door D08 leads directly into the bathroom/i);
+  assert.match(v.detail, /Clear width\s*4′8″/, 'clear width 4\'-8"');
+  assert.match(v.detail, /primary bathroom's door D08 is in its south wall/i, 'the vestibule\'s note says that the bathroom\'s door D08 is in its south wall');
   await s.shot('M14-selected');
-  const entry = await pick('D09');
-  assert.deepEqual(entry.marked,['D09']);
-  assert.match(entry.detail,/Opening width\s*2′8″/);
-  assert.match(entry.detail,/opening west into the vestibule/i);
-  await s.shot('D09-selected');
   const d = await pick('D18');
   assert.equal(d.title, data.door.name);
   assert.deepEqual(d.marked, ['D18'], 'the closet\'s door alone is highlighted');
   assert.match(d.detail, /Opening width/);
-  assert.match(d.detail, /Opening width\s*2′4″/);
-  assert.match(d.detail, /slides west into the wall/i);
+  assert.match(d.detail, /hinged on the east jamb/i, 'the detail says what kind of door it is: hinged, on the east jamb');
+  assert.doesNotMatch(d.detail, /pocket|sliding/i, 'no longer a pocket door');
+  assert.match(d.detail, /into the closet/i, 'and that it swings into the closet');
   await s.shot('D18-selected');
   const b = await pick('D08');
   assert.equal(b.title, data.bathDoor.name);
   assert.deepEqual(b.marked, ['D08'], 'the bathroom\'s door alone is highlighted');
-  assert.match(b.detail, /Opening width\s*2′8″/);
-  assert.match(b.detail, /slides west into the wall/i);
+  assert.match(b.detail, /Opening width\s*2′6″/, 'opening width 2\'-6"');
+  assert.match(b.detail, /hinged/i, 'the detail says what kind of door it is');
+  assert.doesNotMatch(b.detail, /pocket/i, 'no longer a pocket door');
+  assert.match(b.detail, /hinged on the east jamb, opening south into the bathroom/i, 'on the east jamb, swinging into the bathroom');
   await s.shot('D08-selected');
   // "Visit in 3D" from the closet stands inside it
   await pick('M05');
@@ -279,7 +281,7 @@ test('Dimensions: the skylights W20, W21, W22 and W23 are picked by their own cl
   const bed = await pick('M01');
   assert.equal(bed.title, data.bed.name);
   assert.match(bed.detail, /Clear width\s*11′1″/, 'the bedroom\'s clear width 11\'-1"');
-  assert.match(bed.detail, /Clear depth\s*12′11⅜″/);
+  assert.match(bed.detail, /Clear depth\s*13′0″/, 'the bedroom\'s clear depth 13\'-0"');
   const bath = await pick('M03');
   assert.equal(bath.title, data.bath.name);
   assert.match(bath.detail, /Clear width\s*9′6″/, 'the bathroom\'s clear width 9\'-6"');
@@ -412,14 +414,14 @@ test('Design: the owner\'s rounds are listed newest first, each under its ordina
   await s.waitFor(() => document.getElementById('designChanges').open, { what: 'the list of changes to open' });
   const shown = await s.page.$$eval('#designChangeList h4', (hs) => hs.map((h) => ({ head: h.textContent.trim(), items: [...h.nextElementSibling.querySelectorAll('li')].map((li) => li.textContent) })));
   assert.equal(shown.length, rounds.length, 'one heading per round');
-  const words = ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth', 'Thirteenth', 'Fourteenth', 'Fifteenth', 'Sixteenth', 'Seventeenth', 'Eighteenth', 'Nineteenth', 'Twentieth', 'Twenty-first', 'Twenty-second', 'Twenty-third'];
+  const words = ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth', 'Thirteenth', 'Fourteenth', 'Fifteenth', 'Sixteenth', 'Seventeenth', 'Eighteenth', 'Nineteenth', 'Twentieth'];
   rounds.slice().reverse().forEach((r, i) => {
     assert.equal(shown[i].head, (words[r.round] ? words[r.round] + ' round' : 'Round ' + r.round) + (r.date ? ' · ' + r.date : ''), 'heading of round ' + r.round);
     assert.deepEqual(shown[i].items, r.changes, 'the entries of round ' + r.round);
   });
   assert.deepEqual(shown.filter((x) => /^Round \d+ round/.test(x.head)).map((x) => x.head), [], 'headings that say "round" twice');
   assert.deepEqual(shown.filter((x) => /^Round \d/.test(x.head)).map((x) => x.head), [], 'headings without an ordinal word: every round up to the latest has one');
-  assert.match(shown[0].head, /^Twenty-third round · \d{4}-\d{2}-\d{2}$/, 'the newest round is the twenty-third, under its ordinal and its date');
+  assert.match(shown[0].head, /^Twentieth round · \d{4}-\d{2}-\d{2}$/, 'the newest round is the twentieth, under its ordinal and its date');
   // the newest round is readable: its heading and first entry are inside the sheet when scrolled to
   await s.page.$eval('#designChangeList h4', (h) => h.scrollIntoView({ block: 'start', behavior: 'instant' }));
   await s.frames(2);

@@ -2496,10 +2496,6 @@ def main():
             for key in ('neighbors', 'visible'):
                 if isinstance(n.get(key), list):
                     n[key] = [i for i in n[key] if i not in gone]
-    # Apply the open suite after the architectural baseline and before computing size labels.
-    from study.openbath.web import apply as open_suite
-    design = sitedata.load_design()
-    open_suite(scene, meas, design, cls)
     labels = size_labels(meas)
     for n in scene['tour']['nodes'] + scene.get('rooms', []):
         if n.get('id') in labels:
@@ -2513,8 +2509,7 @@ def main():
                 n['p'] = [x, n['p'][1], z]
                 if len(n.get('look') or []) == 3:
                     n['look'] = [n['look'][0] + dx, n['look'][1], n['look'][2] + dz]
-    notes = update_design(design)
-    sitedata.save_design(design)
+    notes = update_design(sitedata.load_design())
     for name, changed in (('measurements', sitedata.save_measurements(meas)), ('scene', sitedata.save_scene(scene)),
                           ('classification', sitedata.save_classification(cls))):
         print('updated' if changed else 'unchanged', sitedata.rel(sitedata.path(name)))

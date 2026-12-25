@@ -408,71 +408,6 @@ export function createUI() {
       if (!started) { started = true; hideLoading(); modelNote(); }
       placeLabels();
     });
-    // Load only the requested pair, keeping the angle and scale matched across layouts.
-    const suiteViews = {
-      landing: ['Bedroom door swing from above', '34⅜″ to bath wall', '5⅞″ to bath wall',
-        'The hinged bedroom door (D09) moved 28½ inches toward the bathroom. The arc shows its swing. Fully open, it stops 5⅓ inches to the right of the bathroom opening.'],
-      hall: ['Bedroom entrance from the hall', '52″ linen cabinet', '22″ linen cabinet',
-        'From here the open door used to give a view of the bed. Now you see the entry wall. The full-height linen cabinet on the left is 30 inches narrower.'],
-      suite: ['Primary suite with the bedroom door open', 'Narrower at the bath', '5′9″ across throughout',
-        'The bedroom entry is now a rectangle. The bathroom pocket door, double vanity and separate closet entrance stay in place.'],
-      vanity: ['Vanity and toilet', '33¾″ to toilet center', '21¾″ to toilet center',
-        'Both sinks moved 12 inches toward the toilet. The toilet stays in place, with 21 inches from its center to the wall on the other side.'],
-      door: ['Bathroom doorway and sinks', '21½″ to counter', '3⅝″ to counter',
-        'The 32-inch door now slides into the back wall of the closet. The counter begins just inside the doorway, in line with the edge of the opening.'],
-      plan: ['Primary suite from above', 'Tiled entry', 'Oak entry',
-        'The oak floor extends to the bathroom threshold. The double vanity moved 12 inches toward the toilet, and the bedroom door now opens beside the bath.'],
-    };
-    const angles = $('bathmodal').querySelectorAll('[data-angle]');
-    const entryStops = ['S0', 'T2', 'H3', 'P0'];
-    let entryComparison = false;
-    function compareSuite(angle, entry = entryComparison) {
-      entryComparison = entry;
-      const [label, before, after, note] = suiteViews[entry && angle === 'plan' ? 'suite' : angle];
-      $('compareRoom').textContent = entry ? 'Primary bedroom door' : 'Primary bathroom';
-      $('roomBath').hidden = entry;
-      $('switchPair').textContent = entry ? 'Compare the bathroom' : 'Compare the bedroom door';
-      const views = entry ? ['landing', 'hall', 'plan'] : ['vanity', 'door', 'plan'];
-      for (const choice of angles) {
-        choice.hidden = !views.includes(choice.dataset.angle);
-        choice.setAttribute('aria-pressed', String(choice.dataset.angle === angle));
-      }
-      $('bathPair').dataset.view = angle;
-      $('bathPair').querySelectorAll('figure').forEach((card, index) => {
-        const image = card.querySelector('img');
-        const version = index ? 'after' : 'before';
-        image.alt = label + (index ? ' after the move' : ' before the move');
-        const file = entry && angle === 'plan' && !index ? 'suite' : angle;
-        image.src = 'assets/design/primary/' + file + '-' + version + '.webp' + new URL(import.meta.url).search;
-        card.querySelector('span').textContent = index ? after : before;
-      });
-      $('bathReason').textContent = note;
-    }
-    for (const button of angles) button.addEventListener('click', () => compareSuite(button.dataset.angle));
-    $('switchPair').addEventListener('click', () => {
-      compareSuite(entryComparison ? 'vanity' : 'landing', !entryComparison);
-      $('bathmodal').scrollTop = 0;
-      $('bathmodal').querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
-    });
-    function openSuiteComparison(sweep, entry = entryStops.includes(sweep)) {
-      compareSuite(entry ? 'landing' : sweep === 'S0' ? 'door' : 'vanity', entry);
-      openModal('bathmodal');
-    }
-    $('compareBath').addEventListener('click', () => openSuiteComparison(viewer.state().sweep));
-    const compareAtStart = new URL(location.href);
-    const comparison = compareAtStart.searchParams.get('compare');
-    if (['entry', 'bath'].includes(comparison) &&
-        (compareAtStart.searchParams.get('mode') || 'inside') === 'inside' &&
-        ['A0', 'S1', ...entryStops].includes(compareAtStart.searchParams.get('sweep'))) {
-      compareAtStart.searchParams.delete('compare');
-      history.replaceState(history.state, '', compareAtStart);
-      openSuiteComparison(compareAtStart.searchParams.get('sweep'), comparison === 'entry');
-    }
-    function showBathLink(active, entry) {
-      $('compareBath').hidden = !active;
-      $('compareBath').textContent = entry ? 'Compare bedroom door →' : 'Compare before and after →';
-      $('tourSubtitle').hidden = active;
-    }
     viewer.on('mode', (e) => {
       document.body.dataset.mode = e.mode;
       for (const c of [...document.body.classList]) if (c.indexOf('mode-') === 0) document.body.classList.remove(c);
@@ -481,7 +416,7 @@ export function createUI() {
       setBusy(false);
       markMode(e.mode);
       placeMenu();                                     // the exterior panel came or went
-      if (e.mode !== 'inside') { showBathLink(false); lastRoom = null; chip(''); markReel(null); endHint(); }
+      if (e.mode !== 'inside') { lastRoom = null; chip(''); markReel(null); endHint(); }
     });
     // A flight between two views (dollhouse.js): the toolbar shows where it goes at once, the plan's
     // names and the vignette step aside (tour.css: .flying, .fly-in) until it has arrived.
@@ -492,8 +427,6 @@ export function createUI() {
     });
     viewer.on('sweep', (e) => {
       markReel(e.id);
-      const entry = entryStops.includes(e.id);
-      showBathLink(e.sweep.room === 'ensuite' || entry, entry);
       const room = e.room ? e.room.label : e.sweep.label;
       if (room !== lastRoom) { lastRoom = room; chip(room); }
       showHint();

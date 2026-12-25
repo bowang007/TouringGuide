@@ -269,7 +269,7 @@ def load_pins(path):
             tint = v['wb'][1] if len(v['wb']) > 1 else tint
         if ev is None and kelvin is None:
             continue
-        pins[nid] = {'position': v.get('position'), 'ev': None if ev is None else float(ev),
+        pins[nid] = {'ev': None if ev is None else float(ev),
                      'wb': None if kelvin is None else (float(kelvin), None if tint is None else float(tint))}
     return pins
 
@@ -540,11 +540,6 @@ def main():
             print(f'[render] WARNING unknown stop ids: {", ".join(missing)}', flush=True)
         nodes = [n for n in nodes if n['id'] in want]
     pins = load_pins(a.pins)
-    # An archived comparison may use camera centers from an earlier room layout.
-    for node in nodes:
-        center = pins.get(node['id'], {}).get('position')
-        if center is not None:
-            node['p'] = center
     if a.pins:
         unpinned = [n['id'] for n in nodes if n['id'] not in pins]
         print(f'[render] pins: {len(pins)} stops from {a.pins}'

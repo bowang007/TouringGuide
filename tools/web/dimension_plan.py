@@ -112,7 +112,7 @@ GLASS, LEAF, LEAF_LINE = '#6e9d9d', '#c9b78f', '#8f8062'
 TAG_FILL, TAG_LINE = '#fffef8', '#97aca1'
 STEP_FILL, STEP_LINE = '#eceae2', '#9aa39b'
 # (the line may not be wider than the drawing: a longer one widens the whole canvas)
-SOURCE_LINE = "Open primary suite · Based on sizes/lastEdition.pdf, sheet A2.1 (Dec 9 2026)"
+SOURCE_LINE = "Architect's plan · sizes/lastEdition.pdf, sheet A2.1 (Dec 9 2026) · clear interior sizes"
 SKY_GAP = 4.0                 # px between a room's label and a skylight's symbol or tag
 CALLOUT_OVER = 0.75           # ft: a label this much wider or taller than its room becomes a callout beside the door
 EIGHTH = 0.125 / 12.0         # ft: a size within this of the sheet's string holds it (Part 0 of the round, 0.3)
@@ -401,7 +401,7 @@ def strings(meas):
     add('landing depth, primary bedroom', '3\'-0"', 'z', lp[2], lp[3], lp[0] - 0.75)
     add('landing depth, living room', '3\'-0"', 'z', ll[2], ll[3], ll[0] - 0.75)
     # the west chain
-    add('primary bedroom depth', '12\'-11 5/16"', 'z', R['M01'][2], R['M01'][3], west, probe=1.5)
+    add('primary bedroom depth', '13\'-0"', 'z', R['M01'][2], R['M01'][3], west, probe=1.5)
     add('walk-in closet depth', '5\'-0"', 'z', R['M05'][2], R['M05'][3], west, probe=1.5)
     add('primary bathroom depth', '9\'-5"', 'z', R['M03'][2], R['M03'][3], west, probe=4.0)
     add('bedroom 4 depth', '7\'-6"', 'z', R['M07'][2], R['M07'][3], west, probe=5.0)
@@ -423,11 +423,11 @@ def strings(meas):
     # inside
     add('living room west wall', '15\'-0"', 'z', R['M02'][2], SP['hall'][2], gx[0] + 2.05, probe=(22.9, 22.3))
     add('hall leg width', '3\'-3"', 'x', SP['hall_leg'][0], SP['hall_leg'][1], SP['hall_leg'][2] + 1.45, probe=14.0)
-    add('vestibule width', '5\'-9"', 'x', R['M14'][0], R['M14'][1], R['M14'][2] + 1.05, probe=(14.5, 15.94))
+    add('vestibule width', '4\'-8"', 'x', R['M14'][0], R['M14'][1], R['M14'][2] + 1.05, probe=14.5)
     add('hall width', '5\'-8"', 'z', SP['hall'][2], SP['hall'][3], chain, probe=(16.5, 12.0))
     add('shared bathroom depth', '7\'-2"', 'z', R['M04'][2], R['M04'][3], chain, probe=11.0)
     add('foyer depth', '17\'-6"', 'z', R['M11'][2], R['M11'][3], chain, probe=(5.0, 15.8))
-    add('walk-in closet width', '4\'-11 1/2"', 'x', R['M05'][0], R['M05'][1], R['M05'][3] - 0.42, probe=16.0)
+    add('walk-in closet width', '6\'-0"', 'x', R['M05'][0], R['M05'][1], R['M05'][3] - 0.42, probe=16.0)
     add('primary bathroom width', '9\'-6"', 'x', R['M03'][0], R['M03'][1], R['M03'][3] - 0.95, probe=24.5)
     add('laundry closet depth', '3\'-0"', 'z', R['M13'][2], R['M13'][3], R['M13'][0] - 0.95, probe=13.5)
     add('laundry closet width', '3\'-0"', 'x', R['M13'][0], R['M13'][1], R['M13'][3] + 1.15, probe=31.55)
@@ -540,28 +540,6 @@ def build(scene, meas, lines=None):
         L['showers'][r['id']] = {'rect': [x0, x1, z0, z1], 'glass': [[g0, z0], [g1, z0]], 'opening': sh.get('opening'),
                                  'drain': [dx, dz], 'drain_side': side}
 
-    # The open suite shares one floor. Draw only the fixture footprints so
-    # the absence of a partition is visible at the same scale as the doors.
-    for r in rooms:
-        fixtures = r.get('fixtures')
-        if not fixtures:
-            continue
-        ink = dict(fill=PAPER, stroke='#8b9d96', stroke_width=1.1)
-        def footprint(box, radius=0):
-            l, h, t, b = box
-            svg.rect(X(l), X(t), X(h-l), X(b-t), rx=X(radius), **ink)
-        l, h, t, b = fixtures['tub']
-        footprint((l,h,t,b),1.18)
-        footprint((l+.21,h-.21,t+.21,b-.21),1.0)
-        l, h, t, b = fixtures['vanity']
-        footprint((l,h,t,b),.04)
-        for center in (t+13/12,t+51/12):
-            footprint((l+.16,l+1.05,center-.76,center+.76),.17)
-        l, h, t, b = fixtures['toilet']
-        footprint((l,h-.40,t,b),.60)
-        footprint((l+.19,h-.68,t+.15,b-.15),.43)
-        footprint((h-.49,h,t,b),.1)
-
     # Pieces below the cut (sills, the bay's stucco under its windows), the chimney, swings and leaves, then
     # the cut walls.
     L['walls_low'] = [outline(o) for o, c in walls if not c] + skin_low
@@ -660,10 +638,6 @@ def build(scene, meas, lines=None):
         and skylights in the room, moved, made smaller or without its last lines (each at a cost). A room that
         cannot hold it even at the smallest size gets it as a callout beside its door."""
         x0, x1, z0, z1 = r['bounds_ft']
-        if r.get('fixtures'):
-            x0, x1 = r['fixtures']['tub'][1], r['fixtures']['vanity'][0]
-        if r['id'] == 'M14':
-            x1 = next(a['bounds_ft'][1] for a in rooms if a['id'] == 'M03')  # keep the label west of the bedroom door swing
         lines_ = [(r['name'].upper(), 15, 700, INK), ('%s × %s' % (ft(r['width_ft']), ft(r['depth_ft'])), 14, 400, INK),
                   ('%.1f sq ft · %s' % (r['area_sqft'], r.get('basis', '')), 12, 400, MUTED)]
         if r.get('ridge_ft'):
@@ -828,8 +802,6 @@ def build(scene, meas, lines=None):
                 ends = (min(ly - (h + lh) / 2 for _, ly, _, lh in hit) - 3, max(ly + (h + lh) / 2 for _, ly, _, lh in hit) + 3)
                 spots = [(ox, y) for y in sorted(ends, key=lambda y: abs(y - oy))]
             cx, cy = next((p for p in spots if not covered(*p)), (cx, cy))
-        if d['id'] == 'D09':
-            cy = X(d['end'] - .54)  # stay below the vestibule and hall dimension line
         t = tag(cx, cy, d['id'], 10)
         hits.append((d, r, t))
 
@@ -889,10 +861,9 @@ def build(scene, meas, lines=None):
             dx, dz = SPACE_SHIFT.get(key, (0, 0))
             small_label(cx + dx * S, cy + dz * S, rows, 10 if kind == 'landing' else 11, X(x1 - x0))
 
-    for room_id, q in L['showers'].items():     # below the drain, clear of the glass line and the room's label
+    for q in L['showers'].values():             # below the drain, clear of the glass line and the room's label
         x0, x1, z0, z1 = q['rect']
-        label_fraction = .25 if room_id == 'M03' else SHOWER_LABEL
-        small_label(X((x0 + x1) / 2), X(z0 + (z1 - z0) * label_fraction), ['SHOWER'], 10, X(x1 - x0))
+        small_label(X((x0 + x1) / 2), X(z0 + (z1 - z0) * SHOWER_LABEL), ['SHOWER'], 10, X(x1 - x0))
 
     # Room labels: name, clear size, area; scaled down to fit the room.
     for cx, cy, w, h, k, ls in room_labels:
